@@ -1,0 +1,4 @@
+#Fri Apr 05 10:25:40 MDT 2024
+base.0=C\:\\Users\\stuar\\Repos\\Project-Explore\\android\\build\\intermediates\\dex\\debug\\mergeDexDebug\\classes.dex
+renamed.0=classes.dex
+path.0=classes.dex

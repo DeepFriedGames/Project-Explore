@@ -6,6 +6,7 @@
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/android/Project-Explore.android.iml" filepath="$PROJECT_DIR$/.idea/modules/android/Project-Explore.android.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/core/Project-Explore.core.iml" filepath="$PROJECT_DIR$/.idea/modules/core/Project-Explore.core.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/modules/desktop/Project-Explore.desktop.iml" filepath="$PROJECT_DIR$/.idea/modules/desktop/Project-Explore.desktop.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/mapGeneration/Project-Explore.mapgeneration.iml" filepath="$PROJECT_DIR$/.idea/modules/mapGeneration/Project-Explore.mapgeneration.iml" />
     </modules>
   </component>
 </project>

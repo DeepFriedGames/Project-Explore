@@ -2,7 +2,7 @@ package com.shdwfghtr.explore;
 
 public class Tile {
     public static final int WIDTH = 16, HEIGHT = 16;
-    public static final String ALL_TILES = "I>*+=0123456789\\/|-^#?%@";
+    public static final String ALL_TILES = " I>*+=0123456789\\/|-^#?%@";
     private static final String INDEXED_TILES = "0123456789\\/|-^#?%@";
     private static final String SOLID_TILES = "0123456789\\/|-#?@=+";
     private static final String VISIBLE_TILES = "0123456789\\/|-^#?%@+";
