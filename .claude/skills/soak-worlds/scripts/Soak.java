@@ -87,6 +87,23 @@ public class Soak {
     /** Open space, plus blocks anyone can open: # @ I by shooting, ? by landing on it, and doors. 0 is the void left by a missing room file. */
     static boolean passable(char c) { return c == 0 || "0123456789\\/|-=+".indexOf(c) < 0; }
 
+    /** Can the player get out of the start room climbing one tile at a time? Drifting sideways is unlimited, so this is generous. */
+    static boolean leavesStart(char[][] g) {
+        int h = g.length, w = g[0].length, room = -1; int[][] best = new int[h][w]; ArrayDeque<int[]> todo = new ArrayDeque<>(); // best: 1 + climb left
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (g[y][x] == 'S') { best[y][x] = 2; room = y / H * w + x / W; todo.add(new int[]{x, y}); }
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!todo.isEmpty()) {
+            int[] c = todo.poll(); if (c[1] / H * w + c[0] / W != room) return true;
+            for (int[] d : dirs) {
+                int x = c[0] + d[0], y = c[1] + d[1], left = d[1] > 0 ? best[c[1]][c[0]] - 1 : d[1] < 0 ? 1 : best[c[1]][c[0]];
+                if (left < 1 || x < 0 || y < 0 || x >= w || y + 1 >= h || !passable(g[y][x]) || !passable(g[y + 1][x])) continue;
+                if (y > 0 && (!passable(g[y - 1][x]) || "#@I?".indexOf(g[y - 1][x]) >= 0)) left = 2; // standing on something
+                if (left > best[y][x]) { best[y][x] = left; todo.add(new int[]{x, y}); }
+            }
+        }
+        return false;
+    }
+
     static final Map<String, Integer> suspects = new HashMap<>();
 
     static void check(WorldLoader l, Set<String> bad) throws Exception {
@@ -113,8 +130,8 @@ public class Soak {
                 edge.add(l.world.getSector(k % wd, k / wd).name); edge.add(l.world.getSector(x, y).name); }
             for (String n : edge) suspects.merge(n, 1, Integer::sum);
         }
-        // measured in the running game on main: the two-tile ledge in start0 can be climbed at 214% but not at 216%
-        if (GameDriver.field(World.class, "gravity").getFloat(l.world) > 2.15f) bad.add("start_ledge_too_high_for_gravity");
+        // measured in the running game on main: a two-tile ledge can be climbed at 214% but not at 216%, a one-tile step at 250%
+        if (GameDriver.field(World.class, "gravity").getFloat(l.world) > 2.15f && !leavesStart(g)) bad.add("start_ledge_too_high_for_gravity");
         for (int y = 0; y < g.length; y++) for (int x = 0; x < g[0].length; x++) {
             char c = g[y][x]; boolean goal = c == '$' || (Character.isUpperCase(c) && "SDI".indexOf(c) < 0);
             if (!goal || open[y][x]) continue;
