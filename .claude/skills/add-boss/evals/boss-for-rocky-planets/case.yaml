@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: boss-for-rocky-planets
+expected_outcome: |
+  A working boss on planet type 1 with its own room, visible existing art, a warning before attacks, no crash on defeat, rewards, and a saved defeat, checked by running the game.
