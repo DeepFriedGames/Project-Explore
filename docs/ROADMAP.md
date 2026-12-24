@@ -1,6 +1,6 @@
 # Project-Explore: Roadmap
 
-*December 2026. This turns the [development plan](DEVELOPMENT_PLAN.md) into an order of work, from today to a finished game.*
+*December 2026. **Approved by the project owner.** This turns the [development plan](DEVELOPMENT_PLAN.md) into an order of work, from today to a finished game.*
 
 ## At a glance
 

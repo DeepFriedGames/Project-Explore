@@ -1,6 +1,6 @@
 # Project-Explore: Development Plan
 
-*Version 2, December 2026. Revised after an [independent critique](PLAN_CRITIQUE.md); see [what changed](#5-what-changed-in-version-2). For order and timing, see the [roadmap](ROADMAP.md).*
+*Version 2, December 2026. **Approved by the project owner.** Revised after an [independent critique](PLAN_CRITIQUE.md); see [what changed](#5-what-changed-in-version-2). For order and timing, see the [roadmap](ROADMAP.md).*
 
 ## Where the game stands
 
