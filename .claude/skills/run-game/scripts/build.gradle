@@ -1,0 +1,25 @@
+// Stand-alone desktop build used only for automated play. Kept apart from the game's own
+// Gradle files so it works even when those are broken, and so it can use the LWJGL 3 backend.
+plugins { id 'java' }
+repositories { mavenCentral() }
+java { sourceCompatibility = 8; targetCompatibility = 8 }
+sourceSets { main { java { srcDirs = ['core/src', 'driver'] } } }
+dependencies {
+    def gdx = '1.10.0' // keep in step with gdxVersion in the root build.gradle
+    implementation "com.badlogicgames.gdx:gdx:$gdx"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdx"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdx:natives-desktop"
+    implementation "com.badlogicgames.gdx:gdx-freetype:$gdx"
+    implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdx:natives-desktop"
+    implementation 'com.badlogicgames.gdx-controllers:gdx-controllers-core:2.1.0'
+    implementation 'com.badlogicgames.gdx:gdx-ai:1.8.2'
+    implementation 'com.badlogicgames.ashley:ashley:1.7.3'
+    implementation 'com.kotcrab.vis:vis-ui:1.3.0'
+    implementation 'de.golfgl.gdxgamesvcs:gdx-gamesvcs-core:1.0.2'
+}
+compileJava.options.encoding = 'UTF-8'
+compileJava.options.compilerArgs << '-nowarn'
+tasks.register('writeClasspath') {
+    dependsOn 'classes'
+    doLast { new File(projectDir, 'classpath.txt').text = sourceSets.main.runtimeClasspath.asPath }
+}
