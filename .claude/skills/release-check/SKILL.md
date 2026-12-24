@@ -48,7 +48,7 @@ If the user hasn't said which it is, assume friends or first testers, and say so
 
 1. **Freeze.** Choose one commit. Any fix after this means a new commit and running the checks again. A late "tiny" fix is a common way to break a release.
 2. **Run `source`, `play` and the soak test**, together if you like.
-3. **Build the download from a fresh copy** of that commit, not from your working folder. `source` checks for the two known obstacles (#23). If they're still there, the answer is "not ready", and fixing them is the next step: restore the wrapper jar and remove the Java path. To confirm, unpack `git archive` into an empty folder and try the build. Include Java with the game. libGDX recommends this, and lists Construo as the modern way to do it.
+3. **Build the download from a fresh copy** of that commit, not from your working folder. `source` checks for the three known obstacles (#23). If they're still there, the answer is "not ready", and fixing them is the next step: restore the wrapper jar, remove the Java path, and leave Android out when its tools aren't installed. Gradle 7.3.1 also needs Java 17 or older. To confirm, unpack `git archive` into an empty folder and try the build. Include Java with the game. libGDX recommends this, and lists Construo as the modern way to do it.
 4. **Run `package`** on the finished zip. `--start` opens it on a Linux computer with an empty home folder and no Java. Windows and Mac versions need a person with that computer.
 5. **Ask the person** to answer the `PERSON` lines, play from a fresh download, and try sound, a gamepad, and quitting and coming back.
 6. **Give the verdict**, using the layout below.

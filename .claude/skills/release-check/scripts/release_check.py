@@ -38,6 +38,7 @@ def source(ref, friends):
 
     blocked = [] if "gradle/wrapper/gradle-wrapper.jar" in files else ["gradle-wrapper.jar is missing"]
     if re.search(r"^org\.gradle\.java\.home", show("gradle.properties"), re.M): blocked.append("gradle.properties points to a folder on one person's computer")
+    if re.search(r"^include\b.*android", show("settings.gradle"), re.M): blocked.append("the desktop build stops if the Android tools aren't installed")
     say("FAIL" if blocked else "PASS", "a fresh copy can't be built, so there's no game to send (#23): " + "; ".join(blocked) if blocked else "no known obstacle to building a fresh copy; still build one to be sure")
     secret = [f for f in files if re.search(r"\.(jks|keystore|p12|pem)$|(^|/)\.env$|google-services\.json$", f)]
     say("FAIL" if secret else "PASS", "private-looking files are in the repo: " + ", ".join(secret) if secret else "no signing keys or password files in the repo")
