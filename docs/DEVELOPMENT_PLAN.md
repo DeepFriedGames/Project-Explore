@@ -174,11 +174,11 @@ A skill is a short instruction file in `.claude/skills/`, with scripts where use
 
 | Skill | What it gives an agent | When |
 |---|---|---|
-| `run-game` | Start the game, send input, take a screenshot | Now |
-| `soak-worlds` | Generate many planets and report failures | Now |
-| `room-format` | What every room symbol means, plus a checker | Before new rooms |
-| `add-boss` | Steps, asset names and required tests | Before a third boss |
-| `release-check` | Steps before a build goes out | Before release 1 |
+| [`run-game`](../.claude/skills/run-game/SKILL.md) | Start the game, send input, take a screenshot | Now |
+| [`soak-worlds`](../.claude/skills/soak-worlds/SKILL.md) | Generate many planets and report failures | Now |
+| [`room-format`](../.claude/skills/room-format/SKILL.md) | What every room symbol means, plus a checker | Before new rooms |
+| [`add-boss`](../.claude/skills/add-boss/SKILL.md) | Steps, asset names and required tests | Before a third boss |
+| [`release-check`](../.claude/skills/release-check/SKILL.md) | Steps before a build goes out | Before release 1 |
 
 The tool used to test this plan was temporary, so `run-game` needs to be built properly in the repo.
 
