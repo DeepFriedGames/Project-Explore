@@ -85,7 +85,7 @@ def blocked_ways(name, pieces):
             if cut:
                 bad += 1; kind, piece = dict(sides)[cut]
                 key = f"{cut} {piece or 'opening'}" + (" (room mirrored)" if flip else "")
-                why[key] += 1; example.setdefault(key, g)
+                why[key] += 1; example.setdefault(key, (g, ", ".join(f"{s} {p or 'opening'}" for s, (k, p) in sides if k != "none")))
     return total, bad, why, example
 
 def check(name, pieces):
@@ -129,8 +129,8 @@ def main():
         for level, msg in found: print(f"{level} {n}: {msg}"); errors += level == "ERROR"
         if a.rooms and not found: print(f"OK {n}")
         if a.show and result:
-            for key, g in list(result[3].items())[:2]:
-                print(f"\n{n} with no way through ({key}):"); print("\n".join("  " + "".join(" " if c == "!" else c for c in r) for r in g)); print()
+            for key, (g, used) in list(result[3].items())[:2]:
+                print(f"\n{n} with no way through ({key}). Any of these may be the cause: {used}"); print("\n".join("  " + "".join(" " if c == "!" else c for c in r) for r in g)); print()
     print(f"{len(names)} room(s) checked, {errors} error(s)"); sys.exit(1 if errors else 0)
 
 if __name__ == "__main__": main()

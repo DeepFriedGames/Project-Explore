@@ -62,7 +62,16 @@ The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.crea
 ## Making a room that works
 
 1. **Copy the nearest existing room**, then change it.
-2. **Leave space where door pieces land**, or build only steps there. Side doors use the outer 5 to 7 columns; floor and ceiling doors use the middle 5 columns and about 5 rows. Counting rows from 0 at the top, a side door looks like this, and the player walks in at row 8:
+2. **Leave space where door pieces land**, or build only steps there. Counting columns and rows from 0 at the top left, today's pieces do this:
+
+   | Piece | Clears | Adds solid tiles |
+   |---|---|---|
+   | Right door | columns 14-16, rows 6-8 (`doorR0`: 12-16, and 12-13 down to row 10) | column 16 above the door; the ledge at row 9; 14-16 down to the floor for `doorR1` |
+   | Floor door | columns 7-9, rows 10-13 | all of row 13 beside the gap; **platforms at row 9 (columns 6-10) and row 4 (columns 4-12)** |
+
+   A left door is the same with columns counted from the other side (0-2). A ceiling door is the floor door upside down: gap in rows 0-3, platforms at rows 4 and 9. Those platforms surprise people, because they land in the middle of the room and can cut a route in two.
+
+   A side door looks like this, and the player walks in at row 8:
 
    ```
    6     !!!     cleared by the door piece
@@ -104,11 +113,11 @@ $G send --name room "land 1" "goto hall" "wait 60" "shot /absolute/path/room.png
 $G stop --name room
 ```
 
-This changes only the copy, and shows the room with different doors, both ways round.
+This changes only the copy, and shows the room with different doors, both ways round. `goto hall` always goes to the first one. Floor and ceiling doors are rare, so expect to try several planets before you see one.
 
 ## What the checker can't see
 
-It proves that a path wide enough for the player exists through one room with every combination of door pieces. It doesn't know about jump height, enemies, spikes, or how two neighbouring rooms line up. `soak-worlds` covers neighbours; only playing covers the rest.
+It proves that a path wide enough for the player exists through one room with every combination of door pieces. It doesn't know about jump height, low ceilings that stop a jump, enemies, spikes, or how two neighbouring rooms line up. `soak-worlds` covers neighbours; only playing covers the rest.
 
 Many existing rooms fail today. `hall22` is the worst, with no way through in 91% of its door layouts; next are `hall14`, `hall19`, `shaft7` and `hall23`. They're a cause of planets that seal the player in. Compare results before and after your change so that you only answer for your own rooms.
 
