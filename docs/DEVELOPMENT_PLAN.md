@@ -159,14 +159,16 @@ These apply to `refactor`. If the trial fails, `main` also needs its `Asset` cla
 
 | Agent | Job | Must not |
 |---|---|---|
-| **Builder** | Fix one issue at a time, with a test or a recorded play check | Change game feel without approval |
-| **Reviewer** (read-only) | Look for crashes, pool misuse and missing cleanup; run the checks | Edit files |
+| [**Builder**](../.claude/agents/builder.md) | Fix one issue at a time, with a test or a recorded play check | Change game feel without approval |
+| [**Reviewer**](../.claude/agents/reviewer.md) (read-only) | Look for crashes, pool misuse and missing cleanup; run the checks | Edit files |
 
-**Add one of these only when the same kind of work keeps coming back:**
+**Use one of these only when the same kind of work keeps coming back:**
 
-- **World engineer:** generator, locks and keys, large-scale planet tests.
-- **Room designer:** drafts rooms that pass the room checker. A person approves them.
-- **Release engineer:** library upgrades, Android and store builds.
+- [**World engineer**](../.claude/agents/world-engineer.md): generator, locks and keys, large-scale planet tests.
+- [**Room designer**](../.claude/agents/room-designer.md): drafts rooms that pass the room checker. A person approves them.
+- [**Release engineer**](../.claude/agents/release-engineer.md): library upgrades, Android and store builds.
+
+The reviewer's guard against edits only runs once you've opened this project in Claude Code and accepted the prompt to trust the folder.
 
 ### 3.3 Skills
 
@@ -179,8 +181,6 @@ A skill is a short instruction file in `.claude/skills/`, with scripts where use
 | [`room-format`](../.claude/skills/room-format/SKILL.md) | What every room symbol means, plus a checker | Before new rooms |
 | [`add-boss`](../.claude/skills/add-boss/SKILL.md) | Steps, asset names and required tests | Before a third boss |
 | [`release-check`](../.claude/skills/release-check/SKILL.md) | Steps before a build goes out | Before release 1 |
-
-The tool used to test this plan was temporary, so `run-game` needs to be built properly in the repo.
 
 ### 3.4 Working rules
 
