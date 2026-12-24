@@ -10,7 +10,11 @@ def hasAndroidSdk() {
     return sdk && new File(sdk.toString()).isDirectory()
 }
 
-if (hasAndroidSdk()) {
+// The old Android plugin (7.0.4) fails on this Gradle and would stop the desktop build too,
+// so Android is only included on request: add -PwithAndroid to the Gradle command.
+if (!hasProperty('withAndroid')) {
+    println 'Android version left out: it needs a newer Android plugin. The desktop game is not affected.'
+} else if (hasAndroidSdk()) {
     include 'android'
 } else {
     println 'Android SDK not found: skipping the Android version. The desktop game is not affected.'

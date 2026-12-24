@@ -9,7 +9,7 @@ buildscript {
         google()
     }
     dependencies {
-        // settings.gradle leaves Android out when there is no Android SDK
+        // settings.gradle leaves Android out unless it is asked for and the Android SDK is there
         if (findProject(':android') != null) {
             classpath 'com.android.tools.build:gradle:7.0.4'
         }
