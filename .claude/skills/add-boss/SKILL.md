@@ -63,12 +63,12 @@ else if(index == 1 && !StarterBoss.isDefeated(this))
     addEntity(new StarterBoss(this, worldX - 8, worldY));
 ```
 
-**Traps to avoid.** The starter handles all of these:
+**Traps to avoid.** The starter handles all of these, except quitting mid-fight, which also needs a change in `createEntities`:
 
 - **Don't declare a `door` field.** `Boss` has one. A second hides it, and winning crashes. This is Bergamot's bug (#1).
 - **Don't start until a door is loaded and the player is inside.** Otherwise the game crashes, or locks the player out.
 - **Save the defeat under the planet's name**, not with `getSaveString`, which includes the position, and bosses move (#25).
-- **Quitting mid-fight can lock the door for good**, because the lock is saved. The starter saves a "fighting" note, and unlocks the door on the next visit if it finds one.
+- **Quitting mid-fight leaves the door locked**, because the lock is saved. If the door has a switch, the player can press it again. Some doors never get one, so in `createEntities`, call `door.setLocked(false)` for any door left without a switch. The starter also saves a "fighting" note and tries to unlock the door, but that only works once the boss is loaded, which may not happen while the player is outside. Don't rely on it alone.
 - **Leave the rewards within reach.** They appear where the boss dies. The starter crashes to the floor first.
 - **`Enemy.draw` turns the picture to face the direction of travel**, so a boss that moves up or down lies on its side. Write your own `draw`, as the starter does.
 - **Remove your timers and helpers in `destroy()`**, or they carry on after the fight.
