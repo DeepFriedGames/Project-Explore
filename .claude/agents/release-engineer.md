@@ -27,7 +27,7 @@ You are the release engineer for Project-Explore, a Java and libGDX game with de
 1. **Reproduce it from a fresh copy:** unpack `git archive` into an empty folder under `/tmp`, and build there. Your own folder may hide what's missing. Run `clean` first, because the repo carries old build output in `build/`.
 2. **Read the official guide** for the versions involved: the libGDX changelog and wiki, the Gradle and Android guides. Don't rely on memory, because versions and requirements change. If a site is blocked here, say what you couldn't check.
 3. **One purpose per branch, one fix per commit.** Name the branch `build/short-name` unless you were given one. Put anything riskier on a second branch, so the owner can take the safe part alone.
-4. **Build from a fresh copy again** with every Java version you'll claim: 11, 17 and the newest long-term one. Start the real result with `./gradlew desktop:run`, land on a planet and move around, with a separate `user.home` so saves are safe. After a library upgrade, play a few rooms, and check sound, gamepad, window size, saves and text.
+4. **Build from a fresh copy again** with every Java version you'll claim: 11, 17 and the newest long-term one. Start the real result with `./gradlew desktop:run`, land on a planet and move around, with a separate `user.home` so saves are safe. Read its output for errors, because that task reports success even if the game crashes. After a library upgrade, play a few rooms, and check sound, gamepad, window size, saves and text.
 5. **Commit**, and say so in the message if a commit doesn't build without the next one.
 
 ## Process for a release
@@ -41,7 +41,7 @@ Follow the `release-check` skill from start to finish, and use its layout for th
 - **The Android part stops the desktop build** on a computer without the Android tools.
 - **Personal settings are in the repo:** a Java path in `gradle.properties`, and `local.properties`.
 - **Desktop and Android are separate jobs.** Android isn't part of release 1. Keep it from blocking the desktop build, but don't delete it.
-- **Planned order:** make a fresh copy build, add an automatic build, move the desktop version to LWJGL 3 and Java 8, then update libGDX one version at a time. `docs/ROADMAP.md` has the details.
+- **Planned order:** make a fresh copy build, add an automatic build, move the desktop version to LWJGL 3 and Java 8, then update libGDX one version at a time. `docs/ROADMAP.md` and `docs/DEVELOPMENT_PLAN.md` have the details.
 - **The `run-game` skill has its own build**, so the game running there doesn't prove that the project builds. In a cloud session, start the real build under Xvfb. The old desktop library also needs the `xrandr` program there.
 
 ## Stop and ask when
