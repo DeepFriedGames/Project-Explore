@@ -1,0 +1,191 @@
+import com.badlogic.gdx.Gdx;
+import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.*;
+import java.io.*;
+import java.lang.reflect.*;
+import java.util.*;
+
+/**
+ * Generates many planets inside the running game and checks each one.
+ * Called through the run-game driver: run Soak COUNT [FIRST_SEED]   or   run Soak land SEED
+ * Planet n uses seed FIRST_SEED + n, so any failure can be repeated alone.
+ */
+public class Soak {
+    static final int W = 17, H = 14;
+    static final long LIMIT_MS = 5000;
+
+    /** Java's Random gives nearly the same first numbers for neighbouring seeds, which would make every planet alike. */
+    static long mix(long seed) { return new SplittableRandom(seed).nextLong() >>> 16; }
+
+    static WorldLoader loader(long number) throws Exception {
+        long seed = mix(number);
+        try { return WorldLoader.class.getConstructor(long.class).newInstance(seed); } // refactor
+        catch (NoSuchMethodException old) { // main: the star map fills these fields in by hand
+            WorldLoader l = WorldLoader.class.getConstructor().newInstance();
+            Random r = new Random(seed);
+            WorldLoader.class.getField("seed").setLong(l, seed);
+            l.width = r.nextInt(World.MAX_WIDTH - World.MIN_WIDTH) + World.MIN_WIDTH;
+            l.height = Math.round(World.AVG_AREA / l.width);
+            l.area = l.width * l.height;
+            l.charMap = new char[l.height][l.width];
+            l.maxSectors = Math.round(l.area * World.DENSITY);
+            World w = new World(l.width, l.height);
+            w.index = r.nextInt(World.NUM_INDICES);
+            w.setName("soak" + number);
+            World.class.getField("palette").set(w, World.class.getMethod("generatePalette", float.class).invoke(null, 0.1f));
+            World.class.getField("atmosphere").setFloat(w, 1f);
+            GameDriver.field(World.class, "gravity").setFloat(w, r.nextFloat() * 2 + 0.5f); // 50% to 250%, like the star map
+            l.world = w;
+            return l;
+        }
+    }
+
+    /** null when it worked, otherwise what went wrong */
+    static String generate(WorldLoader l) throws Exception { return generate(l, true); }
+
+    /** clean: forget what the previous planet left in the generator's shared noise, so one seed can be repeated alone. */
+    static String generate(WorldLoader l, boolean clean) throws Exception {
+        if (clean) try { GameDriver.field(WorldLoader.class, "noise").set(null, new int[H][W]); } catch (Exception e) { /* not static on this branch */ }
+        Throwable[] error = {null};
+        Thread t = new Thread(l); t.setDaemon(true);
+        t.setUncaughtExceptionHandler((th, e) -> error[0] = e);
+        t.start(); t.join(LIMIT_MS);
+        if (t.isAlive()) return "hang";
+        return error[0] == null ? null : "generator_crash " + where(error[0]);
+    }
+
+    static String where(Throwable t) {
+        for (StackTraceElement e : t.getStackTrace()) if (e.getClassName().startsWith("com.shdwfghtr")) return t.getClass().getSimpleName() + " at " + e.getFileName() + ":" + e.getLineNumber();
+        return t.toString();
+    }
+
+    static char[][] tiles(World w) {
+        char[][] g = new char[w.getHeight() * H][w.getWidth() * W];
+        for (int sy = 0; sy < w.getHeight(); sy++) for (int sx = 0; sx < w.getWidth(); sx++) {
+            Sector s = w.getSector(sx, sy);
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) g[sy * H + y][sx * W + x] = s == null ? '1' : s.getChar(x, y);
+        }
+        return g;
+    }
+
+    /** Everything the player can get to from the start, ignoring jump height. The player is two tiles tall; small also allows one-tile gaps. */
+    static boolean[][] flood(char[][] g, boolean small) {
+        int h = g.length, w = g[0].length; boolean[][] feet = new boolean[h][w], seen = new boolean[h][w]; ArrayDeque<int[]> todo = new ArrayDeque<>();
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (g[y][x] == 'S') { feet[y][x] = true; todo.add(new int[]{x, y}); }
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!todo.isEmpty()) {
+            int[] c = todo.poll(); seen[c[1]][c[0]] = true; if (!small && c[1] + 1 < h) seen[c[1] + 1][c[0]] = true;
+            for (int[] d : dirs) {
+                int x = c[0] + d[0], y = c[1] + d[1];
+                if (x < 0 || y < 0 || y >= h || x >= w || feet[y][x] || !passable(g[y][x])) continue;
+                if (!small && y + 1 < h && !passable(g[y + 1][x])) continue;
+                feet[y][x] = true; todo.add(new int[]{x, y});
+            }
+        }
+        return seen;
+    }
+    /** Open space, plus blocks anyone can open: # @ I by shooting, ? by landing on it, and doors. 0 is the void left by a missing room file. */
+    static boolean passable(char c) { return c == 0 || "0123456789\\/|-=+".indexOf(c) < 0; }
+
+    static final Map<String, Integer> suspects = new HashMap<>();
+
+    static void check(WorldLoader l, Set<String> bad) throws Exception {
+        char[][] m = l.charMap; int h = l.height, wd = l.width;
+        boolean[][] v = new boolean[h][wd]; ArrayDeque<int[]> todo = new ArrayDeque<>(); boolean boss = false;
+        for (int y = 0; y < h; y++) for (int x = 0; x < wd; x++) { if (m[y][x] == 'S') { v[y][x] = true; todo.add(new int[]{x, y}); } if (m[y][x] == '$') boss = true; }
+        if (todo.size() != 1) bad.add("start_rooms=" + todo.size());
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!todo.isEmpty()) { int[] c = todo.poll(); for (int[] d : dirs) { int x = c[0] + d[0], y = c[1] + d[1];
+            if (x < 0 || y < 0 || x >= wd || y >= h || v[y][x] || m[y][x] == '%') continue; v[y][x] = true; todo.add(new int[]{x, y}); } }
+        for (int y = 0; y < h; y++) for (int x = 0; x < wd; x++) if (m[y][x] != '%' && !v[y][x]) bad.add("room_cut_off");
+        if (!boss) bad.add("no_boss_room");
+        else if (!Gdx.files.internal("map/boss" + l.world.index + ".txt").exists()) bad.add("boss_file_missing");
+
+        char[][] g = tiles(l.world); boolean[][] open = flood(g, false), all = flood(g, true);
+        Set<Integer> rooms = new HashSet<>(); int used = 0;
+        for (int y = 0; y < g.length; y++) for (int x = 0; x < g[0].length; x++) if (open[y][x]) rooms.add(y / H * wd + x / W);
+        for (char[] row : m) for (char c : row) if (c != '%') used++;
+        if (rooms.size() <= 3 && used > 3) bad.add("sealed_in_first_3_rooms");
+        if (rooms.size() * 4 < used) {
+            bad.add("sealed_in_a_quarter_of_the_map"); Set<String> edge = new TreeSet<>();
+            for (int k : rooms) for (int[] d : dirs) { int x = k % wd + d[0], y = k / wd + d[1];
+                if (x < 0 || y < 0 || x >= wd || y >= h || m[y][x] == '%' || rooms.contains(y * wd + x)) continue;
+                edge.add(l.world.getSector(k % wd, k / wd).name); edge.add(l.world.getSector(x, y).name); }
+            for (String n : edge) suspects.merge(n, 1, Integer::sum);
+        }
+        // measured in the running game on main: the two-tile ledge in start0 can be climbed at 214% but not at 216%
+        if (GameDriver.field(World.class, "gravity").getFloat(l.world) > 2.15f) bad.add("start_ledge_too_high_for_gravity");
+        for (int y = 0; y < g.length; y++) for (int x = 0; x < g[0].length; x++) {
+            char c = g[y][x]; boolean goal = c == '$' || (Character.isUpperCase(c) && "SDI".indexOf(c) < 0);
+            if (!goal || open[y][x]) continue;
+            bad.add((all[y][x] ? "behind_one_tile_gap_" : "walled_in_") + (c == '$' ? "boss" : "item_" + c));
+        }
+    }
+
+    static void entities(WorldLoader l, Set<String> bad) throws Exception {
+        try {
+            try { World.class.getMethod("createEntities").invoke(l.world); }           // main
+            catch (NoSuchMethodException e) { WorldLoader.class.getMethod("createEntities").invoke(l); } // refactor
+        } catch (InvocationTargetException e) { bad.add("landing_crash " + where(e.getCause()) + " type=" + l.world.index); }
+    }
+
+    public static void run(String[] a) throws Exception {
+        if (a[0].equals("land")) { land(Long.parseLong(a[1])); return; }
+        int count = Integer.parseInt(a[0]); long first = a.length > 1 ? Long.parseLong(a[1]) : 1000;
+        World world = World.CURRENT; Player player = Player.CURRENT; PrintStream out = System.out, err = System.err;
+        PrintStream quiet = new PrintStream(new OutputStream() { public void write(int b) { } });
+        Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); long slowest = 0, total = 0;
+        for (int i = 0; i < count; i++) {
+            if (i % 25 == 24) { System.gc(); Thread.sleep(50); } // the game leaves room files open; this lets Java close them
+            long seed = first + i; Set<String> bad = new TreeSet<>(); WorldLoader l = null;
+            System.setOut(quiet); System.setErr(quiet);
+            try {
+                l = loader(seed); World.CURRENT = l.world; long t0 = System.nanoTime();
+                String e = generate(l); long ms = (System.nanoTime() - t0) / 1000000; slowest = Math.max(slowest, ms); total += ms;
+                if (e != null) bad.add(e);
+                else {
+                    check(l, bad);
+                    if (i % 5 == 0) { repeats++; WorldLoader again = loader(seed); World.CURRENT = again.world;
+                        if (generate(again, false) != null || !Arrays.deepEquals(tiles(l.world), tiles(again.world))) bad.add("same_seed_differs"); dispose(again); World.CURRENT = l.world; }
+                    entities(l, bad);
+                }
+            } catch (Throwable t) { bad.add("checker_error " + t); }
+            finally { System.setOut(out); System.setErr(err); if (l != null) dispose(l); }
+            if (bad.isEmpty()) clean++;
+            for (String b : bad) { problems.computeIfAbsent(b, k -> new ArrayList<>()).add(seed);
+                if (count == 1) GameDriver.say("SOAK seed=" + seed + " type=" + l.world.index + " " + b); }
+            if (count == 1 && l != null) { GameDriver.say("SOAK gravity=" + Math.round(GameDriver.field(World.class, "gravity").getFloat(l.world) * 100) + "%"); drawStart(l); }
+            if (count == 1 && l != null) for (int y = l.height - 1; y >= 0; y--) GameDriver.say("SOAK map " + new String(l.charMap[y]).replace('%', '.'));
+        }
+        World.CURRENT = world; Player.CURRENT = player;
+        GameDriver.say("SOAK planets=" + count + " clean=" + clean + " seeds=" + first + ".." + (first + count - 1) + " average_ms=" + total / Math.max(1, count) + " slowest_ms=" + slowest);
+        for (Map.Entry<String, List<Long>> p : problems.entrySet())
+            GameDriver.say("SOAK problem " + p.getKey() + " planets=" + p.getValue().size() + (p.getKey().equals("same_seed_differs") ? " of " + repeats + " checked" : "") + " example_seeds=" + p.getValue().subList(0, Math.min(3, p.getValue().size())));
+        if (!suspects.isEmpty()) { List<Map.Entry<String, Integer>> top = new ArrayList<>(suspects.entrySet()); top.sort((x, y) -> y.getValue() - x.getValue());
+            StringBuilder b = new StringBuilder("SOAK rooms most often where a sealed area ends:"); for (int i = 0; i < Math.min(6, top.size()); i++) b.append(" ").append(top.get(i).getKey()).append("=").append(top.get(i).getValue()); GameDriver.say(b.toString()); }
+    }
+
+    /** Draws the start room and its neighbours. ~ marks everywhere the player can get to. */
+    static void drawStart(WorldLoader l) {
+        char[][] g = tiles(l.world); boolean[][] seen = flood(g, false); int sx = 0, sy = 0;
+        for (int y = 0; y < g.length; y++) for (int x = 0; x < g[0].length; x++) if (g[y][x] == 'S') { sx = x / W; sy = y / H; }
+        int x0 = Math.max(0, sx - 1), x1 = Math.min(l.width - 1, sx + 1);
+        StringBuilder names = new StringBuilder("SOAK rooms"); for (int x = x0; x <= x1; x++) names.append("  ").append(l.world.getSector(x, sy).name); GameDriver.say(names.toString());
+        for (int y = sy * H + H - 1; y >= sy * H; y--) { StringBuilder b = new StringBuilder("SOAK ");
+            for (int x = x0 * W; x < (x1 + 1) * W; x++) { if (x % W == 0) b.append(' '); b.append(seen[y][x] && (g[y][x] == ' ' || g[y][x] == '!') ? '~' : g[y][x] == 0 ? '0' : g[y][x]); } GameDriver.say(b.toString()); }
+    }
+
+    /** Puts a soak planet on the star map as planet 0 and lands on it, to see a failure for yourself. */
+    static void land(long seed) throws Exception {
+        Object list = GameDriver.get(GameDriver.screen(), "loaders", "worldUIGroups");
+        if (list == null) throw new IllegalStateException("start from the star map (restart the game)");
+        if (list instanceof WorldLoader[]) ((WorldLoader[]) list)[0] = loader(seed);
+        else GameDriver.field(java.lang.reflect.Array.get(list, 0).getClass(), "worldLoader").set(java.lang.reflect.Array.get(list, 0), loader(seed));
+        GameDriver.land(0, null);
+    }
+
+    static void dispose(WorldLoader l) {
+        try { Object atlas = GameDriver.get(l.world, "entityAtlas"); if (atlas instanceof com.badlogic.gdx.utils.Disposable) ((com.badlogic.gdx.utils.Disposable) atlas).dispose(); }
+        catch (Exception e) { /* nothing to free on refactor */ }
+    }
+}
