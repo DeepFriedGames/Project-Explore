@@ -1,18 +1,24 @@
 # Project-Explore: Development Plan
 
-*Version 1. December 2026.*
+*Version 2, December 2026. Revised after an [independent critique](PLAN_CRITIQUE.md); see [what changed](#5-what-changed-in-version-2). For order and timing, see the [roadmap](ROADMAP.md).*
 
 ## Where the game stands
 
-Project-Explore is a Metroid-style platformer. You choose a planet from a star system, explore a map generated from hand-made rooms, collect upgrades, and try to survive with permadeath. That core works: in testing, the generator built 200 planets with no crashes, hangs or disconnected rooms, and the game was playable across several rooms.
+Project-Explore is a Metroid-style platformer. You choose a planet from a star system, explore a map generated mostly from hand-made rooms, collect upgrades, and try to survive with permadeath. That core works on `main`: the generator built 200 planets with no crashes, hangs or disconnected rooms, and I could play through several rooms.
 
-It can't be finished yet, though. Both existing bosses crash the game, five of seven planet types have no boss, and there is no ending.
+It can't be finished yet, though. Both existing bosses crash the game, five of seven planet types have no boss, there is no ending, and a fresh download won't build.
 
-**The strategy in one line:** make a small game that can be won, then make it bigger.
+**The strategy:** make a small game that can be won, then make it bigger.
+
+### Release 1
+
+A desktop game with **two planet types, two bosses and the existing rooms**, where you can win, lose, understand why, and start again.
+
+**Not in release 1:** Android, new rooms, a tutorial planet, new bosses, and the wave function generator.
 
 ### How this was checked
 
-I played desktop builds of `main` and `refactor` with scripted input, and read the core game code on `main`. **Not tested:** audio, gamepads, touch, Android, or the repo's own Gradle build. Bugs are filed as issues [#1 to #21](https://github.com/DeepFriedGames/Project-Explore/issues), each marked as reproduced or found by reading.
+I played desktop builds of `main` and `refactor` with scripted input, and read the core game code on `main`. **Not tested:** audio, gamepads, touch, Android, or the repo's own Gradle build. Bugs are filed as issues [#1 to #25](https://github.com/DeepFriedGames/Project-Explore/issues), each saying how it was verified.
 
 | `main`: playable, with HUD | `refactor`: no HUD ([#6](https://github.com/DeepFriedGames/Project-Explore/issues/6)) |
 |---|---|
@@ -23,65 +29,78 @@ I played desktop builds of `main` and `refactor` with scripted input, and read t
 | Branch | Strength | Problem |
 |---|---|---|
 | `main` | Most playable | One large `Asset` class does nearly everything |
-| `refactor` | Cleaner services and UI | Crashes on two planet types (#3), no HUD (#6), oxygen never drains (#7) |
+| `refactor` | Cleaner services and UI; each planet has its own seeded generator | Most doors never open (#22), crashes on two planet types (#3), no HUD (#6), oxygen never drains (#7) |
 | `waveFunction` | Same game code as `refactor`, plus a new map generator | Generator isn't connected and leaves gaps in 35 of 60 runs (#21) |
 
-**Decision:** fix #3, #6 and #7 on `refactor`, then make it the new `main`. Keep `waveFunction` as an experiment.
+**Decision:** give `refactor` a fixed trial of about 20 hours of your time. It becomes the new `main` only if it passes this test:
+
+1. Land on all seven planet types without a crash.
+2. Open and walk through ten doors.
+3. See the HUD and pause menu, and watch oxygen drain.
+4. Defeat both bosses.
+
+If it fails, build on `main` and copy over the best parts of `refactor`.
 
 ---
 
 ## 1. Missing Content
 
-Ordered by how much each one blocks a finished game.
+Items 1.1 to 1.4 make up release 1. The rest come later.
 
-### 1.1 A way to win
+### 1.1 A way to win *(release 1)*
 
 - **What's missing:** An ending. You can only die or keep travelling.
 - **Gap it fills:** Purpose. Permadeath needs something to lose *and* something to win.
-- **MVP:** Beating a boss gives a ship part. Collect two parts, one from each existing boss, then launch to reach a victory screen showing time, planets visited and seed.
-- **Ideal:** A run of 45 to 60 minutes across several systems, a final planet, several endings, and a story told through the places you find.
+- **MVP:** Each boss drops a ship part. Collect both to reach a victory screen. Every star system has at least one planet of each boss type, and defeats are saved (#25).
+- **Done when:** someone who didn't build the game finishes a run without help.
+- **Ideal:** A 45 to 60 minute run across several systems, a final planet, several endings, and a story told through the places you find.
 
-### 1.2 Bosses for every planet
+Guaranteeing both planets matters: with random planets, only about 22% of systems would contain both.
+
+### 1.2 Bosses that work *(release 1)*
 
 - **What's missing:** Five of seven bosses. In 200 generated planets, 129 had a boss door leading to nothing (#4).
 - **Gap it fills:** A climax for each planet, and a reason to use new gear.
-- **MVP:** Fix Bergamot (#1) and Glibber (#2). Stop placing boss rooms on planets without a boss.
+- **MVP:** Fix Bergamot (#1) and Glibber (#2). Use only their two planet types, Terran and Ringed.
+- **Done when:** both can be beaten ten times in a row without a crash.
 - **Ideal:** Seven bosses, each testing a different ability, with clear attack warnings and their own music. Glibber currently borrows Bergamot's.
 
-### 1.3 Upgrades that open new paths
+### 1.3 Rewards and rooms you can trust *(release 1)*
 
-- **What's missing:** Reliable links between items and obstacles. The grapple shot does nothing, the `T` item room is empty (#11), mach boots can't do their job (#10), and double jump turns off wall jump (#12).
-- **Gap it fills:** The main pleasure of the genre: "now I can get past that."
-- **MVP:** Remove the broken rewards from the pool. Make bombs, double jump, wall jump and phase shot each open one kind of obstacle. Add an automatic check that every required item can be reached.
-- **Ideal:** The generator plans locks and keys first, then builds rooms around them, with loops and shortcuts instead of dead ends.
+- **What's missing:** Some rewards do nothing or can't be found (#10, #11). High gravity may make some rooms impossible to climb (#24).
+- **Gap it fills:** Trust. Dying is fair only if winning was possible.
+- **MVP:** Remove broken rewards from the pool. Limit gravity to a safe range. Let double jump and wall jump work together (#12), with one extra jump per leap.
+- **Done when:** an automatic test confirms that both boss rooms can be reached on 1,000 planets.
+- **Ideal:** Abilities open new paths. The generator plans locks and keys first, then builds rooms around them, with loops and shortcuts instead of dead ends.
 
-### 1.4 Planets that feel different
-
-- **What's missing:** Rules that vary by planet. Planets draw on the same shared set of 25 halls and 12 shafts.
-- **Gap it fills:** A meaningful choice on the star map, and replay value.
-- **MVP:** Three planet types, each with one special rule (for example low gravity, darkness, or fast oxygen loss), its own enemy mix, and 8 to 10 rooms of its own.
-- **Ideal:** Seven types with their own rooms, hazards, enemies, music and secrets.
-
-### 1.5 A first five minutes
-
-- **What's missing:** Any teaching. The game doesn't explain oxygen, controls or permadeath.
-- **Gap it fills:** New players quit when they don't know why they died.
-- **MVP:** A fixed first planet that teaches move, jump, shoot and oxygen through its layout, with short on-screen hints.
-- **Ideal:** Teaching that needs almost no text, and hints that match your keyboard, gamepad or touch controls.
-
-### 1.6 A satisfying death
+### 1.4 A useful death *(release 1)*
 
 - **What's missing:** The game-over moment gives no explanation or summary.
 - **Gap it fills:** "One more run" depends on understanding what went wrong.
-- **MVP:** A screen with cause of death, time, planets visited, items found and seed, plus a restart button.
+- **MVP:** Cause of death, time, planets visited, seed, and a restart button. Add a controls and oxygen hint at the start.
+- **Done when:** new players can say why they died.
 - **Ideal:** Run history, a daily shared seed, and unlocks that add variety rather than raw power.
 
-### 1.7 Comfortable controls and accessibility
+### 1.5 Comfortable controls and accessibility
 
 - **What's missing:** Forgiving jumps, dependable gamepad support (#17), and sensible defaults (#16).
 - **Gap it fills:** Players forgive simple art, but not a jump that feels unfair.
 - **MVP:** Allow a jump slightly after leaving a ledge or slightly before landing. Working gamepad. Separate music and effects volume. Screen shake can be turned off.
-- **Ideal:** Full remapping everywhere, larger text, colour-independent cues, and assist options such as slower oxygen loss.
+- **Ideal:** Full remapping everywhere, larger text, cues that don't rely on colour, and assist options such as slower oxygen loss.
+
+### 1.6 Planets that feel different
+
+- **What's missing:** Beyond gravity and atmosphere, planets play alike. All types share the same 25 halls and 11 shafts.
+- **Gap it fills:** A meaningful choice on the star map, and replay value.
+- **MVP:** One new planet type with one special rule (such as darkness), its own enemy mix, and 8 new rooms. Repeat only if players enjoy it.
+- **Ideal:** Seven types with their own rooms, hazards, enemies, music and secrets.
+
+### 1.7 A first planet that teaches
+
+- **What's missing:** Any teaching beyond the release 1 hint.
+- **Gap it fills:** New players quit when they feel lost.
+- **MVP:** A fixed first planet that teaches move, jump, shoot and oxygen through its layout.
+- **Ideal:** Teaching that needs almost no text, with prompts that match your keyboard, gamepad or touch controls.
 
 ---
 
@@ -89,36 +108,38 @@ Ordered by how much each one blocks a finished game.
 
 ### 2.1 What needs improvement?
 
-| Priority | Work | Issues |
+| When | Work | Issues |
 |---|---|---|
-| **P0: can't ship** | Boss crashes, crash on landing, missing HUD and oxygen, empty boss rooms | #1, #2, #3, #4, #6, #7 |
-| **P0: affects all tuning** | Same speed at every frame rate | #5 |
-| **P1: breaks trust** | Permadeath save, homing missiles, item abilities, object pools, seeds | #8 to #13, #15 |
-| **P2: polish** | Doors, defaults, gamepad, memory leaks, log errors | #14, #16, #17, #19, #20 |
-| **P3: unused code** | Touch gestures, wave function generator | #18, #21 |
+| **1. Make it build** | Clean download builds, automatic checks | #23 |
+| **2. Make it play** | Doors, landing crash, HUD, oxygen, bosses, frame rate | #1, #2, #3, #5, #6, #7, #22 |
+| **3. Make it winnable** | Boss rooms, rewards, gravity, saves, pools, seeds | #4, #8 to #13, #15, #24, #25 |
+| **4. Make it feel good** | Doors' artwork, defaults, gamepad, memory, log errors | #14, #16, #17, #19, #20 |
+| **Later or delete** | Touch gestures, wave function generator | #18, #21 |
 
-Fix #5 **before** tuning jumps, enemies or bosses. Otherwise that tuning has to be redone.
+Fix #5 (game speed) **before** tuning jumps, enemies or bosses. Otherwise that tuning has to be redone.
 
 ### 2.2 What could be better written?
 
-- **Global state.** `Asset`, `Player.CURRENT` and `World.CURRENT` are reachable from everywhere, so little can be tested alone. Pass in what a class needs, starting with the generator.
-- **Generation mixed with graphics.** World building should be plain data and logic that runs without a window. Then thousands of planets can be tested quickly.
-- **Randomness.** Loading runs on a background thread but shares one random generator with the game, so the same seed may not always give the same planet. Give each planet its own seeded generator.
-- **Names as plain text.** #1 and #2 both come from a mistyped name returning nothing. Use constants, and check at startup that every referenced asset exists.
-- **Hidden errors.** `Entity.draw` catches every exception, which is how one fight logged 829 errors unnoticed (#20). Fail loudly in development.
-- **Rules inside big methods.** Move item, enemy and planet values into data files so designers can change them without touching code.
+These apply to `refactor`. If the trial fails, `main` also needs its `Asset` class split up.
+
+- **Global state.** Code reaches directly into `GdxGame`, `Player.CURRENT` and `World.CURRENT`, so little can be tested alone. Pass in what a class needs, starting with the generator.
+- **Generation mixed with graphics.** World building should run without a window, so thousands of planets can be tested quickly.
+- **Names as plain text.** #1, #2 and #3 all come from asset names that don't match a file. Check at startup that every name exists.
+- **Hidden errors.** On `main`, `Entity.draw` catches every exception, so one fight logged 829 errors unnoticed (#20). Fail loudly in development.
+- **Saves.** Items are saved by position, so moving a room's contents can break old saves. Add a save version, and start fresh when it changes.
+- **Rules inside big methods.** Move item, enemy and planet values into data files so they can be changed without touching code. Do this as each area is worked on, not all at once.
 
 ### 2.3 What is out of date?
 
-| Now | Move to | Why |
-|---|---|---|
-| libGDX 1.10.0 | Current 1.14.x release | Years of fixes. Upgrade one version at a time |
-| LWJGL 2 desktop | LWJGL 3 | libGDX's default since 1.11 |
-| Java 7 language level | Java 8 for `core`, JDK 17 to build | LWJGL 3 backend needs Java 8 or later |
-| Gradle 7.3.1, Android plugin 7.0.4 | Versions that support Android 16 | Needed for the next row |
-| Android target 30, minimum 16 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21 |
-| No tests or CI | JUnit plus GitHub Actions | Nothing currently catches a broken build |
-| ~1,370 generated files in Git, of 1,608 on `main` | Source files only | Makes every review and merge harder |
+| Now | Move to | Why | When |
+|---|---|---|---|
+| 1,370 generated files of 1,608 on `main` (about 2,050 on `refactor`) | Source files only | Makes reviews and merges very hard | First |
+| No tests or CI | JUnit plus GitHub Actions | Nothing catches a broken build | First |
+| LWJGL 2 desktop | LWJGL 3 | libGDX's default since 1.11 | Release 1 |
+| Java 7 language level | Java 8 for `core`, JDK 17 to build | LWJGL 3 backend needs Java 8 or later | Release 1 |
+| libGDX 1.10.0 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
+| Gradle 7.3.1, Android plugin 7.0.4 | Versions that support Android 16 | Needed for the next row | With Android |
+| Android target 30, minimum 16 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21 | With Android |
 
 **Not recommended:** switching engine, or rewriting everything as an entity-component system. Neither fixes a problem players have.
 
@@ -128,47 +149,56 @@ Fix #5 **before** tuning jumps, enemies or bosses. Otherwise that tuning has to 
 
 ### 3.1 People
 
-Agents can do much of the coding and testing. These decisions stay human:
-
 - **Creative director (you):** what the game is, what's fun, what gets cut.
-- **Pixel artist and composer (part-time or contract):** five bosses, planet looks, music.
-- **Playtesters (5 to 10):** new players, watched without help.
+- **Playtesters:** five new players per round, watched without help.
+- **Pixel artist and composer (contract):** only after release 1 shows the game is fun.
 
 ### 3.2 Subagents
 
-Start with the first three. Add others only when their work begins.
+**Start with two.**
 
 | Agent | Job | Must not |
 |---|---|---|
-| **Gameplay engineer** | Player, enemies, bosses, items | Change tuning without approval |
-| **Test engineer** | Reproduce bugs, write tests, play builds with scripted input | Fix the bug it is testing |
-| **Code reviewer** (read-only) | Look for crashes, pool misuse, missing cleanup | Edit files |
-| **Build engineer** | Gradle, libGDX upgrades, Android, CI | Touch gameplay |
-| **World generation engineer** | Generator, locks and keys, large-scale planet tests | Hand-edit rooms |
-| **Room designer** | Draft room files that pass the room checker | Approve its own rooms |
+| **Builder** | Fix one issue at a time, with a test or a recorded play check | Change game feel without approval |
+| **Reviewer** (read-only) | Look for crashes, pool misuse and missing cleanup; run the checks | Edit files |
+
+**Add one of these only when the same kind of work keeps coming back:**
+
+- **World engineer:** generator, locks and keys, large-scale planet tests.
+- **Room designer:** drafts rooms that pass the room checker. A person approves them.
+- **Release engineer:** library upgrades, Android and store builds.
 
 ### 3.3 Skills
 
-Each is a short instruction file in `.claude/skills/`, with scripts where useful.
+A skill is a short instruction file in `.claude/skills/`, with scripts where useful.
 
-| Skill | What it gives an agent |
-|---|---|
-| `run-game` | Start the game, send input, take a screenshot |
-| `soak-worlds` | Generate many planets and report failures |
-| `room-format` | What every room symbol means, plus a checker |
-| `add-enemy`, `add-boss` | Steps, asset names and required tests |
-| `game-feel` | Agreed jump, speed and timing values |
-| `libgdx-rules` | Pooling, disposing, and threading rules for this project |
-| `release-check` | Steps before a desktop or Android build goes out |
+| Skill | What it gives an agent | When |
+|---|---|---|
+| `run-game` | Start the game, send input, take a screenshot | Now |
+| `soak-worlds` | Generate many planets and report failures | Now |
+| `room-format` | What every room symbol means, plus a checker | Before new rooms |
+| `add-boss` | Steps, asset names and required tests | Before a third boss |
+| `release-check` | Steps before a build goes out | Before release 1 |
 
-`run-game` comes first. The tool used for this plan's testing was temporary, so it needs to be rebuilt properly in the repo.
+The tool used to test this plan was temporary, so `run-game` needs to be built properly in the repo.
 
 ### 3.4 Working rules
 
 1. One issue, one branch, one small pull request.
-2. Every bug fix comes with a test that failed before the fix.
+2. Every bug fix comes with a failing test first, or a scripted play check where the code can't be tested alone yet.
 3. The agent that wrote the code doesn't review it.
 4. A person plays any change to game feel before it merges.
+
+### 3.5 Decisions and risks for you
+
+| Topic | What to know | Suggested default |
+|---|---|---|
+| **Licence** | The repo is GPLv3, so anyone who gets the game may share and sell it under the same terms | Decide before release 1, and get legal advice if you plan to sell it |
+| **Art and audio** | There's no credits file saying where assets came from | List every source; replace anything you can't confirm |
+| **Budget** | Contract art and music have no limit set | Spend nothing until release 1 is tested |
+| **Lost momentum** | The biggest risk: earlier work came in bursts, months or years apart | Small milestones, each ending in something playable |
+| **Scope growth** | Seven bosses and planets is a lot for one person | Add one at a time, only if players want more |
+| **Agent mistakes** | Agents can produce code faster than you can check it | At most two open pull requests |
 
 ---
 
@@ -187,17 +217,37 @@ Some sites were blocked from the environment where this was written, so each sou
 
 **Known only through search excerpts; read these in full before relying on them**
 - [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/) by Glenn Fiedler. → *Fix for #5.*
-- [Building the Level Design of a Procedurally Generated Metroidvania](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) by Sébastien Bénard. Hand-made rooms, with a designed plan guiding the generator. → *1.3 and 1.4.*
-- [Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) by Darius Kazemi. Builds a guaranteed route first. → *The reachability check in 1.3.*
+- [Building the Level Design of a Procedurally Generated Metroidvania](https://deepnight.net/tutorial/the-level-design-of-dead-cells-a-hybrid-approach/) by Sébastien Bénard. Hand-made rooms, with a designed plan guiding the generator. → *1.3 and 1.6.*
+- [Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) by Darius Kazemi. Builds a guaranteed route first. → *The reachability test in 1.3.*
 - [Lock and Key Dungeons](https://www.boristhebrave.com/2021/02/27/lock-and-key-dungeons) and [Dungeon Generation in Unexplored](https://www.boristhebrave.com/2021/04/10/dungeon-generation-in-unexplored/) by Boris the Brave. → *Ideal version of 1.3.*
-- [Celeste game-feel thread](https://threadreaderapp.com/thread/1238338574220546049.html) from the Celeste developers. → *Forgiving jumps in 1.7.*
-- [Game Accessibility Guidelines, basic level](https://gameaccessibilityguidelines.com/basic/). → *1.7.*
+- [Celeste game-feel thread](https://threadreaderapp.com/thread/1238338574220546049.html) from the Celeste developers. → *Forgiving jumps in 1.5.*
+- [Game Accessibility Guidelines, basic level](https://gameaccessibilityguidelines.com/basic/). → *1.5.*
 
 ### Games
 
 - **Super Metroid:** abilities as keys, and the game's clearest ancestor.
-- **[A Robot Named Fight](https://store.steampowered.com/app/603530):** the closest comparison, a Metroid-style roguelike by a solo developer. Reviewers noted that some runs don't give enough upgrades, which is why 1.3 includes a check.
+- **[A Robot Named Fight](https://store.steampowered.com/app/603530):** the closest comparison, a Metroid-style roguelike by a solo developer. One review warned that some runs don't give enough upgrades to beat a boss, which is why 1.3 is about trust.
 - **Spelunky:** short runs, and deaths you can learn from.
 - **Dead Cells:** generated maps that still feel designed.
 - **Celeste:** forgiving controls and assist options.
 - **FTL:** a star map where choosing the next stop matters.
+
+---
+
+## 5. What Changed in Version 2
+
+I checked the critique's main claims before using them. All nine recommendations were accepted.
+
+| Critique | Result |
+|---|---|
+| Doors broken on `refactor` | Confirmed: 15 of 17 doors on one planet couldn't be opened. Filed as #22, and `refactor` now gets a trial with a pass/fail test |
+| Build doesn't start | Confirmed. Filed as #23 and moved to first |
+| Win condition unreliable | Confirmed. Both boss planets are now guaranteed; #25 filed |
+| Gravity overlooked | Jump heights confirmed by measurement: 7.8 tiles at 50% gravity, 1.7 at 250%. Filed as #24. No one has been seen getting stuck yet |
+| Scope too big | Release 1 cut to desktop, two planet types and existing rooms |
+| Two competing priority lists | Replaced with one order, used by the roadmap |
+| Code advice described `main` | Section 2.2 rewritten for `refactor` |
+| Agent team too big | Cut from six agents to two, and eight skills to two at the start |
+| Licence, budget and risks missing | Added in 3.5 |
+
+**Errors corrected:** there are 11 shafts, not 12. Some dead-end rooms are generated, not hand-made. The claim that shared randomness changes planets was removed. Issues #10 and #14 had the wrong cause or fix and were edited.
