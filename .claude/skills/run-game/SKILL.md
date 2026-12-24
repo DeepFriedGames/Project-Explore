@@ -76,7 +76,7 @@ To test a theory about a cause, write a class with `public static void run(Strin
 
 ## When something goes wrong
 
-- **`File not found: map/boss1.txt`, `music already playing`, lone letters:** normal chatter from the game today, not from your change.
+- **`File not found: map/boss1.txt`, `music already playing`, lone letters, and `cannot be drawn` near Bergamot (#20):** normal chatter from the game today, not from your change.
 - **A dark screenshot:** the screen was still fading in. `wait 90` first.
 - **Someone else is using the same name:** pick another `--name`, or set `PLAY_ROOT` to your own folder.
 

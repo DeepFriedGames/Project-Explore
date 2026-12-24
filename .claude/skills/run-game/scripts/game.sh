@@ -69,7 +69,9 @@ send)
     NF{trace=0; if(!c[$0]++)o[++k]=$0}
     END{for(i=1;i<=k&&i<=12;i++)printf "  game log x%d: %s\n",c[o[i]],substr(o[i],1,160); if(k>12)printf "  ...and %d more kinds of line (game.sh log)\n",k-12}'; }
   for _ in $(seq $((TIMEOUT * 10))); do
-    if grep -q "^DONE $id" "$LOG"; then show; exit 0; fi
+    if grep -q "^DONE $id" "$LOG"; then
+      show; if tail -c "+$from" "$LOG" | grep -qE '^(ERROR|Exception in thread)'; then echo "FINISHED WITH ERRORS" >&2; exit 1; fi; exit 0
+    fi
     if ! alive; then show; echo "GAME CRASHED OR EXITED" >&2; exit 1; fi
     sleep 0.1
   done
