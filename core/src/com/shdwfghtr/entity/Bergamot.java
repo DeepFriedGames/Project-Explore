@@ -59,7 +59,8 @@ public class Bergamot extends Boss {
         wormHives[0].health = 10;
         world.addEntity(wormHives[0]);
 
-        wormHives[1] = new Enemy("boss_bergamot_nest_left",left - 5.5f, getTop() - 9);
+        wormHives[1] = new Enemy("boss_bergamot_nest_left", left + 5.5f, getTop() - 9);
+        wormHives[1].translateX(-wormHives[1].getWidth());
         wormHives[1].health = 10;
         world.addEntity(wormHives[1]);
 
