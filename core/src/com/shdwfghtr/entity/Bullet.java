@@ -1,5 +1,6 @@
 package com.shdwfghtr.entity;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
@@ -82,14 +83,33 @@ public class Bullet extends Entity  implements Pool.Poolable {
     @Override
     public void reset() {
         super.respawn();
+        super.setDelete(true); //until it's fired again
+        target = null;
+    }
+
+    /** Every bullet ends here, whatever stopped it. This is the only place that returns one to the pool. */
+    @Override
+    void setDelete(boolean b) {
+        if(b && !isDead()) {
+            Asset.TIMERS.remove(rangeTimer); //or it could stop the next shot
+            //the world holds on to it until the next frame, and would refuse to add it again before that
+            Gdx.app.postRunnable(new Runnable() {
+                @Override
+                public void run() {
+                    POOL.free(Bullet.this);
+                }
+            });
+        }
+        super.setDelete(b);
     }
 
     @Override
     void destroy() {
+        if(isDead()) return;
         ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("bullet", false);
         effect.setPosition(getCenterX(), getCenterY());
         Asset.getParticles().add(effect);
-        POOL.free(this);
+        d.setZero();
         super.destroy();
     }
 }
