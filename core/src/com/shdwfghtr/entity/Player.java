@@ -238,7 +238,8 @@ public class Player extends Entity {
             addToInventory(item);
         } if (e instanceof Snail || e instanceof Dropper) {
             if (!World.CURRENT.isBlocked(getCenterX(), getTop() + speed) && d.y <= 0
-                    && Math.abs(getY() - e.getTop()) < Math.abs(d.y)
+                    //the ride may have moved away too since the last frame, for example up a wall
+                    && Math.abs(getY() - e.getTop()) <= Math.abs(d.y) + Math.abs(e.d.y) + 0.5f
                     && getRight() > e.getX() && getX() < e.getRight()) {
                 if (Math.abs(d.x) < Math.abs(e.d.x)) {
                     d.x = e.d.x;
