@@ -339,6 +339,10 @@ public class World {
                                     Player.load(Player.CURRENT);
                                 addEntity(Player.CURRENT);
                             } else if (id == 'I') {
+                                if(Item.OPTIONAL_ITEMS.isEmpty()) {   //the player already has every upgrade
+                                    Asset.RANDOM.nextInt(1);  //still draw a number, so the rest of the planet stays the same
+                                    continue;
+                                }
                                 int index = Asset.RANDOM.nextInt(Item.OPTIONAL_ITEMS.size());
                                 String name = Item.OPTIONAL_ITEMS.get(index);
                                 System.out.println("index " + index + ": " + name);

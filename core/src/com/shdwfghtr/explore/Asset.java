@@ -283,15 +283,7 @@ public class Asset {
         //particles are on until the player turns them off
         if(!CONTROLS.contains("particles")) CONTROLS.putBoolean("particles", true);
 
-        String[] itemsOpt = {"charge_shot", "charge_missile", "wide_shot", "homing_missile",
-                "razor_jump", "charge_bomb", "swift_boots"};
-        boolean add;
-        for(String item : itemsOpt) {
-            add = true;
-            for(String key : Player.INVENTORY.get().keySet())
-                if(key.contains(item)) add = false;
-            if(add) Item.OPTIONAL_ITEMS.add(item);
-        }
+        fillOptionalItems();
 
         String[] itemsGen = {"power_up", "jump_up", "speed_up", "range_up"};
         Collections.addAll(Item.GENERIC_ITEMS, itemsGen);
@@ -312,11 +304,26 @@ public class Asset {
         return TIMERS.toArray(array);
     }
 
+    /** lists the upgrades that the player doesn't have yet */
+    private static void fillOptionalItems() {
+        Item.OPTIONAL_ITEMS.clear();
+        String[] itemsOpt = {"charge_shot", "charge_missile", "wide_shot", "homing_missile",
+                "razor_jump", "charge_bomb", "swift_boots"};
+        boolean add;
+        for(String item : itemsOpt) {
+            add = true;
+            for(String key : Player.INVENTORY.get().keySet())
+                if(key.contains(item)) add = false;
+            if(add) Item.OPTIONAL_ITEMS.add(item);
+        }
+    }
+
     public static void resetData() {
         Asset.DATA.clear();
         Asset.DATA.flush();
         Player.INVENTORY.clear();
         Player.INVENTORY.flush();
+        fillOptionalItems();
     }
 
     public static void resetControls() {
