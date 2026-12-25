@@ -32,7 +32,7 @@ The structure matters because it makes later work easier: `GameScreen` is 654 li
 
 ## Steps
 
-**Progress, 25 December 2026:** steps 1 to 3 are done and merged (#98 map generator, #99 fixes, #100 star map and fades). Step 4 is built and waits for your test. It's one pull request with a commit for each part, instead of about six, so there's only one thing to test and merge.
+**Progress, 25 December 2026:** steps 1 to 4 are merged. Steps 5 to 7 are built and wait for you: [#103](https://github.com/DeepFriedGames/Project-Explore/pull/103), [#104](https://github.com/DeepFriedGames/Project-Explore/pull/104) and the map generator experiment, [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108). All three are in test build 24.
 
 Each step is one or more small pull requests into `main`, and the game stays playable after each.
 
@@ -42,10 +42,10 @@ Each step is one or more small pull requests into `main`, and the game stays pla
 | **1. Empty the queue** | Merge the fixes waiting for `main` | The combined one | Play and merge |
 | **2. Generator** | Add `mapgeneration/` with #92's repairs. Not connected to the game yet | [#98](https://github.com/DeepFriedGames/Project-Explore/pull/98) | Merged |
 | **3. Star map** | Title, labelled buttons, softer star, and fades between screens | [#100](https://github.com/DeepFriedGames/Project-Explore/pull/100) | Merged |
-| **4. Split `Asset`** | One part at a time, simplest first: conversion, palettes, options, saves, inventory, timers, particles, sound, controls, pictures, interface | [#101](https://github.com/DeepFriedGames/Project-Explore/pull/101), open | Play once, then merge |
-| **5. Split `GameScreen`** | HUD, messages, pause menu and dialogs become their own classes | 2 | Play the menus |
-| **6. Planet generator** | Each planet uses its own random generator | 1 | Nothing: checked by comparing planets |
-| **7. Connect the map generator** | See below | An experiment first | Decide if its rooms are fun |
+| **4. Split `Asset`** | One part at a time, simplest first: conversion, palettes, options, saves, inventory, timers, particles, sound, controls, pictures, interface | [#101](https://github.com/DeepFriedGames/Project-Explore/pull/101) | Merged |
+| **5. Split `GameScreen`** | HUD, messages, pause menu, planet map and dialogs are their own classes | [#103](https://github.com/DeepFriedGames/Project-Explore/pull/103), open | Play the menus, then merge |
+| **6. Planet generator** | Each planet uses its own random generator | [#104](https://github.com/DeepFriedGames/Project-Explore/pull/104), open | Merge: checked by comparing 400 planets |
+| **7. Connect the map generator** | 20 rooms to try, off by default. See below | [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108), open | Decide if its rooms are fun |
 
 **Order:** step 1 comes before 3 to 6. Step 2 can happen at any time.
 
@@ -78,9 +78,13 @@ New work should start from `main` only. Nothing new goes into `refactor` or `wav
 
 The generator fills one room of 17 by 14 tiles from rules about which tiles may touch. With #92's repairs it has no gaps, and the same seed gives the same room.
 
-**It can't build playable rooms yet.** Of 1,000 maps, a path led from one side to the other in 84, before counting gravity and jump height. No map had a path two tiles high.
+**The experiment is ready in [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108).** All four points below are done: 14 halls and 6 shafts, each crossed in both directions by the scripted player. The halls look close to the simpler hand-made ones. The shafts are plainer, and no room has a clear idea of its own.
 
-What it needs, in order:
+![The 20 generated rooms](images/generated-rooms.png)
+
+**Before the experiment it couldn't build playable rooms.** Of 1,000 maps, a path led from one side to the other in 84, before counting gravity and jump height. No map had a path two tiles high.
+
+What it needed, in order:
 
 1. **Fixed entrances:** doors and openings set before the rest is filled in.
 2. **A guaranteed path** the player can walk and jump at standard gravity.
