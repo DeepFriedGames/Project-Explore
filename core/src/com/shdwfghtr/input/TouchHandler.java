@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.Input;
@@ -24,7 +25,6 @@ import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
 
 import java.util.HashMap;
-import java.util.HashSet;
 
 public class TouchHandler extends InputHandler {
     private static final Button ARROW_UP = new TouchButton("button_arrow_up"), ARROW_DOWN = new TouchButton("button_arrow_down"),
@@ -37,9 +37,9 @@ public class TouchHandler extends InputHandler {
     private static final float WALK_THRESHOLD = 0.4f;  //part of the threshold that is enough for walking
 
     private final HashMap<Integer, String> pointers = new HashMap<Integer, String>(5);
+    private final HashMap<Integer, String> walkers = new HashMap<Integer, String>(5); //left or right, for fingers that slid on to up
     private final Table table = new Table();
     private final Touchpad touchpad = new Touchpad(0, GdxGame.getUiService().getSkin());
-    private final HashSet<String> stickInputs = new HashSet<String>(4); //directions the stick is pushed in
 
     public static final Array<Button> BUTTONS = new Array<Button>(new Button[]{ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, CIRCLE_UP, CIRCLE_DOWN, CIRCLE_LEFT, CIRCLE_RIGHT, BAR_LEFT, BAR_RIGHT});
 
@@ -56,9 +56,41 @@ public class TouchHandler extends InputHandler {
     @Override
     public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
         if(pointers.containsKey(pointer)) {
-            inputUp(event, ControllerService.getInput(pointers.get(pointer)));
-            pointers.remove(pointer);
+            inputUp(event, ControllerService.getInput(pointers.remove(pointer)));
+            if(walkers.containsKey(pointer)) inputUp(event, ControllerService.getInput(walkers.remove(pointer)));
         }
+    }
+
+    /** A thumb can slide from one arrow to another. From left or right to up, the player keeps walking. */
+    @Override
+    public void touchDragged(InputEvent event, float x, float y, int pointer) {
+        String from = pointers.get(pointer), to = getDirectionAt(event.getStageX(), event.getStageY());
+        if(!isDirection(from) || to == null || to.equals(from)) return;
+
+        String walker = walkers.remove(pointer);
+        if(to.equals("up") && !from.equals("down")) walkers.put(pointer, from);
+        else {
+            inputUp(event, ControllerService.getInput(from));
+            if(walker != null && !walker.equals(to)) inputUp(event, ControllerService.getInput(walker));
+        }
+        pointers.put(pointer, to);
+        inputDown(event, ControllerService.getInput(to));
+    }
+
+    private static boolean isDirection(String input) {
+        for(String direction : DIRECTIONS)
+            if(direction.equals(input)) return true;
+        return false;
+    }
+
+    /** The direction of the button at this place on the stage, or null if there's none. */
+    private static String getDirectionAt(float stageX, float stageY) {
+        for(Button button : BUTTONS) {
+            if(button.getStage() == null || !isDirection(button.getName())) continue;
+            Vector2 place = button.stageToLocalCoordinates(new Vector2(stageX, stageY));
+            if(button.hit(place.x, place.y, true) != null) return button.getName();
+        }
+        return null;
     }
 
     /** The phone's own back button pauses and resumes. It doesn't leave the planet, because it's easy to swipe by mistake. */
@@ -71,21 +103,13 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public boolean isInputDown(String input) {
-        if(ControllerService.isUsingAxis() && stickInputs.contains(input)) return true;
-        return pointers.containsValue(input);
+        if(ControllerService.isUsingAxis() && stick.isPushed(input)) return true;
+        return pointers.containsValue(input) || walkers.containsValue(input);
     }
 
     @Override
     float getPace() {
         return ControllerService.isUsingAxis() ? getStickPace(touchpad.getKnobPercentX(), touchpad.getKnobPercentY()) : 1;
-    }
-
-    /** Passes on a direction of the stick when it changes, just as if its button was pressed or released. */
-    private void pushStick(String input, boolean pushed) {
-        if(pushed && stickInputs.add(input))
-            inputDown(new InputEvent(), ControllerService.getInput(input));
-        else if(!pushed && stickInputs.remove(input))
-            inputUp(new InputEvent(), ControllerService.getInput(input));
     }
 
     /** How far the stick has to be pushed before it counts, where 1 is all the way. */
@@ -112,13 +136,9 @@ public class TouchHandler extends InputHandler {
         touchpad.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                //a light push is enough to walk slowly
                 float threshold = getStickThreshold();
-                //a light push is enough to walk slowly, unless the player is aiming up or crouching
-                float sideways = Math.abs(touchpad.getKnobPercentY()) > threshold ? threshold : threshold * WALK_THRESHOLD;
-                pushStick("left", touchpad.getKnobPercentX() < -sideways);
-                pushStick("right", touchpad.getKnobPercentX() > sideways);
-                pushStick("down", touchpad.getKnobPercentY() < -threshold);
-                pushStick("up", touchpad.getKnobPercentY() > threshold);
+                moveStick(touchpad.getKnobPercentX(), touchpad.getKnobPercentY(), threshold * WALK_THRESHOLD, threshold);
             }
         });
 

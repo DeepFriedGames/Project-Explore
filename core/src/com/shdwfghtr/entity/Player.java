@@ -173,7 +173,7 @@ public class Player extends Entity {
     }
 
     @Override
-    boolean onGround() {
+    public boolean onGround() {
         return isRiding() || super.onGround();
     }
 
