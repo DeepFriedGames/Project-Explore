@@ -40,9 +40,9 @@ Each step is one or more small pull requests into `main`, and the game stays pla
 |---|---|---|---|
 | **0. Protect** | Put a permanent marker (a Git tag) on each branch: `archive/refactor`, `archive/refactor-repairs`, `archive/waveFunction` | None | Approved. GitHub didn't let Claude create tags, so this is still open; the branches themselves are safe |
 | **1. Empty the queue** | Merge the fixes waiting for `main` | The combined one | Play and merge |
-| **2. Generator** | Add `mapgeneration/` with #92's repairs. Not connected to the game yet | [#98](https://github.com/DeepFriedGames/Project-Explore/pull/98), open | Merge; nothing to play |
-| **3. Star map** | Title, labelled buttons, softer star, and fades between screens | 2 | Play: folded and unfolded |
-| **4. Split `Asset`** | One part at a time, simplest first: conversion, palettes, options, saves, inventory, timers, particles, sound, controls, pictures, interface | About 6 | Play once at the end |
+| **2. Generator** | Add `mapgeneration/` with #92's repairs. Not connected to the game yet | [#98](https://github.com/DeepFriedGames/Project-Explore/pull/98) | Merged |
+| **3. Star map** | Title, labelled buttons, softer star, and fades between screens | [#100](https://github.com/DeepFriedGames/Project-Explore/pull/100) | Merged |
+| **4. Split `Asset`** | One part at a time, simplest first: conversion, palettes, options, saves, inventory, timers, particles, sound, controls, pictures, interface | [#101](https://github.com/DeepFriedGames/Project-Explore/pull/101), open | Play once, then merge |
 | **5. Split `GameScreen`** | HUD, messages, pause menu and dialogs become their own classes | 2 | Play the menus |
 | **6. Planet generator** | Each planet uses its own random generator | 1 | Nothing: checked by comparing planets |
 | **7. Connect the map generator** | See below | An experiment first | Decide if its rooms are fun |
