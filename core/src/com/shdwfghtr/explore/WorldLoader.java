@@ -9,7 +9,8 @@ import java.util.HashMap;
 public class WorldLoader implements Runnable {
     private static final int OVERFLOW_LIMIT = 800;
     private static final HashMap<String, Integer> VARIATIONS = new HashMap<String, Integer>();
-    private static int[][] noise = new int[Sector.HEIGHT][Sector.WIDTH];
+    //each planet starts with its own, because symmetric rooms keep the middle column of the room before them
+    private int[][] noise = new int[Sector.HEIGHT][Sector.WIDTH];
     public long seed;
     public char[][] charMap;
     public int width, height, area;
@@ -345,7 +346,7 @@ public class WorldLoader implements Runnable {
         }
     }
 
-    private static Sector generateSector(int sectorX, int sectorY, int iterations, int radius, boolean shaft, Algorithm alg) {
+    private Sector generateSector(int sectorX, int sectorY, int iterations, int radius, boolean shaft, Algorithm alg) {
         //let's make some noise!
         switch (alg) {
             case RANDOM:
