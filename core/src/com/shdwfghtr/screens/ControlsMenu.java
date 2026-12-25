@@ -90,6 +90,7 @@ public class ControlsMenu extends Menu {
 	@Override
 	public void show() {
 		super.show();
+		addBackButton();
 		int pad = 5;
 
 		//creates a table with a list of possible inputs to choose from, button names, and current values

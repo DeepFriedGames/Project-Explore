@@ -1,6 +1,7 @@
 package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -17,6 +18,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -253,6 +255,7 @@ public class TravelScreen extends Menu {
                     Asset.getMusicHandler().playSound("select");
                     Asset.getMusicHandler().setVolume(1f);
                     menu.remove();
+                    Asset.getStage().setKeyboardFocus(table);
                 } else {
                     menu.setTouchable(Touchable.childrenOnly);
                     menu.addAction(Actions.fadeIn(0.6f));
@@ -266,9 +269,11 @@ public class TravelScreen extends Menu {
 
         menu.addListener(new InputListener() {
             @Override
-            public boolean keyDown(InputEvent event, int keycode) {
-                if(keycode == Asset.CONTROLS.getInteger("back") || keycode == Asset.CONTROLS.getInteger("start"))
+            public boolean keyUp(InputEvent event, int keycode) {
+                if(keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE
+                        || keycode == Asset.CONTROLS.getInteger("back") || keycode == Asset.CONTROLS.getInteger("start"))
                     buttonStats.toggle();
+                event.stop();   //otherwise the star map would also ask to exit the game
                 return true;
             }
         });
@@ -313,7 +318,7 @@ public class TravelScreen extends Menu {
         menu.setBounds(BUTTON_SIZE, BUTTON_SIZE, Asset.getStage().getWidth() - 2*BUTTON_SIZE, Asset.getStage().getHeight() - 2*BUTTON_SIZE);
         menu.setName("Pause Menu");
         menu.setLayoutEnabled(false);
-        menu.setTouchable(Touchable.disabled);
+        if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
         final float menuBorder =  15f;
         final float menuBreak = menu.getWidth() / 4f;
 
@@ -324,6 +329,18 @@ public class TravelScreen extends Menu {
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menuHeader.setTouchable(Touchable.disabled);
         menu.addActor(menuHeader);
+
+        TextButton buttonBack = new TextButton("Back", Asset.getSkin());
+        buttonBack.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                buttonStats.toggle();
+            }
+        });
+        buttonBack.setSize(96, 48);
+        buttonBack.setPosition(menu.getWidth() - buttonBack.getWidth() - menuBorder,
+                menu.getHeight() - buttonBack.getHeight() - menuBorder);
+        menu.addActor(buttonBack);
 
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         for(int i = 0; i< loaders.length; i++) {

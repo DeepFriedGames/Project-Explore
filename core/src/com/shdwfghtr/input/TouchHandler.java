@@ -3,6 +3,7 @@ package com.shdwfghtr.input;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
@@ -45,6 +46,14 @@ public class TouchHandler extends InputHandler {
             inputUp(event, Asset.CONTROLS.getInteger(pointers.get(pointer)));
             pointers.remove(pointer);
         }
+    }
+
+    /** The phone's own back button pauses and resumes. It doesn't leave the planet, because it's easy to swipe by mistake. */
+    @Override
+    public boolean keyUp(InputEvent event, int keycode) {
+        if(keycode == Input.Keys.BACK)
+            return inputUp(event, Asset.CONTROLS.getInteger("start"));
+        return super.keyUp(event, keycode);
     }
 
     @Override

@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
@@ -87,6 +88,21 @@ class Menu implements Screen {
 		} catch(Exception e) {
 			e.printStackTrace();
 		}
+	}
+
+	/** Adds a button to the top right corner, for players who don't have or know about a back key. */
+	void addBackButton() {
+		TextButton buttonBack = new TextButton("Back", Asset.getSkin());
+		buttonBack.addListener(new ChangeListener() {
+			@Override
+			public void changed(ChangeEvent event, Actor actor) {
+				backButtonPressed = true;
+			}
+		});
+		Table corner = new Table();
+		corner.setFillParent(true);
+		corner.top().right().add(buttonBack).size(96, 48).pad(5);
+		table.addActor(corner);
 	}
 
 	void goToPreviousScreen() {

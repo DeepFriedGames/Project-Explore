@@ -16,6 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
@@ -288,6 +290,19 @@ public class GameScreen implements Screen {
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menu.addActor(menuHeader);
 
+        //the pause menu covers the touch controls, so it needs its own way out
+        TextButton buttonResume = new TextButton("Resume", Asset.getSkin());
+        buttonResume.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                setState(GameState.PLAY);
+            }
+        });
+        buttonResume.setSize(96, 48);
+        buttonResume.setPosition(menu.getWidth() - buttonResume.getWidth() - menuBorder,
+                menu.getHeight() - buttonResume.getHeight() - menuBorder);
+        menu.addActor(buttonResume);
+
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
                 "  Gravity: " + Math.round(world.gravity * 100) + "%\n" +
@@ -462,11 +477,12 @@ public class GameScreen implements Screen {
             Asset.getMusicHandler().playSound("select");
             Asset.getMusicHandler().setVolume(1f);
             menu.setTouchable(Touchable.disabled);
+            menu.clearActions();
             menu.addAction(Actions.fadeOut(0.6f));
             Asset.TIMERS.add(new Timer(0.6f){
                 @Override
                 public boolean onCompletion() {
-                    menu.remove();
+                    if(state != GameState.PAUSE) menu.remove(); //the player may have paused again already
                     return true;
                 }
             });
@@ -477,6 +493,7 @@ public class GameScreen implements Screen {
         } else if(gameState == GameState.PAUSE) {
             // if the new state is pause
             menu.setTouchable(Touchable.childrenOnly);
+            menu.clearActions();
             menu.addAction(Actions.sequence(Actions.alpha(0), Actions.fadeIn(0.6f)));
             Asset.getStage().addActor(menu);
             Asset.getMusicHandler().playSound("select");
