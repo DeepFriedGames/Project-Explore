@@ -139,7 +139,7 @@ public class Bergamot extends Boss {
                 wasp.d.set(0, -wasp.speed);
             }
             if (wasp.isDead()) {
-                Wasp.POOL.free(wasp);
+                wasp.free();
                 wasp = null;
             }
         }

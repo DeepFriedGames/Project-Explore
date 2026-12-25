@@ -1,5 +1,6 @@
 package com.shdwfghtr.entity;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.explore.Asset;
@@ -40,10 +41,20 @@ public class PooledItem extends Item implements Pool.Poolable {
         setBounds(0, 0, 0, 0);
         name = "item_";
     }
-    
+
+    /** Every item ends here, whether it's picked up or runs out. This is the only place that returns one to the pool. */
     @Override
-    void destroy() {
-        super.destroy();
-        POOL.free(this);
+    void setDelete(boolean b) {
+        if(b && !isDead()) {
+            Asset.TIMERS.remove(lifeTimer); //or it would return the item a second time
+            //the world holds on to it until the next frame, and would refuse to add it again before that
+            Gdx.app.postRunnable(new Runnable() {
+                @Override
+                public void run() {
+                    POOL.free(PooledItem.this);
+                }
+            });
+        }
+        super.setDelete(b);
     }
 }
