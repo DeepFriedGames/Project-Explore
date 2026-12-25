@@ -85,11 +85,12 @@ public class Bergamot extends Boss {
         petals.power = 4;
         world.addEntity(petals);
 
-        //creates a snail that will respawn with the crawlers
-        if(world.getChar(getCenterX() - Tile.WIDTH * 8, getCenterY() - Tile.HEIGHT * 8) == '!')
-            snailPos = new float[]{getCenterX() - Tile.WIDTH * 8, getCenterY() - Tile.HEIGHT * 8};
-        else {
-            snailPos = new float[]{getCenterX() + Tile.WIDTH * 8, getCenterY() - Tile.HEIGHT * 8};
+        //creates a snail that will respawn with the crawlers. It starts in a gap in the wall (!), 8 tiles below
+        //and to the side of the boss's place on the map, which is half a tile from this corner of the boss
+        float mapX = getX() + Tile.WIDTH / 2f, mapY = getY() + Tile.HEIGHT / 2f;
+        snailPos = new float[]{mapX - Tile.WIDTH * 8, mapY - Tile.HEIGHT * 8};
+        if(world.getChar(snailPos[0], snailPos[1]) != '!') {
+            snailPos[0] = mapX + Tile.WIDTH * 8;
             snail.left = true;
         }
         snail.setPosition(snailPos[0], snailPos[1]);
