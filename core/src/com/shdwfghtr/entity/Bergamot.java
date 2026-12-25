@@ -3,9 +3,11 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.GameCamera;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Bergamot extends Boss {
@@ -26,8 +28,8 @@ public class Bergamot extends Boss {
 
     @Override
     public void initialize(final World world) {
-        intro_music = Asset.getManager().get("audio/Bergamot_Intro.ogg", Music.class);
-        main_music = Asset.getManager().get("audio/Bergamot.ogg", Music.class);
+        intro_music = GdxGame.getAssetService().getResource("audio/Bergamot_Intro.ogg", Music.class);
+        main_music = GdxGame.getAssetService().getResource("audio/Bergamot.ogg", Music.class);
         wormHives = new Enemy[2];
         Enemy[] vines = new Enemy[4];
         crawlers = new Crawler[]{new Crawler(), new Crawler()};
@@ -120,8 +122,8 @@ public class Bergamot extends Boss {
     public void update(float delta) {
         if(!startFight("-BERGAMOT-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
-            Asset.getMusicHandler().setVolume(1);
-            Asset.getMusicHandler().setMusic(intro_music, false);
+            GdxGame.getAudioService().setVolume(1);
+            GdxGame.getAudioService().setMusic(intro_music, false);
         }
         if(spawnTimer.isComplete()) spawnTimer.reset();
 
@@ -134,7 +136,7 @@ public class Bergamot extends Boss {
                 world.addEntity(wasp);
             }
         } else {
-            if (!Asset.CAMERA.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
+            if (!GameCamera.CURRENT.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
                 wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
                 wasp.d.set(0, -wasp.speed);
             }
@@ -165,13 +167,13 @@ public class Bergamot extends Boss {
 
     @Override
     public void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+        if(!hurt) GdxGame.getAudioService().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
         super.takeDamage(amount);
     }
 
     @Override
     public void destroy() {
         super.destroy();
-        if(Asset.TIMERS.contains(spawnTimer)) Asset.TIMERS.remove(spawnTimer);
+        if(TimeService.contains(spawnTimer)) TimeService.removeTimer(spawnTimer);
     }
 }

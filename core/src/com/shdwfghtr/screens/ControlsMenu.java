@@ -23,19 +23,21 @@ import com.badlogic.gdx.scenes.scene2d.ui.Touchpad;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.UserInterfaceService;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.input.TouchHandler;
 
 import java.util.HashMap;
 
 public class ControlsMenu extends Menu {
-	private final Table touchTable = new Table(Asset.getSkin());
+	private final Table touchTable = new Table(GdxGame.getUiService().getSkin());
 	private final HashMap<String, TextButton> inputButtons = new HashMap<String, TextButton>();
 	private final Array<Button> touchButtons = new Array<Button>(TouchHandler.BUTTONS);
 	private final Array<Slider> touchSliders = new Array<Slider>(5);
-	private final Touchpad touchPad = new Touchpad(0, Asset.getSkin());
-	private final Dialog inputDialog = new Dialog("Reset Input", Asset.getSkin());
+	private final Touchpad touchPad = new Touchpad(0, GdxGame.getUiService().getSkin());
+	private final Dialog inputDialog = new Dialog("Reset Input", GdxGame.getUiService().getSkin());
 	private String inputKey = null;
 	private CheckBox checkBox, swapBox;
 	private ControllerAdapter adapter;
@@ -62,18 +64,18 @@ public class ControlsMenu extends Menu {
 	@Override
 	public void render(float delta) {
 		if(inputButtons.size() > 0) {
-			inputButtons.get("up").setDisabled(Asset.CONTROLS.getBoolean("use_axis"));
-			inputButtons.get("down").setDisabled(Asset.CONTROLS.getBoolean("use_axis"));
-			inputButtons.get("left").setDisabled(Asset.CONTROLS.getBoolean("use_axis"));
-			inputButtons.get("right").setDisabled(Asset.CONTROLS.getBoolean("use_axis"));
-			inputButtons.get("x-axis").setDisabled(!Asset.CONTROLS.getBoolean("use_axis")
-					|| Asset.CONTROLS.getString("controller").matches("touch"));
-			inputButtons.get("y-axis").setDisabled(!Asset.CONTROLS.getBoolean("use_axis")
-					|| Asset.CONTROLS.getString("controller").matches("touch"));
+			inputButtons.get("up").setDisabled(ControllerService.isUsingAxis());
+			inputButtons.get("down").setDisabled(ControllerService.isUsingAxis());
+			inputButtons.get("left").setDisabled(ControllerService.isUsingAxis());
+			inputButtons.get("right").setDisabled(ControllerService.isUsingAxis());
+			inputButtons.get("x-axis").setDisabled(!ControllerService.isUsingAxis()
+					|| ControllerService.isTouch());
+			inputButtons.get("y-axis").setDisabled(!ControllerService.isUsingAxis()
+					|| ControllerService.isTouch());
 
 			//the pause and back buttons on the screen can't be changed, because their symbols say what they do
-			inputButtons.get("start").setDisabled(Asset.CONTROLS.getString("controller").matches("touch"));
-			inputButtons.get("back").setDisabled(Asset.CONTROLS.getString("controller").matches("touch"));
+			inputButtons.get("start").setDisabled(ControllerService.isTouch());
+			inputButtons.get("back").setDisabled(ControllerService.isTouch());
 
 			for(TextButton b : inputButtons.values()) {
 				if(b.isDisabled())
@@ -87,11 +89,11 @@ public class ControlsMenu extends Menu {
 		if(touchSliders.size > 0) {
 			Slider[] sliders = touchSliders.toArray(Slider.class);
 			for(Slider slider : sliders)
-				slider.setVisible(Asset.CONTROLS.getString("controller").matches("touch"));
+				slider.setVisible(ControllerService.isTouch());
 		}
 		if(checkBox != null)
-			if(Asset.CONTROLS.getString("controller").matches("gamepad")
-					|| Asset.CONTROLS.getString("controller").matches("touch")) {
+			if(ControllerService.isGamepad()
+					|| ControllerService.isTouch()) {
 				checkBox.setVisible(true);
 				checkBox.setDisabled(false);
 				checkBox.setTouchable(Touchable.enabled);
@@ -101,9 +103,9 @@ public class ControlsMenu extends Menu {
 				checkBox.setDisabled(true);
 				checkBox.setTouchable(Touchable.disabled);
 			}
-		if(swapBox != null) swapBox.setVisible(Asset.CONTROLS.getString("controller").matches("touch"));
+		if(swapBox != null) swapBox.setVisible(ControllerService.isTouch());
 		if(touchTable.hasParent())
-			touchTable.setVisible(Asset.CONTROLS.getString("controller").matches("touch"));
+			touchTable.setVisible(ControllerService.isTouch());
 
 		super.render(delta);
 	}
@@ -119,7 +121,7 @@ public class ControlsMenu extends Menu {
 
 		//first the table
 		table.setName("Controls Table");
-		if(Asset.CONTROLS.getString("controller").matches("touch")) TouchHandler.repairButtons();
+		if(ControllerService.isTouch()) TouchHandler.repairButtons();
 		adapter = new ControllerAdapter() {
 			@Override
 			public boolean buttonDown(Controller controller, int button) {
@@ -128,16 +130,16 @@ public class ControlsMenu extends Menu {
 
 			@Override
 			public boolean axisMoved (Controller controller, int axisCode, float value) {
-				return Asset.CONTROLS.getBoolean("use_axis") && replaceInput(axisCode);
+				return ControllerService.isUsingAxis() && replaceInput(axisCode);
 			}
 		};
 
 		//a Table for the input selections
-		Table selectionTable = new Table(Asset.getSkin());
+		Table selectionTable = new Table(GdxGame.getUiService().getSkin());
 
 		//first a list of possible input devices to choose from
-		Label selectLabel = new Label("Choose Input Device:", Asset.getSkin());
-		final SelectBox<String> selectBox = new SelectBox<String>(Asset.getSkin());
+		Label selectLabel = new Label("Choose Input Device:", GdxGame.getUiService().getSkin());
+		final SelectBox<String> selectBox = new SelectBox<String>(GdxGame.getUiService().getSkin());
 		Array<String> items = new Array<String>();
 		if(Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard)) items.add(" Keyboard");
 		if(Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)) items.add(" Touch Screen");
@@ -150,121 +152,114 @@ public class ControlsMenu extends Menu {
 			}
 		}
 		selectBox.setItems(items);
-		if(Asset.CONTROLS.getString("controller").matches("keyboard")) selectBox.setSelected(" Keyboard");
-		if(Asset.CONTROLS.getString("controller").matches("touch")) selectBox.setSelected(" Touch Screen");
-		if(Asset.CONTROLS.getString("controller").matches("gamepad")) selectBox.setSelected(items.peek());
+		if(ControllerService.isKeyboard()) selectBox.setSelected(" Keyboard");
+		if(ControllerService.isTouch()) selectBox.setSelected(" Touch Screen");
+		if(ControllerService.isGamepad()) selectBox.setSelected(items.peek());
 		selectBox.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
 				if(selectBox.getSelected().contains("Keyboard"))
-					Asset.setController("keyboard");
+					ControllerService.setController("keyboard");
 				else if(selectBox.getSelected().contains("Touch Screen"))
-					Asset.setController("touch");
+					ControllerService.setController("touch");
 				else {
 					Controller[] controllers = Controllers.getControllers().toArray(Controller.class);
 					for(Controller controller : controllers)
 						if(controller.getName().contains(selectBox.getSelected().substring(1, selectBox.getSelected().length() -  1))) {
 							GamepadHandler.GAMEPAD = controller;
-							Asset.setController("gamepad");
+							ControllerService.setController("gamepad");
 						}
 				}
 
-				checkBox.setChecked(Asset.CONTROLS.getBoolean("use_axis"));
+				checkBox.setChecked(ControllerService.isUsingAxis());
 				layoutControls();
 				for(String key : inputButtons.keySet())
-					showInput(inputButtons.get(key), Asset.CONTROLS.getInteger(key));
+					showInput(inputButtons.get(key), ControllerService.getInput(key));
 			}
 		});
 		selectBox.setName("Select Box");
 
 		//a checkbox allowing users to use a controller's axis
-		checkBox = new CheckBox(" XY Axis", Asset.getSkin());
-		checkBox.setChecked(Asset.CONTROLS.getBoolean("use_axis"));
+		checkBox = new CheckBox(" XY Axis", GdxGame.getUiService().getSkin());
+		checkBox.setChecked(ControllerService.isUsingAxis());
 		checkBox.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putBoolean("use_axis", checkBox.isChecked());
-				Asset.CONTROLS.flush();
+				ControllerService.setUsingAxis(checkBox.isChecked());
 				layoutControls();
 			}
 		});
 		checkBox.setName("Check Box");
 
 		//trades the places of the pause and back buttons on the screen
-		swapBox = new CheckBox(" Swap pause and back", Asset.getSkin());
-		swapBox.setChecked(Asset.CONTROLS.getBoolean("swap_bars", false));
+		swapBox = new CheckBox(" Swap pause and back", GdxGame.getUiService().getSkin());
+		swapBox.setChecked(ControllerService.areBarsSwapped());
 		swapBox.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putBoolean("swap_bars", swapBox.isChecked());
-				Asset.CONTROLS.flush();
+				ControllerService.setBarsSwapped(swapBox.isChecked());
 				layoutControls();
 			}
 		});
 		swapBox.setName("Swap Box");
 
 		//creates touchscreen options, such as use XYaxis, button padding, button size, button position
-		float size = Asset.CONTROLS.getFloat("touch_size", 64f),
-				padding = Asset.CONTROLS.getFloat("touch_padding", 1f),
-				border = Asset.CONTROLS.getFloat("touch_border", 5f),
-				position = Asset.CONTROLS.getFloat("touch_position", 5f);
+		float size = ControllerService.getTouchSize(),
+				padding = ControllerService.getTouchPadding(),
+				border = ControllerService.getTouchBorder(),
+				position = ControllerService.getTouchPosition();
 
 		//a more sensitive stick needs less of a push
-		final Slider sensitivitySlider = new Slider(0.1f, 0.9f, 0.1f, false, Asset.getSkin());
+		final Slider sensitivitySlider = new Slider(0.1f, 0.9f, 0.1f, false, GdxGame.getUiService().getSkin());
 		sensitivitySlider.setValue(1 - TouchHandler.getStickThreshold());
 		sensitivitySlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putFloat("touch_sensitivity", 1 - sensitivitySlider.getValue());
-				Asset.CONTROLS.flush();
+				ControllerService.setTouchSensitivity(1 - sensitivitySlider.getValue());
 			}
 		});
 		sensitivitySlider.setName("Sensitivity Slider");
 
-		final Slider paddingSlider = new Slider(0, 32, 1, false, Asset.getSkin());
+		final Slider paddingSlider = new Slider(0, 32, 1, false, GdxGame.getUiService().getSkin());
 		paddingSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putFloat("touch_padding", paddingSlider.getValue());
-				Asset.CONTROLS.flush();
+				ControllerService.setTouchPadding(paddingSlider.getValue());
 				layoutControls();
 			}
 		});
 		paddingSlider.setValue(padding);
 		paddingSlider.setName("Padding Slider");
 
-		final Slider sizeSlider = new Slider(TouchHandler.MIN_SIZE, TouchHandler.MAX_SIZE, 2, false, Asset.getSkin());
+		final Slider sizeSlider = new Slider(TouchHandler.MIN_SIZE, TouchHandler.MAX_SIZE, 2, false, GdxGame.getUiService().getSkin());
 		sizeSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putFloat("touch_size", sizeSlider.getValue());
-				Asset.CONTROLS.flush();
+				ControllerService.setTouchSize(sizeSlider.getValue());
 				layoutControls();
 			}
 		});
 		sizeSlider.setValue(size);
 		sizeSlider.setName("Size Slider");
 
-		final Slider borderSlider = new Slider(0, Asset.UI_WIDTH / 3,
-				1, false, Asset.getSkin());
+		final Slider borderSlider = new Slider(0, UserInterfaceService.UI_WIDTH / 3,
+				1, false, GdxGame.getUiService().getSkin());
 		borderSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putFloat("touch_border", borderSlider.getValue());
-				Asset.CONTROLS.flush();
+				ControllerService.setTouchBorder(borderSlider.getValue());
 				layoutControls();
 			}
 		});
 		borderSlider.setValue(border);
 		borderSlider.setName("Border Slider");
 
-		final Slider positionSlider = new Slider(0, Asset.UI_HEIGHT - 150,
-				2, true, Asset.getSkin());
+		final Slider positionSlider = new Slider(0, UserInterfaceService.UI_HEIGHT - 150,
+				2, true, GdxGame.getUiService().getSkin());
 		positionSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putFloat("touch_position", positionSlider.getValue());
-				Asset.CONTROLS.flush();
+				ControllerService.setTouchPosition(positionSlider.getValue());
 				layoutControls();
 			}
 		});
@@ -297,14 +292,14 @@ public class ControlsMenu extends Menu {
 
 		//finally, all of the inputs received by the game
 		//these buttons have their own Table as well
-		final Table inputTable = new Table(Asset.getSkin());
+		final Table inputTable = new Table(GdxGame.getUiService().getSkin());
 
-		for(final String key : Asset.INPUT_LIST) {
+		for(final String key : ControllerService.INPUT_LIST) {
 			//along with all of the buttons used to change the input values
-			Label buttonLabel = new Label(key.toUpperCase().concat(": "), Asset.getSkin());
+			Label buttonLabel = new Label(key.toUpperCase().concat(": "), GdxGame.getUiService().getSkin());
 			buttonLabel.setName(key + " label");
-			final TextButton button = new TextButton("", Asset.getSkin());
-			showInput(button, Asset.CONTROLS.getInteger(key));
+			final TextButton button = new TextButton("", GdxGame.getUiService().getSkin());
+			showInput(button, ControllerService.getInput(key));
 			button.addListener(new ClickListener() {
 				@Override
 				public void clicked(InputEvent event, float x, float y) {
@@ -319,7 +314,7 @@ public class ControlsMenu extends Menu {
 						inputDialog.text("Press the desired input \nfor " + key.toUpperCase() + " now.");
 						table.addActor(inputDialog);
 
-						if(Asset.CONTROLS.getString("controller").matches("keyboard")) {
+						if(ControllerService.isKeyboard()) {
 							inputDialog.addListener(new InputListener() {
 								@Override
 								public boolean keyUp(InputEvent event, int keycode) {
@@ -327,16 +322,16 @@ public class ControlsMenu extends Menu {
 									return replaceInput(keycode);
 								}
 							});
-							Asset.getStage().setKeyboardFocus(inputDialog);
-						} else if(Asset.CONTROLS.getString("controller").matches("gamepad"))
+							GdxGame.getUiService().getStage().setKeyboardFocus(inputDialog);
+						} else if(ControllerService.isGamepad())
 							Controllers.addListener(adapter);
-						else if(Asset.CONTROLS.getString("controller").matches("touch")) {
+						else if(ControllerService.isTouch()) {
 							inputDialog.add(touchTable).expandX();
 							TouchHandler.setBarsVisible(false);
 						}
 
 						//the window blocks everything outside of it, so it needs its own way out
-						TextButton buttonCancel = new TextButton("Cancel", Asset.getSkin());
+						TextButton buttonCancel = new TextButton("Cancel", GdxGame.getUiService().getSkin());
 						buttonCancel.addListener(new ChangeListener() {
 							@Override
 							public void changed(ChangeEvent event, Actor actor) {
@@ -360,7 +355,7 @@ public class ControlsMenu extends Menu {
 		table.add(inputTable).pad(pad).row();
 		//shows the touch controls behind the settings, just where they will be during play
 		table.addActorAt(0, touchTable);
-		Asset.getStage().addActor(table);
+		GdxGame.getUiService().getStage().addActor(table);
 	}
 
 	@Override
@@ -375,7 +370,7 @@ public class ControlsMenu extends Menu {
 	}
 
 	private void placeInputDialog() {
-		float width = Asset.getStage().getWidth(), height = Asset.getStage().getHeight();
+		float width = GdxGame.getUiService().getStage().getWidth(), height = GdxGame.getUiService().getStage().getHeight();
 		if(touchTable.isDescendantOf(inputDialog))
 			inputDialog.setSize(width, Math.min(height, touchTable.getHeight() * 2));
 		else
@@ -385,7 +380,7 @@ public class ControlsMenu extends Menu {
 
 	/** Shows which input a setting uses: the same symbol as on the touch button, the name of a key, or a gamepad's number. */
 	private void showInput(TextButton button, int code) {
-		String controller = Asset.CONTROLS.getString("controller");
+		String controller = ControllerService.getController();
 		Actor symbol = controller.equals("touch") ? TouchHandler.createSymbol(code) : null;
 		button.clearChildren();
 		if(symbol != null)
@@ -401,12 +396,12 @@ public class ControlsMenu extends Menu {
 			//swaps with the action that already uses this input, because sharing it would disable one of them
 			if(!inputKey.endsWith("axis"))
 				for(String key : inputButtons.keySet())
-					if(!key.equals(inputKey) && !key.endsWith("axis") && Asset.CONTROLS.getInteger(key) == keycode) {
-						Asset.CONTROLS.putInteger(key, Asset.CONTROLS.getInteger(inputKey));
-						showInput(inputButtons.get(key), Asset.CONTROLS.getInteger(key));
+					if(!key.equals(inputKey) && !key.endsWith("axis") && ControllerService.getInput(key) == keycode) {
+						ControllerService.setInput(key, ControllerService.getInput(inputKey));
+						showInput(inputButtons.get(key), ControllerService.getInput(key));
 					}
-			Asset.CONTROLS.putInteger(inputKey, keycode);
-			Asset.CONTROLS.flush();
+			ControllerService.setInput(inputKey, keycode);
+			ControllerService.save();
 			showInput(inputButtons.get(inputKey), keycode);
 			closeInputDialog();
 			return true;
@@ -416,7 +411,7 @@ public class ControlsMenu extends Menu {
 
 	private void closeInputDialog() {
 		inputKey = null;
-		Asset.getStage().setKeyboardFocus(table);
+		GdxGame.getUiService().getStage().setKeyboardFocus(table);
 		inputDialog.remove();
 		Controllers.removeListener(adapter);
 		TouchHandler.setBarsVisible(true);
@@ -439,7 +434,7 @@ public class ControlsMenu extends Menu {
 	void goToPreviousScreen() {
 		if(inputKey != null) {
 			//only stops waiting for a new input
-			showInput(inputButtons.get(inputKey), Asset.CONTROLS.getInteger(inputKey));
+			showInput(inputButtons.get(inputKey), ControllerService.getInput(inputKey));
 			closeInputDialog();
 		} else goToScreen(new OptionsMenu());
 	}

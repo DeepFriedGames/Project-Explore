@@ -25,14 +25,19 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.ConversionService;
+import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.PaletteService;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 
 import java.util.Comparator;
-import java.util.Map;
 import java.util.Random;
 
 /**
@@ -40,7 +45,7 @@ import java.util.Random;
  * These star systems will have loaders to explore which will take the player to the game screen.
  */
 public class TravelScreen extends Menu {
-    private static final Random RANDOM = new Random(Asset.DATA.getLong("seed"));
+    private static final Random RANDOM = new Random(DataService.getSeed());
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
 
     private final Table menu = new Table();
@@ -64,22 +69,21 @@ public class TravelScreen extends Menu {
     @Override
     public void show() {
         //reset the random number generator, then reload the star system seeds
-        if(Asset.DATA.contains("seed"))
-            RANDOM.setSeed(Asset.DATA.getLong("seed"));
+        if(DataService.hasSeed())
+            RANDOM.setSeed(DataService.getSeed());
         else {
-            long seed = Asset.RANDOM.nextLong();
+            long seed = World.RANDOM.nextLong();
             RANDOM.setSeed(seed);
-            Asset.DATA.putLong("seed", seed);
+            DataService.setSeed(seed);
         }
-        Asset.DATA.flush();
 
-        Asset.getMusicHandler().setMusic("Intro");
+        GdxGame.getAudioService().setMusic("Intro");
 
         headerText = "";
         super.show();
         table.addActor(system);
 
-        title = new Label("Choose a Destination", new Label.LabelStyle(Asset.getHeaderFont(), Color.WHITE));
+        title = new Label("Choose a Destination", new Label.LabelStyle(GdxGame.getUiService().getHeaderFont(), Color.WHITE));
         title.setTouchable(Touchable.disabled);
         table.addActor(title);
 
@@ -123,22 +127,22 @@ public class TravelScreen extends Menu {
 
             World world = new World(loader.width, loader.height);
             world.index = RANDOM.nextInt(World.NUM_INDICES);
-            world.palette = World.generatePalette(RANDOM.nextFloat());
+            world.palette = PaletteService.generatePalette(RANDOM.nextFloat());
             world.gravity = World.pickGravity(RANDOM.nextFloat());
             while(world.atmosphere <= 0)
                 world.atmosphere = (float) RANDOM.nextGaussian() * 0.5f + 1.0f;
             loader.world = world;
             loaders[i] = loader;
 
-            final int r = RANDOM.nextInt(Math.round(Asset.UI_HEIGHT/2)) + STAR_SIZE/2; //radius of rotation
+            final int r = RANDOM.nextInt(Math.round(UserInterfaceService.UI_HEIGHT/2)) + STAR_SIZE/2; //radius of rotation
             final double a = RANDOM.nextFloat() * 2 * Math.PI; //starting angle
             final float s = RANDOM.nextFloat() / 50; //speed at which planets orbit
 
             //a copy, so that the recolored texture doesn't end up in the shared atlas
-            TextureRegion tr = new TextureRegion(Asset.getEnvironmentAtlas()
-                    .findRegion(World.getType(world.index)));
+            TextureRegion tr = new TextureRegion(GdxGame.getTextureAtlasService()
+                    .findEnvironmentRegion(World.getType(world.index)));
 
-            Asset.recolorTextureRegion(tr, Asset.getPalette("environment"), world.palette);
+            PaletteService.recolorTextureRegion(tr, PaletteService.getPalette("environment"), world.palette);
             planetTextures.add(tr.getTexture());
 
             final Image planet = new Image(tr) {
@@ -146,11 +150,11 @@ public class TravelScreen extends Menu {
                 public void act(float delta) {
                     super.act(delta);
                     //the widest orbit just fits between the edges of the screen, the title and the buttons
-                    float widest = Asset.UI_HEIGHT / 2 + STAR_SIZE / 2;
+                    float widest = UserInterfaceService.UI_HEIGHT / 2 + STAR_SIZE / 2;
                     float stretchX = Math.min(1, (table.getWidth() - getWidth()) / 2 / widest),
                             stretchY = Math.min(0.5f, (getSystemHeight() - getHeight()) / 2 / widest);
-                    float cX = table.getWidth() / 2 + r * stretchX * (float) Math.cos(Asset.TIME * s + a),
-                            cY = getSystemY() + r * stretchY * (float) Math.sin(Asset.TIME * s + a);
+                    float cX = table.getWidth() / 2 + r * stretchX * (float) Math.cos(TimeService.getTime() * s + a),
+                            cY = getSystemY() + r * stretchY * (float) Math.sin(TimeService.getTime() * s + a);
                     setPosition(Math.round(cX - getWidth() / 2), Math.round(cY - getHeight() / 2));
                 }
             };
@@ -158,14 +162,14 @@ public class TravelScreen extends Menu {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     super.clicked(event, x, y);
-                    Dialog dialog = new Dialog(planet.getName(), Asset.getSkin()) {
+                    Dialog dialog = new Dialog(planet.getName(), GdxGame.getUiService().getSkin()) {
                         @Override
                         protected void result(Object object) {
                             if(object.equals(0)){
                                 //Travel to the destination
                                 World.CURRENT = loader.world;
                                 loading = loader;
-                                Asset.getMusicHandler().fadeOut(0.5f);
+                                GdxGame.getAudioService().fadeOut(0.5f);
                                 Thread thread = new Thread(loading);
                                 thread.start();
                                 title.setText("Please wait...");
@@ -186,14 +190,14 @@ public class TravelScreen extends Menu {
                                     "Gravity:  " + loader.world.getGravityLabel() + '\n' +
                                     "Atmosphere:  " + Math.round(loader.world.atmosphere * 100) + '%';
                     dialog.text(text).button("Travel", 0).button("Return", 1);
-                    Asset.getStage().addActor(dialog);
+                    GdxGame.getUiService().getStage().addActor(dialog);
                 }
             });
             float variance = 1 - loader.area / World.AVG_AREA;
             variance *= 32;
             float planetSize = planet.getDrawable().getMinWidth() * (2.25f + variance);
             planet.setSize(planetSize, planetSize);
-            world.setName(Asset.Convert.toString(loader.seed));
+            world.setName(ConversionService.toString(loader.seed));
             planet.setName("Planet " + world.getName());
             system.addActor(planet);
         }
@@ -208,7 +212,7 @@ public class TravelScreen extends Menu {
             @Override
             public void draw(Batch batch, float parentAlpha) {
                 batch.setColor(color);
-                batch.draw(animation.getKeyFrame(Asset.TIME), getX(), getY(), getWidth(), getHeight());
+                batch.draw(animation.getKeyFrame(TimeService.getTime()), getX(), getY(), getWidth(), getHeight());
                 batch.setColor(Color.WHITE);
             }
         };
@@ -222,50 +226,49 @@ public class TravelScreen extends Menu {
 
     private void createButtons() {
         //Adds the listeners to each button so that they take the player to the proper menu
-        buttonNew = new ImageButton(Asset.getSkin());
+        buttonNew = new ImageButton(GdxGame.getUiService().getSkin());
         buttonNew.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.getMusicHandler().playSound("select");
-                Asset.DATA.remove("seed");
-                Asset.DATA.flush();
+                GdxGame.getAudioService().playSound("select");
+                DataService.clearSeed();
                 goToScreen(new TravelScreen());
             }
         });
-        buttonNew.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_new"))));
+        buttonNew.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_new"))));
         buttonNew.add("New System").padLeft(6);
         buttonNew.setName("New Button");
 
-        buttonSettings = new ImageButton(Asset.getSkin());
+        buttonSettings = new ImageButton(GdxGame.getUiService().getSkin());
         buttonSettings.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.getMusicHandler().playSound("select");
+                GdxGame.getAudioService().playSound("select");
                 goToScreen(new OptionsMenu());
             }
         });
-        buttonSettings.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_settings"))));
+        buttonSettings.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_settings"))));
         buttonSettings.add("Options").padLeft(6);
         buttonSettings.setName("Settings Button");
 
-        buttonStats = new ImageButton(Asset.getSkin());
+        buttonStats = new ImageButton(GdxGame.getUiService().getSkin());
         buttonStats.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 if(menu.hasParent()) {
-                    Asset.getMusicHandler().playSound("select");
-                    Asset.getMusicHandler().setVolume(1f);
+                    GdxGame.getAudioService().playSound("select");
+                    GdxGame.getAudioService().setVolume(1f);
                     menu.remove();
-                    Asset.getStage().setKeyboardFocus(table);
+                    GdxGame.getUiService().getStage().setKeyboardFocus(table);
                 } else {
                     menu.setTouchable(Touchable.childrenOnly);
                     menu.addAction(Actions.fadeIn(0.6f));
                     table.addActor(menu);
-                    Asset.getStage().setKeyboardFocus(menu);
+                    GdxGame.getUiService().getStage().setKeyboardFocus(menu);
                 }
             }
         });
-        buttonStats.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_stats"))));
+        buttonStats.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_stats"))));
         buttonStats.add("Information").padLeft(6);
         buttonStats.setName("Stats Button");
 
@@ -273,7 +276,7 @@ public class TravelScreen extends Menu {
             @Override
             public boolean keyUp(InputEvent event, int keycode) {
                 if(keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE
-                        || keycode == Asset.CONTROLS.getInteger("back") || keycode == Asset.CONTROLS.getInteger("start"))
+                        || keycode == ControllerService.getInput("back") || keycode == ControllerService.getInput("start"))
                     buttonStats.toggle();
                 event.stop();   //otherwise the star map would also ask to exit the game
                 return true;
@@ -310,27 +313,27 @@ public class TravelScreen extends Menu {
     }
 
     private Animation<TextureRegion> getStarAnimation() {
-        return new Animation<TextureRegion>(0.2f, Asset.getEnvironmentAtlas().findRegions("star"), Animation.PlayMode.LOOP);
+        return new Animation<TextureRegion>(0.2f, GdxGame.getTextureAtlasService().findEnvironmentRegions("star"), Animation.PlayMode.LOOP);
     }
 
     private void createPauseMenu() {
         menu.clearChildren();
         items.clear();
-        menu.setBackground(new TextureRegionDrawable(new TextureRegion(Asset.getUIAtlas().findRegion("pauseMenu"))));
-        menu.setBounds(8, BAR_HEIGHT, Asset.getStage().getWidth() - 16, Asset.getStage().getHeight() - BAR_HEIGHT);
+        menu.setBackground(new TextureRegionDrawable(new TextureRegion(GdxGame.getTextureAtlasService().findUIRegion("pauseMenu"))));
+        menu.setBounds(8, BAR_HEIGHT, GdxGame.getUiService().getStage().getWidth() - 16, GdxGame.getUiService().getStage().getHeight() - BAR_HEIGHT);
         menu.setName("Pause Menu");
         menu.setLayoutEnabled(false);
         if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
         final float menuBorder =  15f;
         final float menuBreak = menu.getWidth() / 4f;
 
-        String head = "System " + Asset.Convert.toString(Asset.DATA.getLong("seed"));
-        Label menuHeader = new Label(head, Asset.getSkin(), "title", Asset.getPalette("ui")[1]);
+        String head = "System " + ConversionService.toString(DataService.getSeed());
+        Label menuHeader = new Label(head, GdxGame.getUiService().getSkin(), "title", PaletteService.getPalette("ui")[1]);
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menuHeader.setTouchable(Touchable.disabled);
         menu.addActor(menuHeader);
 
-        TextButton buttonBack = new TextButton("Back", Asset.getSkin());
+        TextButton buttonBack = new TextButton("Back", GdxGame.getUiService().getSkin());
         buttonBack.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -342,9 +345,9 @@ public class TravelScreen extends Menu {
                 menu.getHeight() - buttonBack.getHeight() - menuBorder);
         menu.addActor(buttonBack);
 
-        Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
+        Label.LabelStyle style = new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE);
         final int lines = 5;
-        final float labelHeight = Asset.getBodyFont().getLineHeight() * lines;
+        final float labelHeight = GdxGame.getUiService().getBodyFont().getLineHeight() * lines;
         final int rows = Math.max(1, (int) (menuHeader.getY() / labelHeight)); //the rest goes into the next column
         for(int i = 0; i< loaders.length; i++) {
             WorldLoader loader = loaders[i];
@@ -359,9 +362,9 @@ public class TravelScreen extends Menu {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     super.clicked(event, x, y);
-                    ((ImageButton) Asset.getStage().getRoot().findActor("Stats Button")).toggle();
-                    Image planet = Asset.getStage().getRoot().findActor(name);
-                    Vector2 center = Asset.getStage().stageToScreenCoordinates(
+                    ((ImageButton) GdxGame.getUiService().getStage().getRoot().findActor("Stats Button")).toggle();
+                    Image planet = GdxGame.getUiService().getStage().getRoot().findActor(name);
+                    Vector2 center = GdxGame.getUiService().getStage().stageToScreenCoordinates(
                             new Vector2(planet.getX() + planet.getWidth()/2, planet.getY() + planet.getHeight()/2));
                     Gdx.input.setCursorPosition(Math.round(center.x), Math.round(center.y));
                 }
@@ -372,7 +375,7 @@ public class TravelScreen extends Menu {
         }
 
         //adds an image of the player
-        TextureRegion tr = Asset.getEntityAtlas().findRegion("player_stand_front");
+        TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion("player_stand_front");
         Image player = new Image(tr);
         player.setSize(tr.getRegionWidth() * 3, tr.getRegionHeight() * 3);
         player.setPosition(menuBreak/2 - player.getWidth()/2, menu.getHeight() - player.getHeight() - menuBorder);
@@ -383,8 +386,8 @@ public class TravelScreen extends Menu {
         Actor stats = new Actor() {
             @Override
             public void draw(Batch batch, float parentAlpha) {
-                Asset.getBodyFont().setColor(1, 1, 1, parentAlpha);
-                Asset.getBodyFont().draw(batch, "Statistics", getX(), getY());
+                GdxGame.getUiService().getBodyFont().setColor(1, 1, 1, parentAlpha);
+                GdxGame.getUiService().getBodyFont().draw(batch, "Statistics", getX(), getY());
                 float power = Player.CURRENT.power;
                 float range = Player.calculateBulletRange(Player.CURRENT.bullet_life);
                 float speed = Player.calculateSpeed(Player.CURRENT.speed);
@@ -392,11 +395,11 @@ public class TravelScreen extends Menu {
                 power *= 100; //round power to the nearest 100th
                 power = Math.round(power);
                 power /= 100;
-                Asset.getBodyFont().draw(batch, "Power: " + power + " k", getX() + menuBorder, getY() - Asset.getBodyFont().getLineHeight());
-                Asset.getBodyFont().draw(batch, "Range: " + range + " m", getX() + menuBorder, getY() - Asset.getBodyFont().getLineHeight() * 2);
-                Asset.getBodyFont().draw(batch, "Speed: " + speed + " m/s", getX() + menuBorder, getY() - Asset.getBodyFont().getLineHeight() * 3);
-                Asset.getBodyFont().draw(batch, "Jump:  " + jumpHeight + " m", getX() + menuBorder, getY() - Asset.getBodyFont().getLineHeight() * 4);
-                Asset.getBodyFont().setColor(Color.WHITE);
+                GdxGame.getUiService().getBodyFont().draw(batch, "Power: " + power + " k", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight());
+                GdxGame.getUiService().getBodyFont().draw(batch, "Range: " + range + " m", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 2);
+                GdxGame.getUiService().getBodyFont().draw(batch, "Speed: " + speed + " m/s", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 3);
+                GdxGame.getUiService().getBodyFont().draw(batch, "Jump:  " + jumpHeight + " m", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 4);
+                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
             }
         };
         stats.setPosition(menuBorder, player.getY() - menuBorder);
@@ -407,18 +410,17 @@ public class TravelScreen extends Menu {
         Actor inv = new Actor() {
             @Override
             public void draw(Batch batch, float parentAlpha) {
-                Asset.getBodyFont().setColor(1, 1, 1, parentAlpha);
-                Asset.getBodyFont().draw(batch, "Inventory", getX(), getY());
-                Asset.getBodyFont().setColor(Color.WHITE);
+                GdxGame.getUiService().getBodyFont().setColor(1, 1, 1, parentAlpha);
+                GdxGame.getUiService().getBodyFont().draw(batch, "Inventory", getX(), getY());
+                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
             }
         };
         inv.setName("Inventory Label");
-        inv.setPosition(menuBorder, stats.getY() - Asset.getBodyFont().getLineHeight() * 5);
+        inv.setPosition(menuBorder, stats.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 5);
         inv.setTouchable(Touchable.disabled);
         menu.addActor(inv);
 
-        Map<String, ?> inventory = Player.INVENTORY.get();
-        for(String key : inventory.keySet()) {
+        for(String key : InventoryService.getItems()) {
             addItemActor(key);
         }
         for (int n = 0; n < items.size; n++) {
@@ -440,32 +442,31 @@ public class TravelScreen extends Menu {
             @Override
             public void draw(Batch batch, float parentAlpha) {
                 Color c = new Color();
-                if(Player.INVENTORY.getBoolean(key))
+                if(InventoryService.isSwitchedOn(key))
                     c.set(1, 1, 1, parentAlpha);
                 else
                     c.set(0.3f, 0.3f, 0.3f, parentAlpha);
-                Asset.getBodyFont().setColor(c);
-                Asset.getBodyFont().draw(batch, getName(), getX(), getY() + getHeight());
-                Asset.getBodyFont().setColor(Color.WHITE);
+                GdxGame.getUiService().getBodyFont().setColor(c);
+                GdxGame.getUiService().getBodyFont().draw(batch, getName(), getX(), getY() + getHeight());
+                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
             }
         };
         item.addListener(new ClickListener() {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                Player.INVENTORY.putBoolean(key, !Player.INVENTORY.getBoolean(key));
-                Player.INVENTORY.flush();
+                InventoryService.toggle(key);
                 return super.touchDown(event, x, y, pointer, button);
             }
         });
         item.setName(id[0].replace("item", "").replace("_", " ").toUpperCase());
-        item.setSize(menu.getWidth() / 4, Asset.getBodyFont().getLineHeight());
+        item.setSize(menu.getWidth() / 4, GdxGame.getUiService().getBodyFont().getLineHeight());
         item.setTouchable(Touchable.enabled);
         items.add(item);
     }
 	
 	@Override
 	void goToPreviousScreen() {
-		Dialog exitDialog = new Dialog("Exit Game", Asset.getSkin()) {
+		Dialog exitDialog = new Dialog("Exit Game", GdxGame.getUiService().getSkin()) {
 			@Override
 			protected void result(Object object) {
 				if(object.equals(0))
@@ -476,9 +477,9 @@ public class TravelScreen extends Menu {
 		};
 		exitDialog.text("Are you sure you want \n to exit the game?").button("Yes", 0).button("No", 1);
 		exitDialog.setSize(DIALOG_WIDTH, DIALOG_HEIGHT);
-		exitDialog.setPosition((Asset.getStage().getWidth() - exitDialog.getWidth()) / 2,
-                (Asset.getStage().getHeight() - exitDialog.getHeight()) /2);
-		Asset.getStage().addActor(exitDialog);
+		exitDialog.setPosition((GdxGame.getUiService().getStage().getWidth() - exitDialog.getWidth()) / 2,
+                (GdxGame.getUiService().getStage().getHeight() - exitDialog.getHeight()) /2);
+		GdxGame.getUiService().getStage().addActor(exitDialog);
 	}
 
     private class PlanetComparator implements Comparator<Actor> {

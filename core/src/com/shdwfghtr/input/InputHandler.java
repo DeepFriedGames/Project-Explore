@@ -4,10 +4,11 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.entity.Turret;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
@@ -66,7 +67,7 @@ public class InputHandler extends InputListener {
     }
 
     boolean inputUp(InputEvent event, int inputCode) {
-        if(inputCode == Asset.CONTROLS.getInteger("start")) {
+        if(inputCode == ControllerService.getInput("start")) {
             if(gameScreen != null) {
                 if (gameScreen.getState() == GameState.PLAY)
                     gameScreen.setState(GameState.PAUSE);
@@ -74,13 +75,13 @@ public class InputHandler extends InputListener {
                     gameScreen.setState(GameState.PLAY);
             }
             return true;
-        } else if(inputCode == Asset.CONTROLS.getInteger("back")) {
+        } else if(inputCode == ControllerService.getInput("back")) {
             if (gameScreen != null && gameScreen.getState() == GameState.PAUSE) {
                 gameScreen.setState(GameState.PLAY);
                 return true;
             } else {
                 player.save();
-                Dialog dialog = new Dialog("Leave Planet?", Asset.getSkin()) {
+                Dialog dialog = new Dialog("Leave Planet?", GdxGame.getUiService().getSkin()) {
                     @Override
                     protected void result(Object object) {
                         if(object.equals(1)) GdxGame.goToScreen(new TravelScreen());
@@ -90,20 +91,20 @@ public class InputHandler extends InputListener {
                 dialog.text("Are you sure you want\nto leave this Planet?")
                         .button("Yes", 1)
                         .button("No", 0);
-                Asset.getStage().addActor(dialog);
-                dialog.show(Asset.getStage());
+                GdxGame.getUiService().getStage().addActor(dialog);
+                dialog.show(GdxGame.getUiService().getStage());
                 dialog.toFront();
                 return true;
             }
         } else if(player != null && gameScreen.getState() == GameState.PLAY) {
-            if(inputCode == Asset.CONTROLS.getInteger("left") || inputCode == Asset.CONTROLS.getInteger("right"))
+            if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
                 player.d.x = 0;
-            else if (inputCode == Asset.CONTROLS.getInteger("up")) player.UP = false;
-            else if(inputCode == Asset.CONTROLS.getInteger("dash"))	player.RUN = false;
-            else if(inputCode == Asset.CONTROLS.getInteger("jump")) {
+            else if (inputCode == ControllerService.getInput("up")) player.UP = false;
+            else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
+            else if(inputCode == ControllerService.getInput("jump")) {
                 if(player.d.y > 0)
                     player.d.y = 0;
-            } else if(inputCode == Asset.CONTROLS.getInteger("shoot")) {
+            } else if(inputCode == ControllerService.getInput("shoot")) {
                 if(player.charge > 1.2f)
                     player.fire();
                 player.charge = 1;
@@ -115,7 +116,7 @@ public class InputHandler extends InputListener {
     boolean inputDown(InputEvent event, int inputCode) {
         if(player == null) return false;
         if (gameScreen.getState() == GameState.PLAY) {
-            if (inputCode == Asset.CONTROLS.getInteger("up")) {
+            if (inputCode == ControllerService.getInput("up")) {
                 if (player.MORPH && !gameScreen.world.isBlocked(player.getX(), player.getTop() + 3)
                         && !gameScreen.world.isBlocked(player.getRight(), player.getTop() + 3)) {
                     player.MORPH = false;
@@ -126,7 +127,7 @@ public class InputHandler extends InputListener {
                     player.UP = true;
                 }
             }
-            if (inputCode == Asset.CONTROLS.getInteger("down")) {
+            if (inputCode == ControllerService.getInput("down")) {
                 if (player.DOWN && player.itemActive("compression_orb")) {
                     player.MORPH = true;
                     player.charge = 1;
@@ -136,19 +137,19 @@ public class InputHandler extends InputListener {
                 }
 
             }
-            if (inputCode == Asset.CONTROLS.getInteger("dash")) {
+            if (inputCode == ControllerService.getInput("dash")) {
                 if (!player.MORPH && player.itemActive("swift_boots"))
                     player.RUN = true;
             }
-            if (inputCode == Asset.CONTROLS.getInteger("switch")) {
+            if (inputCode == ControllerService.getInput("switch")) {
                 if (player.missiles > 0) {
                     player.MISSILE = !player.MISSILE;
                     player.charge = 1;
                 }
             }
-            if (inputCode == Asset.CONTROLS.getInteger("jump")) {
+            if (inputCode == ControllerService.getInput("jump")) {
                 if (player.canJump() && !player.MORPH) {
-                    Asset.getMusicHandler().playSound("jump");
+                    GdxGame.getAudioService().playSound("jump");
                     if (player.d.x != 0) {
                         player.SPIN = true;
                         player.d.y = player.jump_speed * 0.94f;
@@ -161,7 +162,7 @@ public class InputHandler extends InputListener {
                     player.charge = 1;
                 }
             }
-            if (inputCode == Asset.CONTROLS.getInteger("shoot")) {
+            if (inputCode == ControllerService.getInput("shoot")) {
                 if (player.SPIN) {
                     player.SPIN = false;
                         for (float y = player.getTop(); y <= player.getTop() + 13; y++)
@@ -173,7 +174,7 @@ public class InputHandler extends InputListener {
 
                 //quick check to make turrets fire when the player does
                 for (Entity entity : gameScreen.world.getActiveEntities()) {
-                    if (entity instanceof Turret && Asset.CAMERA.getBox().overlaps(entity.getBox()))
+                    if (entity instanceof Turret && GameCamera.CURRENT.getBox().overlaps(entity.getBox()))
                         ((Turret) entity).fire();
                 }
             }

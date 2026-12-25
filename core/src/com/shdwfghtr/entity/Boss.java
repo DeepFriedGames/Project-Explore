@@ -3,10 +3,12 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Boss extends Enemy {
@@ -31,7 +33,7 @@ public class Boss extends Enemy {
             @Override
             public void onCompletion(Music music) {
                 main_music.setVolume(0.7f);
-                Asset.getMusicHandler().setMusic(main_music, true);
+                GdxGame.getAudioService().setMusic(main_music, true);
             }
         });
     }
@@ -56,25 +58,21 @@ public class Boss extends Enemy {
         }
         if(door == null) return false;
 
-        Asset.MESSAGES.add(title);
+        GdxGame.getUiService().addMessage(title);
         door.openTimer.onCompletion();
         door.seal();
         return true;
     }
 
-    private static String getDefeatString(World world) {
-        return "boss," + world.getName();
-    }
-
     /** Whether this planet's boss has been beaten, now or in an earlier visit. */
     public static boolean isDefeated(World world) {
-        return Asset.DATA.contains(getDefeatString(world));
+        return DataService.isBossBeaten(world);
     }
 
     /** Puts back the prizes of a boss beaten in an earlier visit. The world leaves out any that were collected. */
     public static void addPrizes(World world) {
-        String[] position = Asset.DATA.getString(getDefeatString(world)).split(",");
-        addPrizes(world, Float.parseFloat(position[0]), Float.parseFloat(position[1]));
+        float[] position = DataService.getPrizePosition(world);
+        addPrizes(world, position[0], position[1]);
     }
 
     private static void addPrizes(World world, float x, float y) {
@@ -102,15 +100,13 @@ public class Boss extends Enemy {
         final float prizeX = Math.max(room.getX() + Tile.WIDTH,
                 Math.min(room.getRight() - Tile.WIDTH - PRIZE_SIZE * 2, getCenterX() - PRIZE_SIZE));
         final float prizeY = getFloor(room, prizeX, prizeX + PRIZE_SIZE * 2);
-        //the defeat is saved with the place of the prizes, so they can still be collected in a later visit
-        Asset.DATA.putString(getDefeatString(world), prizeX + "," + prizeY);
-        Asset.DATA.flush();
+        DataService.setBossBeaten(world, prizeX, prizeY);
         int size = 3;
         final Boss boss = this;
         final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];
         for(int i=0; i<size; i++) {
-            final ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("explosion", false);
-            effect.setPosition(Asset.RANDOM.nextInt((int) getWidth()) + getX(), Asset.RANDOM.nextInt((int) getHeight()) + getY());
+            final ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
+            effect.setPosition(World.RANDOM.nextInt((int) getWidth()) + getX(), World.RANDOM.nextInt((int) getHeight()) + getY());
             effects[i] = effect;
         }
 
@@ -118,14 +114,14 @@ public class Boss extends Enemy {
             @Override
             public void update(float delta) {
                 for(ParticleEffectPool.PooledEffect effect : effects) {
-                    if(Asset.RANDOM.nextFloat() < 0.05f) {
-                        Asset.getParticles().add(effect);
-                        Asset.getMusicHandler().playSound("explosion");
-                        float rx = Asset.RANDOM.nextInt((int) this.getWidth()) + this.getX();
-                        float ry = Asset.RANDOM.nextInt((int) this.getHeight()) + this.getY();
+                    if(World.RANDOM.nextFloat() < 0.05f) {
+                        GdxGame.getParticleService().add(effect);
+                        GdxGame.getAudioService().playSound("explosion");
+                        float rx = World.RANDOM.nextInt((int) this.getWidth()) + this.getX();
+                        float ry = World.RANDOM.nextInt((int) this.getHeight()) + this.getY();
                         effect.setPosition(rx, ry);
-                        if(Asset.RANDOM.nextFloat() < 0.2f) {
-                            PooledItem pooledItemDrop = new PooledItem("item_" + Item.GENERIC_ITEMS.get(Asset.RANDOM.nextInt(Item.GENERIC_ITEMS.size())), rx, ry);
+                        if(World.RANDOM.nextFloat() < 0.2f) {
+                            PooledItem pooledItemDrop = new PooledItem("item_" + Item.GENERIC_ITEMS.get(World.RANDOM.nextInt(Item.GENERIC_ITEMS.size())), rx, ry);
                             pooledItemDrop.lifeTimer.reset();
                             world.addEntity(pooledItemDrop);
                         }
@@ -138,24 +134,24 @@ public class Boss extends Enemy {
                 addPrizes(world, prizeX, prizeY);
                 super.destroy();
                 for(ParticleEffectPool.PooledEffect effect : effects)
-                    Asset.getParticles().remove(effect);
+                    GdxGame.getParticleService().remove(effect);
             }
 
             @Override
             public void draw(Batch batch) {
-                if(Asset.RANDOM.nextBoolean())
+                if(World.RANDOM.nextBoolean())
                     batch.draw(boss.getAnimation().getKeyFrame(0), this.getX(), this.getY());
             }
         };
         world.addEntity(explosion);
-        Asset.getMusicHandler().fadeOut(3);
+        GdxGame.getAudioService().fadeOut(3);
         if(door != null) door.setLocked(false);
-        Asset.TIMERS.add(new Timer(3) {
+        TimeService.addTimer(new Timer(3) {
             @Override
             public boolean onCompletion() {
                 explosion.destroy();
-                Asset.getMusicHandler().setMusic("World" + world.index);
-                Asset.getMusicHandler().fadeIn(3);
+                GdxGame.getAudioService().setMusic("World" + world.index);
+                GdxGame.getAudioService().fadeIn(3);
                 return true;
             }
         });

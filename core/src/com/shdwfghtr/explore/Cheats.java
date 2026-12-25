@@ -52,7 +52,7 @@ public class Cheats {
                 Player player = Player.CURRENT;
                 player.setPosition(bestX, room.getY() + y * Tile.HEIGHT);
                 player.d.setZero();
-                Asset.CAMERA.position.set(centerX, centerY, 0);
+                GameCamera.CURRENT.position.set(centerX, centerY, 0);
                 return true;
             }
         }

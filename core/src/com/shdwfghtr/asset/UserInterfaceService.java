@@ -1,0 +1,114 @@
+package com.shdwfghtr.asset;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Cursor;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.kotcrab.vis.ui.VisUI;
+import com.shdwfghtr.explore.Sector;
+
+import java.util.HashMap;
+
+/** Everything in front of the game: the stage for buttons and menus, how they look, the mouse cursor,
+ *  and the messages that wait to be shown. */
+public class UserInterfaceService implements Disposable {
+    //A third of the normal PC window, which the interface is laid out for. The camera sets its own size.
+    public static final int CAM_WIDTH = Sector.pWIDTH;
+    public static final int CAM_HEIGHT = Sector.WIDTH * 10;
+    //How big the interface is: 1 looks as it does in the normal PC window, 1.2 is a fifth bigger
+    private static final float UI_ZOOM = 1f;
+    //The least space the interface has for its layout, which is the size of the normal PC window.
+    //This is scaled to fit the screen, and the longer side of the screen gets extra space.
+    public static final float UI_WIDTH = CAM_WIDTH * 3 / UI_ZOOM;
+    public static final float UI_HEIGHT = CAM_HEIGHT * 3 / UI_ZOOM;
+    /** For measuring text. It's shared, so use the answer before measuring anything else. */
+    public static final GlyphLayout GLYPH = new GlyphLayout();
+
+    private final Stage stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
+    private Skin skin; //only once everything is loaded
+    private final Array<String> messages = new Array<String>();
+    private final HashMap<String, Cursor> cursors = new HashMap<String, Cursor>();
+    private final Vector2 pointer = new Vector2();
+    private String cursor = "";
+
+    public UserInterfaceService() {
+        Gdx.input.setInputProcessor(stage);
+    }
+
+    public void loadSkin() {
+        skin = new Skin(Gdx.files.internal("skin/neutralizer-ui.json"));
+
+        if(!VisUI.isLoaded()) VisUI.load(skin);
+    }
+
+    public Stage getStage() {
+        return stage;
+    }
+
+    public Skin getSkin() {
+        return skin;
+    }
+
+    public BitmapFont getBodyFont() {
+        return skin.getFont("font");
+    }
+
+    public BitmapFont getHeaderFont() {
+        return skin.getFont("title");
+    }
+
+    /** Messages are shown at the top of the screen, one after the other. */
+    public void addMessage(String message) {
+        messages.add(message);
+    }
+
+    public boolean hasMessage() {
+        return messages.size > 0;
+    }
+
+    /** The message to show now. */
+    public String getMessage() {
+        return messages.first();
+    }
+
+    public void removeMessage() {
+        messages.removeIndex(0);
+    }
+
+    /** Changes the cursor if it is over a touchable interface. */
+    public void updateCursor() {
+        pointer.set(Gdx.input.getX(), Gdx.input.getY());
+        pointer.set(stage.screenToStageCoordinates(pointer));
+        Actor hit = stage.hit(pointer.x, pointer.y, true);
+        if (hit != null && hit.isTouchable() && hit.isVisible())
+            setCursor("hand");
+        else
+            setCursor("arrow");
+    }
+
+    private void setCursor(String name) {
+        if(cursor.equals(name)) return;
+
+        cursor = name;
+        if(!cursors.containsKey(name)) {
+            Pixmap pixmap = new Pixmap(Gdx.files.internal("cursor/" + name + ".png"));
+            cursors.put(name, Gdx.graphics.newCursor(pixmap, 0, 0));
+            pixmap.dispose();
+        }
+        Gdx.graphics.setCursor(cursors.get(name));
+    }
+
+    @Override
+    public void dispose() {
+        if(skin != null) skin.dispose();
+        stage.dispose();
+    }
+}

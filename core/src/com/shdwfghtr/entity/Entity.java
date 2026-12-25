@@ -8,9 +8,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Entity extends Sprite {
@@ -41,7 +40,7 @@ public class Entity extends Sprite {
 	}
 
 	public Entity(String name) {
-	    super(Asset.getEntityAtlas().findRegion(name));
+	    super(GdxGame.getTextureAtlasService().findEntityRegion(name));
 	    this.name = name;
     }
 
@@ -67,7 +66,7 @@ public class Entity extends Sprite {
 
     public void loadAnimation(World world) {
         Array<TextureRegion> regions = new Array<TextureRegion>();
-        if(Asset.getEntityAtlas().findRegion(name) != null)
+        if(GdxGame.getTextureAtlasService().findEntityRegion(name) != null)
             regions.addAll(world.entityAtlas.findRegions(name));
 
         setAnimation(new Animation<TextureRegion>(0.2f, regions, Animation.PlayMode.LOOP_PINGPONG));
@@ -83,7 +82,7 @@ public class Entity extends Sprite {
 
             setFlip(left, false);
 
-            if (!hurt || Asset.RANDOM.nextBoolean())
+            if (!hurt || World.RANDOM.nextBoolean())
                 super.draw(batch);
         } catch (Exception e) {
             System.out.println(name + " cannot be drawn");
@@ -185,20 +184,6 @@ public class Entity extends Sprite {
     
     public String getName() {
         return name;
-    }
-
-    public static String getSaveString(Entity e) {
-        String str = e.getName().replace("_locked", "") + ","; //the _locked tag is cumbersome for saving
-        str = str.concat(World.CURRENT.name + ",");
-        str = str.concat(e.getX() + "," + e.getY());
-        return str;
-    }
-
-    public static String getSaveString(World world, Entity e) {
-        String str = e.getName().replace("_locked", "") + ","; //the _locked tag is cumbersome for saving
-        str = str.concat(world.name + ",");
-        str = str.concat(e.getX() + "," + e.getY());
-        return str;
     }
 
     protected static class HurtTimer extends Timer implements Pool.Poolable {

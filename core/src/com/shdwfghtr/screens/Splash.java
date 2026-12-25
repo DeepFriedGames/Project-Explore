@@ -5,7 +5,11 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.OptionsService;
+import com.shdwfghtr.asset.UserInterfaceService;
+import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
 
 public class Splash implements Screen{
@@ -15,23 +19,33 @@ public class Splash implements Screen{
 	
 	@Override
 	public void render(float delta) {
-		if(Asset.getManager().update()) {
-			((GdxGame) Gdx.app.getApplicationListener()).asset.initializeResources();
-			Asset.initialize();
+		if(GdxGame.getAssetService().update()) {
+			((GdxGame) Gdx.app.getApplicationListener()).finishLoading();
+			startGame();
             numDots++;
 
 			//Changes the screen to be the main menu
             ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new TravelScreen());
 		}
 
-		Asset.GLYPH.setText(font, "Loading");
-		numDots = Math.round(Asset.getManager().getProgress() * 3);
-		batch.setProjectionMatrix(Asset.getStage().getCamera().combined);
+		UserInterfaceService.GLYPH.setText(font, "Loading");
+		numDots = Math.round(GdxGame.getAssetService().getProgress() * 3);
+		batch.setProjectionMatrix(GdxGame.getUiService().getStage().getCamera().combined);
 		batch.begin();
-		font.draw(batch, "Loading", 10, Asset.GLYPH.height + 10);
+		font.draw(batch, "Loading", 10, UserInterfaceService.GLYPH.height + 10);
 		for(int i=0; i<numDots; i++)
-			font.draw(batch, ".", (Asset.GLYPH.width + 4) + i*10, Asset.GLYPH.height + 10);
+			font.draw(batch, ".", (UserInterfaceService.GLYPH.width + 4) + i*10, UserInterfaceService.GLYPH.height + 10);
 		batch.end();
+	}
+
+	/** Reads what was saved. */
+	private void startGame() {
+		Player.CURRENT = new Player();
+		Player.load(Player.CURRENT);
+
+		OptionsService.initialize();
+		InventoryService.initialize();
+		ControllerService.initialize();
 	}
 
 	@Override

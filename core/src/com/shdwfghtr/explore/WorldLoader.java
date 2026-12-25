@@ -37,7 +37,7 @@ public class WorldLoader implements Runnable {
 
     @Override
     public void run() {
-        Asset.RANDOM.setSeed(seed);
+        World.RANDOM.setSeed(seed);
 
         generateCharacterMap();
 
@@ -65,14 +65,14 @@ public class WorldLoader implements Runnable {
                         else
                             world.setSector(name, x, y, (getChar(x + 1, y) == '|' || getChar(x + 1, y) == '='), false);
                     else if(name.contains("new"))
-                        if(Asset.RANDOM.nextBoolean())
+                        if(World.RANDOM.nextBoolean())
                             world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.RANDOM));
                         else
                             world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.SYMMETRIC));
                     else if(name.contains("tunnel"))
                         world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.TUNNEL));
                     else
-                        world.setSector(name, x, y, Asset.RANDOM.nextBoolean(), false);
+                        world.setSector(name, x, y, World.RANDOM.nextBoolean(), false);
                 else
                     world.setSector(new Sector(x, y));
 
@@ -290,7 +290,7 @@ public class WorldLoader implements Runnable {
     private String generateSectorName(int x, int y) {
         //the name of the sector will determine which file to use in assets.
         //sectors are separated by hall, shaft, item, start, boss, and dead
-        //any sector may be pulled, the tileset and palette are determined at Asset.RANDOM.
+        //any sector may be pulled, the tileset and palette are determined at World.RANDOM.
         String name;
         char c = getChar(x, y);
         //determine from this table look up which type of txt map to use
@@ -315,7 +315,7 @@ public class WorldLoader implements Runnable {
 
         int var = getNumberOfMapVariations(name);
         if(var > 0)
-            var = Asset.RANDOM.nextInt(var);
+            var = World.RANDOM.nextInt(var);
         if(Gdx.files.internal("map/" + name.concat(String.valueOf(var)) + ".txt").exists())
             return name.concat(String.valueOf(var));
         else
@@ -332,62 +332,62 @@ public class WorldLoader implements Runnable {
                 if(c == '|') {
                     if(getChar(x+1, y) == '=' || getChar(x+1, y) == 'I' || getChar(x+1, y) == '$') {
                         //addToInventory a door to the right hand side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, false, x+1, y);
                     } if(getChar(x-1, y) == '=' || getChar(x-1, y) == 'I' || getChar(x-1, y) == '$') {
                         //addToInventory a door to the left hand side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, true, x-1, y);
                     } if(getChar(x, y+1) == '=') {
                         //addToInventory a door to the top side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, true);
                     } if(getChar(x, y-1) == '=') {
                         //addToInventory a door to the top side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, false);
                     } if(getChar(x, y+1) == '%' || getChar(x, y+1) == 'I') {
                         //addToInventory a dead end to the top side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("deadD"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("deadD"));
                         sector.addTiles("deadD" + var, false, true);
                     } if(getChar(x, y-1) == '%' || getChar(x, y-1) == 'I') {
                         //addToInventory a dead end to the top side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("deadD"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("deadD"));
                         sector.addTiles("deadD" + var, false, false);
                     }
                 } else if(c == '=') {
                     if(getChar(x+1, y) == '|' || getChar(x+1, y) == 'I' || getChar(x+1, y) == '$') {
                         //addToInventory a door to the right hand side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, false, x+1, y);
                     } if(getChar(x-1, y) == '|' || getChar(x-1, y) == 'I' || getChar(x-1, y) == '$') {
                         //addToInventory a door to the left hand side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, true, x-1, y);
                     } if(getChar(x+1, y) == '%') {
                         //addToInventory a dead end to the right hand side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("deadR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("deadR"));
                         sector.addTiles("deadR" + var, false, false);
                     } if(getChar(x-1, y) == '%') {
                         //addToInventory a dead end to the left hand side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("deadR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("deadR"));
                         sector.addTiles("deadR" + var, true, false);
                     } if(getChar(x, y+1) == '|') {
                         //addToInventory a door to the top side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, true);
                     } if(getChar(x, y-1) == '|') {
                         //addToInventory a door to the top side of the sector
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, false);
                     }
                 } else if(c == 'I') {
                     if(getChar(x+1, y) == '|' || getChar(x+1, y) == '=') {
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
                         sector.addTiles("doorR" + var, false, false);
                     }
                     if(getChar(x-1, y) == '|' || getChar(x-1, y) == '=') {
-                        int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
+                        int var = World.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
                         sector.addTiles("doorR" + var, true, false);
                     }
                 }
@@ -403,21 +403,21 @@ public class WorldLoader implements Runnable {
 //        printCharacterMap();
 
         //create a random number of shafts (between 3 & 6) 
-        int numShafts = Asset.RANDOM.nextInt(4) + 3;
+        int numShafts = World.RANDOM.nextInt(4) + 3;
         int[][] shafts = new int[numShafts][3];
         int minSize = 4, maxSize = 12;
         for(int n=0; n<numShafts; n++) {
-            y1 = Asset.RANDOM.nextInt(height - 2) + 1;  //the initial y-value of the shaft
+            y1 = World.RANDOM.nextInt(height - 2) + 1;  //the initial y-value of the shaft
             y2 = 0;
             while(y2 == 0 || Math.abs(y1 - y2) < minSize || Math.abs(y1 - y2) > maxSize)
-                y2 = Asset.RANDOM.nextInt(height - 2) + 1; //choose a second y-value that meets the criteria
+                y2 = World.RANDOM.nextInt(height - 2) + 1; //choose a second y-value that meets the criteria
 
             //now choose an x-value for the shaft, so that shafts are nicely spaced apart.
             boolean keepTrying = true;
             int oflow = 0;
             while(keepTrying && oflow < OVERFLOW_LIMIT) {
                 keepTrying = false;
-                x1 = Asset.RANDOM.nextInt(width - 2) + 1;
+                x1 = World.RANDOM.nextInt(width - 2) + 1;
                 for (int m=0; m<n; m++) {
                     int dist = Math.abs(x1 - shafts[m][0]);
                     if(dist < minSize || dist > maxSize) {
@@ -441,7 +441,7 @@ public class WorldLoader implements Runnable {
             int maxY1 = Math.max(shafts[n - 1][1], shafts[n][1]);
             int minY2 = Math.min(shafts[n - 1][2], shafts[n][2]);
             if(minY2 == maxY1) y1 = minY2;
-            else y1 = Asset.RANDOM.nextInt(Math.abs(minY2 - maxY1)) + maxY1;
+            else y1 = World.RANDOM.nextInt(Math.abs(minY2 - maxY1)) + maxY1;
             if(minY2 < maxY1) {
                 createShaft(x1, y1, shafts[n-1][2]);
                 createShaft(x2, y1, shafts[n][2]);
@@ -449,14 +449,14 @@ public class WorldLoader implements Runnable {
             createHall(x1, x2, y1);
         }
 //        printCharacterMap();
-        //now from each shaft we'll make some more halls at Asset.RANDOM
+        //now from each shaft we'll make some more halls at World.RANDOM
         while(sectorCount < maxSectors) {
-            int n = Asset.RANDOM.nextInt(numShafts);
+            int n = World.RANDOM.nextInt(numShafts);
             x1 = shafts[n][0];
             x2 = 0;
             while(x2 == 0 || Math.abs(x1 - x2) < minSize || Math.abs(x1 - x2) > maxSize)
-                x2 = Asset.RANDOM.nextInt(width - 2) + 1;
-            y1 = Asset.RANDOM.nextInt(shafts[n][2] - shafts[n][1]) + shafts[n][1];
+                x2 = World.RANDOM.nextInt(width - 2) + 1;
+            y1 = World.RANDOM.nextInt(shafts[n][2] - shafts[n][1]) + shafts[n][1];
             createHall(x1, x2, y1);
         }
 
@@ -477,13 +477,13 @@ public class WorldLoader implements Runnable {
         char[] other = {'$'};
         special.addAll('S');
         int num_main_items = 1;
-        int num_opt_items = Asset.RANDOM.nextInt(3) + 1;
+        int num_opt_items = World.RANDOM.nextInt(3) + 1;
         float prob_other = 1.0f;
 
         //adds main items to the world by choosing at random
         int i=0;
         while(i < num_main_items) {
-            char choice = main_items[Asset.RANDOM.nextInt(main_items.length)];
+            char choice = main_items[World.RANDOM.nextInt(main_items.length)];
             if(special.contains(choice, false)) continue; //this avoids duplicates
             special.add(choice);
             i++;
@@ -492,33 +492,33 @@ public class WorldLoader implements Runnable {
         //adds optional items to the world by choosing randomly, allows duplicates
         i=0;
         while(i<num_opt_items) {
-            special.add(opt_items[Asset.RANDOM.nextInt(opt_items.length)]);
+            special.add(opt_items[World.RANDOM.nextInt(opt_items.length)]);
             i++;
         }
 
         //if the probability for a non-item special sector is met, add one at random
-        if(Asset.RANDOM.nextFloat() < prob_other)
-            special.add(other[Asset.RANDOM.nextInt(other.length)]);
+        if(World.RANDOM.nextFloat() < prob_other)
+            special.add(other[World.RANDOM.nextInt(other.length)]);
 
         int oflow = 0; //this overflow variable helps prevent searching for too long
         while(special.size > 0) {
-            y1 = Asset.RANDOM.nextInt(height - 2) + 1;
-            x1 = Asset.RANDOM.nextInt(width - 2) + 1;
+            y1 = World.RANDOM.nextInt(height - 2) + 1;
+            x1 = World.RANDOM.nextInt(width - 2) + 1;
             char c = special.peek();
             if(oflow > OVERFLOW_LIMIT) {
                 System.out.println(c);
 //                printCharacterMap();
                 //if we have overstayed our welcome (not enough sectors to addToInventory specials)
                 //then we make a new hall on an existing shaft
-                int n = Asset.RANDOM.nextInt(numShafts);
-                int y = Asset.RANDOM.nextInt(shafts[n][2] - shafts[n][1]) + shafts[n][1];
+                int n = World.RANDOM.nextInt(numShafts);
+                int y = World.RANDOM.nextInt(shafts[n][2] - shafts[n][1]) + shafts[n][1];
                 x1 = shafts[n][0];
                 x2 = 0;
                 int over = 0; //this is a second overflow variable
                 while(x2 == 0 || Math.abs(x1 - x2) < minSize || Math.abs(x1 - x2) > maxSize) {
-                    x2 = Asset.RANDOM.nextInt(width - 2) + 1;
+                    x2 = World.RANDOM.nextInt(width - 2) + 1;
                     if(over > OVERFLOW_LIMIT) {
-                        x1 = shafts[Asset.RANDOM.nextInt(numShafts)][0];
+                        x1 = shafts[World.RANDOM.nextInt(numShafts)][0];
                         over = 0;
                     }
                     over++;
@@ -569,7 +569,7 @@ public class WorldLoader implements Runnable {
             case RANDOM:
                 for(int y = 0; y < Sector.HEIGHT; y++)
                     for(int x = 0; x < Sector.WIDTH; x++)
-                        noise[y][x] = Asset.RANDOM.nextInt(9) - 5;
+                        noise[y][x] = World.RANDOM.nextInt(9) - 5;
 
                 //for loop for each iteration of smoothing
                 for(int i=0; i<iterations; i++)
@@ -579,35 +579,35 @@ public class WorldLoader implements Runnable {
             case TUNNEL:
                 for(int y = 0; y < Sector.HEIGHT; y++)
                     for(int x = 0; x < Sector.WIDTH; x++)
-                        noise[y][x] = Asset.RANDOM.nextInt(4);
+                        noise[y][x] = World.RANDOM.nextInt(4);
 
                 //for loop for each iteration of smoothing
                 for(int i=0; i<iterations; i++)
                     noise = smoothNoise(noise, radius);
 
                 if(shaft) {
-                    //we'll choose a Asset.RANDOM x value to start at and size to make the path
-                    int size = Asset.RANDOM.nextInt(Sector.WIDTH - 6) + 4;
+                    //we'll choose a World.RANDOM x value to start at and size to make the path
+                    int size = World.RANDOM.nextInt(Sector.WIDTH - 6) + 4;
                     int xi = (Sector.WIDTH - size) / 2;
 
                     for(int y=0; y<Sector.HEIGHT; y++) {
-                        int nextX = Asset.RANDOM.nextInt(size) + xi - size / 2;
+                        int nextX = World.RANDOM.nextInt(size) + xi - size / 2;
                         while(nextX < 1 || nextX > Sector.WIDTH - 1 - size)
-                            nextX = Asset.RANDOM.nextInt(size) + xi - size / 2;
+                            nextX = World.RANDOM.nextInt(size) + xi - size / 2;
 
                         xi = nextX;
                         for (int x = xi; x < xi + size; x++)
                             noise[y][x] = -1;
                     }
                 } else {
-                    //we'll choose a Asset.RANDOM y value to start at and size to make the path
-                    int size = Asset.RANDOM.nextInt(Sector.HEIGHT - 8) + 6;
+                    //we'll choose a World.RANDOM y value to start at and size to make the path
+                    int size = World.RANDOM.nextInt(Sector.HEIGHT - 8) + 6;
                     int yi = (Sector.HEIGHT - size) / 2;
 
                     for(int x=0; x<Sector.WIDTH; x++) {
                         int nextY = -1;
                         while(nextY < 1 || nextY > Sector.HEIGHT - 1 - size)
-                            nextY = Asset.RANDOM.nextInt(size) + yi - size / 2;
+                            nextY = World.RANDOM.nextInt(size) + yi - size / 2;
 
                         yi = nextY;
                         for (int y = yi; y < yi + size; y++)
@@ -618,7 +618,7 @@ public class WorldLoader implements Runnable {
             case SYMMETRIC:
                 for(int y = 0; y < Sector.HEIGHT; y++)
                     for(int x = 0; x < Sector.WIDTH/2; x++) {
-                        noise[y][x] = Asset.RANDOM.nextInt(9) - 5;
+                        noise[y][x] = World.RANDOM.nextInt(9) - 5;
                         noise[y][Sector.WIDTH - 1 - x] = noise[y][x];
                     }
 
@@ -658,11 +658,11 @@ public class WorldLoader implements Runnable {
                     sector.setChar(' ', x, y);
                     continue;
                 } else {
-                    float rand = Asset.RANDOM.nextFloat();
+                    float rand = World.RANDOM.nextFloat();
                     if (rand < 0.04) index = '@';
                     else if (rand < 0.10) index ='?';
                     else if (rand < 0.15) index = '#';
-                    else index = Integer.toString(Asset.RANDOM.nextInt(3) + 1).charAt(0);
+                    else index = Integer.toString(World.RANDOM.nextInt(3) + 1).charAt(0);
                 }
                 sector.setChar(index, x, y);
             }

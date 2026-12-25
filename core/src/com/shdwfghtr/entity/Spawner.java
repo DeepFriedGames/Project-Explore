@@ -1,7 +1,6 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.math.Vector2;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.World;
 
 public class Spawner {
@@ -18,7 +17,7 @@ public class Spawner {
 		try {
 			entity.respawn();
 			entity.setBounds(x, y, width, height);
-			entity.left = Asset.RANDOM.nextBoolean();
+			entity.left = World.RANDOM.nextBoolean();
 			World.CURRENT.addEntity(entity);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -33,6 +32,6 @@ public class Spawner {
     }
     
     public Vector2 getCenter() {
-        return com.shdwfghtr.explore.Asset.VECTOR2.set(x + width/2, y + height/2);
+        return World.VECTOR2.set(x + width/2, y + height/2);
     }
 }

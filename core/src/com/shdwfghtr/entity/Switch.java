@@ -2,7 +2,7 @@ package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
 public abstract class Switch extends Entity {
@@ -38,7 +38,7 @@ public abstract class Switch extends Entity {
 	@Override
 	public void collideWith(Entity e) {
 		if(e instanceof Bullet) {
-			Asset.getMusicHandler().playSound("switch");
+			GdxGame.getAudioService().playSound("switch");
 			e.destroy();
 			trigger();
 		}
