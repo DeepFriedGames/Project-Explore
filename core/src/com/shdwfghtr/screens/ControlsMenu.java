@@ -170,15 +170,16 @@ public class ControlsMenu extends Menu {
 				border = Asset.CONTROLS.getFloat("touch_border", 5f),
 				position = Asset.CONTROLS.getFloat("touch_position", 5f);
 
-		final Slider sensitivitySlider = new Slider(0, 32, 1, false, Asset.getSkin());
+		//a more sensitive stick needs less of a push
+		final Slider sensitivitySlider = new Slider(0.1f, 0.9f, 0.1f, false, Asset.getSkin());
+		sensitivitySlider.setValue(1 - TouchHandler.getStickThreshold());
 		sensitivitySlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putFloat("touch_sensitivity", sensitivitySlider.getValue());
+				Asset.CONTROLS.putFloat("touch_sensitivity", 1 - sensitivitySlider.getValue());
 				Asset.CONTROLS.flush();
 			}
 		});
-		sensitivitySlider.setValue(Asset.CONTROLS.getFloat("touch_sensitivity", 0.5f));
 		sensitivitySlider.setName("Sensitivity Slider");
 
 		final Slider paddingSlider = new Slider(0, 32, 1, false, Asset.getSkin());

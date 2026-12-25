@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.explore.Asset;
 
 import java.util.HashMap;
+import java.util.HashSet;
 
 public class TouchHandler extends InputHandler {
     private static final Button ARROW_RIGHT = new Button(Asset.getSkin()), ARROW_UP = new Button(Asset.getSkin()),
@@ -20,12 +21,14 @@ public class TouchHandler extends InputHandler {
             CIRCLE_DOWN = new Button(Asset.getSkin()), CIRCLE_RIGHT = new Button(Asset.getSkin()),
             CIRCLE_LEFT = new Button(Asset.getSkin()), CIRCLE_UP = new Button(Asset.getSkin()),
             BAR_RIGHT = new Button(Asset.getSkin()), BAR_LEFT = new Button(Asset.getSkin());
-    private static final Touchpad TOUCHPAD = new Touchpad(0, Asset.getSkin());
 
     public static final float MIN_SIZE = 8, MAX_SIZE = 96;
+    private static final float DEFAULT_THRESHOLD = 0.5f;
 
     private final HashMap<Integer, String> pointers = new HashMap<Integer, String>(5);
     private final Table table = new Table();
+    private final Touchpad touchpad = new Touchpad(0, Asset.getSkin());
+    private final HashSet<String> stickInputs = new HashSet<String>(4); //directions the stick is pushed in
 
     public static final Array<Button> BUTTONS = new Array<Button>(new Button[]{ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, CIRCLE_UP, CIRCLE_DOWN, CIRCLE_LEFT, CIRCLE_RIGHT, BAR_LEFT, BAR_RIGHT});
 
@@ -49,21 +52,23 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public boolean isInputDown(String input) {
-        float sensitivity = Asset.CONTROLS.getFloat("touch_sensitivity", 0.5f);
-        if (input.matches("left"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentX() < -sensitivity;
-        if (input.matches("right"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentX() > sensitivity;
-        if(input.matches("down"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentY() < -sensitivity;
-        if(input.matches("up"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentY() > sensitivity;
-
+        if(Asset.CONTROLS.getBoolean("use_axis") && stickInputs.contains(input)) return true;
         return pointers.containsValue(input);
+    }
+
+    /** Passes on a direction of the stick when it changes, just as if its button was pressed or released. */
+    private void pushStick(String input, boolean pushed) {
+        if(pushed && stickInputs.add(input))
+            inputDown(new InputEvent(), Asset.CONTROLS.getInteger(input));
+        else if(!pushed && stickInputs.remove(input))
+            inputUp(new InputEvent(), Asset.CONTROLS.getInteger(input));
+    }
+
+    /** How far the stick has to be pushed before it counts, where 1 is all the way. */
+    public static float getStickThreshold() {
+        float threshold = Asset.CONTROLS.getFloat("touch_sensitivity", DEFAULT_THRESHOLD);
+        //the controls menu used to save values from 1 to 32, which the stick can never pass
+        return threshold < 1 ? threshold : DEFAULT_THRESHOLD;
     }
 
     @Override
@@ -77,33 +82,20 @@ public class TouchHandler extends InputHandler {
             stage.addActor(BUTTONS.get(i));
         }
 
-        TOUCHPAD.addAction(Actions.alpha(0.5f));
-        TOUCHPAD.setName("touchpad");
-        TOUCHPAD.addListener(new ChangeListener() {
+        touchpad.addAction(Actions.alpha(0.5f));
+        touchpad.setName("touchpad");
+        touchpad.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                String name = "";
-                float sensitivity = Asset.CONTROLS.getFloat("touch_sensitivity", 0.3f);
-                if (TOUCHPAD.getKnobPercentX() < -sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("left"));
-                if (TOUCHPAD.getKnobPercentX() > sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("right"));
-                if (TOUCHPAD.getKnobPercentY() < -sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("down"));
-                if (TOUCHPAD.getKnobPercentY() > sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("up"));
-                if (Math.abs(TOUCHPAD.getKnobPercentX()) < sensitivity) {
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("left"));
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("right"));
-                }
-                if (Math.abs(TOUCHPAD.getKnobPercentY()) < sensitivity) {
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("up"));
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("down"));
-                }
+                float threshold = getStickThreshold();
+                pushStick("left", touchpad.getKnobPercentX() < -threshold);
+                pushStick("right", touchpad.getKnobPercentX() > threshold);
+                pushStick("down", touchpad.getKnobPercentY() < -threshold);
+                pushStick("up", touchpad.getKnobPercentY() > threshold);
             }
         });
 
-        layoutControls(table, TOUCHPAD);
+        layoutControls(table, touchpad);
         stage.addActor(table);
         super.toStage(stage);
 
@@ -111,7 +103,7 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public void resize() {
-        layoutControls(table, TOUCHPAD);
+        layoutControls(table, touchpad);
     }
 
     /** Fills the table with the touch controls, placed along the bottom of the screen using the player's settings.
@@ -143,6 +135,10 @@ public class TouchHandler extends InputHandler {
         dPadTable.add(ARROW_LEFT).size(size).pad(padding);
         dPadTable.add(ARROW_RIGHT).size(size).pad(padding).row();
         dPadTable.add(ARROW_DOWN).size(size).pad(padding).center().colspan(2);
+
+        //the arrows can't be left lying around when the stick replaces them
+        if(Asset.CONTROLS.getBoolean("use_axis"))
+            for(Button arrow : new Button[]{ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT}) arrow.remove();
 
         if(Asset.CONTROLS.getBoolean("use_axis"))
             table.add(touchpad).size(size * 2).pad(padding).center();
