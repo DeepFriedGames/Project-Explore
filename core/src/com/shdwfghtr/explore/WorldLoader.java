@@ -17,6 +17,7 @@ public class WorldLoader implements Runnable {
     public int maxSectors;
     private int x1, x2, y1, y2, sectorCount;
     private float progress;
+    private boolean bossRoomMissing;
     public World world;
 
     private static int getNumberOfMapVariations(String name) {
@@ -38,9 +39,20 @@ public class WorldLoader implements Runnable {
 
         generateCharacterMap();
 
+        //a planet type with no map for its boss doesn't get a boss room
+        String boss = "boss" + world.index;
+        bossRoomMissing = !Gdx.files.internal("map/" + boss + ".txt").exists() && getNumberOfMapVariations(boss) == 0;
+
         //each sector's identity is procedurally generated.
         for (int y = height - 1; y >= 0; y--)
             for (int x = 0; x < width; x++) {
+                if(isLostBoss(x, y)) {
+                    //no random numbers are drawn here, just as for a boss room, so the other rooms stay the same
+                    world.setSector(replaceBossRoom(x, y));
+                    progress += 1 / ((float) area + 4);
+                    continue;
+                }
+
                 String name = generateSectorName(x, y);
                 if (!name.contains("dead") || getChar(x + 1, y) != '%' || getChar(x - 1, y) != '%' || getChar(x, y + 1) != '%' || getChar(x, y - 1) != '%')
                     if(name.contains("start"))
@@ -116,11 +128,11 @@ public class WorldLoader implements Runnable {
                     if(getChar(x+1, y) == '=' || getChar(x+1, y) == 'I' || getChar(x+1, y) == '$') {
                         //addToInventory a door to the right hand side of the sector
                         int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
-                        sector.addTiles("doorR" + var, false, false);
+                        addDoor(sector, "doorR" + var, false, x+1, y);
                     } if(getChar(x-1, y) == '=' || getChar(x-1, y) == 'I' || getChar(x-1, y) == '$') {
                         //addToInventory a door to the left hand side of the sector
                         int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
-                        sector.addTiles("doorR" + var, true, false);
+                        addDoor(sector, "doorR" + var, true, x-1, y);
                     } if(getChar(x, y+1) == '=') {
                         //addToInventory a door to the top side of the sector
                         int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorD"));
@@ -142,11 +154,11 @@ public class WorldLoader implements Runnable {
                     if(getChar(x+1, y) == '|' || getChar(x+1, y) == 'I' || getChar(x+1, y) == '$') {
                         //addToInventory a door to the right hand side of the sector
                         int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
-                        sector.addTiles("doorR" + var, false, false);
+                        addDoor(sector, "doorR" + var, false, x+1, y);
                     } if(getChar(x-1, y) == '|' || getChar(x-1, y) == 'I' || getChar(x-1, y) == '$') {
                         //addToInventory a door to the left hand side of the sector
                         int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("doorR"));
-                        sector.addTiles("doorR" + var, true, false);
+                        addDoor(sector, "doorR" + var, true, x-1, y);
                     } if(getChar(x+1, y) == '%') {
                         //addToInventory a dead end to the right hand side of the sector
                         int var = Asset.RANDOM.nextInt(getNumberOfMapVariations("deadR"));
@@ -477,6 +489,60 @@ public class WorldLoader implements Runnable {
             }
 
         return noise;
+    }
+
+    /** Adds a door on one side of a room, leading to the place at x, y. If that's a boss room with no map and there's
+     *  only one way into it, the doorway is walled up. Everything else is added as usual, so the critters and upgrades
+     *  around it don't change. */
+    private void addDoor(Sector sector, String door, boolean left, int x, int y) {
+        sector.addTiles(door, left, false);
+        if(!isLostBoss(x, y)) return;
+
+        if(!left) world.beforeLostBoss = sector;
+        if(waysInto(x, y) > 1) return;
+
+        //only the outermost column, because the space in front of a door can be the way past it
+        int edge = left ? 0 : Sector.WIDTH - 1;
+        for(int ty = 0; ty < Sector.HEIGHT; ty++)
+            if(sector.getChar(edge, ty) == 'D' || sector.getChar(edge, ty) == '!')
+                sector.setChar('1', edge, ty);
+    }
+
+    /** True for the place of a boss room that has no map. */
+    private boolean isLostBoss(int x, int y) {
+        return bossRoomMissing && getChar(x, y) == '$';
+    }
+
+    /** How many sides the rooms next door leave open: halls and shafts to the sides, shafts above and below. */
+    private int waysInto(int x, int y) {
+        int ways = 0;
+        if(getChar(x - 1, y) == '=' || getChar(x - 1, y) == '|') ways++;
+        if(getChar(x + 1, y) == '=' || getChar(x + 1, y) == '|') ways++;
+        if(getChar(x, y - 1) == '|') ways++;
+        if(getChar(x, y + 1) == '|') ways++;
+        return ways;
+    }
+
+    /** What goes where a boss room has no map. With one way in it's solid rock. With more, players could pass
+     *  through, so it's a bare room with a floor level with the doors, open towards the same neighbours. */
+    private Sector replaceBossRoom(int x, int y) {
+        Sector sector = new Sector(x, y);
+        if(waysInto(x, y) <= 1) return sector;
+
+        boolean left = getChar(x - 1, y) == '=' || getChar(x - 1, y) == '|',
+                right = getChar(x + 1, y) == '=' || getChar(x + 1, y) == '|',
+                down = getChar(x, y - 1) == '|',
+                up = getChar(x, y + 1) == '|';
+        for(int ty = 0; ty < Sector.HEIGHT; ty++)
+            for(int tx = 0; tx < Sector.WIDTH; tx++) {
+                boolean solid = (tx == 0 && !left) || (tx == Sector.WIDTH - 1 && !right)
+                        || (ty == Sector.HEIGHT - 1 && !up) || (ty < 5 && !down)
+                        //over a shaft there's no floor, only a ledge in front of each door
+                        || (ty == 4 && ((left && tx < 3) || (right && tx >= Sector.WIDTH - 3)));
+                sector.setChar(solid ? '1' : ' ', tx, ty);
+            }
+        sector.name = "cavern";
+        return sector;
     }
 
     private char getChar(int x, int y) {
