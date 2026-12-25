@@ -69,7 +69,27 @@ class CheatTable extends Table {
                 GdxGame.getUiService().addMessage("Doors unlocked: " + Cheats.unlockDoors(gameScreen.world));
             }
         });
-        add(buttonDoors);
+        add(buttonDoors).row();
+
+        //the trial of generated rooms
+        add(new CheatButton("New rooms") {
+            @Override
+            boolean isOn() { return Cheats.generatedRooms; }
+
+            @Override
+            void switchCheat() { Cheats.generatedRooms = !Cheats.generatedRooms; }
+        });
+        TextButton buttonRoom = new TextButton("Next new room", GdxGame.getUiService().getSkin());
+        buttonRoom.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                remove();
+                gameScreen.setState(GameState.PLAY);
+                String room = Cheats.goToNextGeneratedRoom(gameScreen.world);
+                GdxGame.getUiService().addMessage(room == null ? "No new rooms here" : room);
+            }
+        });
+        add(buttonRoom);
         pack();
     }
 
