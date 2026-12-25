@@ -7,7 +7,6 @@ import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Bergamot extends Boss {
-    private Door door = null;
     private Enemy[] wormHives;
     private Crawler[] crawlers;
     private Snail snail;
