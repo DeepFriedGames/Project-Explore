@@ -24,7 +24,6 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.PixmapTextureData;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -378,20 +377,8 @@ public class Asset {
         pixmap.dispose();
     }
 
-    static Texture recolorTextureRegion(TextureRegion region, Color oldColor, Color newColor) {
-        //changes all instances of Color1 in the given Texture to Color2
-        Texture tex = region.getTexture();
-        TextureData texData = tex.getTextureData();
-        if(!texData.isPrepared()) texData.prepare();
-        Pixmap pixmap = texData.consumePixmap();
-        recolorPixmap(pixmap, region, oldColor, newColor);
-        region.setTexture(new Texture(pixmap));
-        //a texture made from a pixmap is this method's own, from the color before this one
-        if(texData instanceof PixmapTextureData) tex.dispose();
-        return region.getTexture();
-    }
-
     private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color oldColor, Color newColor) {
+        //changes all instances of Color1 in the given Pixmap to Color2
         pixmap.setColor(newColor);
 
         int y1 = region.getRegionY() - 1, x1 = region.getRegionX() - 1;
