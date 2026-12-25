@@ -90,7 +90,7 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public void toStage(Stage stage) {
-        resetBars();
+        repairButtons();
         for(int i=0; i<BUTTONS.size; i++) {
             BUTTONS.get(i).clearListeners();
             BUTTONS.get(i).addAction(Actions.alpha(0.7f));
@@ -178,11 +178,19 @@ public class TouchHandler extends InputHandler {
     public static void resetBars() {
         //numbers that aren't buttons were saved for a keyboard, and are still needed there
         for(int i=0; i<BUTTONS.size; i++) {
-            int button = Asset.CONTROLS.getInteger(Asset.INPUT_LIST[i]);
-            if(button < 0 || button >= BUTTONS.size) return;
+            String input = Asset.INPUT_LIST[i];
+            if(!input.equals("start") && !input.equals("back") && !isButton(Asset.CONTROLS.getInteger(input))) return;
         }
+        repairButtons();
+    }
 
-        //actions keep their buttons, unless it's a bar or already taken
+    private static boolean isButton(int number) {
+        return number >= 0 && number < BUTTONS.size;
+    }
+
+    /** Gives every action its own button, which playing on touch can't do without. */
+    private static void repairButtons() {
+        //actions keep their buttons, unless it's missing, a bar or already taken
         boolean[] used = new boolean[BUTTONS.size];
         Array<String> homeless = new Array<String>();
         for(int i=0; i<BUTTONS.size; i++) {
@@ -190,7 +198,7 @@ public class TouchHandler extends InputHandler {
             if(input.equals("start") || input.equals("back")) continue;
 
             int button = Asset.CONTROLS.getInteger(input);
-            if(isBar(button) || used[button]) homeless.add(input);
+            if(!isButton(button) || isBar(button) || used[button]) homeless.add(input);
             else used[button] = true;
         }
         for(String input : homeless)
