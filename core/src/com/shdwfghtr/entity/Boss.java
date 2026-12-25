@@ -82,14 +82,26 @@ public class Boss extends Enemy {
         world.addEntity(new Item("item_oxygen_tank", x + PRIZE_SIZE, y));
     }
 
+    /** The top of the room's floor between two points. It's searched for from the bottom of the room up, because
+     *  a boss can leave solid tiles below it, like the shield under Bergamot. */
+    private float getFloor(Sector room, float left, float right) {
+        float floor = room.getY();
+        for(float x = left; x < right; x += Tile.WIDTH / 2f) {
+            float y = room.getY();
+            while(y < getY() && world.isBlocked(x, y)) y += Tile.HEIGHT;
+            floor = Math.max(floor, y);
+        }
+        return floor;
+    }
+
     @Override
     public void destroy() {
         super.destroy();
-        //the prizes appear side by side, between the walls of the room
+        //the prizes appear side by side on the floor below the boss, between the walls of the room
         Sector room = world.getSector(getCenterX(), getCenterY());
         final float prizeX = Math.max(room.getX() + Tile.WIDTH,
                 Math.min(room.getRight() - Tile.WIDTH - PRIZE_SIZE * 2, getCenterX() - PRIZE_SIZE));
-        final float prizeY = getY();
+        final float prizeY = getFloor(room, prizeX, prizeX + PRIZE_SIZE * 2);
         //the defeat is saved with the place of the prizes, so they can still be collected in a later visit
         Asset.DATA.putString(getDefeatString(world), prizeX + "," + prizeY);
         Asset.DATA.flush();
