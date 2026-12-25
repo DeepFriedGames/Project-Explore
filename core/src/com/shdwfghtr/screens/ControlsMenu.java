@@ -365,6 +365,13 @@ public class ControlsMenu extends Menu {
 
 	private boolean replaceInput(int keycode) {
 		if(inputKey != null) {
+			//swaps with the action that already uses this input, because sharing it would disable one of them
+			if(!inputKey.endsWith("axis"))
+				for(String key : inputButtons.keySet())
+					if(!key.equals(inputKey) && !key.endsWith("axis") && Asset.CONTROLS.getInteger(key) == keycode) {
+						Asset.CONTROLS.putInteger(key, Asset.CONTROLS.getInteger(inputKey));
+						showInput(inputButtons.get(key), Asset.CONTROLS.getInteger(key));
+					}
 			Asset.CONTROLS.putInteger(inputKey, keycode);
 			Asset.CONTROLS.flush();
 			showInput(inputButtons.get(inputKey), keycode);
