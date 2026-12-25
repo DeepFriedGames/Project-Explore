@@ -301,7 +301,7 @@ public class World {
                             switchPositions.add(new float[]{worldX, worldY});
                         else if (id == '$') {
                             if(index == 0)
-                                addEntity(new Bergamot(this, worldX - 8, worldY - 8));
+                                addEntity(new Bergamot(this, worldX - 24, worldY - 24));
                             else if(index == 2)
                                 addEntity(new Glibber(this, worldX - 8, worldY));
                         } else if (id == '@') {
