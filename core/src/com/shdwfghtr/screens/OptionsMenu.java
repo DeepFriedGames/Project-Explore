@@ -19,6 +19,7 @@ public class OptionsMenu extends Menu {
     @Override
 	public void show() {
 		super.show();
+		addBackButton();
 
         //creates a checkbox to turn particle effects on and off
         CheckBox checkParticles = new CheckBox(" Particles", Asset.getSkin());

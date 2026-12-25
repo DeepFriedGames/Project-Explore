@@ -93,6 +93,7 @@ public class ControlsMenu extends Menu {
 	@Override
 	public void show() {
 		super.show();
+		addBackButton();
 		int pad = 5;
 
 		inputDialog.setSize(Asset.getStage().getWidth() / 3, Asset.getStage().getHeight() / 3);
