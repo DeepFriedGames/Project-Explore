@@ -24,6 +24,7 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.PixmapTextureData;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -364,11 +365,17 @@ public class Asset {
     }
 
     public static void recolorTextureRegion(TextureRegion region, Color oldPalette[], Color newPalette[]) {
-        //changes all instances of Color1 in the given Texture to Color2
+        //gives the region a new texture, which has to be disposed when the region is no longer used
+        //the old texture is left as it was, because it can be shared
         int length = Math.min(oldPalette.length, newPalette.length);
+        TextureData texData = region.getTexture().getTextureData();
+        if(!texData.isPrepared()) texData.prepare();
+        Pixmap pixmap = texData.consumePixmap();
 
         for(int i=0; i < length; i++)
-            recolorTextureRegion(region, oldPalette[i], newPalette[i]);
+            recolorPixmap(pixmap, region, oldPalette[i], newPalette[i]);
+        region.setTexture(new Texture(pixmap));
+        pixmap.dispose();
     }
 
     static Texture recolorTextureRegion(TextureRegion region, Color oldColor, Color newColor) {
@@ -377,6 +384,14 @@ public class Asset {
         TextureData texData = tex.getTextureData();
         if(!texData.isPrepared()) texData.prepare();
         Pixmap pixmap = texData.consumePixmap();
+        recolorPixmap(pixmap, region, oldColor, newColor);
+        region.setTexture(new Texture(pixmap));
+        //a texture made from a pixmap is this method's own, from the color before this one
+        if(texData instanceof PixmapTextureData) tex.dispose();
+        return region.getTexture();
+    }
+
+    private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color oldColor, Color newColor) {
         pixmap.setColor(newColor);
 
         int y1 = region.getRegionY() - 1, x1 = region.getRegionX() - 1;
@@ -387,9 +402,6 @@ public class Asset {
                     pixmap.drawPixel(x, y);
             }
         }
-        region.setTexture(new Texture(pixmap));
-        return region.getTexture();
-
     }
 
     public static class Particles {
@@ -476,16 +488,19 @@ public class Asset {
     }
 
     static class Cursors {
+        private static final HashMap<String, Cursor> CURSORS = new HashMap<String, Cursor>();
         private static String CURRENT = "";
 
         static void setCurrent(String name) {
             if(CURRENT.matches(name)) return;
 
             CURRENT = name;
-            Cursor cursor = Gdx.graphics.newCursor(
-                    new Pixmap(Gdx.files.internal("cursor/" + CURRENT + ".png")),
-                    0, 0);
-            Gdx.graphics.setCursor(cursor);
+            if(!CURSORS.containsKey(name)) {
+                Pixmap pixmap = new Pixmap(Gdx.files.internal("cursor/" + name + ".png"));
+                CURSORS.put(name, Gdx.graphics.newCursor(pixmap, 0, 0));
+                pixmap.dispose();
+            }
+            Gdx.graphics.setCursor(CURSORS.get(name));
         }
     }
 
