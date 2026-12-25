@@ -26,6 +26,7 @@ public class Splash implements Screen{
 
 		Asset.GLYPH.setText(font, "Loading");
 		numDots = Math.round(Asset.getManager().getProgress() * 3);
+		batch.setProjectionMatrix(Asset.getStage().getCamera().combined);
 		batch.begin();
 		font.draw(batch, "Loading", 10, Asset.GLYPH.height + 10);
 		for(int i=0; i<numDots; i++)
@@ -35,8 +36,6 @@ public class Splash implements Screen{
 
 	@Override
 	public void resize(int width, int height) {	
-		if(Asset.getStage() != null)
-			Asset.getStage().getViewport().update(width, height);
 	}
 
 	@Override

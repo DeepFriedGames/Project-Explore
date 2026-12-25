@@ -21,6 +21,8 @@ class Menu implements Screen {
 	private final SpriteBatch BATCH = new SpriteBatch();
 	private ParticleEffectPool.PooledEffect STARS;
 	final Table table = new Table(Asset.getSkin());
+	private Actor header;
+	private float starScale;
 	String headerText = "";
 	boolean backButtonPressed = false;
 
@@ -47,21 +49,17 @@ class Menu implements Screen {
 
 		//adds the header to the stage
 		Asset.GLYPH.setText(Asset.getHeaderFont(), headerText);
-		Actor header = new Actor() {
+		header = new Actor() {
 			@Override
 			public void draw(Batch batch, float parentAlpha) {
 				Asset.getHeaderFont().draw(batch, headerText, getX(), getY());
 			}
 		};
-		header.setBounds(0, table.getHeight(), table.getWidth(), Asset.GLYPH.height);
+		header.setHeight(Asset.GLYPH.height);
 		table.addActor(header);
 
-		//scale the stars to the right size
 		STARS = Asset.getParticles().obtain("stars", false);
-		STARS.setPosition(Gdx.graphics.getWidth()/2, Gdx.graphics.getHeight()/2);
-		STARS.scaleEffect(Gdx.graphics.getWidth() / Asset.CAM_WIDTH);
-		Asset.getParticles().add(STARS);
-
+		starScale = 1;
 	}
 
 	@Override
@@ -97,8 +95,18 @@ class Menu implements Screen {
 
 	@Override
 	public void resize(int width, int height) {
-		Asset.getStage().getViewport().update(width, height);
+		//this is also called right after show()
+		float stageWidth = Asset.getStage().getWidth(), stageHeight = Asset.getStage().getHeight();
+		table.setBounds(0, 0, stageWidth, stageHeight);
+		header.setPosition(0, stageHeight);
+		header.setWidth(stageWidth);
 
+		//scale the stars to the right size
+		float scale = Math.max(stageWidth / Asset.CAM_WIDTH, stageHeight / Asset.CAM_HEIGHT);
+		STARS.setPosition(stageWidth / 2, stageHeight / 2);
+		STARS.scaleEffect(scale / starScale);
+		starScale = scale;
+		Asset.getParticles().add(STARS);	//starts them, so it has to come after scaling
 	}
 
 	@Override
