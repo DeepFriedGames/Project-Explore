@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -324,6 +325,18 @@ public class TravelScreen extends Menu {
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menuHeader.setTouchable(Touchable.disabled);
         menu.addActor(menuHeader);
+
+        TextButton buttonBack = new TextButton("Back", Asset.getSkin());
+        buttonBack.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                buttonStats.toggle();
+            }
+        });
+        buttonBack.setSize(96, 48);
+        buttonBack.setPosition(menu.getWidth() - buttonBack.getWidth() - menuBorder,
+                menu.getHeight() - buttonBack.getHeight() - menuBorder);
+        menu.addActor(buttonBack);
 
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         for(int i = 0; i< loaders.length; i++) {

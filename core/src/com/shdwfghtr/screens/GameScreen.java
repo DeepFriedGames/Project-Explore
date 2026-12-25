@@ -16,6 +16,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
@@ -287,6 +289,19 @@ public class GameScreen implements Screen {
         Label menuHeader = new Label(head, Asset.getSkin(), "title", Asset.getPalette("ui")[1]);
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menu.addActor(menuHeader);
+
+        //the pause menu covers the touch controls, so it needs its own way out
+        TextButton buttonResume = new TextButton("Resume", Asset.getSkin());
+        buttonResume.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                setState(GameState.PLAY);
+            }
+        });
+        buttonResume.setSize(96, 48);
+        buttonResume.setPosition(menu.getWidth() - buttonResume.getWidth() - menuBorder,
+                menu.getHeight() - buttonResume.getHeight() - menuBorder);
+        menu.addActor(buttonResume);
 
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
