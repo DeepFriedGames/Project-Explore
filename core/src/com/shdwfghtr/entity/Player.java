@@ -30,6 +30,7 @@ public class Player extends Entity {
     public static final Preferences INVENTORY = Gdx.app.getPreferences("inventory");
     public static Player CURRENT;
     private static long soundID = -1;
+    private static final float FRICTION = 0.95f; //the part of the speed that is left after a frame of walking
 
     public ParticleEffectPool.PooledEffect oxygenEffect;
     private ParticleEffectPool.PooledEffect stepEffect;
@@ -39,6 +40,8 @@ public class Player extends Entity {
     private boolean doubleJumped; //since the player last jumped from the ground
     private Entity ride; //the snail or dropper the player last stood on
     private int rideFrames; //above 0 while standing on it
+    private boolean sliding; //on slime
+    private float slideSpeed; //the real speed while sliding. d.x is the speed that the player is trying to reach
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
 
     public Player() {
@@ -104,7 +107,12 @@ public class Player extends Entity {
 
     @Override
     public void update(float delta) {
-        super.update(delta);
+        sliding = !MORPH && !isRiding() && d.y <= 0 && Slick.isFloor(getCenterX(), getY() - 1);
+        if(sliding) slide(delta);
+        else {
+            super.update(delta);
+            slideSpeed = d.x;
+        }
         final Sound razorJumpSound = Asset.getManager().get("audio/razor_jump.wav", Sound.class);
         if(SPIN && itemActive("razor_jump") && soundID < 0)
             soundID = razorJumpSound.loop(0.7f);
@@ -386,8 +394,8 @@ public class Player extends Entity {
                     SPIN = false;
                     if (MORPH) d.y /= -3;
                     else d.y = 0;
-                    if (World.CURRENT.isSlick(getCenterX(), getY() - speed) || !RUN)
-                        d.x *= Slick.FRICTION;
+                    if (!RUN && !sliding)
+                        d.x *= FRICTION;
                 }
             }
             if(d.y > 0) {
@@ -403,6 +411,20 @@ public class Player extends Entity {
                 }
             }
         }
+    }
+
+    /** Moves the player over slime: they start, stop and turn around gently.
+     *  d.x stays what it would be without slime, so a jump is the same as from normal ground. */
+    private void slide(float delta) {
+        if(Math.abs(d.x) >= speed * 2) d.x = Math.copySign(speed * 2, d.x);
+        float wanted = RUN ? d.x : d.x * FRICTION;
+        float change = wanted - slideSpeed;
+        float grip = Math.max(Math.abs(change) * Slick.GRIP, Slick.MIN_GRIP);
+        slideSpeed += Math.copySign(Math.min(grip, Math.abs(change)), change);
+        d.x = slideSpeed;
+        super.update(delta);
+        if(d.x == 0) slideSpeed = 0; //against a wall, or as good as stopped
+        else d.x = wanted;
     }
 
     public boolean itemActive(String itemName) {
