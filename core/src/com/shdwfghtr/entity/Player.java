@@ -24,6 +24,7 @@ import java.util.Set;
 
 public class Player extends Entity {
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
+    private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
     private static final float TRAUMA_RATIO = 0.1f / 3;  //the amount of trauma per damage
     public static final Preferences INVENTORY = Gdx.app.getPreferences("inventory");
     public static Player CURRENT;
@@ -126,6 +127,31 @@ public class Player extends Entity {
 
     private boolean isRiding() {
         return rideFrames > 0 && !MORPH;
+    }
+
+    /** Whether the player fits with their left side and feet here, all the way across, and with room to stand up. */
+    private boolean hasHeadroom(float x, float feet) {
+        float top = feet + (MORPH ? getHeight() : STAND_HEIGHT);
+        return !World.CURRENT.isBlocked(x, top)
+                && !World.CURRENT.isBlocked(x + getWidth() / 2, top)
+                && !World.CURRENT.isBlocked(x + getWidth(), top);
+    }
+
+    /** Just below a ceiling that only blocks one side of the player, moves them a pixel towards the gap next to it. */
+    private void slideIntoGap() {
+        float feet = getY() + 2; //early enough to finish before a climbing ride gets there
+        if(hasHeadroom(getX(), feet)) return;
+        for(int distance = 1; distance <= getWidth() / 2; distance++)
+            for(int side = -1; side <= 1; side += 2) {
+                if(!hasHeadroom(getX() + side * distance, feet)) continue;
+                float edge = (side < 0 ? getX() : getRight()) + side;
+                if(d.x * side >= 0 //walking the other way stops it
+                        && !World.CURRENT.isBlocked(edge, getY())
+                        && !World.CURRENT.isBlocked(edge, getCenterY())
+                        && !World.CURRENT.isBlocked(edge, getTop()))
+                    translateX(side);
+                return;
+            }
     }
 
     @Override
@@ -248,7 +274,7 @@ public class Player extends Entity {
             Asset.MESSAGES.add(message);
             addToInventory(item);
         } if (e instanceof Snail || e instanceof Dropper) {
-            if (!World.CURRENT.isBlocked(getCenterX(), getTop() + speed) && d.y <= 0
+            if (hasHeadroom(getX(), e.getTop()) && d.y <= 0
                     //the ride may have moved away too since the last frame, for example up a wall
                     && Math.abs(getY() - e.getTop()) <= Math.abs(d.y) + Math.abs(e.d.y) + 0.5f
                     && getRight() > e.getX() && getX() < e.getRight()) {
@@ -266,6 +292,7 @@ public class Player extends Entity {
                 rideFrames = 2; //the ride may be checked before or after the player moves
                 if (MORPH) d.y /= -3;
                 else d.y = Math.abs(e.d.y) < 0.01f ? 0 : e.d.y;
+                if (e.d.y > 0.01f) slideIntoGap();
             }
         } else if(e instanceof Enemy && !hurt && e.power > 0) {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
