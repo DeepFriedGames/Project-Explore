@@ -127,6 +127,13 @@ public class Player extends Entity {
 
     }
 
+    /** The gravity suit makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
+    private float getGravity() {
+        float gravity = World.CURRENT.getGravity();
+        if(itemActive("gravity_suit")) return Math.min(gravity, Asset.GRAVITY * World.STANDARD_GRAVITY);
+        return gravity;
+    }
+
     private boolean isRiding() {
         return rideFrames > 0 && !MORPH;
     }
@@ -329,7 +336,7 @@ public class Player extends Entity {
     @Override
     public void checkCollisions() {
         if(Math.abs(d.x) >= speed * 2 ) d.x = Math.copySign(speed * 2, d.x);
-        d.y -= World.CURRENT.getGravity();
+        d.y -= getGravity();
         if(rideFrames > 0) rideFrames--;
 
         float[] ys = {getY(), getCenterY(), getTop()};

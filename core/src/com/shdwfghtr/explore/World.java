@@ -35,6 +35,8 @@ public class World {
     };
     public static final int MIN_WIDTH = 16, MAX_WIDTH = 27, NUM_INDICES = 7;
     public static final float AVG_AREA = 320f, DENSITY = 0.18f;
+    /** Every planet has one of these three gravities. Change the numbers here; 1 is 100%. */
+    public static final float HEAVY_GRAVITY = 1.4f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
     public static World CURRENT;
 
     private final Array<Entity> activeEntities = new Array<Entity>();
@@ -389,7 +391,7 @@ public class World {
                             else if (id == 'B')
                                 addEntity(new Item("item_bomb", worldX, worldY));
                             else if (id == 'G')
-                                addEntity(new Item("item_grapple_shot", worldX, worldY));
+                                addEntity(new Item("item_gravity_suit", "item_grapple_shot", worldX, worldY));
                             else if (id == 'A')
                                 addEntity(new Item("item_mach_boots", worldX, worldY));
                             else if (id == 'J')
@@ -453,6 +455,18 @@ public class World {
     public String getName() { return this.name; }
 
     public float getGravity() { return Asset.GRAVITY * gravity; }
+
+    /** Turns a random number from 0 to 1 into one of the three gravities, with even odds. */
+    public static float pickGravity(float random) {
+        if(random < 1 / 3f) return LIGHT_GRAVITY;
+        return random < 2 / 3f ? STANDARD_GRAVITY : HEAVY_GRAVITY;
+    }
+
+    /** What the player is told about the gravity, instead of a number. */
+    public String getGravityLabel() {
+        if(gravity > STANDARD_GRAVITY) return "HEAVY";
+        return gravity < STANDARD_GRAVITY ? "LIGHT" : "STANDARD";
+    }
 
     public void disruptTile(float x, float y) {
         if(Tile.isDisruptable(getChar(x, y))) {
