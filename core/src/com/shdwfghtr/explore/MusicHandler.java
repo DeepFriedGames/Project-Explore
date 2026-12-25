@@ -6,7 +6,8 @@ import com.badlogic.gdx.audio.Sound;
 public class MusicHandler {
     private Music music;
     private float fadeTime = 3;
-    private float MAX_VOLUME = Asset.OPTIONS.getFloat("volume");
+    private static final float DEFAULT_VOLUME = 0.7f; //until the player moves the slider
+    private float MAX_VOLUME = Asset.OPTIONS.getFloat("volume", DEFAULT_VOLUME);
     private float volume = MAX_VOLUME;
     private MusicState currentState, previousState;
 	
