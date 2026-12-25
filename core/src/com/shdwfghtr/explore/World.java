@@ -298,7 +298,7 @@ public class World {
         return activeEntities.toArray(Entity.class);
     }
 
-    Entity[] getInactiveEntities() {
+    public Entity[] getInactiveEntities() {
         return inactiveEntities.toArray(Entity.class);
     }
 
