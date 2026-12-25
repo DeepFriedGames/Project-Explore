@@ -5,7 +5,8 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.ParticleService;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
@@ -22,7 +23,7 @@ public class Enemy extends Entity {
 	
 	void initiateMovement() {
         Rectangle check = World.getTileBox(getCenterX(), getCenterY());
-        Vector2 center = check.getCenter(Asset.VECTOR2);
+        Vector2 center = check.getCenter(World.VECTOR2);
         if (World.CURRENT.isBlocked(center.x, check.getY() - speed)) {
             setPosition(center.x - getWidth() / 2, check.getY());
             d.set(left ? -speed : speed, 0);
@@ -40,10 +41,10 @@ public class Enemy extends Entity {
 
     @Override
     public void draw(Batch batch) {
-        setRegion(getAnimation().getKeyFrame(Asset.TIME));
+        setRegion(getAnimation().getKeyFrame(TimeService.getTime()));
         setFlip(left, false);
         //this top if statement creates a flashing effect if the entity is hurt
-        if(!hurt || Asset.RANDOM.nextBoolean()) {
+        if(!hurt || World.RANDOM.nextBoolean()) {
             if (d.angle() == 270 || d.angle() == 90)
                 batch.draw(this, getX(), getY(), getWidth() / 2, getHeight() / 2, getWidth(), getHeight(), 1, 1, 0, d.angle() == (left ? 90 : 270));
             else //one that isn't moving is only mirrored
@@ -102,17 +103,17 @@ public class Enemy extends Entity {
 
 	@Override
     void destroy() {
-        Asset.getMusicHandler().playSound("explosion", 1, Asset.RANDOM.nextFloat() *0.4f + 0.8f, 0);
-		ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("explosion", false);
-		Asset.Particles.colorEffect(effect, World.CURRENT.palette[8]);
+        GdxGame.getAudioService().playSound("explosion", 1, World.RANDOM.nextFloat() *0.4f + 0.8f, 0);
+		ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
+		ParticleService.colorEffect(effect, World.CURRENT.palette[8]);
 		effect.setPosition(getCenterX(), getCenterY());
-        Asset.getParticles().add(effect);
+        GdxGame.getParticleService().add(effect);
 		if(!isDead()) dropItem(getCenterX(), getCenterY());
 		super.destroy();
 	}
 
 	private static void dropItem(float x, float y) {
-		float rand = Asset.RANDOM.nextFloat();
+		float rand = World.RANDOM.nextFloat();
 		double probArmor = Math.exp(((double) -3 * Player.CURRENT.armor / Player.CURRENT.maxArmor));
 		double probBigHealth = Math.exp(((double) -3 * Player.CURRENT.health / Player.CURRENT.maxHealth));
         double probSmallHealth = Math.exp(((double) -3 * (Player.CURRENT.health - 20) / Player.CURRENT.maxHealth));

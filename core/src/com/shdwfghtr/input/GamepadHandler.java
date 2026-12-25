@@ -7,9 +7,10 @@ import com.badlogic.gdx.controllers.ControllerListener;
 import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GameState;
+import com.shdwfghtr.explore.GdxGame;
 
 public class GamepadHandler extends InputHandler implements ControllerListener {
 	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
@@ -20,55 +21,55 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
     @Override
     public boolean isInputDown(String input) {
         if (input.matches("left"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
+            if(ControllerService.isUsingAxis())
                 return getSideways() < 0;
         if (input.matches("right"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
+            if(ControllerService.isUsingAxis())
                 return getSideways() > 0;
         if(input.matches("down"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == 1;
+            if(ControllerService.isUsingAxis())
+                return GAMEPAD.getAxis(ControllerService.getInput("y-axis")) == 1;
         if(input.matches("up"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == -1;
+            if(ControllerService.isUsingAxis())
+                return GAMEPAD.getAxis(ControllerService.getInput("y-axis")) == -1;
         
-        return GAMEPAD.getButton(Asset.CONTROLS.getInteger(input));
+        return GAMEPAD.getButton(ControllerService.getInput(input));
     }
 
 	/** The sideways push of the stick, or 0 when it's too small to walk. It takes more while aiming up or crouching. */
 	private float getSideways() {
-		float x = GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis"));
-		float y = GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis"));
+		float x = GAMEPAD.getAxis(ControllerService.getInput("x-axis"));
+		float y = GAMEPAD.getAxis(ControllerService.getInput("y-axis"));
 		return Math.abs(x) > (Math.abs(y) > AIM_ZONE ? AIM_ZONE : DEAD_ZONE) ? x : 0;
 	}
 
 	@Override
 	float getPace() {
-		if(!Asset.CONTROLS.getBoolean("use_axis")) return 1;
-		return getStickPace(GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")), GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")));
+		if(!ControllerService.isUsingAxis()) return 1;
+		return getStickPace(GAMEPAD.getAxis(ControllerService.getInput("x-axis")), GAMEPAD.getAxis(ControllerService.getInput("y-axis")));
 	}
 
 	@Override
 	public void act(float delta) {
 		super.act(delta);
 		if(player != null && gameScreen.getState() == GameState.PLAY) {
-			boolean pushed = Asset.CONTROLS.getBoolean("use_axis") && getSideways() != 0;
+			boolean pushed = ControllerService.isUsingAxis() && getSideways() != 0;
 			if(walking && !pushed) player.d.x = 0;
 			walking = pushed;
 
-			if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("left"))) {
+			if(GAMEPAD.getButton(ControllerService.getInput("left"))) {
 				getPlayer().left = true;
 				getPlayer().DOWN = false;
 				if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = -getPlayer().speed;
 				else if(getPlayer().RUN) getPlayer().d.x -= 0.05f;
 
-			} else if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("right"))) {
+			} else if(GAMEPAD.getButton(ControllerService.getInput("right"))) {
 				getPlayer().left = false;
 				getPlayer().DOWN = false;
 				if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = getPlayer().speed;
 				else if(getPlayer().RUN) getPlayer().d.x += 0.05f;
 
-			} if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("shoot")))  {	
+			} if(GAMEPAD.getButton(ControllerService.getInput("shoot")))  {	
 				if(getPlayer().charge >= Player.MAX_CHARGE) 	
 					getPlayer().charge = Player.MAX_CHARGE;
 				else if((getPlayer().MISSILE && !getPlayer().MORPH && getPlayer().itemActive("charge_missile"))
@@ -102,33 +103,33 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public void disconnected(Controller controller) {
-		Asset.MESSAGES.add(controller.getName().toUpperCase() + " DISCONNECTED");
-		Asset.resetControls();
-		Asset.MESSAGES.add("USING: " + Asset.CONTROLS.getString("controller").toUpperCase());
+		GdxGame.getUiService().addMessage(controller.getName().toUpperCase() + " DISCONNECTED");
+		ControllerService.resetControls();
+		GdxGame.getUiService().addMessage("USING: " + ControllerService.getController().toUpperCase());
 		
 	}
 
 	@Override
 	public boolean axisMoved(Controller controller, int axisCode, float value) {
-		if(!isClosed() && Asset.CONTROLS.getBoolean("use_axis")) {
+		if(!isClosed() && ControllerService.isUsingAxis()) {
 			//letting go of the stick stops the player, but moving it doesn't
-			if(axisCode == Asset.CONTROLS.getInteger("x-axis") && Math.abs(value) > DEAD_ZONE && Math.abs(value) < 1)
+			if(axisCode == ControllerService.getInput("x-axis") && Math.abs(value) > DEAD_ZONE && Math.abs(value) < 1)
 				return true;
 			if(value == 1) {
-				if(axisCode == Asset.CONTROLS.getInteger("y-axis"))	
-					return buttonDown(controller, Asset.CONTROLS.getInteger("down"));
-				else if(axisCode == Asset.CONTROLS.getInteger("x-axis")) 
-					return buttonDown(controller, Asset.CONTROLS.getInteger("right"));
+				if(axisCode == ControllerService.getInput("y-axis"))	
+					return buttonDown(controller, ControllerService.getInput("down"));
+				else if(axisCode == ControllerService.getInput("x-axis")) 
+					return buttonDown(controller, ControllerService.getInput("right"));
 			} else if(value == -1) {
-				if(axisCode == Asset.CONTROLS.getInteger("y-axis"))	
-					return buttonDown(controller, Asset.CONTROLS.getInteger("up"));
-				else if(axisCode == Asset.CONTROLS.getInteger("x-axis")) 
-					return buttonDown(controller, Asset.CONTROLS.getInteger("left"));
+				if(axisCode == ControllerService.getInput("y-axis"))	
+					return buttonDown(controller, ControllerService.getInput("up"));
+				else if(axisCode == ControllerService.getInput("x-axis")) 
+					return buttonDown(controller, ControllerService.getInput("left"));
 			} else {
-				if(axisCode == Asset.CONTROLS.getInteger("y-axis"))
-					return buttonUp(controller, Asset.CONTROLS.getInteger("up")) && buttonUp(controller, Asset.CONTROLS.getInteger("down"));
-				else if(axisCode == Asset.CONTROLS.getInteger("x-axis"))
-					return buttonUp(controller, Asset.CONTROLS.getInteger("left")) && buttonUp(controller, Asset.CONTROLS.getInteger("right"));
+				if(axisCode == ControllerService.getInput("y-axis"))
+					return buttonUp(controller, ControllerService.getInput("up")) && buttonUp(controller, ControllerService.getInput("down"));
+				else if(axisCode == ControllerService.getInput("x-axis"))
+					return buttonUp(controller, ControllerService.getInput("left")) && buttonUp(controller, ControllerService.getInput("right"));
 			}
 		}
 		return false;

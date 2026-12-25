@@ -3,14 +3,15 @@ package com.shdwfghtr.explore;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.math.Rectangle;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.screens.GameScreen;
 
 import java.io.BufferedReader;
 
 public class Sector {
 	public static final int WIDTH = 17, HEIGHT = 14;
-	static final int pHEIGHT = HEIGHT * Tile.HEIGHT;
-	static final int pWIDTH = WIDTH * Tile.WIDTH;
+	public static final int pHEIGHT = HEIGHT * Tile.HEIGHT;
+	public static final int pWIDTH = WIDTH * Tile.WIDTH;
 
     private final float x, y; //global position of the sector's bottom left corner
 	private final char[][] charMap = new char[HEIGHT][WIDTH];
@@ -50,16 +51,11 @@ public class Sector {
         if(bool)
             ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).setMapImage(name, getXi(), getYi());
         this.explored = bool;
-        Asset.DATA.putBoolean(getSaveString(), bool);
-        Asset.DATA.flush();
+        DataService.setExplored(this, bool);
 	}
     
-    public String getSaveString() {
-        return name + ',' + getXi() + ',' + getYi();
-    }
-
 	public Rectangle getBox() {
-		return Asset.RECTANGLE.set(x, y, pWIDTH, pHEIGHT);
+		return World.RECTANGLE.set(x, y, pWIDTH, pHEIGHT);
 	}
 
 	public float getX() {

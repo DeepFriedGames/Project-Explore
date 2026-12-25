@@ -3,7 +3,6 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Pool;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.World;
 
 /**
@@ -17,7 +16,7 @@ public class Turret extends Enemy {
     
     public Turret(Rectangle tile, World world) {
         super("enemy_smart_turret", tile.x, tile.y);
-        if(Asset.RANDOM.nextBoolean()) this.name = "enemy_turret";
+        if(World.RANDOM.nextBoolean()) this.name = "enemy_turret";
         this.health = 12;
         this.speed = 0;
         this.power = 0;
@@ -43,22 +42,22 @@ public class Turret extends Enemy {
         if(name.contains("smart")) {
             float dist = Player.CURRENT.getCenter().dst(pivot);
             float frames = dist / Projectile.SPEED;
-            Asset.VECTOR2.set(Player.CURRENT.getCenter());
-            Asset.VECTOR2.add(Player.CURRENT.d.x * frames, Player.CURRENT.d.y * frames);
+            World.VECTOR2.set(Player.CURRENT.getCenter());
+            World.VECTOR2.add(Player.CURRENT.d.x * frames, Player.CURRENT.d.y * frames);
         } else
-            Asset.VECTOR2.set(Player.CURRENT.getCenter());
+            World.VECTOR2.set(Player.CURRENT.getCenter());
         
-        arm_angle = Asset.VECTOR2.sub(pivot).angle();
+        arm_angle = World.VECTOR2.sub(pivot).angle();
         if(arm_angle < angle) arm_angle = angle;
         else if(arm_angle > angle + 180) arm_angle = angle + 180;
     }
 
 //    @Override
 //    public void draw(Batch batch) {
-//        TextureRegion arm = Asset.getEntityAtlas().findRegion("enemy_turret_arm");
-//        TextureRegion tr = getAnimation().getKeyFrame(Asset.TIME);
+//        TextureRegion arm = GdxGame.getTextureAtlasService().findEntityRegion("enemy_turret_arm");
+//        TextureRegion tr = getAnimation().getKeyFrame(TimeService.getTime());
 //
-//        if (!hurt || Asset.RANDOM.nextBoolean()) {
+//        if (!hurt || World.RANDOM.nextBoolean()) {
 //            batch.draw(arm, pivot.x, pivot.y, 0, arm.getRegionHeight() / 2,
 //                    arm.getRegionWidth(), arm.getRegionHeight(), 1.0f, 1.0f, arm_angle);
 //            batch.draw(tr, x, y, width / 2, height / 2, width, height, 1.0f, 1.0f, angle);

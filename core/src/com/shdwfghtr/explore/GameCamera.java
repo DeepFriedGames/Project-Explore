@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
+import com.shdwfghtr.asset.OptionsService;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 
@@ -17,11 +19,14 @@ public class GameCamera extends OrthographicCamera {
 	private static final Perlin PERLIN = new Perlin();	//Noise used for shaking the camera
 	private static final float H_WEIGHT = 0.5f, UP_WEIGHT = 0.1f, DN_WEIGHT = 0.2f;	//% distance to target each frame by direction
 
+	/** The one camera, which shows the planet the player is on. */
+	public static final GameCamera CURRENT = new GameCamera();
+
 	private final Vector3 last = new Vector3(), next = new Vector3();  //where it's drawn before and after the last step
 	private final Vector3 actual = new Vector3();
 	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
-	GameCamera() {
+	private GameCamera() {
 		super(Sector.pWIDTH, Sector.pHEIGHT);
 	}
 
@@ -130,12 +135,12 @@ public class GameCamera extends OrthographicCamera {
 			position.y += dy * (dy > 0 ? UP_WEIGHT : DN_WEIGHT);
 
 			//camera shake
-			float time = Asset.TIME;
+			float time = TimeService.getTime();
 			float shake = trauma * trauma;  //trauma cubed "feels" best
 			SHAKE.x = maxOffsetX * shake * PERLIN.getFloat(time + 1, -1, 1);
 			SHAKE.y = maxOffsetY * shake * PERLIN.getFloat(time + 2, -1, 1);
 
-			if(Asset.CONTROLS.getBoolean("shake", true)) position.add(SHAKE);
+			if(OptionsService.isShakeEnabled()) position.add(SHAKE);
 			addTrauma(-0.02f);  //trauma decreases linearly over time
 		}
 	}

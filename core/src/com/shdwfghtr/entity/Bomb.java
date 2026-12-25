@@ -6,8 +6,10 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
-import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Timer;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.GameCamera;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
 public class Bomb extends Entity implements Pool.Poolable{
@@ -21,8 +23,8 @@ public class Bomb extends Entity implements Pool.Poolable{
     public final Timer timer = new Timer(1.2f) {
         @Override
         public boolean onCompletion() {
-            Asset.CAMERA.addTrauma(power * TRAUMA_RATIO);
-            Asset.getMusicHandler().playSound("explosion", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+            GameCamera.CURRENT.addTrauma(power * TRAUMA_RATIO);
+            GdxGame.getAudioService().playSound("explosion", 1, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
             Explosion explosion = new Explosion("small", power, getCenterX(), getCenterY(), 16, 16);
             World.CURRENT.addEntity(explosion);
             destroy();
@@ -43,8 +45,8 @@ public class Bomb extends Entity implements Pool.Poolable{
     @Override
     public void draw(Batch batch) {
         TextureRegion frame;
-        float stateTime = Asset.TIME;
-        if(Asset.TIME - timer.start >= timer.duration * 2/3)
+        float stateTime = TimeService.getTime();
+        if(TimeService.getTime() - timer.start >= timer.duration * 2/3)
             stateTime *= 2;
         frame = getAnimation().getKeyFrame(stateTime);
         batch.draw(frame, getX(), getY(), getWidth() / 2, getHeight() / 2,
@@ -80,7 +82,7 @@ public class Bomb extends Entity implements Pool.Poolable{
         @Override
         public void loadAnimation(World world) {
             Array<TextureRegion> regions = new Array<TextureRegion>();
-            regions.addAll(Asset.getExplosionAtlas().findRegions(name));
+            regions.addAll(GdxGame.getTextureAtlasService().findExplosionRegions(name));
 
             setAnimation(new Animation<TextureRegion>(0.04f, regions, Animation.PlayMode.NORMAL));
         }
@@ -88,9 +90,9 @@ public class Bomb extends Entity implements Pool.Poolable{
         @Override
         public void collideWith(Entity e) {
             if(e instanceof Player) {
-                Asset.VECTOR2.set(e.getCenterX() - getCenterX(), getHeight());
-                Asset.VECTOR2.setLength(2.4f);
-                e.d.set(Asset.VECTOR2);
+                World.VECTOR2.set(e.getCenterX() - getCenterX(), getHeight());
+                World.VECTOR2.setLength(2.4f);
+                e.d.set(World.VECTOR2);
             }
         }
 
