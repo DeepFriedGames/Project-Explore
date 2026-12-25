@@ -1,0 +1,150 @@
+package com.shdwfghtr.ui;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.Cheats;
+import com.shdwfghtr.explore.GameState;
+import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.World;
+import com.shdwfghtr.screens.GameScreen;
+
+/** The pause menu on a planet: the player, the planet, and a map of the rooms that have been explored. */
+public class PlanetMenuTable extends PauseMenuTable {
+    private static final float FADE = 0.6f;
+
+    private final GameScreen gameScreen;
+    private final World world;
+    private Image[][] mapImages;
+    private boolean open = false;
+
+    public PlanetMenuTable(GameScreen gameScreen) {
+        this.gameScreen = gameScreen;
+        this.world = gameScreen.world;
+    }
+
+    /** Makes the menu again for the size of the stage. */
+    public void build(Stage stage) {
+        reset(0, 0, stage.getWidth(), stage.getHeight() - HUDTable.HEIGHT - 1);
+        Label header = addHeader("Planet " + world.getName());
+
+        TextButton buttonResume = addCloseButton("Resume");
+        buttonResume.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                gameScreen.setState(GameState.PLAY);
+            }
+        });
+        if(Cheats.available) addCheats(buttonResume);
+
+        Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
+                "  Gravity: " + world.getGravityLabel() + '\n' +
+                "  Atmosphere: " + Math.round(world.atmosphere * 100) + '%',
+                new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
+        label.setPosition(header.getX(), header.getY() - GdxGame.getUiService().getBodyFont().getLineHeight()*4);
+        addActor(label);
+
+        //adds an image representation of each sector
+        mapImages = new Image[world.getHeight()][world.getWidth()];
+        for(Sector[] array : world.sectorMap)
+            for(Sector sector : array) {
+                TextureRegion region = sector.isExplored() ? world.sectorAtlas.findRegion(sector.name) : null;
+                if(region == null) region = world.sectorAtlas.findRegion("dead0");
+                addMapImage(region, sector.getXi(), sector.getYi()).setTouchable(Touchable.disabled);
+                sector.setExplored(DataService.isExplored(sector)); //this calls setMapImage
+            }
+
+        addPlayer();
+        if(open) fill();
+    }
+
+    public void open(Stage stage) {
+        open = true;
+        setTouchable(Touchable.childrenOnly);
+        clearActions();
+        addAction(Actions.sequence(Actions.alpha(0), Actions.fadeIn(FADE)));
+        stage.addActor(this);
+        fill();
+    }
+
+    public void close() {
+        open = false;
+        setTouchable(Touchable.disabled);
+        clearActions();
+        addAction(Actions.fadeOut(FADE));
+        TimeService.addTimer(new Timer(FADE){
+            @Override
+            public boolean onCompletion() {
+                if(!open) remove(); //the player may have paused again already
+                return true;
+            }
+        });
+        Image image = getPlayerImage();
+        image.clear();
+        image.setColor(Color.WHITE);
+    }
+
+    private void fill() {
+        //the player's place on the map blinks
+        getPlayerImage().addAction(Actions.forever(Actions.sequence(Actions.fadeOut(0.3f), Actions.fadeIn(0.2f))));
+        showItems();
+    }
+
+    /** The room on the map that the player is in. */
+    private Image getPlayerImage() {
+        Sector sector = world.getSector(Player.CURRENT.getCenter());
+        return mapImages[sector.getYi()][sector.getXi()];
+    }
+
+    /** Shows a room that has just been explored. */
+    public void setMapImage(String name, int xi, int yi) {
+        TextureRegion region = world.sectorAtlas.findRegion(name);
+        if(region != null) {
+            mapImages[yi][xi].remove();
+            addMapImage(region, xi, yi);
+        }
+    }
+
+    private Image addMapImage(TextureRegion region, int xi, int yi) {
+        Image image = new Image(region);
+        float mapWidth = getWidth() - getBreak();
+        image.setPosition(getBreak() + mapWidth/2 + (xi - world.getWidth()/2) * Sector.WIDTH,
+                getY() + getHeight() / 2 + (yi - world.getHeight() / 2) * Sector.HEIGHT);
+        mapImages[yi][xi] = image;
+        addActor(image);
+        return image;
+    }
+
+    /** Adds a button below the given one, which opens and closes the panel of cheats. */
+    private void addCheats(Actor above) {
+        final CheatTable panel = new CheatTable(gameScreen);
+        TextButton button = new TextButton("", GdxGame.getUiService().getSkin()) {
+            @Override
+            public void act(float delta) {
+                super.act(delta);
+                setText(Cheats.anyActive() ? "Cheats: ON" : "Cheats");
+            }
+        };
+        button.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if(!panel.remove()) addActor(panel);
+            }
+        });
+        button.setBounds(above.getX(), above.getY() - above.getHeight() - 8, above.getWidth(), above.getHeight());
+        addActor(button);
+        panel.setPosition(Math.round((getWidth() - panel.getWidth()) / 2), Math.round((getHeight() - panel.getHeight()) / 2));
+    }
+}

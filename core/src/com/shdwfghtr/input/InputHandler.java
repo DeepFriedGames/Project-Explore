@@ -13,7 +13,7 @@ import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
-import com.shdwfghtr.screens.TravelScreen;
+import com.shdwfghtr.ui.LeavePlanetDialog;
 
 public class InputHandler extends InputListener {
     private static final float FULL_PUSH = 0.9f;
@@ -81,16 +81,7 @@ public class InputHandler extends InputListener {
                 return true;
             } else {
                 player.save();
-                Dialog dialog = new Dialog("Leave Planet?", GdxGame.getUiService().getSkin()) {
-                    @Override
-                    protected void result(Object object) {
-                        if(object.equals(1)) GdxGame.goToScreen(new TravelScreen());
-                        remove();
-                    }
-                };
-                dialog.text("Are you sure you want\nto leave this Planet?")
-                        .button("Yes", 1)
-                        .button("No", 0);
+                Dialog dialog = new LeavePlanetDialog();
                 GdxGame.getUiService().getStage().addActor(dialog);
                 dialog.show(GdxGame.getUiService().getStage());
                 dialog.toFront();

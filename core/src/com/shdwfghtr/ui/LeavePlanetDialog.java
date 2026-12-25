@@ -1,0 +1,20 @@
+package com.shdwfghtr.ui;
+
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.screens.TravelScreen;
+
+public class LeavePlanetDialog extends Dialog {
+    public LeavePlanetDialog() {
+        super("Leave Planet?", GdxGame.getUiService().getSkin());
+        text("Are you sure you want\nto leave this Planet?")
+                .button("Yes", 1)
+                .button("No", 0);
+    }
+
+    @Override
+    protected void result(Object object) {
+        if(object.equals(1)) GdxGame.goToScreen(new TravelScreen());
+        remove();
+    }
+}
