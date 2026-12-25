@@ -67,11 +67,13 @@ public class GameDriver {
         if (type != null) l.world.index = type;
         World.CURRENT = l.world;
         Field f = field(screen().getClass(), "loading");
-        if (f != null) { // main fades a curtain in and won't leave the map until it is on the stage
-            Class<?> asset = Class.forName("com.shdwfghtr.explore.Asset");
-            com.badlogic.gdx.scenes.scene2d.Stage stage = (com.badlogic.gdx.scenes.scene2d.Stage) asset.getMethod("getStage").invoke(null);
-            com.badlogic.gdx.scenes.scene2d.Actor curtain = (com.badlogic.gdx.scenes.scene2d.Actor) asset.getMethod("getCurtain").invoke(null);
-            curtain.setBounds(0, 0, stage.getWidth(), stage.getHeight()); curtain.clearActions(); stage.addActor(curtain);
+        if (f != null) { // older code won't leave the map until its curtain is on the stage
+            try {
+                Class<?> asset = Class.forName("com.shdwfghtr.explore.Asset");
+                com.badlogic.gdx.scenes.scene2d.Stage stage = (com.badlogic.gdx.scenes.scene2d.Stage) asset.getMethod("getStage").invoke(null);
+                com.badlogic.gdx.scenes.scene2d.Actor curtain = (com.badlogic.gdx.scenes.scene2d.Actor) asset.getMethod("getCurtain").invoke(null);
+                curtain.setBounds(0, 0, stage.getWidth(), stage.getHeight()); curtain.clearActions(); stage.addActor(curtain);
+            } catch (NoSuchMethodException noCurtain) { } // newer code: the game itself does the fading
             f.set(screen(), l);
         }
         Thread t = new Thread(l); t.setDaemon(true); t.start();
