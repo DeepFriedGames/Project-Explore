@@ -30,6 +30,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.kotcrab.vis.ui.VisUI;
 import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
@@ -57,7 +58,7 @@ public class Asset {
         this.manager = new AssetManager();
         this.musicHandler = new MusicHandler();
         this.particles = new Particles();
-        this.stage = new Stage();
+        this.stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
     }
 
@@ -203,6 +204,12 @@ public class Asset {
     public static final Rectangle RECTANGLE = new Rectangle();
     public static final int CAM_WIDTH = Sector.pWIDTH;
     public static final int CAM_HEIGHT = Sector.WIDTH * 10;
+    //How big the interface is: 1 looks as it does in the normal PC window, 1.2 is a fifth bigger
+    private static final float UI_ZOOM = 1f;
+    //The least space the interface has for its layout, which is the size of the normal PC window.
+    //This is scaled to fit the screen, and the longer side of the screen gets extra space.
+    public static final float UI_WIDTH = CAM_WIDTH * 3 / UI_ZOOM;
+    public static final float UI_HEIGHT = CAM_HEIGHT * 3 / UI_ZOOM;
     public static final float GRAVITY = 0.14f;
     public static final GlyphLayout GLYPH = new GlyphLayout();
     public static final GameCamera CAMERA = new GameCamera();

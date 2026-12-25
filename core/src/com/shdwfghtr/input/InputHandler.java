@@ -197,4 +197,7 @@ public class InputHandler extends InputListener {
         stage.addListener(this);
     }
 
+    /** Called when the size of the screen changes. */
+    public void resize() { }
+
 }
