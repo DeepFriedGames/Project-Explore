@@ -1,8 +1,10 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Timer;
@@ -18,6 +20,8 @@ public class Bullet extends Entity  implements Pool.Poolable {
     };
     private static final float TRAUMA_RATIO = 0.1f / 6; //0.1 trauma for every 3 power
     static final float SPEED = 6f;
+    private static final float TURN_RATE = 5; //degrees a homing missile can turn in a frame
+    private static final float HOMING_TIME = 1.2f; //in seconds, enough for a full turn. Then it stops circling a target it can't reach
     Entity target;
     final Timer rangeTimer = new Timer(0.18f) {
         @Override
@@ -34,17 +38,27 @@ public class Bullet extends Entity  implements Pool.Poolable {
     }
 
     @Override
+    public void draw(Batch batch) {
+        if(getName().equals("missile")) {
+            //its picture faces right. One that has just hit something has stopped, so it has no direction
+            if(!isDead())
+                batch.draw(getAnimation().getKeyFrame(stateTime), getX(), getY(), getWidth() / 2, getHeight() / 2,
+                        getWidth(), getHeight(), 1, 1, d.angle());
+        } else
+            super.draw(batch);
+    }
+
+    @Override
     public void update(float delta) {
         super.update(delta);
         if(!Asset.CAMERA.getBox().overlaps(getBox()))
             destroy();
 
-        if(target != null) {
-            Asset.VECTOR2.set(target.getCenter().sub(getCenterX(), getCenterY()).limit(speed));
-            if(Asset.VECTOR2.angle() > d.angle())
-                d.setAngle(d.angle() + 5);
-            else if (Asset.VECTOR2.angle() < d.angle())
-                d.setAngle(d.angle() - 5);
+        if(target != null && !target.isDead() && stateTime < HOMING_TIME) {
+            Asset.VECTOR2.set(target.getCenter().sub(getCenterX(), getCenterY()));
+            //the shortest way to turn, from -180 to 180 degrees
+            float turn = (Asset.VECTOR2.angle() - d.angle() + 540) % 360 - 180;
+            d.setAngle(d.angle() + MathUtils.clamp(turn, -TURN_RATE, TURN_RATE));
         }
     }
 
