@@ -163,8 +163,9 @@ public class TouchHandler extends InputHandler {
         else
             table.add(dPadTable);
 
-        table.add(BAR_LEFT).size(size).pad(padding).expandX().center().bottom();
-        table.add(BAR_RIGHT).size(size).pad(padding).expandX().center().bottom();
+        boolean swapped = Asset.CONTROLS.getBoolean("swap_bars", false);
+        table.add(swapped ? BAR_RIGHT : BAR_LEFT).size(size).pad(padding).expandX().center().bottom();
+        table.add(swapped ? BAR_LEFT : BAR_RIGHT).size(size).pad(padding).expandX().center().bottom();
         table.add(circleTable);
 
         table.padRight(border);
@@ -172,7 +173,8 @@ public class TouchHandler extends InputHandler {
         table.padBottom(bottom);
     }
 
-    /** The symbols on the bars say what they do, so they always do that. Earlier versions let the player change them:
+    /** The symbols on the bars say what they do, so they always do that,
+     *  and only their places can be swapped. Earlier versions let the player change them:
      *  an action that took the place of start or back gets the button that start or back was on. */
     public static void resetBars() {
         resetBar("start", BUTTONS.indexOf(BAR_LEFT, true));
