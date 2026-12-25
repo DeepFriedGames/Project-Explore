@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.World;
 
 public class Crawler extends Enemy {
     Crawler() {

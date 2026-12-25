@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.explore.Asset;
 
 public class OptionsMenu extends Menu {
@@ -74,7 +75,7 @@ public class OptionsMenu extends Menu {
         //creates an input box to type a seed. It has letters, digits and maybe a minus sign in front
         final long oldSeed = Asset.DATA.getLong("seed");
         final TextField fieldSeed = new TextField(
-                Asset.DATA.contains("seed") ? Asset.Convert.toString(oldSeed) : "",
+                Asset.DATA.contains("seed") ? ConversionService.toString(oldSeed) : "",
                 Asset.getSkin());
         fieldSeed.addListener(new ChangeListener() {
             @Override
@@ -82,14 +83,14 @@ public class OptionsMenu extends Menu {
                 String text = fieldSeed.getText();
                 //clearing the box goes back to the seed it started with
                 boolean empty = text.replace("-", "").isEmpty();
-                Asset.DATA.putLong("seed", empty ? oldSeed : Asset.Convert.toLong(text));
+                Asset.DATA.putLong("seed", empty ? oldSeed : ConversionService.toLong(text));
                 Asset.DATA.flush();
             }
         });
         fieldSeed.setTextFieldFilter(new TextField.TextFieldFilter() {
             @Override
             public boolean acceptChar(TextField textField, char c) {
-                return c == '-' || Asset.Convert.isDigit(c);
+                return c == '-' || ConversionService.isDigit(c);
             }
         });
         fieldSeed.setMaxLength(MAX_SEED_LENGTH);

@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
 public class Dropper extends Enemy {

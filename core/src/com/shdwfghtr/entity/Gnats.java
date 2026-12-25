@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
 /**

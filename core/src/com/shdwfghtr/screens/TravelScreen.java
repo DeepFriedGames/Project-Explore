@@ -25,6 +25,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
@@ -193,7 +194,7 @@ public class TravelScreen extends Menu {
             variance *= 32;
             float planetSize = planet.getDrawable().getMinWidth() * (2.25f + variance);
             planet.setSize(planetSize, planetSize);
-            world.setName(Asset.Convert.toString(loader.seed));
+            world.setName(ConversionService.toString(loader.seed));
             planet.setName("Planet " + world.getName());
             system.addActor(planet);
         }
@@ -324,7 +325,7 @@ public class TravelScreen extends Menu {
         final float menuBorder =  15f;
         final float menuBreak = menu.getWidth() / 4f;
 
-        String head = "System " + Asset.Convert.toString(Asset.DATA.getLong("seed"));
+        String head = "System " + ConversionService.toString(Asset.DATA.getLong("seed"));
         Label menuHeader = new Label(head, Asset.getSkin(), "title", Asset.getPalette("ui")[1]);
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menuHeader.setTouchable(Touchable.disabled);
