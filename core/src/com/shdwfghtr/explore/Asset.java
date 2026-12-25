@@ -279,6 +279,9 @@ public class Asset {
         Player.CURRENT = new Player();
         Player.load(Player.CURRENT);
 
+        //particles are on until the player turns them off
+        if(!CONTROLS.contains("particles")) CONTROLS.putBoolean("particles", true);
+
         fillOptionalItems();
 
         String[] itemsGen = {"power_up", "jump_up", "speed_up", "range_up"};
