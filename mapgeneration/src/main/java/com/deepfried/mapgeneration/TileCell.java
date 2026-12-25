@@ -13,14 +13,13 @@ public class TileCell extends WaveCell<Character> {
     }
 
     @Override
-    public void collapse() {
+    public void collapse(Random random) {
         float sum = 0f;
 
         for(char id : superposition){
             sum += weights.get(id);
         }
 
-        Random random =new Random();
         float roll = random.nextFloat();
         for(char id : superposition) {
             float normalWeight = weights.get(id) / sum;
@@ -102,26 +101,26 @@ public class TileCell extends WaveCell<Character> {
         weights.put('?', 0.02f);
         weights.put('%', 0.1f);
         weights.put('@', 0.02f);
-        validityRules.put(' ', new String[] {" 123456*\\/-#?%@+", " 1234567890^%#+", " 1234567890%#", " 123456789%#"});
+        validityRules.put(' ', new String[] {" 123456*\\/-#?%@+078", " 1234567890^%#+I>\\/-?@", " 1234567890%#I>*+\\/|?@", " 123456789%#I>*+0\\/|?@"});
         validityRules.put('I', new String[] {" ", "59|=", " ", " "});
         validityRules.put('>', new String[] {"> 1234-", ">1234-", "> ", "> "});
         validityRules.put('*', new String[] {"12347-", " ", " ", " "});
         validityRules.put('+', new String[] {"1234| ", "1234 ", " ", " "});
         validityRules.put('0', new String[] {" ", "12345 ", " ", " "});
-        validityRules.put('1', new String[] {" 0123456789|-^#?%", " 12345\\/", " 1234\\", " 1234/"});
-        validityRules.put('2', new String[] {" 0123456789|-^#?%", " 12345\\/", " 1234\\", " 1234/"});
-        validityRules.put('3', new String[] {" 0123456789|-^#?%", " 12345\\/", " 1234\\", " 1234/"});
-        validityRules.put('4', new String[] {" 0123456789", " 1234", " 1234\\", " 1234/"});
-        validityRules.put('5', new String[] {" I", " 1234", " ", " "});
+        validityRules.put('1', new String[] {" 01234568|-^#%>+@", " 1234\\/>*+-#%@", " 1234\\|^@", " 1234/|^@"});
+        validityRules.put('2', new String[] {" 01234568|-^#%>+@", " 1234\\/>*+-#%@", " 1234\\|^@", " 1234/|^@"});
+        validityRules.put('3', new String[] {" 01234568|-^#%>+@", " 1234\\/>*+-#%@", " 1234\\|^@", " 1234/|^@"});
+        validityRules.put('4', new String[] {" 01234568>+|-^#%@", " 1234>*+\\/-#%@", " 1234\\|^@", " 1234/|^@"});
+        validityRules.put('5', new String[] {" I0", " 1234", " ", " "});
         validityRules.put('6', new String[] {" ", " 1234-", " ", " "});
-        validityRules.put('7', new String[] {" |", " |", " -", " -"});
+        validityRules.put('7', new String[] {" |", " |*", " -^", " -^"});
         validityRules.put('8', new String[] {" ", " 1234-", " ", " "});
-        validityRules.put('9', new String[] {" ", "|", " ", " "});
-        validityRules.put('\\', new String[] {" 1234", " ", " ", " 1234/"});
-        validityRules.put('/', new String[] {" 1234", " ", " 1234", " \\"});
-        validityRules.put('|', new String[] {"|79", "|71234", " -1234", " 1234"});
-        validityRules.put('-', new String[] {" 1234^", " 1234*", "7-", "7-"});
-        validityRules.put('^', new String[] {" ", "1234-", "^12347|", "^12347|"});
+        validityRules.put('9', new String[] {" I", "|", " ", " "});
+        validityRules.put('\\', new String[] {" 1234", " ", " /", " 1234/"});
+        validityRules.put('/', new String[] {" 1234", " ", " 1234\\", " \\"});
+        validityRules.put('|', new String[] {"|79I", "|71234+", " -1234^", " 1234^"});
+        validityRules.put('-', new String[] {" 1234^>68", " 1234*>", "7-", "7-|"});
+        validityRules.put('^', new String[] {" ?", "1234-", "^12347|", "^12347|"});
         validityRules.put('#', new String[] {"# 1234", "# 1234", " ", " "});
         validityRules.put('?', new String[] {" ", " ^", " ?", " ?"});
         validityRules.put('%', new String[] {" %1234", " %1234", " %", " %"});

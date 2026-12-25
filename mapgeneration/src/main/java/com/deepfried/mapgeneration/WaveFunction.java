@@ -25,11 +25,11 @@ public class WaveFunction<N> {
                 if (isPositionWithinGrid(position)) {
                     WaveCell<N> neighbor = _grid[position.y][position.x];
 
-                    if(neighbor.getEntropy() > 0)
                     for (int i = neighbor.superposition.size() - 1; i >= 0; i--) {
                         if (!cell.isValid(neighbor.superposition.get(i), position)) {
                             neighbor.superposition.remove(i);
-                            if (!toUpdate.contains(neighbor))
+                            // queue it again even if it was already processed, it has changed since
+                            if (!toUpdate.subList(n + 1, toUpdate.size()).contains(neighbor))
                                 toUpdate.add(neighbor);
                         }
                     }
@@ -41,6 +41,15 @@ public class WaveFunction<N> {
 
     private boolean isPositionWithinGrid(Vector2Int p) {
         return 0 <= p.y && p.y < _grid.length && 0 <= p.x && p.x < _grid[0].length;
+    }
+
+    public boolean hasContradiction() {
+        for (WaveCell<N>[] row : _grid)
+            for (WaveCell<N> cell : row)
+                if (cell.superposition.isEmpty())
+                    return true;
+
+        return false;
     }
 
     public int getTotalEntropy() {
