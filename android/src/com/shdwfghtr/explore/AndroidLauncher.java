@@ -20,6 +20,7 @@ public class AndroidLauncher extends AndroidApplication implements ActionResolve
 		super.onCreate(savedInstanceState);
 		if (BuildConfig.DEBUG) reportCrashes();
 		preferSixtyHertz();
+		Cheats.available = BuildConfig.DEBUG;
 		AndroidApplicationConfiguration config = new AndroidApplicationConfiguration();
 		initialize(new SixtyFpsGame(this), config);
 	}

@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
@@ -80,6 +81,7 @@ public class Player extends Entity {
 
     @Override
     void takeDamage(float amount) {
+        if(Cheats.noDamage) return;
         if(!hurt) {
             Asset.getMusicHandler().playSound("player_damage");
             if(amount > 0) armor--;
@@ -112,6 +114,7 @@ public class Player extends Entity {
             missiles = 0;
             MISSILE = false;
         } else if(missiles > maxMissiles) missiles = maxMissiles;
+        if(Cheats.endlessMissiles) missiles = 99;
         if(health <= 0) ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen());
         else if(health > maxHealth) health = maxHealth;
         if(armor < 0) armor = 0;
@@ -253,7 +256,7 @@ public class Player extends Entity {
         } else if(e instanceof Enemy && !hurt && e.power > 0) {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
-            else {
+            else if(!Cheats.noDamage) {
                 takeDamage(e.power);
                 Asset.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
                 Asset.VECTOR2.limit(1.8f);
@@ -334,6 +337,7 @@ public class Player extends Entity {
     }
 
     public boolean itemActive(String itemName) {
+        if(Cheats.allItems) return true;
         Set<String> keys = INVENTORY.get().keySet();
         for(String key : keys) {
             if(key.contains(itemName) && INVENTORY.getBoolean(key))
@@ -363,6 +367,7 @@ public class Player extends Entity {
             w += charge - 1;
             h += charge - 1;
             bullet.power = power * charge + (MISSILE ? 2 : 0);
+            if(Cheats.strongShots) bullet.power *= Cheats.SHOT_STRENGTH;
 
             float x, y;
             //set the position of the bullet
