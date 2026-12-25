@@ -542,6 +542,7 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         //this is also called right after show()
+        Asset.CAMERA.resize(width, height);
         float stageWidth = Asset.getStage().getWidth(), stageHeight = Asset.getStage().getHeight();
         hudTable.setBounds(0, stageHeight - HUD_HEIGHT, stageWidth, HUD_HEIGHT);
         msgTable.setX(stageWidth / 3);
