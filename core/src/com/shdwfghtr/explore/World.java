@@ -89,7 +89,10 @@ public class World {
                 tx = (int) Math.floor(x % Sector.WIDTH),
                 ty = (int) Math.floor(y % Sector.HEIGHT);
 
-        return getSector(sx, sy).getChar(tx, ty);
+        //a wide view can reach past the edge of the planet
+        Sector sector = getSector(sx, sy);
+        if(x < 0 || y < 0 || sector == null) return ' ';
+        return sector.getChar(tx, ty);
     }
 
     public static int getTileX(float x) {
@@ -159,18 +162,20 @@ public class World {
         //draws a parallax scrolling background image
         int w = bg.getRegionWidth(),
                 h = bg.getRegionHeight();
-        float camX = Asset.CAMERA.getBox().x,
-                camY = Asset.CAMERA.getBox().y;
+        float camX = Asset.CAMERA.getX(),
+                camY = Asset.CAMERA.getY();
         int cutX = Math.round((camX * parallax + offset) % w),
-                cutY = h - Math.round((camY * parallax + offset) % h);
+                cutY = Math.round((camY * parallax + offset) % h);
+        if(cutX < 0) cutX += w;
+        if(cutY < 0) cutY += h;
 
         Color c = new Color(batch.getColor());
         batch.setColor(color);
 
-        batch.draw(new TextureRegion(bg, cutX, 0, w - cutX, cutY), camX, camY);
-        batch.draw(new TextureRegion(bg, cutX, cutY, w - cutX, h - cutY), camX, camY + cutY);
-        batch.draw(new TextureRegion(bg, 0, 0, cutX, cutY), camX + w - cutX, camY);
-        batch.draw(new TextureRegion(bg, 0, cutY, cutX, h - cutY), camX + w - cutX, camY + cutY);
+        //repeated until it fills the view
+        for(float y = camY - cutY; y < Asset.CAMERA.getTop(); y += h)
+            for(float x = camX - cutX; x < Asset.CAMERA.getRight(); x += w)
+                batch.draw(bg, x, y);
 
         batch.setColor(c.r, c.g, c.b, c.a);
     }

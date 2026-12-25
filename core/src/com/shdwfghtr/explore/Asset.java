@@ -202,6 +202,7 @@ public class Asset {
     public static final Random RANDOM = new Random();
     public static final Vector2 VECTOR2	= new Vector2();
     public static final Rectangle RECTANGLE = new Rectangle();
+    //A third of the normal PC window, which the interface is laid out for. The camera sets its own size.
     public static final int CAM_WIDTH = Sector.pWIDTH;
     public static final int CAM_HEIGHT = Sector.WIDTH * 10;
     //How big the interface is: 1 looks as it does in the normal PC window, 1.2 is a fifth bigger
