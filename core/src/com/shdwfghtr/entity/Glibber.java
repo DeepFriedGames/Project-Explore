@@ -148,7 +148,7 @@ public class Glibber extends Boss {
             batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
 
             if(body.isDead()) {
-                tr = Asset.getEntityAtlas().findRegion("boss_glibber_regroup");
+                tr = GdxGame.getTextureAtlasService().findEntityRegion("boss_glibber_regroup");
                 float p = (TimeService.getTime() - spawnTimer.start) / spawnTimer.duration;
                 if(p > 1) p = 0;
                 batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
@@ -245,7 +245,7 @@ public class Glibber extends Boss {
 //            if(crawling)
 //                super.draw(batch);
 //            else
-//                batch.draw(Asset.getEntityAtlas().findRegion("boss_glibber_regroup"), x, y, width, height);
+//                batch.draw(GdxGame.getTextureAtlasService().findEntityRegion("boss_glibber_regroup"), x, y, width, height);
 //        }
 
         @Override
@@ -291,7 +291,7 @@ public class Glibber extends Boss {
     }
 
     private static class Goop extends Enemy implements Pool.Poolable {
-        private static final Array<TextureAtlas.AtlasRegion> FRAMES = Asset.getEntityAtlas().findRegions("boss_glibber_piece");
+        private static final Array<TextureAtlas.AtlasRegion> FRAMES = GdxGame.getTextureAtlasService().findEntityRegions("boss_glibber_piece");
         private static final Pool<Goop> POOL = new Pool<Goop>() {
             @Override
             protected Goop newObject() {

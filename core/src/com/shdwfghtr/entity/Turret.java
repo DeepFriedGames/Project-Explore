@@ -55,7 +55,7 @@ public class Turret extends Enemy {
 
 //    @Override
 //    public void draw(Batch batch) {
-//        TextureRegion arm = Asset.getEntityAtlas().findRegion("enemy_turret_arm");
+//        TextureRegion arm = GdxGame.getTextureAtlasService().findEntityRegion("enemy_turret_arm");
 //        TextureRegion tr = getAnimation().getKeyFrame(TimeService.getTime());
 //
 //        if (!hurt || Asset.RANDOM.nextBoolean()) {

@@ -36,7 +36,7 @@ public class Door extends Entity {
     private Animation<TextureRegion> lockedAnimation;
 
     public Door(String name, float x, float y) {
-		super(name, x, y, Asset.getEntityAtlas().findRegion(name).getRegionWidth(), Asset.getEntityAtlas().findRegion(name).getRegionHeight());
+		super(name, x, y, GdxGame.getTextureAtlasService().findEntityRegion(name).getRegionWidth(), GdxGame.getTextureAtlasService().findEntityRegion(name).getRegionHeight());
         drawLayer = DrawLayer.FOREGROUND;
 	}
 

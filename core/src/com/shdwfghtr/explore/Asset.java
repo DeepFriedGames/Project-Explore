@@ -5,7 +5,6 @@ import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -24,7 +23,6 @@ import java.util.Random;
 public class Asset {
     //Global Resources
     private final Stage stage;
-    private TextureAtlas uiAtlas, entityAtlas, environmentAtlas, bgAtlas, explosionAtlas;
     private Skin skin;
 
     public Asset() {
@@ -33,22 +31,12 @@ public class Asset {
     }
 
     public void initializeResources() {
-        uiAtlas = GdxGame.getAssetService().getResource("atlas/UI.atlas", TextureAtlas.class);
-        bgAtlas = GdxGame.getAssetService().getResource("atlas/BG.atlas", TextureAtlas.class);
-        environmentAtlas = GdxGame.getAssetService().getResource("atlas/Environment.atlas", TextureAtlas.class);
-        entityAtlas = GdxGame.getAssetService().getResource("atlas/Entity.atlas", TextureAtlas.class);
-        explosionAtlas = GdxGame.getAssetService().getResource("atlas/Explosions.atlas", TextureAtlas.class);
-
         skin = new Skin(Gdx.files.internal("skin/neutralizer-ui.json"));
 
         if(!VisUI.isLoaded()) VisUI.load(skin);
     }
 
     void dispose() {
-        uiAtlas.dispose();
-        entityAtlas.dispose();
-        environmentAtlas.dispose();
-        bgAtlas.dispose();
         skin.dispose();
         stage.dispose();
 
@@ -71,26 +59,6 @@ public class Asset {
     public static final GlyphLayout GLYPH = new GlyphLayout();
     public static final GameCamera CAMERA = new GameCamera();
     public static final Array<String> MESSAGES = new Array<String>();
-
-    public static TextureAtlas getUIAtlas() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.uiAtlas;
-    }
-
-    public static TextureAtlas getEntityAtlas() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.entityAtlas;
-    }
-
-    public static TextureAtlas getEnvironmentAtlas() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.environmentAtlas;
-    }
-
-    public static TextureAtlas getExplosionAtlas() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.explosionAtlas;
-    }
-
-    static TextureAtlas getBGAtlas() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.bgAtlas;
-    }
 
     public static Stage getStage() {
         return ((GdxGame) Gdx.app.getApplicationListener()).asset.stage;

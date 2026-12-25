@@ -41,7 +41,7 @@ public class Entity extends Sprite {
 	}
 
 	public Entity(String name) {
-	    super(Asset.getEntityAtlas().findRegion(name));
+	    super(GdxGame.getTextureAtlasService().findEntityRegion(name));
 	    this.name = name;
     }
 
@@ -67,7 +67,7 @@ public class Entity extends Sprite {
 
     public void loadAnimation(World world) {
         Array<TextureRegion> regions = new Array<TextureRegion>();
-        if(Asset.getEntityAtlas().findRegion(name) != null)
+        if(GdxGame.getTextureAtlasService().findEntityRegion(name) != null)
             regions.addAll(world.entityAtlas.findRegions(name));
 
         setAnimation(new Animation<TextureRegion>(0.2f, regions, Animation.PlayMode.LOOP_PINGPONG));

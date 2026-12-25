@@ -14,6 +14,7 @@ import com.shdwfghtr.asset.AssetManagerService;
 import com.shdwfghtr.asset.AudioService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.ParticleService;
+import com.shdwfghtr.asset.TextureAtlasService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.Splash;
@@ -26,6 +27,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	public Asset asset = null;
 	private AssetManagerService assetService;
 	private AudioService audioService;
+	private TextureAtlasService textureAtlasService; //only once everything is loaded
 	private ParticleService particleService;
 	private final Vector2 cursor = new Vector2();
 	private static ActionResolver ACTION_RESOLVER;
@@ -54,6 +56,10 @@ public class GdxGame extends com.badlogic.gdx.Game {
 
 	public static AudioService getAudioService() {
 		return get().audioService;
+	}
+
+	public static TextureAtlasService getTextureAtlasService() {
+		return get().textureAtlasService;
 	}
 
 	public static ParticleService getParticleService() {
@@ -114,6 +120,12 @@ public class GdxGame extends com.badlogic.gdx.Game {
 //			System.out.println(Gdx.graphics.isContinuousRendering() + ", " + ( 1 / Gdx.graphics.getRawDeltaTime()));
 //			System.out.println("texture bindings: " + GLProfiler.textureBindings);
 		profiler.reset();
+	}
+
+	/** Called once the AssetManagerService is done. */
+	public void finishLoading() {
+		textureAtlasService = new TextureAtlasService(assetService);
+		asset.initializeResources();
 	}
 
 	/** Fades to black, changes the screen, and fades in again. Nothing can be touched until then. */

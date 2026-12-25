@@ -48,7 +48,7 @@ import com.shdwfghtr.input.TouchHandler;
 public class GameScreen implements Screen {
     private static final int HUD_HEIGHT = Sector.HEIGHT * 3;
     private InputHandler input;
-    private final TextureRegion msgBox = Asset.getUIAtlas().findRegion("message_box");
+    private final TextureRegion msgBox = GdxGame.getTextureAtlasService().findUIRegion("message_box");
     private final SpriteBatch batch = new SpriteBatch();
     private final Array<Actor> items = new Array<Actor>();
     private final ShapeRenderer sr = new ShapeRenderer();
@@ -68,7 +68,7 @@ public class GameScreen implements Screen {
         PaletteService.recolorAtlasByRegion(PaletteService.getPalette("environment"), world.palette, world.entityAtlas,
                 "bossSheet", "enemySheet");
         world.generateTileRegions();
-        world.sectorAtlas = World.generateSectorAtlas(world);
+        world.sectorAtlas = GdxGame.getTextureAtlasService().generateSectorAtlas(world);
         world.createEntities();
 
         GdxGame.getAudioService().setMusic("World" + world.index);
@@ -167,7 +167,7 @@ public class GameScreen implements Screen {
 
     private void createHUD() {
         Table ammoTable = new Table();
-        ammoTable.add(new Image(Asset.getUIAtlas().findRegion("hud_missile"))).left();
+        ammoTable.add(new Image(GdxGame.getTextureAtlasService().findUIRegion("hud_missile"))).left();
         ammoTable.add(new Label(": " + Player.CURRENT.missiles, Asset.getSkin()) {
             @Override
             public void act(float delta) {
@@ -179,8 +179,8 @@ public class GameScreen implements Screen {
         Table healthTable = new Table();
         healthTable.add(new Table() {
             int nTanks = 0;
-            TextureRegionDrawable full = new TextureRegionDrawable(Asset.getUIAtlas().findRegion("hud_O2_full"));
-            TextureRegionDrawable empty = new TextureRegionDrawable(Asset.getUIAtlas().findRegion("hud_O2_empty"));
+            TextureRegionDrawable full = new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("hud_O2_full"));
+            TextureRegionDrawable empty = new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("hud_O2_empty"));
 
             @Override
             public void act(float delta) {
@@ -211,7 +211,7 @@ public class GameScreen implements Screen {
         healthTable.row();
         healthTable.add(new Table() {
             int nArmor = 0;
-            TextureRegionDrawable armor = new TextureRegionDrawable(Asset.getUIAtlas().findRegion("hud_armor"));
+            TextureRegionDrawable armor = new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("hud_armor"));
 
             @Override
             public void act(float delta) {
@@ -292,7 +292,7 @@ public class GameScreen implements Screen {
     private void createPauseMenu() {
         menu.clearChildren();
         items.clear();
-        menu.setBackground(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("pauseMenu")));
+        menu.setBackground(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("pauseMenu")));
         menu.setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight() - HUD_HEIGHT - 1);
         menu.setName("Pause Menu");
         final float menuBorder =  15f;
@@ -345,7 +345,7 @@ public class GameScreen implements Screen {
             }
 
         //adds an image of the player
-        TextureRegion tr = Asset.getEntityAtlas().findRegion("player_stand_front");
+        TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion("player_stand_front");
         Image player = new Image(tr);
         player.setSize(tr.getRegionWidth() * 3, tr.getRegionHeight() * 3);
         player.setPosition(menuBreak/2 - player.getWidth()/2, menu.getHeight() - player.getHeight() - menuBorder);
@@ -415,7 +415,7 @@ public class GameScreen implements Screen {
         buttonCheats.setBounds(above.getX(), above.getY() - above.getHeight() - 8, above.getWidth(), above.getHeight());
         menu.addActor(buttonCheats);
 
-        panel.setBackground(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("window_background")));
+        panel.setBackground(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("window_background")));
         panel.setTouchable(Touchable.enabled);
         panel.defaults().size(180, 48).pad(4);
         panel.add(new CheatButton("No damage") {

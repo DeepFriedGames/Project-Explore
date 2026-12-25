@@ -82,7 +82,7 @@ public class Bomb extends Entity implements Pool.Poolable{
         @Override
         public void loadAnimation(World world) {
             Array<TextureRegion> regions = new Array<TextureRegion>();
-            regions.addAll(Asset.getExplosionAtlas().findRegions(name));
+            regions.addAll(GdxGame.getTextureAtlasService().findExplosionRegions(name));
 
             setAnimation(new Animation<TextureRegion>(0.04f, regions, Animation.PlayMode.NORMAL));
         }

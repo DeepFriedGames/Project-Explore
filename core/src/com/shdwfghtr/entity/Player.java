@@ -453,8 +453,8 @@ public class Player extends Entity {
             GdxGame.getAudioService().playSound(bullet.name, 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
 
             //set the width and height of the bullet
-            float w = Asset.getEntityAtlas().findRegion(bullet.name).getRegionWidth(),
-                    h = Asset.getEntityAtlas().findRegion(bullet.name).getRegionHeight();
+            float w = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionWidth(),
+                    h = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionHeight();
             w += charge - 1;
             h += charge - 1;
             bullet.power = power * charge + (MISSILE ? 2 : 0);

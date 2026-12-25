@@ -2,12 +2,8 @@ package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.TextureData;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
-import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
@@ -189,7 +185,7 @@ public class World {
     }
 
     private void drawBackgroundTexture(Batch batch, String name, Color color, float parallax, float offset) throws NullPointerException {
-        TextureRegion bg = Asset.getBGAtlas().findRegion(name);
+        TextureRegion bg = GdxGame.getTextureAtlasService().findBackgroundRegion(name);
         if(bg == null) return;
         //draws a parallax scrolling background image
         int w = bg.getRegionWidth(),
@@ -552,55 +548,6 @@ public class World {
             return "planet_aquatic";
         else
             return "planet_barren";
-    }
-
-    public static TextureAtlas generateSectorAtlas(World world) {
-        Pixmap.Format format = Pixmap.Format.RGB565;
-        int width = world.getWidth(), height = world.getHeight();
-        PixmapPacker packer =
-                new PixmapPacker(width * Sector.WIDTH, height * Sector.HEIGHT,
-                        format, 2, true);
-
-
-        for(int yi=0; yi < height; yi++)
-            for(int xi=0; xi < width; xi++) {
-                Sector sector = world.getSector(xi, yi);
-                if(packer.getPageIndex(sector.name) < 0) {
-                    Pixmap pixmap = new Pixmap(Sector.WIDTH, Sector.HEIGHT, format);
-
-                    if (sector.name.contains("dead")) {
-                        TextureRegion tr = Asset.getUIAtlas().findRegion("hud_empty_cell");
-                        Texture tex = tr.getTexture();
-                        TextureData texData = tex.getTextureData();
-                        if (!texData.isPrepared()) texData.prepare();
-                        Pixmap texMap = texData.consumePixmap();
-
-                        for (int ty = 0; ty < Sector.HEIGHT; ty++)
-                            for (int tx = 0; tx < Sector.WIDTH; tx++)
-                                pixmap.drawPixel(tx, ty,
-                                        texMap.getPixel(tr.getRegionX() + tx, tr.getRegionY() + ty));
-                        texMap.dispose();
-
-                    } else {
-                        pixmap.setColor(world.palette[1]);
-                        pixmap.fill();
-                        pixmap.setColor(Color.WHITE);
-                        //color in each pixel is a tile
-                        for (int ty = 0; ty < Sector.HEIGHT; ty++)
-                            for (int tx = 0; tx < Sector.WIDTH; tx++)
-                                if (Tile.isSolid(sector.getChar(tx, Sector.HEIGHT - ty - 1)))
-                                    pixmap.drawPixel(tx, ty);
-                    }
-                    //pack the pixmap
-                    packer.pack(sector.name, pixmap);
-                    pixmap.dispose();
-                }
-            }
-
-        TextureAtlas atlas = packer.generateTextureAtlas(
-                Texture.TextureFilter.Linear, Texture.TextureFilter.Linear, false);
-        packer.dispose();
-        return atlas;
     }
 
     public void generateTileRegions() {

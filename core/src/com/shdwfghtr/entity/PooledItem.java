@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 
 public class PooledItem extends Item implements Pool.Poolable {
     public static final Pool<PooledItem> POOL = new Pool<PooledItem>() {
@@ -31,7 +31,7 @@ public class PooledItem extends Item implements Pool.Poolable {
     public void set(String name, float x, float y) {
         this.lifeTimer.reset();
         this.name = name;
-        TextureRegion tr = Asset.getEntityAtlas().findRegion(name);
+        TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion(name);
         int width = tr.getRegionWidth();
         int height = tr.getRegionHeight();
         this.setBounds(x - width / 2, y - height / 2, width, height);

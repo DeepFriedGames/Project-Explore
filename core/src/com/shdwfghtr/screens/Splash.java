@@ -16,7 +16,7 @@ public class Splash implements Screen{
 	@Override
 	public void render(float delta) {
 		if(GdxGame.getAssetService().update()) {
-			((GdxGame) Gdx.app.getApplicationListener()).asset.initializeResources();
+			((GdxGame) Gdx.app.getApplicationListener()).finishLoading();
 			Asset.initialize();
             numDots++;
 

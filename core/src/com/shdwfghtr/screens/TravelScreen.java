@@ -139,8 +139,8 @@ public class TravelScreen extends Menu {
             final float s = RANDOM.nextFloat() / 50; //speed at which planets orbit
 
             //a copy, so that the recolored texture doesn't end up in the shared atlas
-            TextureRegion tr = new TextureRegion(Asset.getEnvironmentAtlas()
-                    .findRegion(World.getType(world.index)));
+            TextureRegion tr = new TextureRegion(GdxGame.getTextureAtlasService()
+                    .findEnvironmentRegion(World.getType(world.index)));
 
             PaletteService.recolorTextureRegion(tr, PaletteService.getPalette("environment"), world.palette);
             planetTextures.add(tr.getTexture());
@@ -235,7 +235,7 @@ public class TravelScreen extends Menu {
                 goToScreen(new TravelScreen());
             }
         });
-        buttonNew.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_new"))));
+        buttonNew.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_new"))));
         buttonNew.add("New System").padLeft(6);
         buttonNew.setName("New Button");
 
@@ -247,7 +247,7 @@ public class TravelScreen extends Menu {
                 goToScreen(new OptionsMenu());
             }
         });
-        buttonSettings.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_settings"))));
+        buttonSettings.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_settings"))));
         buttonSettings.add("Options").padLeft(6);
         buttonSettings.setName("Settings Button");
 
@@ -268,7 +268,7 @@ public class TravelScreen extends Menu {
                 }
             }
         });
-        buttonStats.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_stats"))));
+        buttonStats.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_stats"))));
         buttonStats.add("Information").padLeft(6);
         buttonStats.setName("Stats Button");
 
@@ -313,13 +313,13 @@ public class TravelScreen extends Menu {
     }
 
     private Animation<TextureRegion> getStarAnimation() {
-        return new Animation<TextureRegion>(0.2f, Asset.getEnvironmentAtlas().findRegions("star"), Animation.PlayMode.LOOP);
+        return new Animation<TextureRegion>(0.2f, GdxGame.getTextureAtlasService().findEnvironmentRegions("star"), Animation.PlayMode.LOOP);
     }
 
     private void createPauseMenu() {
         menu.clearChildren();
         items.clear();
-        menu.setBackground(new TextureRegionDrawable(new TextureRegion(Asset.getUIAtlas().findRegion("pauseMenu"))));
+        menu.setBackground(new TextureRegionDrawable(new TextureRegion(GdxGame.getTextureAtlasService().findUIRegion("pauseMenu"))));
         menu.setBounds(8, BAR_HEIGHT, Asset.getStage().getWidth() - 16, Asset.getStage().getHeight() - BAR_HEIGHT);
         menu.setName("Pause Menu");
         menu.setLayoutEnabled(false);
@@ -375,7 +375,7 @@ public class TravelScreen extends Menu {
         }
 
         //adds an image of the player
-        TextureRegion tr = Asset.getEntityAtlas().findRegion("player_stand_front");
+        TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion("player_stand_front");
         Image player = new Image(tr);
         player.setSize(tr.getRegionWidth() * 3, tr.getRegionHeight() * 3);
         player.setPosition(menuBreak/2 - player.getWidth()/2, menu.getHeight() - player.getHeight() - menuBorder);

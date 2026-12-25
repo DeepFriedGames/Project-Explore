@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -239,19 +240,19 @@ public class TouchHandler extends InputHandler {
         TouchButton(String picture, String symbol) {
             this.picture = picture;
             this.symbol = symbol;
-            TextureRegionDrawable up = new TextureRegionDrawable(Asset.getUIAtlas().findRegion(picture));
+            TextureRegionDrawable up = new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion(picture));
             setStyle(new ButtonStyle(up, up.tint(Color.GRAY), null));
         }
 
         Actor createSymbol() {
             if(symbol == null) {
                 //an arrow, which is easier to see in white on the grey menu buttons
-                Image arrow = new Image(Asset.getUIAtlas().findRegion("icon_arrow_up"));
+                Image arrow = new Image(GdxGame.getTextureAtlasService().findUIRegion("icon_arrow_up"));
                 arrow.setOrigin(Align.center);
                 arrow.setRotation(this == ARROW_LEFT ? 90 : this == ARROW_DOWN ? 180 : this == ARROW_RIGHT ? 270 : 0);
                 return arrow;
             }
-            if(symbol.startsWith("icon")) return new Image(Asset.getUIAtlas().findRegion(symbol));
+            if(symbol.startsWith("icon")) return new Image(GdxGame.getTextureAtlasService().findUIRegion(symbol));
             return new Label(symbol, Asset.getSkin());
         }
 
@@ -262,7 +263,7 @@ public class TouchHandler extends InputHandler {
 
             float scale = getWidth() / ART_SIZE;
             if(symbol.startsWith("icon")) {
-                TextureRegion icon = Asset.getUIAtlas().findRegion(symbol);
+                TextureRegion icon = GdxGame.getTextureAtlasService().findUIRegion(symbol);
                 float width = icon.getRegionWidth() * scale, height = icon.getRegionHeight() * scale;
                 batch.setColor(1, 1, 1, getColor().a * parentAlpha);
                 batch.draw(icon, getX() + (getWidth() - width) / 2, getY() + (getHeight() - height) / 2, width, height);
