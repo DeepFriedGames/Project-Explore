@@ -84,8 +84,8 @@ public class TouchHandler extends InputHandler {
     /** How far the stick has to be pushed before it counts, where 1 is all the way. */
     public static float getStickThreshold() {
         float threshold = Asset.CONTROLS.getFloat("touch_sensitivity", DEFAULT_THRESHOLD);
-        //the controls menu used to save values from 1 to 32, which the stick can never pass
-        return threshold < 1 ? threshold : DEFAULT_THRESHOLD;
+        //the controls menu used to save whole numbers: the stick always passes 0 and never passes the rest
+        return threshold > 0 && threshold < 1 ? threshold : DEFAULT_THRESHOLD;
     }
 
     @Override
@@ -193,7 +193,13 @@ public class TouchHandler extends InputHandler {
         }
 
         Actor createSymbol() {
-            if(symbol == null) return new Image(Asset.getUIAtlas().findRegion(picture));
+            if(symbol == null) {
+                //an arrow, which is easier to see in white on the grey menu buttons
+                Image arrow = new Image(Asset.getUIAtlas().findRegion("icon_arrow_up"));
+                arrow.setOrigin(Align.center);
+                arrow.setRotation(this == ARROW_LEFT ? 90 : this == ARROW_DOWN ? 180 : this == ARROW_RIGHT ? 270 : 0);
+                return arrow;
+            }
             if(symbol.startsWith("icon")) return new Image(Asset.getUIAtlas().findRegion(symbol));
             return new Label(symbol, Asset.getSkin());
         }
