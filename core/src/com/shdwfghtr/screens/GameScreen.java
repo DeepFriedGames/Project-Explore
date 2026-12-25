@@ -22,6 +22,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.ChainEnemy;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
@@ -60,7 +61,7 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         //this takes a moment, so it's done here, while the display is black
-        World.recolorAtlasByRegion(Asset.getPalette("environment"), world.palette, world.entityAtlas,
+        PaletteService.recolorAtlasByRegion(PaletteService.getPalette("environment"), world.palette, world.entityAtlas,
                 "bossSheet", "enemySheet");
         world.generateTileRegions();
         world.sectorAtlas = World.generateSectorAtlas(world);
@@ -244,7 +245,7 @@ public class GameScreen implements Screen {
             public void act(float delta) {
                 if(Asset.MESSAGES.size > 0 && msgTimer.isComplete()) {
                     addAction(Actions.moveBy(0, - HUD_HEIGHT, 0.5f));
-                    add(new Label(Asset.MESSAGES.first(), Asset.getSkin(), "font", Asset.getPalette("ui")[17]));
+                    add(new Label(Asset.MESSAGES.first(), Asset.getSkin(), "font", PaletteService.getPalette("ui")[17]));
                     msgTimer.reset();
                 }
                 super.act(delta);
@@ -296,7 +297,7 @@ public class GameScreen implements Screen {
         final float mapWidth = menu.getWidth() - menuBreak;
 
         final String head = "Planet " + world.getName();
-        Label menuHeader = new Label(head, Asset.getSkin(), "title", Asset.getPalette("ui")[1]);
+        Label menuHeader = new Label(head, Asset.getSkin(), "title", PaletteService.getPalette("ui")[1]);
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menu.addActor(menuHeader);
 

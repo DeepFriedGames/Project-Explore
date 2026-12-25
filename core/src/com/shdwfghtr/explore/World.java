@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.*;
 
 import java.util.ArrayList;
@@ -598,55 +599,14 @@ public class World {
         return atlas;
     }
 
-    public static Color[] generatePalette(float seed) {
-        Color[] defaultPalette = Asset.getPalette("environment");
-
-        int length = defaultPalette.length;
-
-        Color[] palette = new Color[length];
-
-        for(int i=0; i<length; i++) {
-            HSL hsl = new HSL(defaultPalette[i]);
-            float hue = hsl.h + seed;
-            if(hue < 0) hue += 1;  //HSL requires hue in [0, 1]
-            if(hue > 1) hue -= 1;
-            hsl.h = hue;
-            palette[i] = hsl.toRGB();
-        }
-
-        return palette;
-    }
-
     public void generateTileRegions() {
         tileAtlas = new TextureAtlas("atlas/Environment.atlas");
-        recolorAtlasByRegion(Asset.getPalette("environment"),
+        PaletteService.recolorAtlasByRegion(PaletteService.getPalette("environment"),
                 palette, tileAtlas,"tileSheet");
 
         for(Character c : Tile.ALL_TILES.toCharArray())
             if(Tile.isIndexed(c)) tileRegions.put(c, tileAtlas.findRegion(String.valueOf(c), index));
             else tileRegions.put(c, tileAtlas.findRegion(String.valueOf(c)));
-    }
-
-    public static void recolorAtlasByRegion(Color[] oldPalette, Color[] newPalette, TextureAtlas atlas, String... regionNames) {
-        //get the original texture of the atlas
-        Texture first = atlas.getTextures().first();
-        Texture texture = first;
-
-        //recolor the texture
-        for(String name : regionNames) {
-            if(texture != first) texture.dispose(); //each region starts from the original texture again
-            Asset.recolorTextureRegion(atlas.findRegion(name), oldPalette, newPalette);
-            texture = atlas.findRegion(name).getTexture();
-        }
-
-        //assign the texture to the texture regions
-        TextureRegion[] regions = atlas.getRegions().toArray(TextureRegion.class);
-        for(TextureRegion tr : regions)
-            tr.setTexture(texture);
-        atlas.getTextures().add(texture);
-        atlas.getTextures().remove(first);
-        first.dispose();
-
     }
 
     public static Rectangle getTileBox(float x, float y) {

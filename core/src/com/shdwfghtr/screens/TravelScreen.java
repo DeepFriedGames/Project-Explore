@@ -26,6 +26,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ConversionService;
+import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
@@ -124,7 +125,7 @@ public class TravelScreen extends Menu {
 
             World world = new World(loader.width, loader.height);
             world.index = RANDOM.nextInt(World.NUM_INDICES);
-            world.palette = World.generatePalette(RANDOM.nextFloat());
+            world.palette = PaletteService.generatePalette(RANDOM.nextFloat());
             world.gravity = World.pickGravity(RANDOM.nextFloat());
             while(world.atmosphere <= 0)
                 world.atmosphere = (float) RANDOM.nextGaussian() * 0.5f + 1.0f;
@@ -139,7 +140,7 @@ public class TravelScreen extends Menu {
             TextureRegion tr = new TextureRegion(Asset.getEnvironmentAtlas()
                     .findRegion(World.getType(world.index)));
 
-            Asset.recolorTextureRegion(tr, Asset.getPalette("environment"), world.palette);
+            PaletteService.recolorTextureRegion(tr, PaletteService.getPalette("environment"), world.palette);
             planetTextures.add(tr.getTexture());
 
             final Image planet = new Image(tr) {
@@ -326,7 +327,7 @@ public class TravelScreen extends Menu {
         final float menuBreak = menu.getWidth() / 4f;
 
         String head = "System " + ConversionService.toString(Asset.DATA.getLong("seed"));
-        Label menuHeader = new Label(head, Asset.getSkin(), "title", Asset.getPalette("ui")[1]);
+        Label menuHeader = new Label(head, Asset.getSkin(), "title", PaletteService.getPalette("ui")[1]);
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menuHeader.setTouchable(Touchable.disabled);
         menu.addActor(menuHeader);
