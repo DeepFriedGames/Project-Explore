@@ -47,7 +47,7 @@ public class World {
     public static final float GRAVITY = 0.14f;
     public static World CURRENT;
 
-    /** Draws all of the game's random numbers. A planet's seed is put in here before it's generated. */
+    /** For effects, critters and everything else that happens while playing. Making a planet uses its own, below. */
     public static final Random RANDOM = new Random();
     /** For short calculations, so they don't need a new object each time. They are shared: isBlocked and getChar
      *  change the vector too. Enemy.initiateMovement comes out differently if it gets a vector of its own. */
@@ -60,6 +60,9 @@ public class World {
     private final Array<Spawner> spawners = new Array<Spawner>();
     Sector beforeLostBoss; //the room left of a boss room that has no map, so would have held its locked door
 
+    /** Draws the numbers that make this planet: first its rooms, then what's in them. Nothing else may use it, or the
+     *  same seed would give another planet. */
+    public final Random random = new Random();
     public final Sector[][] sectorMap;
 
     private final HashMap<Character, TextureRegion> tileRegions = new HashMap<Character, TextureRegion>();
@@ -358,8 +361,8 @@ public class World {
                             else if(index == 2)
                                 addEntity(new Glibber(this, worldX - 8, worldY));
                         } else if (id == '@') {
-                            if (World.RANDOM.nextFloat() < Item.PROB_GENERIC_ITEM) {
-                                String itemName = Item.GENERIC_ITEMS.get(World.RANDOM.nextInt(Item.GENERIC_ITEMS.size()));
+                            if (random.nextFloat() < Item.PROB_GENERIC_ITEM) {
+                                String itemName = Item.GENERIC_ITEMS.get(random.nextInt(Item.GENERIC_ITEMS.size()));
                                 addEntity(new Item("item_" + itemName, worldX - 1, worldY - 1) {
                                     @Override
                                     public void draw(Batch batch) {
@@ -379,10 +382,10 @@ public class World {
                                 addEntity(Player.CURRENT);
                             } else if (id == 'I') {
                                 if(Item.OPTIONAL_ITEMS.isEmpty()) {   //the player already has every upgrade
-                                    World.RANDOM.nextInt(1);  //still draw a number, so the rest of the planet stays the same
+                                    random.nextInt(1);  //still draw a number, so the rest of the planet stays the same
                                     continue;
                                 }
-                                int index = World.RANDOM.nextInt(Item.OPTIONAL_ITEMS.size());
+                                int index = random.nextInt(Item.OPTIONAL_ITEMS.size());
                                 String name = Item.OPTIONAL_ITEMS.get(index);
                                 System.out.println("index " + index + ": " + name);
                                 addEntity(new Item("item_" + name, worldX - 1, worldY - 1) {
@@ -443,7 +446,7 @@ public class World {
                             }
                         } else if (Character.isLowerCase(id)) {
                             //lower case letters in maps represent critters
-                            if (World.RANDOM.nextBoolean()) {
+                            if (random.nextBoolean()) {
                                 Entity enemy = null;
                                 if (id == 'c')
                                     enemy = new Crawler(worldX, worldY);
@@ -472,7 +475,7 @@ public class World {
         for(Door door : switches.keySet())
             if(switchPositions.size() > 0) {
                 Switch s = switches.get(door);
-                float[] pos = switchPositions.remove(World.RANDOM.nextInt(switchPositions.size()));
+                float[] pos = switchPositions.remove(random.nextInt(switchPositions.size()));
                 if(door == null) continue; //its switch is used up all the same, so the other switches stay put
                 setChar('=', pos[0], pos[1]);
                 s.setPosition(pos[0], pos[1]);
