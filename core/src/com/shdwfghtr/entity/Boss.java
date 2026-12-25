@@ -3,6 +3,7 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
@@ -62,19 +63,15 @@ public class Boss extends Enemy {
         return true;
     }
 
-    private static String getDefeatString(World world) {
-        return "boss," + world.getName();
-    }
-
     /** Whether this planet's boss has been beaten, now or in an earlier visit. */
     public static boolean isDefeated(World world) {
-        return Asset.DATA.contains(getDefeatString(world));
+        return DataService.isBossBeaten(world);
     }
 
     /** Puts back the prizes of a boss beaten in an earlier visit. The world leaves out any that were collected. */
     public static void addPrizes(World world) {
-        String[] position = Asset.DATA.getString(getDefeatString(world)).split(",");
-        addPrizes(world, Float.parseFloat(position[0]), Float.parseFloat(position[1]));
+        float[] position = DataService.getPrizePosition(world);
+        addPrizes(world, position[0], position[1]);
     }
 
     private static void addPrizes(World world, float x, float y) {
@@ -102,9 +99,7 @@ public class Boss extends Enemy {
         final float prizeX = Math.max(room.getX() + Tile.WIDTH,
                 Math.min(room.getRight() - Tile.WIDTH - PRIZE_SIZE * 2, getCenterX() - PRIZE_SIZE));
         final float prizeY = getFloor(room, prizeX, prizeX + PRIZE_SIZE * 2);
-        //the defeat is saved with the place of the prizes, so they can still be collected in a later visit
-        Asset.DATA.putString(getDefeatString(world), prizeX + "," + prizeY);
-        Asset.DATA.flush();
+        DataService.setBossBeaten(world, prizeX, prizeY);
         int size = 3;
         final Boss boss = this;
         final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];

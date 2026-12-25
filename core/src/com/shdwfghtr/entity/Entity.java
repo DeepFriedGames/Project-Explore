@@ -187,20 +187,6 @@ public class Entity extends Sprite {
         return name;
     }
 
-    public static String getSaveString(Entity e) {
-        String str = e.getName().replace("_locked", "") + ","; //the _locked tag is cumbersome for saving
-        str = str.concat(World.CURRENT.name + ",");
-        str = str.concat(e.getX() + "," + e.getY());
-        return str;
-    }
-
-    public static String getSaveString(World world, Entity e) {
-        String str = e.getName().replace("_locked", "") + ","; //the _locked tag is cumbersome for saving
-        str = str.concat(world.name + ",");
-        str = str.concat(e.getX() + "," + e.getY());
-        return str;
-    }
-
     protected static class HurtTimer extends Timer implements Pool.Poolable {
         public Entity entity;
 

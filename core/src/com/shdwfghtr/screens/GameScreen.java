@@ -22,6 +22,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.ChainEnemy;
@@ -338,7 +339,7 @@ public class GameScreen implements Screen {
                         menu.getY() + menu.getHeight() / 2 + (yi - world.getHeight() / 2) * height);
                 mapImages[yi][xi].setTouchable(Touchable.disabled);
                 menu.addActor(mapImages[yi][xi]);
-                sector.setExplored(Asset.DATA.getBoolean(sector.getSaveString(), false));
+                sector.setExplored(DataService.isExplored(sector));
 
             }
 

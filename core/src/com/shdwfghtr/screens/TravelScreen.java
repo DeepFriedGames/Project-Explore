@@ -26,6 +26,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ConversionService;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
@@ -42,7 +43,7 @@ import java.util.Random;
  * These star systems will have loaders to explore which will take the player to the game screen.
  */
 public class TravelScreen extends Menu {
-    private static final Random RANDOM = new Random(Asset.DATA.getLong("seed"));
+    private static final Random RANDOM = new Random(DataService.getSeed());
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
 
     private final Table menu = new Table();
@@ -66,14 +67,13 @@ public class TravelScreen extends Menu {
     @Override
     public void show() {
         //reset the random number generator, then reload the star system seeds
-        if(Asset.DATA.contains("seed"))
-            RANDOM.setSeed(Asset.DATA.getLong("seed"));
+        if(DataService.hasSeed())
+            RANDOM.setSeed(DataService.getSeed());
         else {
             long seed = Asset.RANDOM.nextLong();
             RANDOM.setSeed(seed);
-            Asset.DATA.putLong("seed", seed);
+            DataService.setSeed(seed);
         }
-        Asset.DATA.flush();
 
         Asset.getMusicHandler().setMusic("Intro");
 
@@ -229,8 +229,7 @@ public class TravelScreen extends Menu {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 Asset.getMusicHandler().playSound("select");
-                Asset.DATA.remove("seed");
-                Asset.DATA.flush();
+                DataService.clearSeed();
                 goToScreen(new TravelScreen());
             }
         });
@@ -326,7 +325,7 @@ public class TravelScreen extends Menu {
         final float menuBorder =  15f;
         final float menuBreak = menu.getWidth() / 4f;
 
-        String head = "System " + ConversionService.toString(Asset.DATA.getLong("seed"));
+        String head = "System " + ConversionService.toString(DataService.getSeed());
         Label menuHeader = new Label(head, Asset.getSkin(), "title", PaletteService.getPalette("ui")[1]);
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menuHeader.setTouchable(Touchable.disabled);

@@ -3,6 +3,7 @@ package com.shdwfghtr.explore;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.math.Rectangle;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.screens.GameScreen;
 
 import java.io.BufferedReader;
@@ -50,14 +51,9 @@ public class Sector {
         if(bool)
             ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).setMapImage(name, getXi(), getYi());
         this.explored = bool;
-        Asset.DATA.putBoolean(getSaveString(), bool);
-        Asset.DATA.flush();
+        DataService.setExplored(this, bool);
 	}
     
-    public String getSaveString() {
-        return name + ',' + getXi() + ',' + getYi();
-    }
-
 	public Rectangle getBox() {
 		return Asset.RECTANGLE.set(x, y, pWIDTH, pHEIGHT);
 	}

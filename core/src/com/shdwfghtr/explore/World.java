@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.*;
 
@@ -220,7 +221,7 @@ public class World {
     }
 
     public void addEntity(Entity entity) {
-        if(!activeEntities.contains(entity, true) && !Player.INVENTORY.contains(Entity.getSaveString(this, entity))) {
+        if(!activeEntities.contains(entity, true) && !Player.INVENTORY.contains(DataService.getSaveString(this, entity))) {
             entity.loadAnimation(this);
             inactiveEntities.add(entity);
         } else
@@ -363,7 +364,7 @@ public class World {
                                 CURRENT = this;
                                 Player.CURRENT = new Player(worldX, worldY);
                                 Player.CURRENT.loadAnimations();
-                                if(Asset.DATA.contains("power"))
+                                if(DataService.hasPlayer())
                                     Player.load(Player.CURRENT);
                                 addEntity(Player.CURRENT);
                             } else if (id == 'I') {
@@ -401,8 +402,7 @@ public class World {
                                             @Override
                                             public void trigger() {
                                                 super.trigger();
-                                                Asset.DATA.putBoolean(Entity.getSaveString(door), false);
-                                                Asset.DATA.flush();
+                                                DataService.setLocked(CURRENT, door, false);
                                                 door.setLocked(false);
                                             }
                                         });
@@ -466,7 +466,7 @@ public class World {
                 if(door == null) continue; //its switch is used up all the same, so the other switches stay put
                 setChar('=', pos[0], pos[1]);
                 s.setPosition(pos[0], pos[1]);
-                door.setLocked(Asset.DATA.getBoolean(Entity.getSaveString(this, door), true));
+                door.setLocked(DataService.isLocked(this, door, true));
                 if(!door.isLocked())
                     s.name = s.name.replace("_locked", "");
                 addEntity(s);

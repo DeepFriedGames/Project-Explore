@@ -28,6 +28,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.kotcrab.vis.ui.VisUI;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
@@ -154,7 +155,6 @@ public class Asset {
 
     //Global static constants
     public static final Preferences CONTROLS = Gdx.app.getPreferences("controls");
-    public static final Preferences DATA = Gdx.app.getPreferences("data");
     public static final Random RANDOM = new Random();
     public static final Vector2 VECTOR2	= new Vector2();
     public static final Rectangle RECTANGLE = new Rectangle();
@@ -269,8 +269,7 @@ public class Asset {
     }
 
     public static void resetData() {
-        Asset.DATA.clear();
-        Asset.DATA.flush();
+        DataService.reset();
         Player.INVENTORY.clear();
         Player.INVENTORY.flush();
         fillOptionalItems();

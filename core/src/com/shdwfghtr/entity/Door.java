@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.Timer;
@@ -49,7 +50,7 @@ public class Door extends Entity {
                 world.entityAtlas.findRegions(lockedName), Animation.PlayMode.NORMAL);
 
         //the current world may not be this one yet, while it is still loading
-        setAnimation(Asset.DATA.getBoolean(Entity.getSaveString(world, this)) ? lockedAnimation : unlockedAnimation);
+        setAnimation(DataService.isLocked(world, this, false) ? lockedAnimation : unlockedAnimation);
     }
 
     @Override
@@ -81,7 +82,7 @@ public class Door extends Entity {
         }
     }
     
-    public boolean isLocked() {	return sealed || Asset.DATA.getBoolean(Entity.getSaveString(this));	}
+    public boolean isLocked() {	return sealed || DataService.isLocked(World.CURRENT, this, false);	}
 
 	private void setOpen(boolean b) {
 		if(!isLocked()) {
@@ -104,8 +105,7 @@ public class Door extends Entity {
 	public void setLocked(boolean locked) {
 		if(!locked) sealed = false;
 		showLocked(locked);
-        Asset.DATA.putBoolean(Entity.getSaveString(this), locked);
-        Asset.DATA.flush();
+        DataService.setLocked(World.CURRENT, this, locked);
 	}
 
 	private void showLocked(boolean locked) {

@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
@@ -554,8 +555,8 @@ public class Player extends Entity {
 
     private void addToInventory(Item item) {
         if(!isRefill(item.getName()) && health > 0) {
-            saveStats(); //with the item, or its effect would be lost if the game closes before the next save
-            String s = Entity.getSaveString(item);
+            DataService.save(this); //with the item, or its effect would be lost if the game closes before the next save
+            String s = DataService.getSaveString(item);
             if(!INVENTORY.contains(s)) {
                 INVENTORY.putBoolean(s, true);
                 INVENTORY.flush();
@@ -577,40 +578,12 @@ public class Player extends Entity {
     }
 
     public void save() {
-        saveStats();
+        DataService.save(this);
         Asset.MESSAGES.add("Saved");
-    }
-
-    private void saveStats() {
-        Asset.DATA.putFloat("bullet_life", bullet_life);
-        Asset.DATA.putFloat("speed", speed);
-        Asset.DATA.putFloat("jump_speed", jump_speed);
-        Asset.DATA.putFloat("power", power);
-        Asset.DATA.putFloat("health", health);
-
-        Asset.DATA.putInteger("maxHealth", maxHealth);
-        Asset.DATA.putInteger("maxMissiles", maxMissiles);
-        Asset.DATA.putInteger("missiles", missiles);
-        Asset.DATA.putInteger("armor", armor);
-        Asset.DATA.putInteger("maxArmor", maxArmor);
-
-        //INVENTORY is awkward to save, we need to store the world seed and xy values so
-        //if a player returns to a world the items don't respawn for easy pickups.
-        Asset.DATA.flush();
     }
 
     public static void load(Player player) {
         removeRefills();
-        player.bullet_life = Asset.DATA.getFloat("bullet_life", player.bullet_life);
-        player.speed = Asset.DATA.getFloat("speed", player.speed);
-        player.jump_speed = Asset.DATA.getFloat("jump_speed", player.jump_speed);
-        player.power = Asset.DATA.getFloat("power", player.power);
-
-        player.maxHealth = Asset.DATA.getInteger("maxHealth", player.maxHealth);
-        player.maxMissiles = Asset.DATA.getInteger("maxMissiles", player.maxMissiles);
-        player.missiles = Asset.DATA.getInteger("missiles", player.missiles);
-        player.armor = Asset.DATA.getInteger("armor", player.armor);
-        player.maxArmor = Asset.DATA.getInteger("maxArmor", player.maxArmor);
-        player.health = player.maxHealth;
+        DataService.load(player);
     }
 }
