@@ -2,12 +2,14 @@ package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IntArray;
 
 import java.util.Arrays;
 import java.util.HashMap;
 
 public class WorldLoader implements Runnable {
     private static final int OVERFLOW_LIMIT = 800;
+    private static final int MAX_ADDED_DOORS = 6;
     private static final HashMap<String, Integer> VARIATIONS = new HashMap<String, Integer>();
     //each planet starts with its own, because symmetric rooms keep the middle column of the room before them
     private int[][] noise = new int[Sector.HEIGHT][Sector.WIDTH];
@@ -79,7 +81,210 @@ public class WorldLoader implements Runnable {
 
         //connects each sector with doorways, generates the sector's icons for the minimap, and adds entities to each tile
         generateSectors();
+        connectCutOffRooms();
         progress = 1;
+    }
+
+    /** Shafts side by side get no door between them, which can cut off part of the planet. Where rooms can't be
+     *  reached from the start, one such door is added per cut off part. No random numbers are drawn, so planets
+     *  that need no door, and the items and critters on those that do, are the same as without this. */
+    private void connectCutOffRooms() {
+        //each door piece is read once, both ways round, because many places are tried
+        int variations = getNumberOfMapVariations("doorR");
+        Sector[] leftHalves = new Sector[variations], rightHalves = new Sector[variations];
+        for(int i = 0; i < variations; i++) {
+            leftHalves[i] = new Sector("doorR" + i, 0, 0, false, false);
+            rightHalves[i] = new Sector("doorR" + i, 0, 0, true, false);
+        }
+
+        //where the player can be. It's kept up to date instead of being worked out again for every try.
+        boolean[] open = new boolean[width * Sector.WIDTH * height * Sector.HEIGHT];
+        int rooms = 0;
+        for(int y = 0; y < height; y++)
+            for(int x = 0; x < width; x++)
+                //a room with no space in it, like solid rock, can never be reached, so isn't looked for
+                if((readOpen(open, x, y) || getChar(x, y) == '|') && getChar(x, y) != '%')
+                    rooms++;
+
+        for(int round = 0; round < MAX_ADDED_DOORS; round++) {
+            boolean[] reached = reachFromStart(open);
+            int best = countRooms(reached), bestX = 0, bestY = 0, bestDoor = -1;
+            for(int y = 0; y < height; y++)
+                for(int x = 0; x < width - 1 && best < rooms; x++) {
+                    if(getChar(x, y) != '|' || getChar(x + 1, y) != '|') continue;
+                    //a door the player can't get to from either side joins nothing
+                    if(!isReached(reached, x, y) && !isReached(reached, x + 1, y)) continue;
+                    //skip the place if even clearing what every door piece clears wouldn't be an improvement
+                    if(countRooms(reachWithSpaceCleared(open, reached, x, y, leftHalves, rightHalves)) <= best) continue;
+
+                    Sector left = world.getSector(x, y), right = world.getSector(x + 1, y);
+                    char[][] leftTiles = copyTiles(left), rightTiles = copyTiles(right);
+                    //each side can have any of the door pieces
+                    for(int door = 0; door < variations * variations && best < rooms; door++) {
+                        if(addDoorBetween(left, right, leftHalves[door / variations], rightHalves[door % variations])) {
+                            readOpen(open, x, y);
+                            readOpen(open, x + 1, y);
+                            boolean[] now = reachFromStart(open);
+                            int row = y * Sector.HEIGHT + doorRow(left), edge = (x + 1) * Sector.WIDTH;
+                            //it only counts if the player can get to the door from both sides
+                            if(isReachedAt(now, edge - 1, row) && isReachedAt(now, edge, row) && countRooms(now) > best) {
+                                best = countRooms(now);
+                                bestX = x;
+                                bestY = y;
+                                bestDoor = door;
+                            }
+                        }
+                        setTiles(left, leftTiles);
+                        setTiles(right, rightTiles);
+                    }
+                    readOpen(open, x, y);
+                    readOpen(open, x + 1, y);
+                }
+            if(bestDoor < 0) return;
+
+            Sector left = world.getSector(bestX, bestY), right = world.getSector(bestX + 1, bestY);
+            addDoorBetween(left, right, leftHalves[bestDoor / variations], rightHalves[bestDoor % variations]);
+            left.setOpenness();
+            right.setOpenness();
+            readOpen(open, bestX, bestY);
+            readOpen(open, bestX + 1, bestY);
+        }
+    }
+
+    /** Adds the two halves of an ordinary door. Items, critters and switches under it are kept. Returns false if
+     *  one of those is where the door itself would be. */
+    private static boolean addDoorBetween(Sector left, Sector right, Sector leftHalf, Sector rightHalf) {
+        addAround(left, leftHalf);
+        addAround(right, rightHalf);
+        return doorRow(left) >= 0;
+    }
+
+    private static void addAround(Sector sector, Sector piece) {
+        for(int y = 0; y < Sector.HEIGHT; y++)
+            for(int x = 0; x < Sector.WIDTH; x++) {
+                char c = piece.getChar(x, y), old = sector.getChar(x, y);
+                if(c != ' ' && !Character.isLetter(old) && old != '@' && old != '+')
+                    sector.setChar(c, x, y);
+            }
+    }
+
+    private static int doorRow(Sector sector) {
+        for(int y = 0; y < Sector.HEIGHT; y++)
+            if(sector.getChar(Sector.WIDTH - 1, y) == 'D') return y;
+        return -1;
+    }
+
+    private static char[][] copyTiles(Sector sector) {
+        char[][] tiles = new char[Sector.HEIGHT][Sector.WIDTH];
+        for(int y = 0; y < Sector.HEIGHT; y++)
+            for(int x = 0; x < Sector.WIDTH; x++)
+                tiles[y][x] = sector.getChar(x, y);
+        return tiles;
+    }
+
+    private static void setTiles(Sector sector, char[][] tiles) {
+        for(int y = 0; y < Sector.HEIGHT; y++)
+            for(int x = 0; x < Sector.WIDTH; x++)
+                sector.setChar(tiles[y][x], x, y);
+    }
+
+    /** Blocks that can be shot or stepped through don't stop the player for good. */
+    private static boolean isPassable(char c) {
+        return c == '#' || c == '@' || c == '?' || !Tile.isSolid(c);
+    }
+
+    /** Notes which tiles of a room the player could be in. Returns false if there are none. */
+    private boolean readOpen(boolean[] open, int x, int y) {
+        Sector sector = world.getSector(x, y);
+        boolean any = false;
+        for(int ty = 0; ty < Sector.HEIGHT; ty++)
+            for(int tx = 0; tx < Sector.WIDTH; tx++) {
+                boolean passable = isPassable(sector.getChar(tx, ty));
+                open[(y * Sector.HEIGHT + ty) * width * Sector.WIDTH + x * Sector.WIDTH + tx] = passable;
+                any |= passable;
+            }
+        return any;
+    }
+
+    /** Every position the player's feet can get to from the start, ignoring how high they can jump. */
+    private boolean[] reachFromStart(boolean[] open) {
+        boolean[] feet = new boolean[open.length];
+        IntArray todo = new IntArray();
+        int columns = width * Sector.WIDTH;
+        for(int y = 0; y < height; y++)
+            for(int x = 0; x < width; x++) {
+                if(getChar(x, y) != 'S') continue;
+                Sector sector = world.getSector(x, y);
+                for(int ty = 0; ty < Sector.HEIGHT; ty++)
+                    for(int tx = 0; tx < Sector.WIDTH; tx++)
+                        if(sector.getChar(tx, ty) == 'S') {
+                            int start = (y * Sector.HEIGHT + ty) * columns + x * Sector.WIDTH + tx;
+                            feet[start] = true;
+                            todo.add(start);
+                        }
+            }
+        spread(open, feet, todo);
+        return feet;
+    }
+
+    /** What could be reached around two rooms, at most, with a door between them: starts from what is reached
+     *  already, and only clears space. */
+    private boolean[] reachWithSpaceCleared(boolean[] open, boolean[] reached, int x, int y, Sector[] left, Sector[] right) {
+        int columns = width * Sector.WIDTH, rows = height * Sector.HEIGHT;
+        boolean[] cleared = open.clone(), feet = reached.clone();
+        for(int ty = 0; ty < Sector.HEIGHT; ty++)
+            for(int tx = 0; tx < Sector.WIDTH; tx++)
+                for(int i = 0; i < left.length; i++) {
+                    int at = (y * Sector.HEIGHT + ty) * columns + x * Sector.WIDTH + tx;
+                    char l = left[i].getChar(tx, ty), r = right[i].getChar(tx, ty);
+                    if(l != ' ' && isPassable(l)) cleared[at] = true;
+                    if(r != ' ' && isPassable(r)) cleared[at + Sector.WIDTH] = true;
+                }
+
+        IntArray todo = new IntArray();
+        for(int ty = Math.max(0, y * Sector.HEIGHT - 2); ty < Math.min(rows, (y + 1) * Sector.HEIGHT + 2); ty++)
+            for(int tx = Math.max(0, x * Sector.WIDTH - 2); tx < Math.min(columns, (x + 2) * Sector.WIDTH + 2); tx++)
+                if(feet[ty * columns + tx]) todo.add(ty * columns + tx);
+        spread(cleared, feet, todo);
+        return feet;
+    }
+
+    /** Carries on from the positions still to do. The player is two tiles tall. */
+    private void spread(boolean[] open, boolean[] feet, IntArray todo) {
+        int columns = width * Sector.WIDTH;
+        while(todo.size > 0) {
+            int from = todo.pop(), x = from % columns;
+            for(int side = 0; side < 4; side++) {
+                if((side == 0 && x == columns - 1) || (side == 1 && x == 0)) continue;
+                int to = from + (side == 0 ? 1 : side == 1 ? -1 : side == 2 ? columns : -columns);
+                if(to < 0 || to >= open.length || feet[to] || !open[to]) continue;
+                if(to + columns < open.length && !open[to + columns]) continue;
+                feet[to] = true;
+                todo.add(to);
+            }
+        }
+    }
+
+    /** True if the player's feet or head can be on this tile. */
+    private boolean isReachedAt(boolean[] feet, int x, int y) {
+        int columns = width * Sector.WIDTH;
+        return feet[y * columns + x] || (y > 0 && feet[(y - 1) * columns + x]);
+    }
+
+    private boolean isReached(boolean[] feet, int x, int y) {
+        for(int ty = y * Sector.HEIGHT; ty < (y + 1) * Sector.HEIGHT; ty++)
+            for(int tx = x * Sector.WIDTH; tx < (x + 1) * Sector.WIDTH; tx++)
+                if(isReachedAt(feet, tx, ty)) return true;
+        return false;
+    }
+
+    private int countRooms(boolean[] feet) {
+        int count = 0;
+        for(int y = 0; y < height; y++)
+            for(int x = 0; x < width; x++)
+                if(getChar(x, y) != '%' && isReached(feet, x, y))
+                    count++;
+        return count;
     }
 
     private String generateSectorName(int x, int y) {
