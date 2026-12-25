@@ -36,7 +36,7 @@ public class World {
     public static final int MIN_WIDTH = 16, MAX_WIDTH = 27, NUM_INDICES = 7;
     public static final float AVG_AREA = 320f, DENSITY = 0.18f;
     /** Every planet has one of these three gravities. Change the numbers here; 1 is 100%. */
-    public static final float HEAVY_GRAVITY = 1.5f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
+    public static final float HEAVY_GRAVITY = 1.45f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
     public static World CURRENT;
 
     private final Array<Entity> activeEntities = new Array<Entity>();
