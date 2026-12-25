@@ -20,7 +20,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -28,14 +27,14 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
-import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.UserInterfaceService;
-import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
+import com.shdwfghtr.ui.ExitGameDialog;
+import com.shdwfghtr.ui.PauseMenuTable;
 
 import java.util.Comparator;
 import java.util.Random;
@@ -48,8 +47,7 @@ public class TravelScreen extends Menu {
     private static final Random RANDOM = new Random(DataService.getSeed());
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
 
-    private final Table menu = new Table();
-    private final Array<Actor> items = new Array<Actor>();
+    private final PauseMenuTable menu = new PauseMenuTable();
     private final Array<Texture> planetTextures = new Array<Texture>();
 
     private final Group system = new Group(); //the star and its planets, which are always behind the rest
@@ -317,33 +315,19 @@ public class TravelScreen extends Menu {
     }
 
     private void createPauseMenu() {
-        menu.clearChildren();
-        items.clear();
-        menu.setBackground(new TextureRegionDrawable(new TextureRegion(GdxGame.getTextureAtlasService().findUIRegion("pauseMenu"))));
-        menu.setBounds(8, BAR_HEIGHT, GdxGame.getUiService().getStage().getWidth() - 16, GdxGame.getUiService().getStage().getHeight() - BAR_HEIGHT);
-        menu.setName("Pause Menu");
+        menu.reset(8, BAR_HEIGHT, GdxGame.getUiService().getStage().getWidth() - 16, GdxGame.getUiService().getStage().getHeight() - BAR_HEIGHT);
         menu.setLayoutEnabled(false);
         if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
-        final float menuBorder =  15f;
-        final float menuBreak = menu.getWidth() / 4f;
 
-        String head = "System " + ConversionService.toString(DataService.getSeed());
-        Label menuHeader = new Label(head, GdxGame.getUiService().getSkin(), "title", PaletteService.getPalette("ui")[1]);
-        menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
+        Label menuHeader = menu.addHeader("System " + ConversionService.toString(DataService.getSeed()));
         menuHeader.setTouchable(Touchable.disabled);
-        menu.addActor(menuHeader);
 
-        TextButton buttonBack = new TextButton("Back", GdxGame.getUiService().getSkin());
-        buttonBack.addListener(new ChangeListener() {
+        menu.addCloseButton("Back").addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 buttonStats.toggle();
             }
         });
-        buttonBack.setSize(96, 48);
-        buttonBack.setPosition(menu.getWidth() - buttonBack.getWidth() - menuBorder,
-                menu.getHeight() - buttonBack.getHeight() - menuBorder);
-        menu.addActor(buttonBack);
 
         Label.LabelStyle style = new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE);
         final int lines = 5;
@@ -356,7 +340,7 @@ public class TravelScreen extends Menu {
                     "  Type: " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
                     "  Gravity: " + loader.world.getGravityLabel() + '\n' +
                     "  Atmosphere: " + Math.round(loader.world.atmosphere * 100) + '%', style);
-            float x = menuHeader.getX() + i / rows * (menuBreak + 2 * menuBorder),
+            float x = menuHeader.getX() + i / rows * (menu.getBreak() + 2 * PauseMenuTable.BORDER),
                     y = menuHeader.getY() - labelHeight * (i % rows + 1);
             label.addListener(new ClickListener(){
                 @Override
@@ -374,112 +358,13 @@ public class TravelScreen extends Menu {
             menu.addActor(label);
         }
 
-        //adds an image of the player
-        TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion("player_stand_front");
-        Image player = new Image(tr);
-        player.setSize(tr.getRegionWidth() * 3, tr.getRegionHeight() * 3);
-        player.setPosition(menuBreak/2 - player.getWidth()/2, menu.getHeight() - player.getHeight() - menuBorder);
-        player.setTouchable(Touchable.disabled);
-        menu.addActor(player);
-
-        //also adds the player's stats to the pause menu
-        Actor stats = new Actor() {
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                GdxGame.getUiService().getBodyFont().setColor(1, 1, 1, parentAlpha);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Statistics", getX(), getY());
-                float power = Player.CURRENT.power;
-                float range = Player.calculateBulletRange(Player.CURRENT.bullet_life);
-                float speed = Player.calculateSpeed(Player.CURRENT.speed);
-                float jumpHeight = Player.calculateJumpHeight(Player.CURRENT.jump_speed);
-                power *= 100; //round power to the nearest 100th
-                power = Math.round(power);
-                power /= 100;
-                GdxGame.getUiService().getBodyFont().draw(batch, "Power: " + power + " k", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight());
-                GdxGame.getUiService().getBodyFont().draw(batch, "Range: " + range + " m", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 2);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Speed: " + speed + " m/s", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 3);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Jump:  " + jumpHeight + " m", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 4);
-                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
-            }
-        };
-        stats.setPosition(menuBorder, player.getY() - menuBorder);
-        stats.setTouchable(Touchable.disabled);
-        menu.addActor(stats);
-
-        //adds a table to display the player's inventory
-        Actor inv = new Actor() {
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                GdxGame.getUiService().getBodyFont().setColor(1, 1, 1, parentAlpha);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Inventory", getX(), getY());
-                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
-            }
-        };
-        inv.setName("Inventory Label");
-        inv.setPosition(menuBorder, stats.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 5);
-        inv.setTouchable(Touchable.disabled);
-        menu.addActor(inv);
-
-        for(String key : InventoryService.getItems()) {
-            addItemActor(key);
-        }
-        for (int n = 0; n < items.size; n++) {
-            Actor item = items.get(n);
-            item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n + 2));
-            menu.addActor(item);
-        }
-
-    }
-
-    private void addItemActor(final String key) {
-        final String[] id = key.split(",");
-        if(id[0].contains("_up") || id[0].contains("ammo")
-                || id[0].contains("missiles") || id[0].contains("oxygen")
-                || id[0].contains("armor") || id[0].contains("small")
-                || id[0].contains("large") || id[0].length() <= 0)
-            return;
-        Actor item = new Actor() {
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                Color c = new Color();
-                if(InventoryService.isSwitchedOn(key))
-                    c.set(1, 1, 1, parentAlpha);
-                else
-                    c.set(0.3f, 0.3f, 0.3f, parentAlpha);
-                GdxGame.getUiService().getBodyFont().setColor(c);
-                GdxGame.getUiService().getBodyFont().draw(batch, getName(), getX(), getY() + getHeight());
-                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
-            }
-        };
-        item.addListener(new ClickListener() {
-            @Override
-            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                InventoryService.toggle(key);
-                return super.touchDown(event, x, y, pointer, button);
-            }
-        });
-        item.setName(id[0].replace("item", "").replace("_", " ").toUpperCase());
-        item.setSize(menu.getWidth() / 4, GdxGame.getUiService().getBodyFont().getLineHeight());
-        item.setTouchable(Touchable.enabled);
-        items.add(item);
+        menu.addPlayer();
+        menu.showItems();
     }
 	
 	@Override
 	void goToPreviousScreen() {
-		Dialog exitDialog = new Dialog("Exit Game", GdxGame.getUiService().getSkin()) {
-			@Override
-			protected void result(Object object) {
-				if(object.equals(0))
-					Gdx.app.exit();
-				remove();
-			}
-			
-		};
-		exitDialog.text("Are you sure you want \n to exit the game?").button("Yes", 0).button("No", 1);
-		exitDialog.setSize(DIALOG_WIDTH, DIALOG_HEIGHT);
-		exitDialog.setPosition((GdxGame.getUiService().getStage().getWidth() - exitDialog.getWidth()) / 2,
-                (GdxGame.getUiService().getStage().getHeight() - exitDialog.getHeight()) /2);
-		GdxGame.getUiService().getStage().addActor(exitDialog);
+		new ExitGameDialog().show(GdxGame.getUiService().getStage());
 	}
 
     private class PlanetComparator implements Comparator<Actor> {

@@ -16,7 +16,7 @@ public class Turret extends Enemy {
     
     public Turret(Rectangle tile, World world) {
         super("enemy_smart_turret", tile.x, tile.y);
-        if(World.RANDOM.nextBoolean()) this.name = "enemy_turret";
+        if(world.random.nextBoolean()) this.name = "enemy_turret";
         this.health = 12;
         this.speed = 0;
         this.power = 0;

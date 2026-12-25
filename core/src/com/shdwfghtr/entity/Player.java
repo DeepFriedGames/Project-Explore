@@ -173,7 +173,7 @@ public class Player extends Entity {
     }
 
     @Override
-    boolean onGround() {
+    public boolean onGround() {
         return isRiding() || super.onGround();
     }
 
@@ -362,7 +362,7 @@ public class Player extends Entity {
                 char c = World.CURRENT.getChar(x, y);
                 if(c == '^') takeDamage(2);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
-                if((itemActive("razor_jump") && SPIN) ||
+                if((itemActive("razor_jump") && SPIN && Tile.isBreakable(c)) ||
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
                     World.CURRENT.breakTile(x, y);
                 else {
@@ -408,7 +408,7 @@ public class Player extends Entity {
                 box.set(World.getTileBox(x, y));
                 if(c == '^') takeDamage(2);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
-                if(itemActive("razor_jump") && SPIN)
+                if(itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);
                 else {
                     setY(box.y - getHeight());

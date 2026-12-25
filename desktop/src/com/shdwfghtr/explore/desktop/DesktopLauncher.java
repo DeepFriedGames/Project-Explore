@@ -12,6 +12,7 @@ import java.util.Arrays;
 class DesktopLauncher {
 	public static void main (String[] arg) {
 		Cheats.available = Arrays.asList(arg).contains("cheats");
+		Cheats.generatedRooms = Arrays.asList(arg).contains("newrooms"); //does nothing without "cheats"
 		LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
 		int scale = 3;
 		config.width = UserInterfaceService.CAM_WIDTH * scale;

@@ -10,3 +10,11 @@ java {
 dependencies {
 implementation project(path: ':core')
 }
+
+//makes the rooms of the trial again, in about 20 minutes: gradlew :mapgeneration:makeRooms
+task makeRooms(type: JavaExec, dependsOn: classes) {
+    main = 'com.deepfried.mapgeneration.RoomProgram'
+    classpath = sourceSets.main.runtimeClasspath
+    workingDir = rootDir
+    args 'android/assets/map', 'android/assets/map/trial', '14', '6', 'hall628'
+}
