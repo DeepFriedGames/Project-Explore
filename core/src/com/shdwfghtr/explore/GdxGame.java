@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.Splash;
 
 import java.awt.Desktop;
@@ -17,8 +18,10 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	private static ActionResolver ACTION_RESOLVER;
 	private GLProfiler profiler;
 	public static Color fadeColor = Color.BLACK;
-//    private float tickPeriod = 1/60f; //seconds per frame
-//	private double accumulator = 0;
+	/** The game moves on in steps of this many seconds, however often the screen is drawn. All its speeds are per step. */
+	public static final float STEP = 1/60f;
+	private static final int MAX_STEPS = 4; //in one frame. After a longer pause the game doesn't race to catch up
+	private float behind; //how many steps the clock is ahead of the game. Below 0, the last step isn't over yet
 
 	public GdxGame(ActionResolver actionResolver) {
 		ACTION_RESOLVER = actionResolver;
@@ -40,12 +43,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 
 	@Override
 	public void render () {
-//		accumulator += Gdx.graphics.getRawDeltaTime();
-//		if (accumulator >= tickPeriod) {
-		//waits to update frames every 1/60th of a second
 		float delta = Gdx.graphics.getRawDeltaTime();
-		//update the game clock
-		Asset.TIME += delta; //tickPeriod;
 
 		//changes the cursor if it is over a touchable interface
 		cursor.set(Gdx.input.getX(), Gdx.input.getY());
@@ -56,8 +54,12 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		else
 			Asset.Cursors.setCurrent("arrow");
 
-		for(Timer t : Asset.getTimers())
-			if(t.update() && Asset.TIMERS.contains(t)) Asset.TIMERS.remove(t);
+		if(getScreen() instanceof GameScreen)
+			play((GameScreen) getScreen(), delta);
+		else {
+			behind = 0;
+			advanceClock(delta);
+		}
 
 		//clear the display with blackness that slowly fades to world Color
 		//why? because it's cool, that's why.
@@ -69,15 +71,33 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
 		//draws the current screen to the display
-		getScreen().render(delta); //tickPeriod);
-		Asset.getMusicHandler().update(delta);//tickPeriod);
+		getScreen().render(delta);
+		Asset.getMusicHandler().update(delta);
 //
 //			System.out.println(Gdx.graphics.isContinuousRendering() + ", " + ( 1 / Gdx.graphics.getRawDeltaTime()));
 //			System.out.println("texture bindings: " + GLProfiler.textureBindings);
 		profiler.reset();
-//			accumulator -= tickPeriod;
 	}
-//	}
+
+	/** Takes the steps that are due: usually one per frame at 60 fps, one every other frame at 120, and two at 30. */
+	private void play(GameScreen game, float delta) {
+		float steps = delta / STEP;
+		if(Math.abs(steps - 1) < 0.02f) steps = 1; //a 60 Hz screen is never exactly 60, but gets one step per frame
+		behind = Math.min(behind + steps, MAX_STEPS);
+		while(behind > 0.01f) {
+			behind--;
+			advanceClock(STEP);
+			if(getScreen() == game) game.step();
+			if(getScreen() != game) return; //the player died or left
+		}
+		game.blend = Math.min(1 + behind, 1);
+	}
+
+	private void advanceClock(float seconds) {
+		Asset.TIME += seconds;
+		for(Timer t : Asset.getTimers())
+			if(t.update() && Asset.TIMERS.contains(t)) Asset.TIMERS.remove(t);
+	}
 
 	@Override
 	public void resize(int width, int height) {

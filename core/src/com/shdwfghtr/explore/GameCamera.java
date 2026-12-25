@@ -16,6 +16,8 @@ public class GameCamera extends OrthographicCamera {
 	private static final float H_WEIGHT = 0.5f, UP_WEIGHT = 0.1f, DN_WEIGHT = 0.2f;	//% distance to target each frame by direction
 
 	private final Rectangle area = new Rectangle();  //the connected rooms around the player, as far as they matter for the view
+	private final Vector3 last = new Vector3(), next = new Vector3();  //where it's drawn before and after the last step
+	private final Vector3 actual = new Vector3();
 	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
 	GameCamera() {
@@ -28,6 +30,25 @@ public class GameCamera extends OrthographicCamera {
 		viewportHeight = Sector.pHEIGHT;
 		viewportWidth = viewportHeight * width / height;
 		super.update();  //the picture has to fit the new shape even while the game is paused
+	}
+
+	/** Called before each step of the game. */
+	public void rememberPosition() {
+		last.set(next);
+		next.set(position);
+	}
+
+	/** Moves the camera to where it belongs in a picture between two steps, where blend is the part of the last one
+	 *  that has passed. After drawing, it has to go back with endDraw(). */
+	public void beginDraw(float blend) {
+		actual.set(position);
+		position.set(next);
+		if(blend < 1 && last.dst(next) < World.MAX_BLEND) position.set(last).lerp(next, blend);
+		super.update();
+	}
+
+	public void endDraw() {
+		position.set(actual);
 	}
 
 	@Override

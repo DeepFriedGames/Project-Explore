@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -37,6 +38,8 @@ public class World {
     public static final float AVG_AREA = 320f, DENSITY = 0.18f;
     /** Every planet has one of these three gravities. Change the numbers here; 1 is 100%. */
     public static final float HEAVY_GRAVITY = 1.4f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
+    /** Whatever moves further than this in one step has jumped, and isn't drawn on the way. */
+    public static final float MAX_BLEND = 2 * Tile.WIDTH;
     public static World CURRENT;
 
     private final Array<Entity> activeEntities = new Array<Entity>();
@@ -51,6 +54,8 @@ public class World {
     public final TextureAtlas entityAtlas;
 
     private final EntityUpdateThread entityThread;
+    private final Matrix4 transform = new Matrix4();
+    private Runnable changes; //the entities to add and remove after the last update
     public Color[] palette;
     public TextureAtlas sectorAtlas;
     private TextureAtlas tileAtlas;
@@ -64,7 +69,14 @@ public class World {
         this.entityThread = new EntityUpdateThread();
     }
 
+    /** Called before each step of the game. */
+    public void rememberPositions() {
+        for(Entity entity : activeEntities) entity.rememberPosition();
+    }
+
     public synchronized void update(float delta) {
+        if(changes != null) changes.run(); //with two steps in a frame, this is the second
+
         //marks the player's current sector as explored
         if(!getSector(Player.CURRENT.getBox().getCenter(Asset.VECTOR2)).isExplored())
             getSector(Player.CURRENT.getBox().getCenter(Asset.VECTOR2)).setExplored(true);
@@ -107,9 +119,10 @@ public class World {
         return (int) Math.floor(y / Tile.HEIGHT) * Tile.HEIGHT;
     }
 
-    public void draw(Batch batch) {
+    /** Blend is the part of the last step that has passed, from 0 to 1. */
+    public void draw(Batch batch, float blend) {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
-        drawEntities(batch);
+        drawEntities(batch, blend);
         drawTiles(batch);
         drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, atmosphere / 4), 1.0f, Asset.TIME);
     }
@@ -155,9 +168,18 @@ public class World {
         return 0;
     }
 
-    private void drawEntities(Batch batch) {
-        for(Entity entity : getActiveEntities())
-            entity.draw(batch);
+    private void drawEntities(Batch batch, float blend) {
+        for(Entity entity : getActiveEntities()) {
+            //only the picture is shifted. Moving the entity itself could change what happens in the game
+            Vector2 lag = entity.getLag().scl(1 - blend);
+            if(lag.isZero())
+                entity.draw(batch);
+            else {
+                batch.setTransformMatrix(transform.setToTranslation(lag.x, lag.y, 0));
+                entity.draw(batch);
+                batch.setTransformMatrix(transform.idt());
+            }
+        }
     }
 
     private void drawBackgroundTexture(Batch batch, String name, Color color, float parallax, float offset) throws NullPointerException {
@@ -209,6 +231,7 @@ public class World {
 
     private void setActive(Entity e, boolean activate) {
         if(activate) {
+            e.rememberPosition();
             inactiveEntities.removeValue(e, true);
             if(!activeEntities.contains(e, true))
                 switch (e.drawLayer) {
@@ -730,9 +753,11 @@ public class World {
                     spawner.spawn();
 
             // post a Runnable to the rendering thread that processes the result
-            Gdx.app.postRunnable(new Runnable() {
+            changes = new Runnable() {
                 @Override
                 public void run() {
+                    if(changes != this) return; //the next step came first
+                    changes = null;
                     for(Object e : dead.toArray(Entity.class))
                         removeEntity((Entity) e);
                     for(Object e : activate.toArray(Entity.class))
@@ -740,7 +765,8 @@ public class World {
                     for(Object e : deactivate.toArray(Entity.class))
                         setActive((Entity) e, false);
                 }
-            });
+            };
+            Gdx.app.postRunnable(changes);
         }
     }
 }

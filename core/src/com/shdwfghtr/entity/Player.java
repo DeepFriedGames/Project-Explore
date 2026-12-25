@@ -193,8 +193,8 @@ public class Player extends Entity {
         return false;
     }
 
-    @Override
-    public void draw(Batch batch) {
+    /** Chooses the player's picture, which also decides how tall they are. Called once after each step of the game. */
+    public void pose() {
         try {
             String newName = "player_";
 
@@ -230,12 +230,6 @@ public class Player extends Entity {
 
             setRegion(getAnimation().getKeyFrame(Asset.TIME));
             setSize(getRegionWidth() * SCALE, getRegionHeight() * SCALE);
-            if (itemActive("mach_boots"))
-                for (int i = 1; i < speed * 2; i++)
-                    if (Math.abs(d.x) > speed && Asset.RANDOM.nextFloat() < 0.4f)
-                        batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
-            super.draw(batch);
-            if (charge > 1.2f) drawGlow(batch);
 
             //creates cute little dust particles when the player takes a step
 
@@ -243,7 +237,7 @@ public class Player extends Entity {
                 float efx = left ? getX() : getRight() - 5;
                 stepEffect = Asset.getParticles().obtain("step", true);
 
-                if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * Gdx.graphics.getDeltaTime()) && stepEffect != null) {
+                if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * GdxGame.STEP) && stepEffect != null) {
                     Asset.Particles.colorEffect(stepEffect, World.CURRENT.palette[2]);
                     stepEffect.setPosition(efx, getY());
                 }
@@ -252,6 +246,16 @@ public class Player extends Entity {
             System.out.println(getName());
             e.printStackTrace();
         }
+    }
+
+    @Override
+    public void draw(Batch batch) {
+        if (itemActive("mach_boots"))
+            for (int i = 1; i < speed * 2; i++)
+                if (Math.abs(d.x) > speed && Asset.RANDOM.nextFloat() < 0.4f)
+                    batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
+        super.draw(batch);
+        if (charge > 1.2f) drawGlow(batch);
     }
 
     /** Adds the player's picture on top of itself, which brightens it. It pulses, and gets stronger with the charge. */
