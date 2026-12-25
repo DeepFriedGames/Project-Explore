@@ -3,6 +3,7 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
@@ -204,8 +205,8 @@ public class Player extends Entity {
                 else if (UP) newName = newName.concat("stand_up");
                 else newName = newName.concat("stand");
 
-            if (MISSILE) newName = newName.concat("_missile");
-            if (Asset.RANDOM.nextFloat() * 2 + 1 < charge) newName = newName.concat("charge");
+            //some poses have no picture with missiles, such as the razor spin
+            if (MISSILE && animations.containsKey(newName.concat("_missile"))) newName = newName.concat("_missile");
 
             if (!newName.matches(name)) {
                 name = newName;
@@ -219,6 +220,7 @@ public class Player extends Entity {
                     if (Math.abs(d.x) > speed && Asset.RANDOM.nextFloat() < 0.4f)
                         batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
             super.draw(batch);
+            if (charge > 1.2f) drawGlow(batch);
 
             //creates cute little dust particles when the player takes a step
 
@@ -235,6 +237,16 @@ public class Player extends Entity {
             System.out.println(getName());
             e.printStackTrace();
         }
+    }
+
+    /** Adds the player's picture on top of itself, which brightens it. It pulses, and gets stronger with the charge. */
+    private void drawGlow(Batch batch) {
+        int src = batch.getBlendSrcFunc(), dst = batch.getBlendDstFunc();
+        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        setAlpha(charge / MAX_CHARGE * (0.6f + 0.4f * (float) Math.sin(Asset.TIME * 15)));
+        super.draw(batch);
+        setAlpha(1);
+        batch.setBlendFunction(src, dst);
     }
 
     @Override
