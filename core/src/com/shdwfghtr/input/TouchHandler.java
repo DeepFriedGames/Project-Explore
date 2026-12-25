@@ -1,5 +1,9 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -7,26 +11,33 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Touchpad;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.explore.Asset;
 
 import java.util.HashMap;
+import java.util.HashSet;
 
 public class TouchHandler extends InputHandler {
-    private static final Button ARROW_RIGHT = new Button(Asset.getSkin()), ARROW_UP = new Button(Asset.getSkin()),
-            ARROW_LEFT = new Button(Asset.getSkin()),	ARROW_DOWN = new Button(Asset.getSkin()),
-            CIRCLE_DOWN = new Button(Asset.getSkin()), CIRCLE_RIGHT = new Button(Asset.getSkin()),
-            CIRCLE_LEFT = new Button(Asset.getSkin()), CIRCLE_UP = new Button(Asset.getSkin()),
-            BAR_RIGHT = new Button(Asset.getSkin()), BAR_LEFT = new Button(Asset.getSkin());
-    private static final Touchpad TOUCHPAD = new Touchpad(0, Asset.getSkin());
+    private static final Button ARROW_UP = new TouchButton("button_arrow_up"), ARROW_DOWN = new TouchButton("button_arrow_down"),
+            ARROW_LEFT = new TouchButton("button_arrow_left"), ARROW_RIGHT = new TouchButton("button_arrow_right"),
+            CIRCLE_UP = new TouchButton("button_circle", "Y"), CIRCLE_DOWN = new TouchButton("button_circle", "A"),
+            CIRCLE_LEFT = new TouchButton("button_circle", "X"), CIRCLE_RIGHT = new TouchButton("button_circle", "B"),
+            BAR_LEFT = new TouchButton("button_bar", "icon_pause"), BAR_RIGHT = new TouchButton("button_bar", "icon_back");
 
     public static final float MIN_SIZE = 8, MAX_SIZE = 96;
+    private static final float DEFAULT_THRESHOLD = 0.5f;
 
     private final HashMap<Integer, String> pointers = new HashMap<Integer, String>(5);
     private final Table table = new Table();
+    private final Touchpad touchpad = new Touchpad(0, Asset.getSkin());
+    private final HashSet<String> stickInputs = new HashSet<String>(4); //directions the stick is pushed in
 
     public static final Array<Button> BUTTONS = new Array<Button>(new Button[]{ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, CIRCLE_UP, CIRCLE_DOWN, CIRCLE_LEFT, CIRCLE_RIGHT, BAR_LEFT, BAR_RIGHT});
 
@@ -58,61 +69,51 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public boolean isInputDown(String input) {
-        float sensitivity = Asset.CONTROLS.getFloat("touch_sensitivity", 0.5f);
-        if (input.matches("left"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentX() < -sensitivity;
-        if (input.matches("right"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentX() > sensitivity;
-        if(input.matches("down"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentY() < -sensitivity;
-        if(input.matches("up"))
-            if(Asset.CONTROLS.getBoolean("use_axis"))
-                return TOUCHPAD.getKnobPercentY() > sensitivity;
-
+        if(Asset.CONTROLS.getBoolean("use_axis") && stickInputs.contains(input)) return true;
         return pointers.containsValue(input);
+    }
+
+    /** Passes on a direction of the stick when it changes, just as if its button was pressed or released. */
+    private void pushStick(String input, boolean pushed) {
+        if(pushed && stickInputs.add(input))
+            inputDown(new InputEvent(), Asset.CONTROLS.getInteger(input));
+        else if(!pushed && stickInputs.remove(input))
+            inputUp(new InputEvent(), Asset.CONTROLS.getInteger(input));
+    }
+
+    /** How far the stick has to be pushed before it counts, where 1 is all the way. */
+    public static float getStickThreshold() {
+        float threshold = Asset.CONTROLS.getFloat("touch_sensitivity", DEFAULT_THRESHOLD);
+        //the controls menu used to save whole numbers: the stick always passes 0 and never passes the rest
+        return threshold > 0 && threshold < 1 ? threshold : DEFAULT_THRESHOLD;
     }
 
     @Override
     public void toStage(Stage stage) {
+        resetBars();
         for(int i=0; i<BUTTONS.size; i++) {
             BUTTONS.get(i).clearListeners();
-            BUTTONS.get(i).addAction(Actions.alpha(0.5f));
+            BUTTONS.get(i).addAction(Actions.alpha(0.7f));
 
             //setting the button's input value to be that of the controller mapping
             BUTTONS.get(Asset.CONTROLS.getInteger(Asset.INPUT_LIST[i])).setName(Asset.INPUT_LIST[i]);
             stage.addActor(BUTTONS.get(i));
         }
 
-        TOUCHPAD.addAction(Actions.alpha(0.5f));
-        TOUCHPAD.setName("touchpad");
-        TOUCHPAD.addListener(new ChangeListener() {
+        touchpad.addAction(Actions.alpha(0.7f));
+        touchpad.setName("touchpad");
+        touchpad.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                String name = "";
-                float sensitivity = Asset.CONTROLS.getFloat("touch_sensitivity", 0.3f);
-                if (TOUCHPAD.getKnobPercentX() < -sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("left"));
-                if (TOUCHPAD.getKnobPercentX() > sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("right"));
-                if (TOUCHPAD.getKnobPercentY() < -sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("down"));
-                if (TOUCHPAD.getKnobPercentY() > sensitivity)
-                    inputDown(new InputEvent(), Asset.CONTROLS.getInteger("up"));
-                if (Math.abs(TOUCHPAD.getKnobPercentX()) < sensitivity) {
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("left"));
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("right"));
-                }
-                if (Math.abs(TOUCHPAD.getKnobPercentY()) < sensitivity) {
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("up"));
-                    inputUp(new InputEvent(), Asset.CONTROLS.getInteger("down"));
-                }
+                float threshold = getStickThreshold();
+                pushStick("left", touchpad.getKnobPercentX() < -threshold);
+                pushStick("right", touchpad.getKnobPercentX() > threshold);
+                pushStick("down", touchpad.getKnobPercentY() < -threshold);
+                pushStick("up", touchpad.getKnobPercentY() > threshold);
             }
         });
 
-        layoutControls(table, TOUCHPAD);
+        layoutControls(table, touchpad);
         stage.addActor(table);
         super.toStage(stage);
 
@@ -120,7 +121,7 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public void resize() {
-        layoutControls(table, TOUCHPAD);
+        layoutControls(table, touchpad);
     }
 
     /** Fills the table with the touch controls, placed along the bottom of the screen using the player's settings.
@@ -153,17 +154,98 @@ public class TouchHandler extends InputHandler {
         dPadTable.add(ARROW_RIGHT).size(size).pad(padding).row();
         dPadTable.add(ARROW_DOWN).size(size).pad(padding).center().colspan(2);
 
+        //the arrows can't be left lying around when the stick replaces them
+        if(Asset.CONTROLS.getBoolean("use_axis"))
+            for(Button arrow : new Button[]{ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT}) arrow.remove();
+
         if(Asset.CONTROLS.getBoolean("use_axis"))
             table.add(touchpad).size(size * 2).pad(padding).center();
         else
             table.add(dPadTable);
 
-        table.add(BAR_LEFT).size(size).pad(padding).expandX().center().bottom();
-        table.add(BAR_RIGHT).size(size).pad(padding).expandX().center().bottom();
+        boolean swapped = Asset.CONTROLS.getBoolean("swap_bars", false);
+        table.add(swapped ? BAR_RIGHT : BAR_LEFT).size(size).pad(padding).expandX().center().bottom();
+        table.add(swapped ? BAR_LEFT : BAR_RIGHT).size(size).pad(padding).expandX().center().bottom();
         table.add(circleTable);
 
         table.padRight(border);
         table.padLeft(border);
         table.padBottom(bottom);
+    }
+
+    /** The symbols on the bars say what they do, so they always do that,
+     *  and only their places can be swapped. Earlier versions let the player change them:
+     *  an action that took the place of start or back gets the button that start or back was on. */
+    public static void resetBars() {
+        resetBar("start", BUTTONS.indexOf(BAR_LEFT, true));
+        resetBar("back", BUTTONS.indexOf(BAR_RIGHT, true));
+        Asset.CONTROLS.flush();
+    }
+
+    private static void resetBar(String input, int bar) {
+        for(String other : Asset.INPUT_LIST)
+            if(!other.equals(input) && !other.endsWith("axis") && Asset.CONTROLS.getInteger(other) == bar)
+                Asset.CONTROLS.putInteger(other, Asset.CONTROLS.getInteger(input));
+        Asset.CONTROLS.putInteger(input, bar);
+    }
+
+    /** Hides the bars while the player picks a button for something else. */
+    public static void setBarsVisible(boolean visible) {
+        BAR_LEFT.setVisible(visible);
+        BAR_RIGHT.setVisible(visible);
+    }
+
+    /** What's drawn on a touch button, to show which one it is in the controls menu. Null if there's no such button. */
+    public static Actor createSymbol(int button) {
+        return button >= 0 && button < BUTTONS.size ? ((TouchButton) BUTTONS.get(button)).createSymbol() : null;
+    }
+
+    /** A button with a picture, and a letter or an icon on top of it. */
+    private static class TouchButton extends Button {
+        private static final float ART_SIZE = 64;  //the pictures were drawn for buttons of this size
+        private final String picture, symbol;
+
+        TouchButton(String picture) {
+            this(picture, null);
+        }
+
+        TouchButton(String picture, String symbol) {
+            this.picture = picture;
+            this.symbol = symbol;
+            TextureRegionDrawable up = new TextureRegionDrawable(Asset.getUIAtlas().findRegion(picture));
+            setStyle(new ButtonStyle(up, up.tint(Color.GRAY), null));
+        }
+
+        Actor createSymbol() {
+            if(symbol == null) {
+                //an arrow, which is easier to see in white on the grey menu buttons
+                Image arrow = new Image(Asset.getUIAtlas().findRegion("icon_arrow_up"));
+                arrow.setOrigin(Align.center);
+                arrow.setRotation(this == ARROW_LEFT ? 90 : this == ARROW_DOWN ? 180 : this == ARROW_RIGHT ? 270 : 0);
+                return arrow;
+            }
+            if(symbol.startsWith("icon")) return new Image(Asset.getUIAtlas().findRegion(symbol));
+            return new Label(symbol, Asset.getSkin());
+        }
+
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            super.draw(batch, parentAlpha);
+            if(symbol == null) return;
+
+            float scale = getWidth() / ART_SIZE;
+            if(symbol.startsWith("icon")) {
+                TextureRegion icon = Asset.getUIAtlas().findRegion(symbol);
+                float width = icon.getRegionWidth() * scale, height = icon.getRegionHeight() * scale;
+                batch.setColor(1, 1, 1, getColor().a * parentAlpha);
+                batch.draw(icon, getX() + (getWidth() - width) / 2, getY() + (getHeight() - height) / 2, width, height);
+            } else {
+                BitmapFont font = Asset.getBodyFont();
+                font.getData().setScale(1.6f * scale);
+                Asset.GLYPH.setText(font, symbol, new Color(1, 1, 1, getColor().a * parentAlpha), 0, Align.left, false);
+                font.draw(batch, Asset.GLYPH, getX() + (getWidth() - Asset.GLYPH.width) / 2, getY() + (getHeight() + Asset.GLYPH.height) / 2);
+                font.getData().setScale(1);
+            }
+        }
     }
 }

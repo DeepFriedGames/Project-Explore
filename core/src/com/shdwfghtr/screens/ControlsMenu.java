@@ -1,6 +1,7 @@
 package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Peripheral;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerAdapter;
@@ -36,8 +37,23 @@ public class ControlsMenu extends Menu {
 	private final Touchpad touchPad = new Touchpad(0, Asset.getSkin());
 	private final Dialog inputDialog = new Dialog("Reset Input", Asset.getSkin());
 	private String inputKey = null;
-	private CheckBox checkBox;
+	private CheckBox checkBox, swapBox;
 	private ControllerAdapter adapter;
+	private final InputListener touchListener = new InputListener() {
+		@Override
+		public boolean touchDown(InputEvent event, float screenX, float screenY, int pointer, int button) {
+			int keycode;
+			if(touchButtons.contains((Button) event.getTarget(), true)) {
+				keycode = touchButtons.indexOf((Button) event.getTarget(), true);
+				inputDialog.removeActor(touchTable);
+				inputDialog.remove();
+				table.addActorAt(0, touchTable);
+				layoutControls();
+				return replaceInput(keycode);
+			}
+			return false;
+		}
+	};
 
 	ControlsMenu() {
 		super("Controls");
@@ -54,6 +70,10 @@ public class ControlsMenu extends Menu {
 					|| Asset.CONTROLS.getString("controller").matches("touch"));
 			inputButtons.get("y-axis").setDisabled(!Asset.CONTROLS.getBoolean("use_axis")
 					|| Asset.CONTROLS.getString("controller").matches("touch"));
+
+			//the pause and back buttons on the screen can't be changed, because their symbols say what they do
+			inputButtons.get("start").setDisabled(Asset.CONTROLS.getString("controller").matches("touch"));
+			inputButtons.get("back").setDisabled(Asset.CONTROLS.getString("controller").matches("touch"));
 
 			for(TextButton b : inputButtons.values()) {
 				if(b.isDisabled())
@@ -81,6 +101,7 @@ public class ControlsMenu extends Menu {
 				checkBox.setDisabled(true);
 				checkBox.setTouchable(Touchable.disabled);
 			}
+		if(swapBox != null) swapBox.setVisible(Asset.CONTROLS.getString("controller").matches("touch"));
 		if(touchTable.hasParent())
 			touchTable.setVisible(Asset.CONTROLS.getString("controller").matches("touch"));
 
@@ -98,6 +119,7 @@ public class ControlsMenu extends Menu {
 
 		//first the table
 		table.setName("Controls Table");
+		if(Asset.CONTROLS.getString("controller").matches("touch")) TouchHandler.resetBars();
 		adapter = new ControllerAdapter() {
 			@Override
 			public boolean buttonDown(Controller controller, int button) {
@@ -148,6 +170,8 @@ public class ControlsMenu extends Menu {
 				}
 
 				Asset.CONTROLS.flush();
+				for(String key : inputButtons.keySet())
+					showInput(inputButtons.get(key), Asset.CONTROLS.getInteger(key));
 			}
 		});
 		selectBox.setName("Select Box");
@@ -165,21 +189,35 @@ public class ControlsMenu extends Menu {
 		});
 		checkBox.setName("Check Box");
 
+		//trades the places of the pause and back buttons on the screen
+		swapBox = new CheckBox(" Swap pause and back", Asset.getSkin());
+		swapBox.setChecked(Asset.CONTROLS.getBoolean("swap_bars", false));
+		swapBox.addListener(new ChangeListener() {
+			@Override
+			public void changed(ChangeEvent event, Actor actor) {
+				Asset.CONTROLS.putBoolean("swap_bars", swapBox.isChecked());
+				Asset.CONTROLS.flush();
+				layoutControls();
+			}
+		});
+		swapBox.setName("Swap Box");
+
 		//creates touchscreen options, such as use XYaxis, button padding, button size, button position
 		float size = Asset.CONTROLS.getFloat("touch_size", 64f),
 				padding = Asset.CONTROLS.getFloat("touch_padding", 1f),
 				border = Asset.CONTROLS.getFloat("touch_border", 5f),
 				position = Asset.CONTROLS.getFloat("touch_position", 5f);
 
-		final Slider sensitivitySlider = new Slider(0, 32, 1, false, Asset.getSkin());
+		//a more sensitive stick needs less of a push
+		final Slider sensitivitySlider = new Slider(0.1f, 0.9f, 0.1f, false, Asset.getSkin());
+		sensitivitySlider.setValue(1 - TouchHandler.getStickThreshold());
 		sensitivitySlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putFloat("touch_sensitivity", sensitivitySlider.getValue());
+				Asset.CONTROLS.putFloat("touch_sensitivity", 1 - sensitivitySlider.getValue());
 				Asset.CONTROLS.flush();
 			}
 		});
-		sensitivitySlider.setValue(Asset.CONTROLS.getFloat("touch_sensitivity", 0.5f));
 		sensitivitySlider.setName("Sensitivity Slider");
 
 		final Slider paddingSlider = new Slider(0, 32, 1, false, Asset.getSkin());
@@ -238,6 +276,7 @@ public class ControlsMenu extends Menu {
 		selectionTable.add(selectBox).pad(pad).row();
 		selectionTable.add();
 		selectionTable.add(checkBox).pad(pad).row();
+		selectionTable.add(swapBox).colspan(2).pad(pad).row();
 
 		Slider[] sliders = touchSliders.toArray(Slider.class);
 		for(Slider slider : sliders) {
@@ -247,26 +286,12 @@ public class ControlsMenu extends Menu {
 
 		//creates a table with touchScreen input representations
 		for(int i=0; i<touchButtons.size; i++) {
-			touchButtons.get(i).addAction(Actions.alpha(0.5f));
+			touchButtons.get(i).addAction(Actions.alpha(0.7f));
 			touchButtons.get(i).setName("Touch Button " + i);
-			touchButtons.get(i).addListener(new InputListener() {
-				@Override
-				public boolean touchDown(InputEvent event, float screenX, float screenY, int pointer, int button) {
-					int keycode;
-					if(touchButtons.contains((Button) event.getTarget(), true)) {
-						keycode = touchButtons.indexOf((Button) event.getTarget(), true);
-						inputDialog.removeActor(touchTable);
-						inputDialog.remove();
-						table.addActorAt(0, touchTable);
-						layoutControls();
-						return replaceInput(keycode);
-					}
-					return false;
-				}
-			});
+			touchButtons.get(i).addListener(touchListener);
 		}
 
-		touchPad.addAction(Actions.alpha(0.5f));
+		touchPad.addAction(Actions.alpha(0.7f));
 		touchTable.setName("Touch Table");
 
 		//finally, all of the inputs received by the game
@@ -277,22 +302,27 @@ public class ControlsMenu extends Menu {
 			//along with all of the buttons used to change the input values
 			Label buttonLabel = new Label(key.toUpperCase().concat(": "), Asset.getSkin());
 			buttonLabel.setName(key + " label");
-			final TextButton button = new TextButton(String.valueOf(Asset.CONTROLS.getInteger(key)), Asset.getSkin());
+			final TextButton button = new TextButton("", Asset.getSkin());
+			showInput(button, Asset.CONTROLS.getInteger(key));
 			button.addListener(new ClickListener() {
 				@Override
 				public void clicked(InputEvent event, float x, float y) {
 					if(inputKey == null) {
-						button.setText("--");
+						button.clearChildren();
+						button.add("--");
 						inputKey = key;
 
 						inputDialog.clear();
+						inputDialog.getContentTable().clearChildren();
+						inputDialog.add(inputDialog.getContentTable()).row();
 						inputDialog.text("Press the desired input \nfor " + key.toUpperCase() + " now.");
 						table.addActor(inputDialog);
 
 						if(Asset.CONTROLS.getString("controller").matches("keyboard")) {
 							inputDialog.addListener(new InputListener() {
 								@Override
-								public boolean keyDown(InputEvent event, int keycode) {
+								public boolean keyUp(InputEvent event, int keycode) {
+									event.stop();  //or the menu would also take Escape as going back
 									return replaceInput(keycode);
 								}
 							});
@@ -301,6 +331,7 @@ public class ControlsMenu extends Menu {
 							Controllers.addListener(adapter);
 						else if(Asset.CONTROLS.getString("controller").matches("touch")) {
 							inputDialog.add(touchTable).expandX();
+							TouchHandler.setBarsVisible(false);
 						}
 						placeInputDialog();
 					}
@@ -340,23 +371,65 @@ public class ControlsMenu extends Menu {
 		inputDialog.setPosition((width - inputDialog.getWidth()) / 2, (height - inputDialog.getHeight()) / 2);
 	}
 
+	/** Shows which input a setting uses: the same symbol as on the touch button, the name of a key, or a gamepad's number. */
+	private void showInput(TextButton button, int code) {
+		String controller = Asset.CONTROLS.getString("controller");
+		Actor symbol = controller.equals("touch") ? TouchHandler.createSymbol(code) : null;
+		button.clearChildren();
+		if(symbol != null)
+			button.add(symbol);
+		else {
+			String name = controller.equals("keyboard") ? Input.Keys.toString(code) : null;
+			button.add(name != null ? name : String.valueOf(code));
+		}
+	}
+
 	private boolean replaceInput(int keycode) {
 		if(inputKey != null) {
+			//swaps with the action that already uses this input, because sharing it would disable one of them
+			if(!inputKey.endsWith("axis"))
+				for(String key : inputButtons.keySet())
+					if(!key.equals(inputKey) && !key.endsWith("axis") && Asset.CONTROLS.getInteger(key) == keycode) {
+						Asset.CONTROLS.putInteger(key, Asset.CONTROLS.getInteger(inputKey));
+						showInput(inputButtons.get(key), Asset.CONTROLS.getInteger(key));
+					}
 			Asset.CONTROLS.putInteger(inputKey, keycode);
 			Asset.CONTROLS.flush();
-			inputButtons.get(inputKey).setText(String.valueOf(keycode));
-			inputKey = null;
-			Asset.getStage().unfocus(inputDialog);
-			inputDialog.remove();
-			Controllers.removeListener(adapter);
+			showInput(inputButtons.get(inputKey), keycode);
+			closeInputDialog();
 			return true;
 		}
 		return false;
 	}
+
+	private void closeInputDialog() {
+		inputKey = null;
+		Asset.getStage().setKeyboardFocus(table);
+		inputDialog.remove();
+		Controllers.removeListener(adapter);
+		TouchHandler.setBarsVisible(true);
+		if(touchTable.isDescendantOf(inputDialog)) {
+			table.addActorAt(0, touchTable);
+			layoutControls();
+		}
+	}
+
+	@Override
+	public void dispose() {
+		//the touch buttons are shared, so they would keep telling this page about touches
+		for(Button button : TouchHandler.BUTTONS)
+			button.removeListener(touchListener);
+		TouchHandler.setBarsVisible(true);
+		super.dispose();
+	}
 	
 	@Override
 	void goToPreviousScreen() {
-		goToScreen(new OptionsMenu());
+		if(inputKey != null) {
+			//only stops waiting for a new input
+			showInput(inputButtons.get(inputKey), Asset.CONTROLS.getInteger(inputKey));
+			closeInputDialog();
+		} else goToScreen(new OptionsMenu());
 	}
 }
 
