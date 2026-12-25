@@ -613,7 +613,6 @@ public class WorldLoader implements Runnable {
                                             @Override
                                             public void trigger() {
                                                 super.trigger();
-                                                DataService.save(door);
                                                 door.setLocked(false);
                                             }
                                         });
@@ -673,7 +672,7 @@ public class WorldLoader implements Runnable {
                 float[] pos = switchPositions.remove(random.nextInt(switchPositions.size()));
                 world.setChar('=', pos[0], pos[1]);
                 s.setPosition(pos[0], pos[1]);
-                door.setLocked(DataService.load(world, door));
+                door.setLocked(DataService.load(world, door, true));
                 if(!door.isLocked())
                     s.name = s.name.replace("_locked", "");
                 world.addEntity(s);

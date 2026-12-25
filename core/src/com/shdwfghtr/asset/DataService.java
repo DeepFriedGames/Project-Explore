@@ -77,8 +77,8 @@ public class DataService {
         player.health = player.maxHealth;
     }
 
-    public static void save(Door door) {
-        data.putBoolean(getSaveString(door), false);
+    public static void save(Door door, boolean locked) {
+        data.putBoolean(getSaveString(door), locked);
         data.flush();
     }
 
@@ -104,7 +104,8 @@ public class DataService {
         return data.contains("power");
     }
 
-    public static boolean load(World world, Door door) {
-        return data.getBoolean(getSaveString(world, door), true);
+    /** Returns whether the door is locked, or lockedByDefault if that was never saved. */
+    public static boolean load(World world, Door door, boolean lockedByDefault) {
+        return data.getBoolean(getSaveString(world, door), lockedByDefault);
     }
 }

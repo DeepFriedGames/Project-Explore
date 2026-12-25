@@ -95,7 +95,7 @@ public class Door extends Entity {
         }
     }
     
-    public boolean isLocked() {	return DataService.load(World.CURRENT, this);
+    public boolean isLocked() {	return DataService.load(World.CURRENT, this, false);
     }
 
 	private void setOpen(boolean b) {
@@ -113,6 +113,6 @@ public class Door extends Entity {
 	public void setLocked(boolean locked) {
 		if(name.contains("_locked") && !locked) this.name = name.replace("_locked", "");
         else if(!name.contains("_locked") && locked) this.name = name.concat("_locked");
-        DataService.save(this);
+        DataService.save(this, locked);
 	}
 }
