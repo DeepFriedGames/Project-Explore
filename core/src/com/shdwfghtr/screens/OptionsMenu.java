@@ -23,12 +23,12 @@ public class OptionsMenu extends Menu {
 		addBackButton();
 
         //creates a checkbox to turn particle effects on and off
-        CheckBox checkParticles = new CheckBox(" Particles", Asset.getSkin());
+        final CheckBox checkParticles = new CheckBox(" Particles", Asset.getSkin());
         checkParticles.setChecked(Asset.CONTROLS.getBoolean("particles"));
         checkParticles.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.CONTROLS.putBoolean("particles", !Asset.CONTROLS.getBoolean("particles"));
+                Asset.CONTROLS.putBoolean("particles", checkParticles.isChecked());
                 Asset.CONTROLS.flush();
             }
         });
