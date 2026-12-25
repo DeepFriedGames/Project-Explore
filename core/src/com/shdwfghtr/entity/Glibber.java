@@ -54,7 +54,7 @@ public class Glibber extends Boss {
 
             @Override
             public void reset() {
-                ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("boss_glibber", true);
+                ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("glibber", true);
                 effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
                 super.reset();
             }
@@ -129,14 +129,14 @@ public class Glibber extends Boss {
                     dy = body.getY() + EYE_POSITION.y - getY();
             if (Math.abs(dx) >= speed) {
                 d.x = Math.copySign(speed, dx);
-                body.d.setZero();
+                body.waiting = true;
             } else {
                 d.x = 0;
                 setX(body.getX() + EYE_POSITION.x);
             }
             if (Math.abs(dy) >= speed) {
                 d.y = Math.copySign(speed, dy);
-                body.d.setZero();
+                body.waiting = true;
             } else {
                 d.y = 0;
                 setY(body.getY() + EYE_POSITION.y);
@@ -219,6 +219,7 @@ public class Glibber extends Boss {
 
     private class Body extends Enemy {
         private boolean crawling = false;
+        private boolean waiting = false;  //holds the body still while the eye climbs back into it
 
         private Body(float x, float y) {
             super("boss_glibber_body", x, y);
@@ -226,6 +227,13 @@ public class Glibber extends Boss {
             this.health = BODY_HEALTH;
             this.power = 8;
             this.drawLayer = DrawLayer.FOREGROUND;
+        }
+
+        @Override
+        public void update(float delta) {
+            //stopping by zeroing d would lose the crawling direction, and throw the body across the room
+            if(waiting) waiting = false;
+            else super.update(delta);
         }
 
         @Override
@@ -285,6 +293,7 @@ public class Glibber extends Boss {
             super.respawn();
             this.health = BODY_HEALTH;
             this.crawling = false;
+            this.waiting = false;
             this.setSize(42, 42);
             this.setPosition(spawnX + (getWidth() - 48)/2, spawnY);
             this.d.setAngle(0);
