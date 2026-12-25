@@ -2,6 +2,7 @@ package com.deepfried.mapgeneration;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Random;
 
 public abstract class WaveCell<N> implements Comparable<WaveCell<N>> {
     public List<N> superposition;
@@ -19,7 +20,7 @@ public abstract class WaveCell<N> implements Comparable<WaveCell<N>> {
         return superposition.size() - 1;
     }
 
-    public abstract void collapse();
+    public abstract void collapse(Random random);
     public abstract boolean isValid(N other, Vector2Int position);
     public abstract Collection<Vector2Int> getNeighboringPositions();
 }
