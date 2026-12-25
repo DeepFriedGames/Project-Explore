@@ -40,7 +40,7 @@ button_over
   index: -1
 button_down
   rotate: false
-  xy: 2, 17133
+  xy: 2, 303
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
@@ -54,7 +54,7 @@ button_disabled
   index: -1
 button_target
   rotate: false
-  xy: 2, 17199
+  xy: 2, 369
   size: 128, 64
   orig: 128, 64
   offset: 0, 0
@@ -124,14 +124,14 @@ button_arrow_down
   index: -1
 button_circle
   rotate: false
-  xy: 264, 17133
+  xy: 264, 303
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 button_bar
   rotate: false
-  xy: 330, 17133
+  xy: 330, 303
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -295,5 +295,19 @@ window_background
   xy: 276, 9
   size: 120, 72
   orig: 120, 72
+  offset: 0, 0
+  index: -1
+icon_pause
+  rotate: false
+  xy: 400, 8
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+icon_back
+  rotate: false
+  xy: 420, 8
+  size: 16, 16
+  orig: 16, 16
   offset: 0, 0
   index: -1
