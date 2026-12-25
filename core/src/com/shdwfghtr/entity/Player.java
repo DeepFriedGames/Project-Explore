@@ -521,17 +521,41 @@ public class Player extends Entity {
         return range;
     }
 
+    /** Whether an item only fills up oxygen, missiles or armor. Enemies drop these all the time. */
+    private static boolean isRefill(String itemName) {
+        return itemName.startsWith("item_O2_") || itemName.equals("item_ammo") || itemName.equals("item_armor");
+    }
+
     private void addToInventory(Item item) {
-        String s = Entity.getSaveString(item);
-        if(!INVENTORY.contains(s)) {
-            INVENTORY.putBoolean(s, true);
-            INVENTORY.flush();
-            ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).addItemActor(s);
+        if(!isRefill(item.getName()) && health > 0) {
+            saveStats(); //with the item, or its effect would be lost if the game closes before the next save
+            String s = Entity.getSaveString(item);
+            if(!INVENTORY.contains(s)) {
+                INVENTORY.putBoolean(s, true);
+                INVENTORY.flush();
+                ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).addItemActor(s);
+            }
         }
         item.destroy();
     }
 
+    /** Older versions remembered where every refill was picked up, and none could be dropped there again. */
+    private static void removeRefills() {
+        boolean changed = false;
+        for(String key : INVENTORY.get().keySet().toArray(new String[0]))
+            if(isRefill(key.split(",")[0])) {
+                INVENTORY.remove(key);
+                changed = true;
+            }
+        if(changed) INVENTORY.flush();
+    }
+
     public void save() {
+        saveStats();
+        Asset.MESSAGES.add("Saved");
+    }
+
+    private void saveStats() {
         Asset.DATA.putFloat("bullet_life", bullet_life);
         Asset.DATA.putFloat("speed", speed);
         Asset.DATA.putFloat("jump_speed", jump_speed);
@@ -547,10 +571,10 @@ public class Player extends Entity {
         //INVENTORY is awkward to save, we need to store the world seed and xy values so
         //if a player returns to a world the items don't respawn for easy pickups.
         Asset.DATA.flush();
-        Asset.MESSAGES.add("Saved");
     }
 
     public static void load(Player player) {
+        removeRefills();
         player.bullet_life = Asset.DATA.getFloat("bullet_life", player.bullet_life);
         player.speed = Asset.DATA.getFloat("speed", player.speed);
         player.jump_speed = Asset.DATA.getFloat("jump_speed", player.jump_speed);
