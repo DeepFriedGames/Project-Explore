@@ -71,6 +71,10 @@ public class ControlsMenu extends Menu {
 			inputButtons.get("y-axis").setDisabled(!Asset.CONTROLS.getBoolean("use_axis")
 					|| Asset.CONTROLS.getString("controller").matches("touch"));
 
+			//the pause and back buttons on the screen can't be changed, because their symbols say what they do
+			inputButtons.get("start").setDisabled(Asset.CONTROLS.getString("controller").matches("touch"));
+			inputButtons.get("back").setDisabled(Asset.CONTROLS.getString("controller").matches("touch"));
+
 			for(TextButton b : inputButtons.values()) {
 				if(b.isDisabled())
 					b.setTouchable(Touchable.disabled);
@@ -114,6 +118,7 @@ public class ControlsMenu extends Menu {
 
 		//first the table
 		table.setName("Controls Table");
+		if(Asset.CONTROLS.getString("controller").matches("touch")) TouchHandler.resetBars();
 		adapter = new ControllerAdapter() {
 			@Override
 			public boolean buttonDown(Controller controller, int button) {
@@ -311,6 +316,7 @@ public class ControlsMenu extends Menu {
 							Controllers.addListener(adapter);
 						else if(Asset.CONTROLS.getString("controller").matches("touch")) {
 							inputDialog.add(touchTable).expandX();
+							TouchHandler.setBarsVisible(false);
 						}
 						placeInputDialog();
 					}
@@ -386,6 +392,7 @@ public class ControlsMenu extends Menu {
 		Asset.getStage().setKeyboardFocus(table);
 		inputDialog.remove();
 		Controllers.removeListener(adapter);
+		TouchHandler.setBarsVisible(true);
 		if(touchTable.isDescendantOf(inputDialog)) {
 			table.addActorAt(0, touchTable);
 			layoutControls();
@@ -397,6 +404,7 @@ public class ControlsMenu extends Menu {
 		//the touch buttons are shared, so they would keep telling this page about touches
 		for(Button button : TouchHandler.BUTTONS)
 			button.removeListener(touchListener);
+		TouchHandler.setBarsVisible(true);
 		super.dispose();
 	}
 	
