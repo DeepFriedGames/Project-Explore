@@ -110,7 +110,7 @@ boss_glibber_body
   index: -1
 boss_glibber_eye
   rotate: false
-  xy: 68, 284
+  xy: 68, 185
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
