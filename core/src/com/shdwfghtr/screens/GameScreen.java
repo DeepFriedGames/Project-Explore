@@ -1,7 +1,6 @@
 package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -13,7 +12,6 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -29,7 +27,6 @@ import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.entity.ChainEnemy;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Cheats;
@@ -43,17 +40,16 @@ import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.input.InputHandler;
 import com.shdwfghtr.input.KeyboardHandler;
 import com.shdwfghtr.input.TouchHandler;
+import com.shdwfghtr.ui.HUDTable;
 
 
 public class GameScreen implements Screen {
-    private static final int HUD_HEIGHT = Sector.HEIGHT * 3;
     private InputHandler input;
-    private final TextureRegion msgBox = GdxGame.getTextureAtlasService().findUIRegion("message_box");
     private final SpriteBatch batch = new SpriteBatch();
     private final Array<Actor> items = new Array<Actor>();
     private final ShapeRenderer sr = new ShapeRenderer();
-    private final Table menu = new Table(), hudTable = new Table();
-    private Table msgTable;
+    private final Table menu = new Table();
+    private HUDTable hud;
     private GameState state;
     private Image[][] mapImages;
     public final World world;
@@ -81,7 +77,8 @@ public class GameScreen implements Screen {
         else if(ControllerService.isGamepad())
             input = new GamepadHandler();
 
-        createHUD();
+        hud = new HUDTable(world);
+        GdxGame.getUiService().getStage().addActor(hud);
         createPauseMenu();
         if(ControllerService.isTouch())
             menu.addListener(new InputListener() {
@@ -98,7 +95,6 @@ public class GameScreen implements Screen {
         setState(GameState.PLAY);
 
         GdxGame.getUiService().getStage().addListener(new InputListener() {
-            ChainEnemy entity;
             @Override
             public boolean keyDown(InputEvent event, int keycode) {
                 if(7 <= keycode && keycode <= 16) {
@@ -165,135 +161,11 @@ public class GameScreen implements Screen {
         GdxGame.getUiService().getStage().getBatch().setColor(Color.WHITE);
     }
 
-    private void createHUD() {
-        Table ammoTable = new Table();
-        ammoTable.add(new Image(GdxGame.getTextureAtlasService().findUIRegion("hud_missile"))).left();
-        ammoTable.add(new Label(": " + Player.CURRENT.missiles, GdxGame.getUiService().getSkin()) {
-            @Override
-            public void act(float delta) {
-                super.act(delta);
-                setText(": " + Player.CURRENT.missiles);
-            }
-        }).left().expandX();
-
-        Table healthTable = new Table();
-        healthTable.add(new Table() {
-            int nTanks = 0;
-            TextureRegionDrawable full = new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("hud_O2_full"));
-            TextureRegionDrawable empty = new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("hud_O2_empty"));
-
-            @Override
-            public void act(float delta) {
-                int tanks = (int) Math.floor(Player.CURRENT.maxHealth / 100);
-                while(nTanks < tanks) {
-                    add(new Image(full));
-                    nTanks++;
-                }
-                Cell<Image>[] cells = getCells().toArray(Cell.class);
-                for(int i=0; i < cells.length; i++) {
-                    Image image = cells[i].getActor();
-                    if(image.getDrawable() == full && Player.CURRENT.health < (i + 1) * 100)
-                        image.setDrawable(empty);
-                    if(image.getDrawable() == empty && Player.CURRENT.health >= (i + 1) * 100)
-                        image.setDrawable(full);
-
-                }
-            }
-        }).expand().bottom().left();
-        healthTable.row();
-        healthTable.add(new Label("O2: ", GdxGame.getUiService().getSkin()) {
-            @Override
-            public void act(float delta) {
-                super.act(delta);
-                setText("O2: " + String.valueOf((int) Math.floor(Player.CURRENT.health % 100)));
-            }
-        }).left();
-        healthTable.row();
-        healthTable.add(new Table() {
-            int nArmor = 0;
-            TextureRegionDrawable armor = new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("hud_armor"));
-
-            @Override
-            public void act(float delta) {
-                int number = Player.CURRENT.maxArmor / 2;
-                while(nArmor < number) {
-                    add(new Image(armor));
-                    nArmor++;
-                }
-                Cell<Image>[] cells = getCells().toArray(Cell.class);
-                for(int i=0; i < cells.length; i++) {
-                    Image image = cells[i].getActor();
-                    if(image.getScaleX() != 1.0f && Player.CURRENT.armor >= (i + 1) * 2)
-                        image.setScale(1.0f);
-                    if(image.getScaleX() != 0.75f && Player.CURRENT.armor - i * 2 == 1)
-                        image.setScale(0.75f);
-                    if(image.getScaleX() != 0.0f && Player.CURRENT.armor < (i + 1) * 2)
-                        image.setScale(0.0f);
-
-                }
-            }
-        }).expandX().height(12).left().bottom();
-
-        msgTable = new Table() {
-            private final Timer msgTimer = new Timer(3) {
-                @Override
-                public boolean onCompletion() {
-                    clearChildren();
-                    GdxGame.getUiService().removeMessage();
-                    addAction(Actions.moveBy(0, HUD_HEIGHT, 0.5f));
-                    return true;
-                }
-            };
-            @Override
-            public void act(float delta) {
-                if(GdxGame.getUiService().hasMessage() && msgTimer.isComplete()) {
-                    addAction(Actions.moveBy(0, - HUD_HEIGHT, 0.5f));
-                    add(new Label(GdxGame.getUiService().getMessage(), GdxGame.getUiService().getSkin(), "font", PaletteService.getPalette("ui")[17]));
-                    msgTimer.reset();
-                }
-                super.act(delta);
-            }
-        };
-        msgTable.setBackground(new TextureRegionDrawable(new TextureRegion(msgBox)));
-        msgTable.setBounds(0, HUD_HEIGHT, 0, HUD_HEIGHT);	//waits just above the screen
-        msgTable.setTouchable(Touchable.disabled);
-        hudTable.addActor(msgTable);
-
-        Table miniMap = new Table() {
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                int width = Sector.WIDTH,
-                        height = Sector.HEIGHT;
-                Sector center = world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY());
-                int yi = center.getYi(),
-                        xi = center.getXi();
-                for(int y= yi -1; y<= yi +1; y++) {
-                    for(int x= xi -2; x<= xi +2; x++) {
-                        int col = x - xi + 2;
-                        int row = y - yi + 1;
-                        if(x >= 0 && y >= 0 && x < world.getWidth() && y < world.getHeight()) {
-                            Sector sector = world.getSector(x, y);
-                            if(world.sectorAtlas.findRegion(sector.name) != null)
-                                batch.draw(world.sectorAtlas.findRegion(sector.isExplored() ? sector.name : "dead0"),
-                                        getX() + col*width, getY() + row*height, width, height);
-                        }
-                    }
-                }
-            }
-        };
-
-        hudTable.pad(2.0f);
-        hudTable.add(healthTable).expandY().width(80).left().bottom();
-        hudTable.add(ammoTable).expand().left().bottom();
-        hudTable.add(miniMap).width(Sector.WIDTH * 5).height(Sector.HEIGHT * 3).left();
-        GdxGame.getUiService().getStage().addActor(hudTable);
-    }
-
     private void createPauseMenu() {
         menu.clearChildren();
         items.clear();
         menu.setBackground(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("pauseMenu")));
-        menu.setBounds(0, 0, GdxGame.getUiService().getStage().getWidth(), GdxGame.getUiService().getStage().getHeight() - HUD_HEIGHT - 1);
+        menu.setBounds(0, 0, GdxGame.getUiService().getStage().getWidth(), GdxGame.getUiService().getStage().getHeight() - HUDTable.HEIGHT - 1);
         menu.setName("Pause Menu");
         final float menuBorder =  15f;
         final float menuBreak = menu.getWidth() /4f;
@@ -554,9 +426,7 @@ public class GameScreen implements Screen {
     public void resize(int width, int height) {
         //this is also called right after show()
         float stageWidth = GdxGame.getUiService().getStage().getWidth(), stageHeight = GdxGame.getUiService().getStage().getHeight();
-        hudTable.setBounds(0, stageHeight - HUD_HEIGHT, stageWidth, HUD_HEIGHT);
-        msgTable.setX(stageWidth / 3);
-        msgTable.setWidth(stageWidth / 3);
+        hud.resize(stageWidth, stageHeight);
         createPauseMenu();
         if(getState() == GameState.PAUSE) fillPauseMenu();
         input.resize();
