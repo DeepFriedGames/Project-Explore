@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.shdwfghtr.asset.OptionsService;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.Splash;
 
@@ -74,9 +75,9 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		//clear the display with blackness that slowly fades to world Color
 		//why? because it's cool, that's why.
 		float r, g, b;
-		r = (float) Math.sin(Math.toRadians(Asset.TIME * 10)) * fadeColor.r / 10;
-		g = (float) Math.sin(Math.toRadians(Asset.TIME * 10)) * fadeColor.g / 10;
-		b = (float) Math.sin(Math.toRadians(Asset.TIME * 10)) * fadeColor.b / 10;
+		r = (float) Math.sin(Math.toRadians(TimeService.getTime() * 10)) * fadeColor.r / 10;
+		g = (float) Math.sin(Math.toRadians(TimeService.getTime() * 10)) * fadeColor.g / 10;
+		b = (float) Math.sin(Math.toRadians(TimeService.getTime() * 10)) * fadeColor.b / 10;
 		Gdx.gl.glClearColor(r, g, b, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -143,9 +144,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	}
 
 	private void advanceClock(float seconds) {
-		Asset.TIME += seconds;
-		for(Timer t : Asset.getTimers())
-			if(t.update() && Asset.TIMERS.contains(t)) Asset.TIMERS.remove(t);
+		TimeService.update(seconds);
 	}
 
 	@Override

@@ -1,7 +1,7 @@
 package com.shdwfghtr.entity;
 
+import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 /**

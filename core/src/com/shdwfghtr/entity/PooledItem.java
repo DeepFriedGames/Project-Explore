@@ -3,8 +3,9 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Timer;
 
 public class PooledItem extends Item implements Pool.Poolable {
     public static final Pool<PooledItem> POOL = new Pool<PooledItem>() {
@@ -46,7 +47,7 @@ public class PooledItem extends Item implements Pool.Poolable {
     @Override
     void setDelete(boolean b) {
         if(b && !isDead()) {
-            Asset.TIMERS.remove(lifeTimer); //or it would return the item a second time
+            TimeService.removeTimer(lifeTimer); //or it would return the item a second time
             //the world holds on to it until the next frame, and would refuse to add it again before that
             Gdx.app.postRunnable(new Runnable() {
                 @Override

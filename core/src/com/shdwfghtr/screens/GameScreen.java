@@ -26,6 +26,8 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.ChainEnemy;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
@@ -35,7 +37,6 @@ import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.input.InputHandler;
@@ -126,14 +127,13 @@ public class GameScreen implements Screen {
 
         } else if(getState() == GameState.PLAY) {
             //Oxygen is running out slowly
-            if(Asset.TIME % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
+            if(TimeService.getTime() % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
                 if(!Cheats.noDamage) Player.CURRENT.health--;
                 Player.CURRENT.oxygenEffect = Asset.getParticles().obtain("oxygen", true);
             }
 
 
-            for(Timer t : Asset.getTimers())
-                if(t.update() && Asset.TIMERS.contains(t)) Asset.TIMERS.remove(t);
+            TimeService.updateTimers();
 
             Asset.CAMERA.update();
             world.update(GdxGame.STEP);
@@ -578,7 +578,7 @@ public class GameScreen implements Screen {
         Asset.getStage().getRoot().clearChildren();
         Asset.getStage().removeListener(input);
         world.dispose();
-        Asset.TIMERS.clear();
+        TimeService.clearTimers();
         //the player can die while this screen is still drawing, so these are freed after the frame
         Gdx.app.postRunnable(new Runnable() {
             @Override
@@ -601,7 +601,7 @@ public class GameScreen implements Screen {
             menu.setTouchable(Touchable.disabled);
             menu.clearActions();
             menu.addAction(Actions.fadeOut(0.6f));
-            Asset.TIMERS.add(new Timer(0.6f){
+            TimeService.addTimer(new Timer(0.6f){
                 @Override
                 public boolean onCompletion() {
                     if(state != GameState.PAUSE) menu.remove(); //the player may have paused again already

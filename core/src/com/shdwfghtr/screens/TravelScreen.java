@@ -29,6 +29,7 @@ import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.PaletteService;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
@@ -151,8 +152,8 @@ public class TravelScreen extends Menu {
                     float widest = Asset.UI_HEIGHT / 2 + STAR_SIZE / 2;
                     float stretchX = Math.min(1, (table.getWidth() - getWidth()) / 2 / widest),
                             stretchY = Math.min(0.5f, (getSystemHeight() - getHeight()) / 2 / widest);
-                    float cX = table.getWidth() / 2 + r * stretchX * (float) Math.cos(Asset.TIME * s + a),
-                            cY = getSystemY() + r * stretchY * (float) Math.sin(Asset.TIME * s + a);
+                    float cX = table.getWidth() / 2 + r * stretchX * (float) Math.cos(TimeService.getTime() * s + a),
+                            cY = getSystemY() + r * stretchY * (float) Math.sin(TimeService.getTime() * s + a);
                     setPosition(Math.round(cX - getWidth() / 2), Math.round(cY - getHeight() / 2));
                 }
             };
@@ -210,7 +211,7 @@ public class TravelScreen extends Menu {
             @Override
             public void draw(Batch batch, float parentAlpha) {
                 batch.setColor(color);
-                batch.draw(animation.getKeyFrame(Asset.TIME), getX(), getY(), getWidth(), getHeight());
+                batch.draw(animation.getKeyFrame(TimeService.getTime()), getX(), getY(), getWidth(), getHeight());
                 batch.setColor(Color.WHITE);
             }
         };

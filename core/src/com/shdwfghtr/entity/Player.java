@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
@@ -227,12 +228,12 @@ public class Player extends Entity {
                 setAnimation(animations.get(name));
             }
 
-            setRegion(getAnimation().getKeyFrame(Asset.TIME));
+            setRegion(getAnimation().getKeyFrame(TimeService.getTime()));
             setSize(getRegionWidth() * SCALE, getRegionHeight() * SCALE);
 
             //creates cute little dust particles when the player takes a step
 
-            if (name.contains("walk") && (getAnimation().getKeyFrameIndex(Asset.TIME) == 1 || getAnimation().getKeyFrameIndex(Asset.TIME) == 4)) {
+            if (name.contains("walk") && (getAnimation().getKeyFrameIndex(TimeService.getTime()) == 1 || getAnimation().getKeyFrameIndex(TimeService.getTime()) == 4)) {
                 float efx = left ? getX() : getRight() - 5;
                 stepEffect = Asset.getParticles().obtain("step", true);
 
@@ -261,7 +262,7 @@ public class Player extends Entity {
     private void drawGlow(Batch batch) {
         int src = batch.getBlendSrcFunc(), dst = batch.getBlendDstFunc();
         batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-        setAlpha(charge / MAX_CHARGE * (0.6f + 0.4f * (float) Math.sin(Asset.TIME * 15)));
+        setAlpha(charge / MAX_CHARGE * (0.6f + 0.4f * (float) Math.sin(TimeService.getTime() * 15)));
         super.draw(batch);
         setAlpha(1);
         batch.setBlendFunction(src, dst);

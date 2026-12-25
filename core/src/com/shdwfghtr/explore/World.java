@@ -18,6 +18,8 @@ import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.PaletteService;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.*;
 
 import java.util.ArrayList;
@@ -127,7 +129,7 @@ public class World {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
         drawEntities(batch, blend);
         drawTiles(batch);
-        drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, atmosphere / 4), 1.0f, Asset.TIME);
+        drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, atmosphere / 4), 1.0f, TimeService.getTime());
     }
 
     private void drawTiles(Batch batch) {

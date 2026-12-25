@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
@@ -40,7 +41,7 @@ public class Enemy extends Entity {
 
     @Override
     public void draw(Batch batch) {
-        setRegion(getAnimation().getKeyFrame(Asset.TIME));
+        setRegion(getAnimation().getKeyFrame(TimeService.getTime()));
         setFlip(left, false);
         //this top if statement creates a flashing effect if the entity is hurt
         if(!hurt || Asset.RANDOM.nextBoolean()) {

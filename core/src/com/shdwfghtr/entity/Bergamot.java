@@ -3,9 +3,10 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Bergamot extends Boss {
@@ -172,6 +173,6 @@ public class Bergamot extends Boss {
     @Override
     public void destroy() {
         super.destroy();
-        if(Asset.TIMERS.contains(spawnTimer)) Asset.TIMERS.remove(spawnTimer);
+        if(TimeService.contains(spawnTimer)) TimeService.removeTimer(spawnTimer);
     }
 }

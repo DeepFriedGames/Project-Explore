@@ -5,9 +5,9 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.Pool.Poolable;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 /** Slime on one side of a tile. The player slides on it. It touches nothing else. */
@@ -51,7 +51,7 @@ public class Slick extends Entity implements Poolable {
 
     @Override
     public void draw(Batch batch) {
-        setAlpha(Math.max(0, Math.min(1, (lifeTimer.start + LIFETIME - Asset.TIME) / FADE_TIME)));
+        setAlpha(Math.max(0, Math.min(1, (lifeTimer.start + LIFETIME - TimeService.getTime()) / FADE_TIME)));
         super.draw(batch);
     }
 
@@ -68,7 +68,7 @@ public class Slick extends Entity implements Poolable {
     @Override
     void setDelete(boolean b) {
         if(b && !isDead()) {
-            Asset.TIMERS.remove(lifeTimer);
+            TimeService.removeTimer(lifeTimer);
             ALL.removeValue(this, true);
             //the world holds on to it until the next frame, and would refuse to add it again before that
             Gdx.app.postRunnable(new Runnable() {

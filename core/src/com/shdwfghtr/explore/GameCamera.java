@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.shdwfghtr.asset.OptionsService;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 
@@ -131,7 +132,7 @@ public class GameCamera extends OrthographicCamera {
 			position.y += dy * (dy > 0 ? UP_WEIGHT : DN_WEIGHT);
 
 			//camera shake
-			float time = Asset.TIME;
+			float time = TimeService.getTime();
 			float shake = trauma * trauma;  //trauma cubed "feels" best
 			SHAKE.x = maxOffsetX * shake * PERLIN.getFloat(time + 1, -1, 1);
 			SHAKE.y = maxOffsetY * shake * PERLIN.getFloat(time + 2, -1, 1);

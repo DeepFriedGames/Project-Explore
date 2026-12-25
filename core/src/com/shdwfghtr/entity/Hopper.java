@@ -3,6 +3,7 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.World;
 
@@ -37,7 +38,7 @@ public class Hopper extends Enemy {
 	@Override
 	public void draw(Batch batch) {	
         TextureRegion texture;
-		if(onGround()) texture = getAnimation().getKeyFrame(Asset.TIME);
+		if(onGround()) texture = getAnimation().getKeyFrame(TimeService.getTime());
 		else texture = getAnimation().getKeyFrame(0);
 		if((!texture.isFlipX() && left) || (texture.isFlipX() && !left))
 			texture.flip(true, false);

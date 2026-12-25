@@ -6,8 +6,9 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Bomb extends Entity implements Pool.Poolable{
@@ -43,8 +44,8 @@ public class Bomb extends Entity implements Pool.Poolable{
     @Override
     public void draw(Batch batch) {
         TextureRegion frame;
-        float stateTime = Asset.TIME;
-        if(Asset.TIME - timer.start >= timer.duration * 2/3)
+        float stateTime = TimeService.getTime();
+        if(TimeService.getTime() - timer.start >= timer.duration * 2/3)
             stateTime *= 2;
         frame = getAnimation().getKeyFrame(stateTime);
         batch.draw(frame, getX(), getY(), getWidth() / 2, getHeight() / 2,

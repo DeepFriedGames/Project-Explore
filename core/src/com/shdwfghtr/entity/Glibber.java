@@ -9,9 +9,10 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Glibber extends Boss {
@@ -87,7 +88,7 @@ public class Glibber extends Boss {
             Asset.getMusicHandler().setMusic(intro_music, false);
         }
 
-        if(body.isDead() && !Asset.TIMERS.contains(spawnTimer))
+        if(body.isDead() && !TimeService.contains(spawnTimer))
             if(!isDead()) spawnTimer.reset();
 
         if(intro) d.setZero();
@@ -147,7 +148,7 @@ public class Glibber extends Boss {
 
             if(body.isDead()) {
                 tr = Asset.getEntityAtlas().findRegion("boss_glibber_regroup");
-                float p = (Asset.TIME - spawnTimer.start) / spawnTimer.duration;
+                float p = (TimeService.getTime() - spawnTimer.start) / spawnTimer.duration;
                 if(p > 1) p = 0;
                 batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
                         p*tr.getRegionWidth(), p*tr.getRegionHeight());
@@ -202,7 +203,7 @@ public class Glibber extends Boss {
     public void destroy() {
         super.destroy();
         body.destroy();
-        if(Asset.TIMERS.contains(spawnTimer)) Asset.TIMERS.remove(spawnTimer);
+        if(TimeService.contains(spawnTimer)) TimeService.removeTimer(spawnTimer);
     }
 
     private class Body extends Enemy {

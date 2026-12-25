@@ -34,7 +34,6 @@ import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.input.GamepadHandler;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Random;
 
@@ -149,9 +148,6 @@ public class Asset {
 
     }
 
-    //Global static variables
-    public static float TIME;
-
     //Global static constants
     public static final Preferences CONTROLS = Gdx.app.getPreferences("controls");
     public static final Random RANDOM = new Random();
@@ -170,7 +166,6 @@ public class Asset {
     public static final GlyphLayout GLYPH = new GlyphLayout();
     public static final GameCamera CAMERA = new GameCamera();
     public static final Array<String> MESSAGES = new Array<String>();
-    public static final ArrayList<Timer> TIMERS = new ArrayList<Timer>();
     public static final String[] INPUT_LIST = {"up", "down", "left", "right", "jump", "shoot", "dash", "switch", "start", "back", "x-axis", "y-axis"};
     private static final int BUTTON_INPUTS = 10;    //the inputs before the axes, which each need their own button
 
@@ -243,11 +238,6 @@ public class Asset {
         else resetControls();
         CONTROLS.flush();
 
-    }
-
-    public static Timer[] getTimers() {
-        Timer[] array = new Timer[TIMERS.size()];
-        return TIMERS.toArray(array);
     }
 
     /** Picks an input device that is connected, with the controls that were saved for it. */

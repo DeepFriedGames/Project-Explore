@@ -7,8 +7,9 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 
@@ -91,7 +92,7 @@ public class Bullet extends Entity  implements Pool.Poolable {
     @Override
     void setDelete(boolean b) {
         if(b && !isDead()) {
-            Asset.TIMERS.remove(rangeTimer); //or it could stop the next shot
+            TimeService.removeTimer(rangeTimer); //or it could stop the next shot
             //the world holds on to it until the next frame, and would refuse to add it again before that
             Gdx.app.postRunnable(new Runnable() {
                 @Override

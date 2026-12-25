@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 
 public class Wasp extends Enemy implements Pool.Poolable {
@@ -42,7 +43,7 @@ public class Wasp extends Enemy implements Pool.Poolable {
 
     @Override
     public void draw(Batch batch) {
-        TextureRegion tr = getAnimation().getKeyFrame(Asset.TIME);
+        TextureRegion tr = getAnimation().getKeyFrame(TimeService.getTime());
         if((!tr.isFlipX() && !left) || (tr.isFlipX() && left))
             tr.flip(true, false);
         batch.draw(tr, getX(), getY());
