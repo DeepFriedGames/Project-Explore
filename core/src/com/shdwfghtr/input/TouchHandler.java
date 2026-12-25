@@ -33,6 +33,7 @@ public class TouchHandler extends InputHandler {
 
     public static final float MIN_SIZE = 8, MAX_SIZE = 96;
     private static final float DEFAULT_THRESHOLD = 0.5f;
+    private static final float WALK_THRESHOLD = 0.4f;  //part of the threshold that is enough for walking
 
     private final HashMap<Integer, String> pointers = new HashMap<Integer, String>(5);
     private final Table table = new Table();
@@ -73,6 +74,11 @@ public class TouchHandler extends InputHandler {
         return pointers.containsValue(input);
     }
 
+    @Override
+    float getPace() {
+        return Asset.CONTROLS.getBoolean("use_axis") ? getStickPace(touchpad.getKnobPercentX(), touchpad.getKnobPercentY()) : 1;
+    }
+
     /** Passes on a direction of the stick when it changes, just as if its button was pressed or released. */
     private void pushStick(String input, boolean pushed) {
         if(pushed && stickInputs.add(input))
@@ -106,8 +112,10 @@ public class TouchHandler extends InputHandler {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 float threshold = getStickThreshold();
-                pushStick("left", touchpad.getKnobPercentX() < -threshold);
-                pushStick("right", touchpad.getKnobPercentX() > threshold);
+                //a light push is enough to walk slowly, unless the player is aiming up or crouching
+                float sideways = Math.abs(touchpad.getKnobPercentY()) > threshold ? threshold : threshold * WALK_THRESHOLD;
+                pushStick("left", touchpad.getKnobPercentX() < -sideways);
+                pushStick("right", touchpad.getKnobPercentX() > sideways);
                 pushStick("down", touchpad.getKnobPercentY() < -threshold);
                 pushStick("up", touchpad.getKnobPercentY() > threshold);
             }
