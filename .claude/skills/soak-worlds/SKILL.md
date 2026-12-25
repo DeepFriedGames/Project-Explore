@@ -23,7 +23,7 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 
 | Problem | Meaning for a player |
 |---|---|
-| `start_ledge_too_high_for_gravity` | Gravity is above 215% and the start room needs a climb of more than one tile, so the player can't jump out (#24). Only the start room is checked |
+| `start_ledge_too_high_for_gravity` | Gravity is above 215% and the start room needs a climb of more than one tile, so the player can't jump out. No planet is that heavy since #29. Only the start room is checked |
 | `sealed_in_first_3_rooms` | Walled in right at the start |
 | `sealed_in_a_quarter_of_the_map` | Walled into less than a quarter of the rooms |
 | `walled_in_boss`, `walled_in_item_X` | No way in, even through one-tile gaps |
@@ -41,7 +41,7 @@ Item letters are listed in the `room-format` skill.
 
 **`clean` means "there's a wide enough path", not "a player can climb it".** Apart from the first ledge, it doesn't model jumping, so real numbers are worse. It also ignores locked switch doors, enemies and oxygen. For those, play the planet.
 
-The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java`. It also draws gravity itself, copying `TravelScreen.java`, so change both together.
+The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java`. It also draws gravity itself, copying the three levels in `World.java` (LIGHT 60%, STANDARD 100%, HEAVY 140%), so change both together.
 
 ## Working with it
 

@@ -39,7 +39,7 @@ A boss is a test of what the player has learned, so start with the lesson:
 
 Write these as five short lines for the user. How a fight should feel is their decision, so show them the idea early. If they aren't available, pick the simplest version and say what you chose.
 
-The player may arrive with no upgrades and on high gravity (#24), so make the fight winnable with the basic shot and a jump of about 2 tiles.
+The player may arrive with no upgrades and on a HEAVY planet, so make the fight winnable with the basic shot and a jump of 3 tiles.
 
 ## 3. Build it
 
@@ -51,7 +51,7 @@ It borrows the Dropper enemy at three times its size. Scaling up a normal enemy 
 |---|---|---|
 | Behaviour | Your new class | One `State` at a time. Add a state rather than another true/false flag |
 | Pictures | `atlas/Entity.atlas`, `Entity.png` | The name must exist, and the picture must not be blank. `atlas/Charger-Sheet.png` has an unused four-picture creature, which you could copy into empty space in `Entity.png` |
-| Room | `map/bossN.txt`, N = planet type | One `$`, door on the left. Keep the floor level with the bottom of the door, because a player at 250% gravity can jump only 1.7 tiles. The camera shows about 19 by 11 tiles, so keep the fight low. Use the `room-format` skill |
+| Room | `map/bossN.txt`, N = planet type | One `$`, door on the left. Keep the floor level with the bottom of the door, because a player on a HEAVY planet can jump only about 3 tiles. The camera shows the whole height of the room. Use the `room-format` skill |
 | Spawn | At `'$'` in `createEntities`: `World.java`, or `WorldLoader.java` on `refactor` | Check the planet type, and skip it if already defeated |
 | Music | Load it in `Asset.java` | Using a file that wasn't loaded crashes. Reusing Bergamot's is fine for now; say so |
 | Effects | `particle/NAME.p` | The name must match the file exactly: `glibber`, not `boss_glibber` (#2) |

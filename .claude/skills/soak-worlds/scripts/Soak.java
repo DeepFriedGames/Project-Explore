@@ -34,7 +34,7 @@ public class Soak {
             w.setName("soak" + number);
             World.class.getField("palette").set(w, World.class.getMethod("generatePalette", float.class).invoke(null, 0.1f));
             World.class.getField("atmosphere").setFloat(w, 1f);
-            GameDriver.field(World.class, "gravity").setFloat(w, r.nextFloat() * 2 + 0.5f); // 50% to 250%, like the star map
+            float g = r.nextFloat(); GameDriver.field(World.class, "gravity").setFloat(w, g < 1 / 3f ? 0.6f : g < 2 / 3f ? 1f : 1.4f); // LIGHT, STANDARD or HEAVY, like World.java
             l.world = w;
             return l;
         }
