@@ -3,9 +3,9 @@ package com.shdwfghtr.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -44,6 +44,7 @@ public class TravelScreen extends Menu {
 
     private final Table menu = new Table();
     private final Array<Actor> items = new Array<Actor>();
+    private final Array<Texture> planetTextures = new Array<Texture>();
 
     private Actor star;
     private ImageButton buttonNew, buttonSettings, buttonStats;
@@ -133,10 +134,12 @@ public class TravelScreen extends Menu {
             final double a = RANDOM.nextFloat() * 2 * Math.PI; //starting angle
             final float s = RANDOM.nextFloat() / 50; //speed at which planets orbit
 
-            TextureRegion tr = new TextureAtlas("atlas/Environment.atlas")
-                    .findRegion(World.getType(world.index));
+            //a copy, so that the recolored texture doesn't end up in the shared atlas
+            TextureRegion tr = new TextureRegion(Asset.getEnvironmentAtlas()
+                    .findRegion(World.getType(world.index)));
 
             Asset.recolorTextureRegion(tr, Asset.getPalette("environment"), world.palette);
+            planetTextures.add(tr.getTexture());
 
             final Image planet = new Image(tr) {
                 @Override
@@ -305,6 +308,17 @@ public class TravelScreen extends Menu {
                 goToScreen(new GameScreen(loading.world));
             }
         }
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        for(Texture texture : planetTextures)
+            texture.dispose();
+        planetTextures.clear();
+        //the planet that the player lands on belongs to the game screen from here on
+        for(WorldLoader loader : loaders)
+            if(loader != loading) loader.world.entityAtlas.dispose();
     }
 
     private Animation<TextureRegion> getStarAnimation() {

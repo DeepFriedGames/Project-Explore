@@ -53,6 +53,7 @@ public class World {
     private final EntityUpdateThread entityThread;
     public Color[] palette;
     public TextureAtlas sectorAtlas;
+    private TextureAtlas tileAtlas;
     public String name;
     public int index = 0;
     public float gravity, atmosphere;
@@ -500,6 +501,7 @@ public class World {
     public void dispose() {
         entityAtlas.dispose();
         sectorAtlas.dispose();
+        tileAtlas.dispose();
     }
 
     public static String getType(int index) {
@@ -546,6 +548,7 @@ public class World {
                             for (int tx = 0; tx < Sector.WIDTH; tx++)
                                 pixmap.drawPixel(tx, ty,
                                         texMap.getPixel(tr.getRegionX() + tx, tr.getRegionY() + ty));
+                        texMap.dispose();
 
                     } else {
                         pixmap.setColor(world.palette[1]);
@@ -559,6 +562,7 @@ public class World {
                     }
                     //pack the pixmap
                     packer.pack(sector.name, pixmap);
+                    pixmap.dispose();
                 }
             }
 
@@ -588,7 +592,7 @@ public class World {
     }
 
     public void generateTileRegions() {
-        TextureAtlas tileAtlas = new TextureAtlas("atlas/Environment.atlas");
+        tileAtlas = new TextureAtlas("atlas/Environment.atlas");
         recolorAtlasByRegion(Asset.getPalette("environment"),
                 palette, tileAtlas,"tileSheet");
 
@@ -599,14 +603,15 @@ public class World {
 
     public static void recolorAtlasByRegion(Color[] oldPalette, Color[] newPalette, TextureAtlas atlas, String... regionNames) {
         //get the original texture of the atlas
-        int length = Math.min(oldPalette.length, newPalette.length);
         Texture first = atlas.getTextures().first();
         Texture texture = first;
 
         //recolor the texture
-        for(String name : regionNames)
-            for(int i=0; i < length; i++)
-                texture = Asset.recolorTextureRegion(atlas.findRegion(name), oldPalette[i], newPalette[i]);
+        for(String name : regionNames) {
+            if(texture != first) texture.dispose(); //each region starts from the original texture again
+            Asset.recolorTextureRegion(atlas.findRegion(name), oldPalette, newPalette);
+            texture = atlas.findRegion(name).getTexture();
+        }
 
         //assign the texture to the texture regions
         TextureRegion[] regions = atlas.getRegions().toArray(TextureRegion.class);
@@ -614,6 +619,7 @@ public class World {
             tr.setTexture(texture);
         atlas.getTextures().add(texture);
         atlas.getTextures().remove(first);
+        first.dispose();
 
     }
 
