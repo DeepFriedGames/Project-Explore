@@ -108,24 +108,10 @@ public class Bergamot extends Boss {
 
     @Override
     public void update(float delta) {
+        if(!startFight("-BERGAMOT-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
             Asset.getMusicHandler().setVolume(1);
             Asset.getMusicHandler().setMusic(intro_music, false);
-        }
-        if(door == null) {
-            Asset.MESSAGES.add("-BERGAMOT-");
-            float minDst2 = 1000000f;
-            for(Entity e : world.getActiveEntities()) {
-                if (!(e instanceof Door)) continue;
-
-                float dst2 = getCenter().dst2(e.getCenterX(), e.getCenterY());
-                if(dst2 < minDst2) {
-                    door = (Door) e;
-                    minDst2 = dst2;
-                }
-            }            
-            door.openTimer.onCompletion();
-            door.setLocked(true);
         }
         if(spawnTimer.isComplete()) spawnTimer.reset();
 
