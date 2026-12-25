@@ -8,8 +8,6 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Display;
-import android.view.WindowManager;
 
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
@@ -19,46 +17,9 @@ public class AndroidLauncher extends AndroidApplication implements ActionResolve
 	protected void onCreate (Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		if (BuildConfig.DEBUG) reportCrashes();
-		preferSixtyHertz();
 		Cheats.available = BuildConfig.DEBUG;
 		AndroidApplicationConfiguration config = new AndroidApplicationConfiguration();
-		initialize(new SixtyFpsGame(this), config);
-	}
-
-	/**
-	 * The game moves everything a fixed distance per frame (#5), so a 120 Hz phone would play it at
-	 * double speed. Wait for each frame's turn until movement uses the time that passed.
-	 */
-	private static class SixtyFpsGame extends GdxGame {
-		private static final long FRAME = 16400000L; // nanoseconds; a little under 1/60 s, so 60 Hz screens never wait
-		private long last = 0;
-
-		SixtyFpsGame(ActionResolver resolver) { super(resolver); }
-
-		@Override
-		public void render() {
-			long wait = last + FRAME - System.nanoTime();
-			if (wait > 0 && wait <= FRAME) {
-				try { Thread.sleep(wait / 1000000L, (int) (wait % 1000000L)); }
-				catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-			}
-			last = System.nanoTime();
-			super.render();
-		}
-	}
-
-	/** Asks the screen to run at 60 Hz, which is smoother than waiting. The phone may say no. */
-	private void preferSixtyHertz() {
-		if (Build.VERSION.SDK_INT < 23) return;
-		Display.Mode now = getWindowManager().getDefaultDisplay().getMode();
-		for (Display.Mode mode : getWindowManager().getDefaultDisplay().getSupportedModes()) {
-			if (Math.abs(mode.getRefreshRate() - 60) > 1 || mode.getPhysicalWidth() != now.getPhysicalWidth()
-					|| mode.getPhysicalHeight() != now.getPhysicalHeight()) continue;
-			WindowManager.LayoutParams params = getWindow().getAttributes();
-			params.preferredDisplayModeId = mode.getModeId();
-			getWindow().setAttributes(params);
-			return;
-		}
+		initialize(new GdxGame(this), config);
 	}
 
 	/** Test builds only: remembers a crash, and offers to share it the next time the game opens. Sends nothing by itself. */
