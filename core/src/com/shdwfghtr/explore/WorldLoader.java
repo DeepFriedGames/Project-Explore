@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.IntArray;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Random;
 
 public class WorldLoader implements Runnable {
     private static final int OVERFLOW_LIMIT = 800;
@@ -21,6 +22,8 @@ public class WorldLoader implements Runnable {
     private float progress;
     private boolean bossRoomMissing;
     public World world;
+    private Random trialRandom; //only for the trial of generated rooms
+    private int nextTrialHall, nextTrialShaft;
 
     private static int getNumberOfMapVariations(String name) {
         if(VARIATIONS.containsKey(name))
@@ -56,6 +59,7 @@ public class WorldLoader implements Runnable {
                 }
 
                 String name = generateSectorName(x, y);
+                if(Cheats.usesGeneratedRooms()) name = mixInGenerated(name);
                 if (!name.contains("dead") || getChar(x + 1, y) != '%' || getChar(x - 1, y) != '%' || getChar(x, y + 1) != '%' || getChar(x, y - 1) != '%')
                     if(name.contains("start"))
                         world.setSector(name, x, y, getChar(x + 1, y) == '=', false);
@@ -320,6 +324,22 @@ public class WorldLoader implements Runnable {
             return name.concat(String.valueOf(var));
         else
             return name;
+    }
+
+    /** For the trial: every other hall or shaft, on average, becomes a generated one, each in turn. It has random
+     *  numbers of its own, so the map and the other rooms stay the same. */
+    private String mixInGenerated(String name) {
+        if(!name.matches("(hall|shaft)[0-9]+")) return name;
+        if(trialRandom == null) {
+            trialRandom = new Random(seed);
+            nextTrialHall = trialRandom.nextInt(1000);
+            nextTrialShaft = trialRandom.nextInt(1000);
+        }
+        if(trialRandom.nextBoolean()) return name;
+        boolean hall = name.startsWith("hall");
+        String kind = Cheats.GENERATED_FOLDER + (hall ? "hall" : "shaft");
+        int variations = getNumberOfMapVariations(kind);
+        return variations == 0 ? name : kind + (hall ? nextTrialHall++ : nextTrialShaft++) % variations;
     }
 
     private void generateSectors() {
