@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.shdwfghtr.explore.Asset;
 
 public class OptionsMenu extends Menu {
+    private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
 
     OptionsMenu() {
         super("Options");
@@ -70,24 +71,28 @@ public class OptionsMenu extends Menu {
         };
         sliderVolume.setValue(Asset.getMusicHandler().getMaxVolume());
         
-        //creates an input box to type a seed
+        //creates an input box to type a seed. It has letters, digits and maybe a minus sign in front
+        final long oldSeed = Asset.DATA.getLong("seed");
         final TextField fieldSeed = new TextField(
-                Asset.DATA.contains("seed") ? Asset.Convert.toString(Asset.DATA.getLong("seed")) : "",
+                Asset.DATA.contains("seed") ? Asset.Convert.toString(oldSeed) : "",
                 Asset.getSkin());
         fieldSeed.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                try {
-                    System.out.println("new seed is " + fieldSeed.getText());
-                    Asset.DATA.putLong("seed", Asset.Convert.toLong(fieldSeed.getText()));
-                    Asset.DATA.flush();
-                } catch (Exception e) {
-                    System.out.println("seed must be digits only");
-                    e.printStackTrace();
-                }
+                String text = fieldSeed.getText();
+                //clearing the box goes back to the seed it started with
+                boolean empty = text.replace("-", "").isEmpty();
+                Asset.DATA.putLong("seed", empty ? oldSeed : Asset.Convert.toLong(text));
+                Asset.DATA.flush();
             }
         });
-        fieldSeed.setTextFieldFilter(new TextField.TextFieldFilter.DigitsOnlyFilter());
+        fieldSeed.setTextFieldFilter(new TextField.TextFieldFilter() {
+            @Override
+            public boolean acceptChar(TextField textField, char c) {
+                return c == '-' || Asset.Convert.isDigit(c);
+            }
+        });
+        fieldSeed.setMaxLength(MAX_SEED_LENGTH);
 
         //creates buttons for going back to the travel screen, to the controls screen, and to reset the player
         TextButton buttonControls, buttonReset, buttonExit;
