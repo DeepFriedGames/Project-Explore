@@ -76,7 +76,7 @@ public class TouchHandler extends InputHandler {
 
     @Override
     float getPace() {
-        return Asset.CONTROLS.getBoolean("use_axis") ? getStickPace(touchpad.getKnobPercentX()) : 1;
+        return Asset.CONTROLS.getBoolean("use_axis") ? getStickPace(touchpad.getKnobPercentX(), touchpad.getKnobPercentY()) : 1;
     }
 
     /** Passes on a direction of the stick when it changes, just as if its button was pressed or released. */

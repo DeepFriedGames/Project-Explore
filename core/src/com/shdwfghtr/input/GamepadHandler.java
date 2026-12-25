@@ -33,7 +33,8 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	float getPace() {
-		return Asset.CONTROLS.getBoolean("use_axis") ? getStickPace(GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis"))) : 1;
+		if(!Asset.CONTROLS.getBoolean("use_axis")) return 1;
+		return getStickPace(GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")), GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")));
 	}
 
 	@Override

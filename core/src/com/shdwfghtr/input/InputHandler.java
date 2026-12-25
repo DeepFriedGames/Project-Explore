@@ -59,9 +59,9 @@ public class InputHandler extends InputListener {
         return 1;
     }
 
-    /** The pace for a stick, which reaches full speed a little before its edge. */
-    static float getStickPace(float push) {
-        return Math.min(Math.abs(push) / FULL_PUSH, 1);
+    /** The pace for a stick, from how far it is pushed at any angle. It reaches full speed a little before its edge. */
+    static float getStickPace(float x, float y) {
+        return Math.min((float) Math.sqrt(x * x + y * y) / FULL_PUSH, 1);
     }
 
     boolean isInputDown(String input) {
