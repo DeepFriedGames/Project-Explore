@@ -74,7 +74,7 @@ public class Entity extends Sprite {
 
 	public void draw(Batch batch) {
         //some have no picture, such as the shield around Bergamot's petals
-        if(hasAnimation() && animation.getKeyFrames().length == 0) return;
+        if(hasAnimation() && animation.getAnimationDuration() == 0) return;
 
         try {
             if (hasAnimation())
