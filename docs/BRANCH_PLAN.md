@@ -6,7 +6,7 @@
 
 - **Move the good parts over in small steps. Don't merge the branches whole.** 17 code files clash with today's `main`, before counting the pull requests still waiting.
 - **Don't pause `main`.** First finish the fixes that are waiting there, because they touch the same files. After that, only one kind of step needs a short quiet period (step 4).
-- **Nothing is lost.** Both branches stay on GitHub, get a permanent marker, and you stay the credited author of code that moves.
+- **Nothing is lost.** Both branches stay on GitHub, get a permanent marker (still to do), and you stay the credited author of code that moves.
 - **The map generator can move first.** It already compiles and runs on `main` without the rest of `refactor`.
 
 ## What is worth moving
@@ -36,9 +36,9 @@ Each step is one or more small pull requests into `main`, and the game stays pla
 
 | Step | What | Pull requests | What you do |
 |---|---|---|---|
-| **0. Protect** | Put a permanent marker (a Git tag) on each branch: `archive/refactor`, `archive/refactor-repairs`, `archive/waveFunction` | None | Say yes |
+| **0. Protect** | Put a permanent marker (a Git tag) on each branch: `archive/refactor`, `archive/refactor-repairs`, `archive/waveFunction` | None | Approved. GitHub didn't let Claude create tags, so this is still open; the branches themselves are safe |
 | **1. Empty the queue** | Merge the fixes waiting for `main` | The combined one | Play and merge |
-| **2. Generator** | Add `mapgeneration/` with #92's repairs. Not connected to the game yet | 1 | Merge; nothing to play |
+| **2. Generator** | Add `mapgeneration/` with #92's repairs. Not connected to the game yet | [#98](https://github.com/DeepFriedGames/Project-Explore/pull/98), open | Merge; nothing to play |
 | **3. Star map** | Title, labelled buttons, softer star, and fades between screens | 2 | Play: folded and unfolded |
 | **4. Split `Asset`** | One part at a time, simplest first: conversion, palettes, options, saves, inventory, timers, particles, sound, controls, pictures, interface | About 6 | Play once at the end |
 | **5. Split `GameScreen`** | HUD, messages, pause menu and dialogs become their own classes | 2 | Play the menus |
@@ -68,7 +68,7 @@ New work should start from `main` only. Nothing new goes into `refactor` or `wav
 
 ## How your work is kept
 
-- **The branches stay.** Nothing is deleted, and the tags keep every commit reachable even if a branch is removed later.
+- **The branches stay.** Nothing is deleted, and the tags will keep every commit reachable even if a branch is removed later.
 - **You stay the author.** Code that moves unchanged is committed under your name. Code that has to be adapted names you as co-author and links the original commit.
 - **Each pull request lists what was left behind** and why, so you can object.
 
@@ -89,12 +89,12 @@ If the trial isn't fun, the generator can still decorate hand-made rooms or sugg
 
 ## Pull requests and issues
 
-| Item | What happens |
+| Item | What happened, 25 December |
 |---|---|
-| #76 (repairs to `refactor`) | Close without merging. Its commits stay on `refactor-repairs` and are the version to copy from, because they work |
-| #92 (generator repairs) | Replaced by the step 2 pull request into `main` |
-| #1, #2, #3, #6, #7, #22 | Close: they only affect `refactor` |
-| #21 | Closed by step 2 |
+| #76 (repairs to `refactor`) | Closed without merging. Its commits stay on `refactor-repairs` and are the version to copy from, because they work |
+| #92 (generator repairs) | Closed. Replaced by #98 |
+| #1, #2, #3, #6, #7, #22 | Closed: #1 and #2 are fixed on `main`, and the others only affected `refactor` |
+| #21 | Closes when #98 is merged |
 
 This also settles the roadmap's milestone 1 decision: **`main` is the branch to build on.**
 
@@ -108,4 +108,5 @@ This also settles the roadmap's milestone 1 decision: **`main` is the branch to 
 - Compared the code of both branches with `main` from before they split and `main` today.
 - Ran `main` and the repaired `refactor` side by side: star map, landing and pause menu.
 - Copied the repaired generator onto today's `main`, where it compiled and made a map.
-- **Not checked:** the full Gradle build with the generator added, and `refactor` on a phone.
+- The generator's own Gradle build passes on `main`.
+- **Not checked:** the desktop and Android builds with the generator added, and `refactor` on a phone.
