@@ -245,7 +245,7 @@ public class WorldLoader implements Runnable {
 //        printCharacterMap();
 
         //Add special rooms to each world, such as item pick ups and the like.
-        //Main items include Generic Items, Compression Orb, Bombs, Wall Jump, Grapple Shot, Space Jump, Mach Boots, Phase Shot
+        //Main items include Generic Items, Compression Orb, Bombs, Wall Jump, Gravity Suit, Space Jump, Mach Boots, Phase Shot
         //Optional item rooms, generic items, and missile/O2/Health upgrades can be added to any world.
         //Optional items include: Long Shot, Speed boots, Charge Missile, Charge Shot, Wide Shot, Charge Bomb, Seeking Missile,
         //Razor Jump.        
