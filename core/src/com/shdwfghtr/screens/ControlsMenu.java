@@ -14,7 +14,6 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
@@ -40,6 +39,21 @@ public class ControlsMenu extends Menu {
 	private String inputKey = null;
 	private CheckBox checkBox;
 	private ControllerAdapter adapter;
+	private final InputListener touchListener = new InputListener() {
+		@Override
+		public boolean touchDown(InputEvent event, float screenX, float screenY, int pointer, int button) {
+			int keycode;
+			if(touchButtons.contains((Button) event.getTarget(), true)) {
+				keycode = touchButtons.indexOf((Button) event.getTarget(), true);
+				inputDialog.removeActor(touchTable);
+				inputDialog.remove();
+				table.addActorAt(0, touchTable);
+				layoutControls();
+				return replaceInput(keycode);
+			}
+			return false;
+		}
+	};
 
 	ControlsMenu() {
 		super("Controls");
@@ -253,21 +267,7 @@ public class ControlsMenu extends Menu {
 		for(int i=0; i<touchButtons.size; i++) {
 			touchButtons.get(i).addAction(Actions.alpha(0.7f));
 			touchButtons.get(i).setName("Touch Button " + i);
-			touchButtons.get(i).addListener(new InputListener() {
-				@Override
-				public boolean touchDown(InputEvent event, float screenX, float screenY, int pointer, int button) {
-					int keycode;
-					if(touchButtons.contains((Button) event.getTarget(), true)) {
-						keycode = touchButtons.indexOf((Button) event.getTarget(), true);
-						inputDialog.removeActor(touchTable);
-						inputDialog.remove();
-						table.addActorAt(0, touchTable);
-						layoutControls();
-						return replaceInput(keycode);
-					}
-					return false;
-				}
-			});
+			touchButtons.get(i).addListener(touchListener);
 		}
 
 		touchPad.addAction(Actions.alpha(0.7f));
@@ -353,9 +353,7 @@ public class ControlsMenu extends Menu {
 		String controller = Asset.CONTROLS.getString("controller");
 		Actor symbol = controller.equals("touch") ? TouchHandler.createSymbol(code) : null;
 		button.clearChildren();
-		if(symbol instanceof Image)
-			button.add(symbol).size(20);
-		else if(symbol != null)
+		if(symbol != null)
 			button.add(symbol);
 		else {
 			String name = controller.equals("keyboard") ? Input.Keys.toString(code) : null;
@@ -375,18 +373,38 @@ public class ControlsMenu extends Menu {
 			Asset.CONTROLS.putInteger(inputKey, keycode);
 			Asset.CONTROLS.flush();
 			showInput(inputButtons.get(inputKey), keycode);
-			inputKey = null;
-			Asset.getStage().unfocus(inputDialog);
-			inputDialog.remove();
-			Controllers.removeListener(adapter);
+			closeInputDialog();
 			return true;
 		}
 		return false;
 	}
+
+	private void closeInputDialog() {
+		inputKey = null;
+		Asset.getStage().setKeyboardFocus(table);
+		inputDialog.remove();
+		Controllers.removeListener(adapter);
+		if(touchTable.isDescendantOf(inputDialog)) {
+			table.addActorAt(0, touchTable);
+			layoutControls();
+		}
+	}
+
+	@Override
+	public void dispose() {
+		//the touch buttons are shared, so they would keep telling this page about touches
+		for(Button button : TouchHandler.BUTTONS)
+			button.removeListener(touchListener);
+		super.dispose();
+	}
 	
 	@Override
 	void goToPreviousScreen() {
-		goToScreen(new OptionsMenu());
+		if(inputKey != null) {
+			//only stops waiting for a new input
+			showInput(inputButtons.get(inputKey), Asset.CONTROLS.getInteger(inputKey));
+			closeInputDialog();
+		} else goToScreen(new OptionsMenu());
 	}
 }
 
