@@ -12,9 +12,17 @@ public class Cheats {
 
     public static boolean available = false;  //set by the launchers
     public static boolean noDamage, strongShots, endlessMissiles, allItems;
+    /** Mixes the generated rooms of the trial with the hand-made ones, on planets landed on from now on. */
+    public static boolean generatedRooms;
+    public static final String GENERATED_FOLDER = "trial/";
+    private static int nextGenerated;
+
+    public static boolean usesGeneratedRooms() {
+        return available && generatedRooms;
+    }
 
     public static boolean anyActive() {
-        return noDamage || strongShots || endlessMissiles || allItems;
+        return noDamage || strongShots || endlessMissiles || allItems || generatedRooms;
     }
 
     /** Puts the player on the floor of the boss room, on the side of its door. Returns false if there's no such room. */
@@ -36,7 +44,26 @@ public class Cheats {
             }
         }
 
-        //the lowest place with a floor and enough space to stand, but not in the way of the door
+        return standIn(room, doorX);
+    }
+
+    /** Puts the player in the next generated room, and starts again after the last one. Returns the name of the room,
+     *  or null if the planet has none. */
+    public static String goToNextGeneratedRoom(World world) {
+        Array<Sector> rooms = new Array<Sector>();
+        for(Sector[] row : world.sectorMap)
+            for(Sector sector : row)
+                if(sector.getName().startsWith(GENERATED_FOLDER)) rooms.add(sector);
+        for(int i = 0; i < rooms.size; i++) {
+            Sector room = rooms.get(nextGenerated++ % rooms.size);
+            if(standIn(room, room.getX())) return room.getName().substring(GENERATED_FOLDER.length());
+        }
+        return null;
+    }
+
+    /** Puts the player on the lowest floor of a room, near the door but not in its way. */
+    private static boolean standIn(Sector room, float doorX) {
+        //the lowest place with a floor and enough space to stand
         for(int y = 1; y < Sector.HEIGHT - 2; y++) {
             float bestX = -1, best = Float.MAX_VALUE;
             for(int x = 2; x < Sector.WIDTH - 2; x++) {
@@ -52,7 +79,7 @@ public class Cheats {
                 Player player = Player.CURRENT;
                 player.setPosition(bestX, room.getY() + y * Tile.HEIGHT);
                 player.d.setZero();
-                GameCamera.CURRENT.position.set(centerX, centerY, 0);
+                GameCamera.CURRENT.position.set(room.getX() + Sector.pWIDTH / 2f, room.getY() + Sector.pHEIGHT / 2f, 0);
                 return true;
             }
         }
