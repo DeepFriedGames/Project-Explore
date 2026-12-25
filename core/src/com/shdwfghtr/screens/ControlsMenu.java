@@ -301,7 +301,8 @@ public class ControlsMenu extends Menu {
 						if(Asset.CONTROLS.getString("controller").matches("keyboard")) {
 							inputDialog.addListener(new InputListener() {
 								@Override
-								public boolean keyDown(InputEvent event, int keycode) {
+								public boolean keyUp(InputEvent event, int keycode) {
+									event.stop();  //or the menu would also take Escape as going back
 									return replaceInput(keycode);
 								}
 							});
