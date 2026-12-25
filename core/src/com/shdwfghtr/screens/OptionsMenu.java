@@ -32,6 +32,17 @@ public class OptionsMenu extends Menu {
             }
         });
 
+        //creates a checkbox to turn screen shake on and off
+        final CheckBox checkShake = new CheckBox(" Screen shake", Asset.getSkin());
+        checkShake.setChecked(Asset.CONTROLS.getBoolean("shake", true));
+        checkShake.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                Asset.CONTROLS.putBoolean("shake", checkShake.isChecked());
+                Asset.CONTROLS.flush();
+            }
+        });
+
         //creates a checkbox to turn fullscreen on and off
         final CheckBox checkFullscreen = new CheckBox(" Fullscreen", Asset.getSkin());
         checkFullscreen.setChecked(Asset.CONTROLS.getBoolean("fullscreen", false));
@@ -112,6 +123,7 @@ public class OptionsMenu extends Menu {
         if(Gdx.app.getType() == Application.ApplicationType.Desktop)
             table.add(checkFullscreen).pad(10).colspan(2).row();
         table.add(checkParticles).pad(10).colspan(2).row();
+        table.add(checkShake).pad(10).colspan(2).row();
         table.add(buttonControls).fill().pad(10).colspan(2).left().row();
         table.add(buttonReset).fill().pad(10).colspan(2).left().row();
         table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left();
