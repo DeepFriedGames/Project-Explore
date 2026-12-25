@@ -1,6 +1,9 @@
 package com.shdwfghtr.explore;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
@@ -17,7 +20,39 @@ public class GameCamera extends OrthographicCamera {
 	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
 	GameCamera() {
-		super(Asset.CAM_WIDTH, Asset.CAM_HEIGHT);
+		super(Sector.pWIDTH, Sector.pHEIGHT);
+	}
+
+	/** Until endView, everything is drawn in the middle of the screen, in the shape of one sector. What's left
+	 *  of the screen stays black, so nobody sees more than one sector, however wide the screen is. */
+	public void beginView() {
+		int width = Gdx.graphics.getWidth(), height = Gdx.graphics.getHeight();
+		float scale = Math.min(width / viewportWidth, height / viewportHeight);
+		int w = Math.round(viewportWidth * scale), h = Math.round(viewportHeight * scale);
+		int x = (width - w) / 2, y = (height - h) / 2;
+		//black bars, without touching the color of the planet's sky in between
+		if(x > 0) {
+			drawBar(0, 0, x, height);
+			drawBar(x + w, 0, width - x - w, height);
+		}
+		if(y > 0) {
+			drawBar(0, 0, width, y);
+			drawBar(0, y + h, width, height - y - h);
+		}
+		HdpiUtils.glViewport(x, y, w, h);
+	}
+
+	private void drawBar(int x, int y, int width, int height) {
+		Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+		HdpiUtils.glScissor(x, y, width, height);
+		Gdx.gl.glClearColor(0, 0, 0, 1);
+		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+		Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+	}
+
+	/** Goes back to the whole screen, which the interface uses. */
+	public void endView() {
+		HdpiUtils.glViewport(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 	}
 
 	@Override
