@@ -27,7 +27,7 @@ android {
         debug {
             // Installs next to the real game instead of replacing it
             applicationIdSuffix ".test"
-            versionNameSuffix "-test15"
+            versionNameSuffix "-test16"
         }
         release {
             minifyEnabled true
