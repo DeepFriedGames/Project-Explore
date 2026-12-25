@@ -24,6 +24,11 @@ android {
         versionName "1.0"
     }
     buildTypes {
+        debug {
+            // Installs next to the real game instead of replacing it
+            applicationIdSuffix ".test"
+            versionNameSuffix "-test"
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
