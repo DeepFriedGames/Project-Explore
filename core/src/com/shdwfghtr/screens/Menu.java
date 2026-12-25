@@ -48,19 +48,6 @@ class Menu implements Screen {
 			}
 		});
 
-		//a button in the top right corner, for players without a back key
-		TextButton buttonBack = new TextButton("Back", Asset.getSkin());
-		buttonBack.addListener(new ChangeListener() {
-			@Override
-			public void changed(ChangeEvent event, Actor actor) {
-				backButtonPressed = true;
-			}
-		});
-		Table corner = new Table();
-		corner.setFillParent(true);
-		corner.top().right().add(buttonBack).size(96, 48).pad(5);
-		table.addActor(corner);
-
 		//adds the header to the stage
 		Asset.GLYPH.setText(Asset.getHeaderFont(), headerText);
 		header = new Actor() {
@@ -101,6 +88,21 @@ class Menu implements Screen {
 		} catch(Exception e) {
 			e.printStackTrace();
 		}
+	}
+
+	/** Adds a button to the top right corner, for players who don't have or know about a back key. */
+	void addBackButton() {
+		TextButton buttonBack = new TextButton("Back", Asset.getSkin());
+		buttonBack.addListener(new ChangeListener() {
+			@Override
+			public void changed(ChangeEvent event, Actor actor) {
+				backButtonPressed = true;
+			}
+		});
+		Table corner = new Table();
+		corner.setFillParent(true);
+		corner.top().right().add(buttonBack).size(96, 48).pad(5);
+		table.addActor(corner);
 	}
 
 	void goToPreviousScreen() {
