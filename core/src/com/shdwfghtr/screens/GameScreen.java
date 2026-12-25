@@ -37,6 +37,7 @@ public class GameScreen implements Screen {
     private final WorldUIGroup.WorldMap worldMap;
     private InputHandler input;
     private GameState state = GameState.PLAY;
+    private float breathTime = 0;   //seconds played since the player last lost oxygen
 
     public final World world;
     public final GameCamera camera;
@@ -90,6 +91,7 @@ public class GameScreen implements Screen {
                     DataService.setSectorExplored(playerSector, true);
                 }
 
+                useOxygen(delta);
                 camera.update();
                 world.update(delta);
 
@@ -119,6 +121,16 @@ public class GameScreen implements Screen {
                 break;
         }
         input.act(delta);
+    }
+
+    /** Oxygen runs out slowly. Armor and a thicker atmosphere make it last longer. */
+    private void useOxygen(float delta) {
+        breathTime += delta;
+        if(breathTime < Player.CURRENT.armor / 2 + world.getAtmosphere() + 0.5f) return;
+
+        breathTime = 0;
+        Player.CURRENT.health--;
+        Player.CURRENT.oxygenEffect = GdxGame.particleService.obtain("oxygen", true);
     }
 
     @SuppressWarnings("unused")
