@@ -11,6 +11,7 @@ import com.shdwfghtr.explore.World;
 
 public class Door extends Entity {
 	private boolean open = false;
+	private boolean sealed = false;  //shut by a boss fight, which is never saved
 	private float animationTime;
 	final Timer openTimer = new Timer(5) {
         @Override
@@ -80,7 +81,7 @@ public class Door extends Entity {
         }
     }
     
-    public boolean isLocked() {	return Asset.DATA.getBoolean(Entity.getSaveString(this));	}
+    public boolean isLocked() {	return sealed || Asset.DATA.getBoolean(Entity.getSaveString(this));	}
 
 	private void setOpen(boolean b) {
 		if(!isLocked()) {
@@ -94,11 +95,22 @@ public class Door extends Entity {
 		}
 	}
 
+	/** Locks the door until the boss is beaten. Quitting halfway through the fight leaves it as it was. */
+	void seal() {
+		sealed = true;
+		showLocked(true);
+	}
+
 	public void setLocked(boolean locked) {
+		if(!locked) sealed = false;
+		showLocked(locked);
+        Asset.DATA.putBoolean(Entity.getSaveString(this), locked);
+        Asset.DATA.flush();
+	}
+
+	private void showLocked(boolean locked) {
 		if(name.contains("_locked") && !locked) this.name = name.replace("_locked", "");
         else if(!name.contains("_locked") && locked) this.name = name.concat("_locked");
         setAnimation(locked ? lockedAnimation : unlockedAnimation);
-        Asset.DATA.putBoolean(Entity.getSaveString(this), locked);
-        Asset.DATA.flush();
 	}
 }

@@ -288,6 +288,7 @@ public class World {
     public void createEntities() {
         LinkedHashMap<Door, Switch> switches = new LinkedHashMap<Door, Switch>();
         ArrayList<float[]> switchPositions = new ArrayList<float[]>();
+        ArrayList<Door> doorsWithoutSwitch = new ArrayList<Door>();
         for(Sector[] array : sectorMap)
             for(final Sector sector : array) {
                 for (int y = 0; y < Sector.HEIGHT; y++)
@@ -362,6 +363,7 @@ public class World {
                                         });
                                     }
                                     addEntity(door);
+                                    doorsWithoutSwitch.add(door);
                                 }
                             } else if (id == 'W')
                                 addEntity(new Item("item_wall_jump", worldX, worldY));
@@ -420,7 +422,11 @@ public class World {
                 if(!door.isLocked())
                     s.name = s.name.replace("_locked", "");
                 addEntity(s);
+                doorsWithoutSwitch.remove(door);
             }
+        //older saves can hold a boss door that was locked by a fight, with no switch to open it
+        for(Door door : doorsWithoutSwitch)
+            if(door.isLocked()) door.setLocked(false);
     }
 
     public void setName(String name) {
