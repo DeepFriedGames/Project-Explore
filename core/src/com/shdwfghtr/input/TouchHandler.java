@@ -181,23 +181,14 @@ public class TouchHandler extends InputHandler {
         table.padBottom(bottom);
     }
 
-    /** The symbols on the bars say what they do, so they always do that, and only their places can be swapped.
-     *  Earlier versions let the player change them, or put two actions on one button. This repairs such settings. */
-    public static void resetBars() {
-        //numbers that aren't buttons were saved for a keyboard, and are still needed there
-        for(int i=0; i<BUTTONS.size; i++) {
-            String input = Asset.INPUT_LIST[i];
-            if(!input.equals("start") && !input.equals("back") && !isButton(Asset.CONTROLS.getInteger(input))) return;
-        }
-        repairButtons();
-    }
-
     private static boolean isButton(int number) {
         return number >= 0 && number < BUTTONS.size;
     }
 
-    /** Gives every action its own button, which playing on touch can't do without. */
-    private static void repairButtons() {
+    /** Gives every action its own button, which playing on touch can't do without.
+     *  The symbols on the bars say what they do, so they always do that, and only their places can be swapped.
+     *  Earlier versions let the player change them, or put two actions on one button. This repairs such settings. */
+    public static void repairButtons() {
         //actions keep their buttons, unless it's missing, a bar or already taken
         boolean[] used = new boolean[BUTTONS.size];
         Array<String> homeless = new Array<String>();
