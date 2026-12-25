@@ -10,16 +10,17 @@ import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GameState;
 
 public class GamepadHandler extends InputHandler implements ControllerListener {
+	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
 	public static Controller GAMEPAD;
 
     @Override
     public boolean isInputDown(String input) {
         if (input.matches("left"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) == -1;
+                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) < -DEAD_ZONE;
         if (input.matches("right"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) == 1;
+                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) > DEAD_ZONE;
         if(input.matches("down"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
                 return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == -1;
@@ -31,18 +32,21 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
     }
 
 	@Override
+	float getPace() {
+		return Asset.CONTROLS.getBoolean("use_axis") ? getStickPace(GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis"))) : 1;
+	}
+
+	@Override
 	public void act(float delta) {
 		super.act(delta);
 		if(player != null && gameScreen.getState() == GameState.PLAY) {
-			if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("left"))
-					|| (Asset.CONTROLS.getBoolean("use_axis") && GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) == -1)) {
+			if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("left"))) {
 				getPlayer().left = true;
 				getPlayer().DOWN = false;
 				if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = -getPlayer().speed;
 				else if(getPlayer().RUN) getPlayer().d.x -= 0.05f;
 
-			} else if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("right"))
-					|| (Asset.CONTROLS.getBoolean("use_axis") && GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) == 1)) {
+			} else if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("right"))) {
 				getPlayer().left = false;
 				getPlayer().DOWN = false;
 				if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = getPlayer().speed;
@@ -86,6 +90,9 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	@Override
 	public boolean axisMoved(Controller controller, int axisCode, float value) {
 		if(Asset.CONTROLS.getBoolean("use_axis")) {
+			//letting go of the stick stops the player, but moving it doesn't
+			if(axisCode == Asset.CONTROLS.getInteger("x-axis") && Math.abs(value) > DEAD_ZONE && Math.abs(value) < 1)
+				return true;
 			if(value == 1) {
 				if(axisCode == Asset.CONTROLS.getInteger("y-axis"))	
 					return buttonDown(controller, Asset.CONTROLS.getInteger("down"));
