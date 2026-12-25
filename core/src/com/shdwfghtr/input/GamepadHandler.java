@@ -11,16 +11,18 @@ import com.shdwfghtr.explore.GameState;
 
 public class GamepadHandler extends InputHandler implements ControllerListener {
 	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
+	private static final float AIM_ZONE = 0.5f;  //a push up or down this far is for aiming or crouching
 	public static Controller GAMEPAD;
+	private boolean walking;  //whether the stick is moving the player
 
     @Override
     public boolean isInputDown(String input) {
         if (input.matches("left"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) < -DEAD_ZONE;
+                return getSideways() < 0;
         if (input.matches("right"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis")) > DEAD_ZONE;
+                return getSideways() > 0;
         if(input.matches("down"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
                 return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == -1;
@@ -30,6 +32,13 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
         
         return GAMEPAD.getButton(Asset.CONTROLS.getInteger(input));
     }
+
+	/** The sideways push of the stick, or 0 when it's too small to walk. It takes more while aiming up or crouching. */
+	private float getSideways() {
+		float x = GAMEPAD.getAxis(Asset.CONTROLS.getInteger("x-axis"));
+		float y = GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis"));
+		return Math.abs(x) > (Math.abs(y) > AIM_ZONE ? AIM_ZONE : DEAD_ZONE) ? x : 0;
+	}
 
 	@Override
 	float getPace() {
@@ -41,6 +50,10 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	public void act(float delta) {
 		super.act(delta);
 		if(player != null && gameScreen.getState() == GameState.PLAY) {
+			boolean pushed = Asset.CONTROLS.getBoolean("use_axis") && getSideways() != 0;
+			if(walking && !pushed) player.d.x = 0;
+			walking = pushed;
+
 			if(GAMEPAD.getButton(Asset.CONTROLS.getInteger("left"))) {
 				getPlayer().left = true;
 				getPlayer().DOWN = false;
