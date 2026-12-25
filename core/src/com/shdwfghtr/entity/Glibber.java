@@ -250,7 +250,7 @@ public class Glibber extends Boss {
         void checkCollisions() {
             if(crawling) {
                 Enemy.geemerCollisionAI(this);
-                if(onGround()) Slick.spawn(getCenterX(), getY() - speed);
+                //no slime trail like a snail's: up to 6 tiles of floor would be slippery, which makes the fight harder
             } else {
                 Rectangle box;
                 d.sub(0, world.getGravity());
