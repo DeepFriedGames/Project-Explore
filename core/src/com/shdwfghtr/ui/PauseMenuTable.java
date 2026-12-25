@@ -1,0 +1,165 @@
+package com.shdwfghtr.ui;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.PaletteService;
+import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.GdxGame;
+
+/** What the menus on a planet and on the star map have in common: the player, with statistics and items, on the
+ *  left, and a title and a button to close the menu on the right. */
+public class PauseMenuTable extends Table {
+    protected static final float BORDER = 15;
+
+    private final Array<Actor> items = new Array<Actor>();
+    private Actor inventory;
+    private Label header;
+
+    public PauseMenuTable() {
+        setName("Pause Menu");
+    }
+
+    /** Empties the menu for a new size. After this, the parts can be added again. */
+    public void reset(float x, float y, float width, float height) {
+        clearChildren();
+        items.clear();
+        setBackground(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("pauseMenu")));
+        setBounds(x, y, width, height);
+    }
+
+    /** The width of the left part, with the player. */
+    public float getBreak() {
+        return getWidth() / 4;
+    }
+
+    public Label addHeader(String text) {
+        header = new Label(text, GdxGame.getUiService().getSkin(), "title", PaletteService.getPalette("ui")[1]);
+        header.setPosition(getBreak() + BORDER*2, getHeight() - header.getHeight() - BORDER);
+        addActor(header);
+        return header;
+    }
+
+    /** The menu covers the touch controls, so it needs its own way out. */
+    public TextButton addCloseButton(String text) {
+        TextButton button = new TextButton(text, GdxGame.getUiService().getSkin());
+        button.setSize(96, 48);
+        button.setPosition(getWidth() - button.getWidth() - BORDER, getHeight() - button.getHeight() - BORDER);
+        addActor(button);
+        return button;
+    }
+
+    /** Adds the player's picture, the statistics, and the title of the inventory. */
+    public void addPlayer() {
+        TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion("player_stand_front");
+        Image player = new Image(tr);
+        player.setSize(tr.getRegionWidth() * 3, tr.getRegionHeight() * 3);
+        player.setPosition(getBreak()/2 - player.getWidth()/2, getHeight() - player.getHeight() - BORDER);
+        player.setTouchable(Touchable.disabled);
+        addActor(player);
+
+        Actor statistics = new Statistics();
+        statistics.setPosition(BORDER, player.getY() - BORDER);
+        statistics.setTouchable(Touchable.disabled);
+        addActor(statistics);
+
+        inventory = new Actor() {
+            @Override
+            public void draw(Batch batch, float parentAlpha) {
+                BitmapFont font = GdxGame.getUiService().getBodyFont();
+                font.setColor(1, 1, 1, parentAlpha);
+                font.draw(batch, "Inventory", getX(), getY());
+                font.setColor(Color.WHITE);
+            }
+        };
+        inventory.setName("Inventory Label");
+        inventory.setPosition(BORDER, statistics.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 5);
+        inventory.setTouchable(Touchable.disabled);
+        addActor(inventory);
+
+        for(String key : InventoryService.getItems())
+            addItem(key);
+    }
+
+    /** Remembers an item for the inventory. It's visible after showItems. */
+    public void addItem(String key) {
+        String id = key.split(",")[0];
+        if(id.contains("_up") || id.contains("ammo")
+                || id.contains("missiles") || id.contains("oxygen")
+                || id.contains("armor") || id.contains("small")
+                || id.contains("large") || id.length() <= 0)
+            return;
+        Actor item = new InventoryItem(key);
+        item.setName(id.replace("item", "").replace("_", " ").toUpperCase());
+        item.setSize(getBreak(), GdxGame.getUiService().getBodyFont().getLineHeight());
+        items.add(item);
+    }
+
+    public void showItems() {
+        for(int n=0; n<items.size; n++) {
+            Actor item = items.get(n);
+            if(item.hasParent()) continue;
+            item.setPosition(inventory.getX(), inventory.getY() - item.getHeight() * (n+2));
+            addActor(item);
+        }
+    }
+
+    private static class Statistics extends Actor {
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            BitmapFont font = GdxGame.getUiService().getBodyFont();
+            font.setColor(1, 1, 1, parentAlpha);
+            font.draw(batch, "Statistics", getX(), getY());
+            float power = Player.CURRENT.power;
+            power *= 100; //round power to the nearest 100th
+            power = Math.round(power);
+            power /= 100;
+            String[] lines = {
+                    "Power: " + power + " k",
+                    "Range: " + Player.calculateBulletRange(Player.CURRENT.bullet_life) + " m",
+                    "Speed: " + Player.calculateSpeed(Player.CURRENT.speed) + " m/s",
+                    "Jump:  " + Player.calculateJumpHeight(Player.CURRENT.jump_speed) + " m"
+            };
+            for(int i=0; i<lines.length; i++)
+                font.draw(batch, lines[i], getX() + BORDER, getY() - font.getLineHeight() * (i + 1));
+            font.setColor(Color.WHITE);
+        }
+    }
+
+    /** Touching an item switches it on or off. One that's off is darker. */
+    private static class InventoryItem extends Actor {
+        private final String key;
+
+        InventoryItem(String itemKey) {
+            this.key = itemKey;
+            addListener(new ClickListener() {
+                @Override
+                public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                    InventoryService.toggle(key);
+                    return super.touchDown(event, x, y, pointer, button);
+                }
+            });
+        }
+
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            BitmapFont font = GdxGame.getUiService().getBodyFont();
+            float light = InventoryService.isSwitchedOn(key) ? 1 : 0.3f;
+            font.setColor(light, light, light, parentAlpha);
+            font.draw(batch, getName(), getX(), getY() + getHeight());
+            font.setColor(Color.WHITE);
+        }
+    }
+}

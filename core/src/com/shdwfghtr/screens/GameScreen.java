@@ -3,29 +3,13 @@ package com.shdwfghtr.screens;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
-import com.shdwfghtr.asset.DataService;
-import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
-import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
@@ -41,22 +25,24 @@ import com.shdwfghtr.input.InputHandler;
 import com.shdwfghtr.input.KeyboardHandler;
 import com.shdwfghtr.input.TouchHandler;
 import com.shdwfghtr.ui.HUDTable;
+import com.shdwfghtr.ui.PlanetMenuTable;
 
 
 public class GameScreen implements Screen {
     private InputHandler input;
     private final SpriteBatch batch = new SpriteBatch();
-    private final Array<Actor> items = new Array<Actor>();
     private final ShapeRenderer sr = new ShapeRenderer();
-    private final Table menu = new Table();
+    private final PlanetMenuTable menu;
     private HUDTable hud;
     private GameState state;
-    private Image[][] mapImages;
     public final World world;
     public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
 
 
-    GameScreen(World world) { this.world = world;}
+    GameScreen(World world) {
+        this.world = world;
+        menu = new PlanetMenuTable(this);
+    }
 
     @Override
     public void show() {
@@ -79,14 +65,7 @@ public class GameScreen implements Screen {
 
         hud = new HUDTable(world);
         GdxGame.getUiService().getStage().addActor(hud);
-        createPauseMenu();
-        if(ControllerService.isTouch())
-            menu.addListener(new InputListener() {
-                @Override
-                public void	touchUp(InputEvent event, float x, float y, int pointer, int button) {
-                    setState(GameState.PLAY);
-                }
-            });
+        menu.build(GdxGame.getUiService().getStage());
 
         input.setGameScreen(this);
         input.setPlayer(Player.CURRENT);
@@ -161,246 +140,12 @@ public class GameScreen implements Screen {
         GdxGame.getUiService().getStage().getBatch().setColor(Color.WHITE);
     }
 
-    private void createPauseMenu() {
-        menu.clearChildren();
-        items.clear();
-        menu.setBackground(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("pauseMenu")));
-        menu.setBounds(0, 0, GdxGame.getUiService().getStage().getWidth(), GdxGame.getUiService().getStage().getHeight() - HUDTable.HEIGHT - 1);
-        menu.setName("Pause Menu");
-        final float menuBorder =  15f;
-        final float menuBreak = menu.getWidth() /4f;
-        final float mapWidth = menu.getWidth() - menuBreak;
-
-        final String head = "Planet " + world.getName();
-        Label menuHeader = new Label(head, GdxGame.getUiService().getSkin(), "title", PaletteService.getPalette("ui")[1]);
-        menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
-        menu.addActor(menuHeader);
-
-        //the pause menu covers the touch controls, so it needs its own way out
-        TextButton buttonResume = new TextButton("Resume", GdxGame.getUiService().getSkin());
-        buttonResume.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                setState(GameState.PLAY);
-            }
-        });
-        buttonResume.setSize(96, 48);
-        buttonResume.setPosition(menu.getWidth() - buttonResume.getWidth() - menuBorder,
-                menu.getHeight() - buttonResume.getHeight() - menuBorder);
-        menu.addActor(buttonResume);
-        if(Cheats.available) addCheats(buttonResume);
-
-        Label.LabelStyle style = new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE);
-        Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
-                "  Gravity: " + world.getGravityLabel() + '\n' +
-                "  Atmosphere: " + Math.round(world.atmosphere * 100) + '%', style);
-        label.setPosition(menuHeader.getX(), menuHeader.getY() - GdxGame.getUiService().getBodyFont().getLineHeight()*4);
-        menu.addActor(label);
-
-        //adds an image representations of each sector to the pause menu
-        mapImages = new Image[world.getHeight()][world.getWidth()];
-        for(Sector[] array : world.sectorMap)
-            for(Sector sector : array) {
-                int xi = sector.getXi(),
-                        yi = sector.getYi();
-                if(sector.isExplored() && world.sectorAtlas.findRegion(sector.name) != null)
-					mapImages[yi][xi] = new Image(world.sectorAtlas.findRegion(sector.name));
-                else mapImages[yi][xi] = new Image(world.sectorAtlas.findRegion("dead0"));
-                int width = Sector.WIDTH;
-                int height = Sector.HEIGHT;
-                mapImages[yi][xi].setPosition(menuBreak + mapWidth/2 + (xi - world.getWidth()/2) * width,
-                        menu.getY() + menu.getHeight() / 2 + (yi - world.getHeight() / 2) * height);
-                mapImages[yi][xi].setTouchable(Touchable.disabled);
-                menu.addActor(mapImages[yi][xi]);
-                sector.setExplored(DataService.isExplored(sector));
-
-            }
-
-        //adds an image of the player
-        TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion("player_stand_front");
-        Image player = new Image(tr);
-        player.setSize(tr.getRegionWidth() * 3, tr.getRegionHeight() * 3);
-        player.setPosition(menuBreak/2 - player.getWidth()/2, menu.getHeight() - player.getHeight() - menuBorder);
-        player.setTouchable(Touchable.disabled);
-        menu.addActor(player);
-
-        //also adds the player's stats to the pause menu
-        Actor stats = new Actor() {
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                GdxGame.getUiService().getBodyFont().setColor(1, 1, 1, parentAlpha);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Statistics", getX(), getY());
-                float power = Player.CURRENT.power;
-                float range = Player.calculateBulletRange(Player.CURRENT.bullet_life);
-                float speed = Player.calculateSpeed(Player.CURRENT.speed);
-                float jumpHeight = Player.calculateJumpHeight(Player.CURRENT.jump_speed);
-                power *= 100; //round power to the nearest 100th
-                power = Math.round(power);
-                power /= 100;
-                GdxGame.getUiService().getBodyFont().draw(batch, "Power: " + power + " k", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight());
-                GdxGame.getUiService().getBodyFont().draw(batch, "Range: " + range + " m", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 2);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Speed: " + speed + " m/s", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 3);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Jump:  " + jumpHeight + " m", getX() + menuBorder, getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 4);
-                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
-            }
-        };
-        stats.setPosition(menuBorder, player.getY() - menuBorder);
-        stats.setTouchable(Touchable.disabled);
-        menu.addActor(stats);
-
-        //adds a table to display the player's inventory
-        Actor inv = new Actor() {
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                GdxGame.getUiService().getBodyFont().setColor(1, 1, 1, parentAlpha);
-                GdxGame.getUiService().getBodyFont().draw(batch, "Inventory", getX(), getY());
-                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
-            }
-        };
-        inv.setName("Inventory Label");
-        inv.setPosition(menuBorder, stats.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 5);
-        inv.setTouchable(Touchable.disabled);
-        menu.addActor(inv);
-
-        for(String key : InventoryService.getItems()) {
-            addItemActor(key);
-        }
-
+    public void addItemActor(String key) {
+        menu.addItem(key);
     }
 
-    /** Adds a button below the given one, which opens and closes a panel of cheats. */
-    private void addCheats(Actor above) {
-        final Table panel = new Table();
-        final TextButton buttonCheats = new TextButton("", GdxGame.getUiService().getSkin()) {
-            @Override
-            public void act(float delta) {
-                super.act(delta);
-                setText(Cheats.anyActive() ? "Cheats: ON" : "Cheats");
-            }
-        };
-        buttonCheats.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                if(!panel.remove()) menu.addActor(panel);
-            }
-        });
-        buttonCheats.setBounds(above.getX(), above.getY() - above.getHeight() - 8, above.getWidth(), above.getHeight());
-        menu.addActor(buttonCheats);
-
-        panel.setBackground(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("window_background")));
-        panel.setTouchable(Touchable.enabled);
-        panel.defaults().size(180, 48).pad(4);
-        panel.add(new CheatButton("No damage") {
-            @Override
-            boolean isOn() { return Cheats.noDamage; }
-
-            @Override
-            void switchCheat() {
-                Cheats.noDamage = !Cheats.noDamage;
-                Player.CURRENT.health = Player.CURRENT.maxHealth;
-            }
-        });
-        panel.add(new CheatButton("Strong shots") {
-            @Override
-            boolean isOn() { return Cheats.strongShots; }
-
-            @Override
-            void switchCheat() { Cheats.strongShots = !Cheats.strongShots; }
-        }).row();
-        panel.add(new CheatButton("Endless missiles") {
-            @Override
-            boolean isOn() { return Cheats.endlessMissiles; }
-
-            @Override
-            void switchCheat() { Cheats.endlessMissiles = !Cheats.endlessMissiles; }
-        });
-        panel.add(new CheatButton("All items") {
-            @Override
-            boolean isOn() { return Cheats.allItems; }
-
-            @Override
-            void switchCheat() { Cheats.allItems = !Cheats.allItems; }
-        }).row();
-
-        TextButton buttonBoss = new TextButton("Go to boss", GdxGame.getUiService().getSkin());
-        buttonBoss.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                panel.remove();
-                setState(GameState.PLAY);
-                if(!Cheats.goToBoss(world)) GdxGame.getUiService().addMessage("No boss here");
-            }
-        });
-        panel.add(buttonBoss);
-        TextButton buttonDoors = new TextButton("Unlock doors", GdxGame.getUiService().getSkin());
-        buttonDoors.addListener(new ChangeListener() {
-            @Override
-            public void changed(ChangeEvent event, Actor actor) {
-                panel.remove();
-                setState(GameState.PLAY);
-                GdxGame.getUiService().addMessage("Doors unlocked: " + Cheats.unlockDoors(world));
-            }
-        });
-        panel.add(buttonDoors);
-        panel.pack();
-        panel.setPosition(Math.round((menu.getWidth() - panel.getWidth()) / 2), Math.round((menu.getHeight() - panel.getHeight()) / 2));
-    }
-
-    private abstract static class CheatButton extends TextButton {
-        private final String title;
-
-        CheatButton(String title) {
-            super("", GdxGame.getUiService().getSkin());
-            this.title = title;
-            addListener(new ChangeListener() {
-                @Override
-                public void changed(ChangeEvent event, Actor actor) {
-                    switchCheat();
-                    showState();
-                }
-            });
-            showState();
-        }
-
-        private void showState() {
-            setText(title + (isOn() ? ": ON" : ": off"));
-        }
-
-        abstract boolean isOn();
-        abstract void switchCheat();
-    }
-
-    public void addItemActor(final String key) {
-        final String[] id = key.split(",");
-        if(id[0].contains("_up") || id[0].contains("ammo")
-                || id[0].contains("missiles") || id[0].contains("oxygen")
-                || id[0].contains("armor") || id[0].contains("small")
-                || id[0].contains("large") || id[0].length() <= 0)
-            return;
-        Actor item = new Actor() {
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                Color c = new Color();
-                if(InventoryService.isSwitchedOn(key))
-                    c.set(1, 1, 1, parentAlpha);
-                else
-                    c.set(0.3f, 0.3f, 0.3f, parentAlpha);
-                GdxGame.getUiService().getBodyFont().setColor(c);
-                GdxGame.getUiService().getBodyFont().draw(batch, getName(), getX(), getY() + getHeight());
-                GdxGame.getUiService().getBodyFont().setColor(Color.WHITE);
-            }
-        };
-        item.addListener(new ClickListener() {
-            @Override
-            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                InventoryService.toggle(key);
-                return super.touchDown(event, x, y, pointer, button);
-            }
-        });
-        item.setName(id[0].replace("item", "").replace("_", " ").toUpperCase());
-        item.setSize(menu.getWidth() / 4, GdxGame.getUiService().getBodyFont().getLineHeight());
-        item.setTouchable(Touchable.enabled);
-        items.add(item);
+    public void setMapImage(String name, int xi, int yi) {
+        menu.setMapImage(name, xi, yi);
     }
 
     @SuppressWarnings("unused")
@@ -427,8 +172,7 @@ public class GameScreen implements Screen {
         //this is also called right after show()
         float stageWidth = GdxGame.getUiService().getStage().getWidth(), stageHeight = GdxGame.getUiService().getStage().getHeight();
         hud.resize(stageWidth, stageHeight);
-        createPauseMenu();
-        if(getState() == GameState.PAUSE) fillPauseMenu();
+        menu.build(GdxGame.getUiService().getStage());
         input.resize();
     }
 
@@ -464,67 +208,17 @@ public class GameScreen implements Screen {
         return state;
     }
 
-    public void setState(final GameState gameState) {
+    public void setState(GameState gameState) {
         if(gameState == GameState.PLAY) {
-            //if the new state is play
             GdxGame.getAudioService().playSound("select");
             GdxGame.getAudioService().setVolume(1f);
-            menu.setTouchable(Touchable.disabled);
-            menu.clearActions();
-            menu.addAction(Actions.fadeOut(0.6f));
-            TimeService.addTimer(new Timer(0.6f){
-                @Override
-                public boolean onCompletion() {
-                    if(state != GameState.PAUSE) menu.remove(); //the player may have paused again already
-                    return true;
-                }
-            });
-            state = gameState;
-            Sector sector = world.getSector(Player.CURRENT.getCenter());
-            mapImages[sector.getYi()][sector.getXi()].clear();
-            mapImages[sector.getYi()][sector.getXi()].setColor(Color.WHITE);
+            menu.close();
         } else if(gameState == GameState.PAUSE) {
-            // if the new state is pause
-            menu.setTouchable(Touchable.childrenOnly);
-            menu.clearActions();
-            menu.addAction(Actions.sequence(Actions.alpha(0), Actions.fadeIn(0.6f)));
-            GdxGame.getUiService().getStage().addActor(menu);
+            menu.open(GdxGame.getUiService().getStage());
             GdxGame.getAudioService().playSound("select");
             GdxGame.getAudioService().setVolume(0.5f);
-            fillPauseMenu();
             Player.CURRENT.save();
-            state = gameState;
-        } else state = gameState;
-    }
-
-    private void fillPauseMenu() {
-        //the player's place on the map blinks
-        Sector sector = world.getSector(Player.CURRENT.getCenter());
-        mapImages[sector.getYi()][sector.getXi()].addAction(Actions.forever(Actions.sequence(Actions.fadeOut(0.3f), Actions.fadeIn(0.2f))));
-
-        int size = items.size;
-        for(int n=0; n<size; n++) {
-            Actor item = items.get(n);
-            if(item.hasParent()) continue;
-            Actor inv = menu.findActor("Inventory Label");
-            item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n+2));
-            menu.addActor(item);
         }
-    }
-
-    public void setMapImage(String name, int xi, int yi) {
-        TextureRegion region = world.sectorAtlas.findRegion(name);
-        if(region != null) {
-            float menuBreak = menu.getWidth() / 4;
-            float mapWidth = menu.getWidth() - menuBreak;
-            mapImages[yi][xi].remove();
-            mapImages[yi][xi] = new Image(region);
-            int width = Sector.WIDTH;
-            int height = Sector.HEIGHT;
-            mapImages[yi][xi].setPosition(menuBreak + +mapWidth/2 + (xi - world.getWidth()/2) * width,
-                    menu.getY() + menu.getHeight() / 2 + (yi - world.getHeight() / 2) * height);
-            mapImages[yi][xi].setTouchable(Touchable.enabled);
-            menu.addActor(mapImages[yi][xi]);
-        }
+        state = gameState;
     }
 }
