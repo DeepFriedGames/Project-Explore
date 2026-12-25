@@ -17,24 +17,24 @@ import com.shdwfghtr.ui.LeavePlanetDialog;
 
 public class InputHandler extends InputListener {
     private static final float FULL_PUSH = 0.9f;
+    static final String[] DIRECTIONS = {"left", "right", "up", "down"};
 
     Player player;
     GameScreen gameScreen;
+    final Stick stick = new Stick();
+    private boolean ducking;  //whether holding down keeps the player from walking
 
     public void act(float delta) {
         if(player == null) return;
         if(gameScreen.getState() == GameState.PLAY) {
             if(isInputDown("left")) {
-                getPlayer().left = true;
-                getPlayer().DOWN = false;
-                walk(-1);
+                if(turn(-1)) walk(-1);
 
             } else if(isInputDown("right")) {
-                getPlayer().left = false;
-                getPlayer().DOWN = false;
-                walk(1);
+                if(turn(1)) walk(1);
 
-            } if(isInputDown("shoot"))  {
+            } else if(!isInputDown("down")) ducking = false;
+            if(isInputDown("shoot"))  {
                 if(getPlayer().charge >= Player.MAX_CHARGE)
                     getPlayer().charge = Player.MAX_CHARGE;
                 else if((getPlayer().MISSILE && !getPlayer().MORPH && getPlayer().itemActive("charge_missile"))
@@ -43,6 +43,22 @@ public class InputHandler extends InputListener {
                     getPlayer().charge *= Player.CHARGE_RATE;
             }
         }}
+
+    /** Turns the player to the left (-1) or right (1). Returns whether they also move that way: on the ground, holding
+     *  down makes them stop and crouch instead. In the air they keep moving while aiming down. */
+    boolean turn(int direction) {
+        player.left = direction < 0;
+        boolean down = isInputDown("down") && !player.MORPH && !player.UP;
+        if(!down) player.DOWN = false;
+        if(!down || !player.onGround()) {
+            ducking = false;
+            return true;
+        }
+        if(!ducking) player.d.x = 0;  //only once, so a snail can still carry them
+        ducking = true;
+        player.DOWN = true;
+        return false;
+    }
 
     /** Moves the player to the left (-1) or right (1), as fast as the stick is pushed. */
     private void walk(int direction) {
@@ -60,6 +76,19 @@ public class InputHandler extends InputListener {
     /** The pace for a stick, from how far it is pushed at any angle. It reaches full speed a little before its edge. */
     static float getStickPace(float x, float y) {
         return Math.min((float) Math.sqrt(x * x + y * y) / FULL_PUSH, 1);
+    }
+
+    /** Passes on the directions of the stick that have changed, just as if their buttons were pressed or released. */
+    void moveStick(float x, float y, float walkZone, float aimZone) {
+        boolean[] before = new boolean[DIRECTIONS.length];
+        for(int i = 0; i < before.length; i++) before[i] = stick.isPushed(DIRECTIONS[i]);
+        stick.move(x, y, walkZone, aimZone);
+        for(int i = 0; i < before.length; i++)
+            if(before[i] && !stick.isPushed(DIRECTIONS[i]))
+                inputUp(new InputEvent(), ControllerService.getInput(DIRECTIONS[i]));
+        for(int i = 0; i < before.length; i++)
+            if(!before[i] && stick.isPushed(DIRECTIONS[i]))
+                inputDown(new InputEvent(), ControllerService.getInput(DIRECTIONS[i]));
     }
 
     boolean isInputDown(String input) {
