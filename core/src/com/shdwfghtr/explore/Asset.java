@@ -28,14 +28,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.kotcrab.vis.ui.VisUI;
-import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.input.GamepadHandler;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Random;
 
@@ -230,10 +229,7 @@ public class Asset {
 
         OptionsService.initialize();
 
-        fillOptionalItems();
-
-        String[] itemsGen = {"power_up", "jump_up", "speed_up", "range_up"};
-        Collections.addAll(Item.GENERIC_ITEMS, itemsGen);
+        InventoryService.initialize();
 
         String controller = CONTROLS.getString("controller");
         if(!CONTROLS.getBoolean("separate_controls")) {
@@ -252,27 +248,6 @@ public class Asset {
     public static Timer[] getTimers() {
         Timer[] array = new Timer[TIMERS.size()];
         return TIMERS.toArray(array);
-    }
-
-    /** lists the upgrades that the player doesn't have yet */
-    private static void fillOptionalItems() {
-        Item.OPTIONAL_ITEMS.clear();
-        String[] itemsOpt = {"charge_shot", "charge_missile", "wide_shot", "homing_missile",
-                "razor_jump", "charge_bomb", "swift_boots"};
-        boolean add;
-        for(String item : itemsOpt) {
-            add = true;
-            for(String key : Player.INVENTORY.get().keySet())
-                if(key.contains(item)) add = false;
-            if(add) Item.OPTIONAL_ITEMS.add(item);
-        }
-    }
-
-    public static void resetData() {
-        DataService.reset();
-        Player.INVENTORY.clear();
-        Player.INVENTORY.flush();
-        fillOptionalItems();
     }
 
     /** Picks an input device that is connected, with the controls that were saved for it. */

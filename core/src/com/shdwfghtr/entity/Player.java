@@ -1,7 +1,6 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -12,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
@@ -22,13 +22,11 @@ import com.shdwfghtr.screens.GameOverScreen;
 import com.shdwfghtr.screens.GameScreen;
 
 import java.util.HashMap;
-import java.util.Set;
 
 public class Player extends Entity {
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
     private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
     private static final float TRAUMA_RATIO = 0.1f / 3;  //the amount of trauma per damage
-    public static final Preferences INVENTORY = Gdx.app.getPreferences("inventory");
     public static Player CURRENT;
     private static long soundID = -1;
     private static final float FRICTION = 0.95f; //the part of the speed that is left after a frame of walking
@@ -434,12 +432,7 @@ public class Player extends Entity {
 
     public boolean itemActive(String itemName) {
         if(Cheats.allItems) return true;
-        Set<String> keys = INVENTORY.get().keySet();
-        for(String key : keys) {
-            if(key.contains(itemName) && INVENTORY.getBoolean(key))
-                return true;
-        }
-        return false;
+        return InventoryService.isActive(itemName);
     }
 
     public void fire() {
@@ -548,33 +541,14 @@ public class Player extends Entity {
         return range;
     }
 
-    /** Whether an item only fills up oxygen, missiles or armor. Enemies drop these all the time. */
-    private static boolean isRefill(String itemName) {
-        return itemName.startsWith("item_O2_") || itemName.equals("item_ammo") || itemName.equals("item_armor");
-    }
-
     private void addToInventory(Item item) {
-        if(!isRefill(item.getName()) && health > 0) {
+        if(!InventoryService.isRefill(item.getName()) && health > 0) {
             DataService.save(this); //with the item, or its effect would be lost if the game closes before the next save
             String s = DataService.getSaveString(item);
-            if(!INVENTORY.contains(s)) {
-                INVENTORY.putBoolean(s, true);
-                INVENTORY.flush();
+            if(InventoryService.add(s))
                 ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).addItemActor(s);
-            }
         }
         item.destroy();
-    }
-
-    /** Older versions remembered where every refill was picked up, and none could be dropped there again. */
-    private static void removeRefills() {
-        boolean changed = false;
-        for(String key : INVENTORY.get().keySet().toArray(new String[0]))
-            if(isRefill(key.split(",")[0])) {
-                INVENTORY.remove(key);
-                changed = true;
-            }
-        if(changed) INVENTORY.flush();
     }
 
     public void save() {
@@ -583,7 +557,7 @@ public class Player extends Entity {
     }
 
     public static void load(Player player) {
-        removeRefills();
+        InventoryService.removeRefills();
         DataService.load(player);
     }
 }

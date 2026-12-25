@@ -27,6 +27,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
@@ -35,7 +36,6 @@ import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 
 import java.util.Comparator;
-import java.util.Map;
 import java.util.Random;
 
 /**
@@ -418,8 +418,7 @@ public class TravelScreen extends Menu {
         inv.setTouchable(Touchable.disabled);
         menu.addActor(inv);
 
-        Map<String, ?> inventory = Player.INVENTORY.get();
-        for(String key : inventory.keySet()) {
+        for(String key : InventoryService.getItems()) {
             addItemActor(key);
         }
         for (int n = 0; n < items.size; n++) {
@@ -441,7 +440,7 @@ public class TravelScreen extends Menu {
             @Override
             public void draw(Batch batch, float parentAlpha) {
                 Color c = new Color();
-                if(Player.INVENTORY.getBoolean(key))
+                if(InventoryService.isSwitchedOn(key))
                     c.set(1, 1, 1, parentAlpha);
                 else
                     c.set(0.3f, 0.3f, 0.3f, parentAlpha);
@@ -453,8 +452,7 @@ public class TravelScreen extends Menu {
         item.addListener(new ClickListener() {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                Player.INVENTORY.putBoolean(key, !Player.INVENTORY.getBoolean(key));
-                Player.INVENTORY.flush();
+                InventoryService.toggle(key);
                 return super.touchDown(event, x, y, pointer, button);
             }
         });

@@ -23,6 +23,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.ChainEnemy;
@@ -41,7 +42,6 @@ import com.shdwfghtr.input.InputHandler;
 import com.shdwfghtr.input.KeyboardHandler;
 import com.shdwfghtr.input.TouchHandler;
 
-import java.util.Map;
 
 public class GameScreen implements Screen {
     private static final int HUD_HEIGHT = Sector.HEIGHT * 3;
@@ -389,8 +389,7 @@ public class GameScreen implements Screen {
         inv.setTouchable(Touchable.disabled);
         menu.addActor(inv);
 
-        Map<String, ?> inventory = Player.INVENTORY.get();
-        for(String key : inventory.keySet()) {
+        for(String key : InventoryService.getItems()) {
             addItemActor(key);
         }
 
@@ -509,7 +508,7 @@ public class GameScreen implements Screen {
             @Override
             public void draw(Batch batch, float parentAlpha) {
                 Color c = new Color();
-                if(Player.INVENTORY.getBoolean(key))
+                if(InventoryService.isSwitchedOn(key))
                     c.set(1, 1, 1, parentAlpha);
                 else
                     c.set(0.3f, 0.3f, 0.3f, parentAlpha);
@@ -521,8 +520,7 @@ public class GameScreen implements Screen {
         item.addListener(new ClickListener() {
             @Override
             public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                Player.INVENTORY.putBoolean(key, !Player.INVENTORY.getBoolean(key));
-                Player.INVENTORY.flush();
+                InventoryService.toggle(key);
                 return super.touchDown(event, x, y, pointer, button);
             }
         });

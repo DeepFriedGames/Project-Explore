@@ -16,6 +16,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.*;
 
@@ -221,7 +222,7 @@ public class World {
     }
 
     public void addEntity(Entity entity) {
-        if(!activeEntities.contains(entity, true) && !Player.INVENTORY.contains(DataService.getSaveString(this, entity))) {
+        if(!activeEntities.contains(entity, true) && !InventoryService.contains(this, entity)) {
             entity.loadAnimation(this);
             inactiveEntities.add(entity);
         } else
