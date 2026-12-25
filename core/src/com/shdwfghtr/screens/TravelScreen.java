@@ -336,7 +336,7 @@ public class TravelScreen extends Menu {
         final float menuBorder =  15f;
         final float menuBreak = menu.getWidth() / 4f;
 
-        String head = "System " + Asset.Convert.toString(Math.abs(Asset.DATA.getLong("seed")));
+        String head = "System " + Asset.Convert.toString(Asset.DATA.getLong("seed"));
         Label menuHeader = new Label(head, Asset.getSkin(), "title", Asset.getPalette("ui")[1]);
         Asset.GLYPH.setText(Asset.getBodyFont(), head);
         menuHeader.setSize(Asset.GLYPH.width, Asset.GLYPH.height);
