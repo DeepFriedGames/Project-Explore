@@ -1,14 +1,22 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Touchpad;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.explore.Asset;
 
@@ -16,11 +24,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 public class TouchHandler extends InputHandler {
-    private static final Button ARROW_RIGHT = new Button(Asset.getSkin()), ARROW_UP = new Button(Asset.getSkin()),
-            ARROW_LEFT = new Button(Asset.getSkin()),	ARROW_DOWN = new Button(Asset.getSkin()),
-            CIRCLE_DOWN = new Button(Asset.getSkin()), CIRCLE_RIGHT = new Button(Asset.getSkin()),
-            CIRCLE_LEFT = new Button(Asset.getSkin()), CIRCLE_UP = new Button(Asset.getSkin()),
-            BAR_RIGHT = new Button(Asset.getSkin()), BAR_LEFT = new Button(Asset.getSkin());
+    private static final Button ARROW_UP = new TouchButton("button_arrow_up"), ARROW_DOWN = new TouchButton("button_arrow_down"),
+            ARROW_LEFT = new TouchButton("button_arrow_left"), ARROW_RIGHT = new TouchButton("button_arrow_right"),
+            CIRCLE_UP = new TouchButton("button_circle", "Y"), CIRCLE_DOWN = new TouchButton("button_circle", "A"),
+            CIRCLE_LEFT = new TouchButton("button_circle", "X"), CIRCLE_RIGHT = new TouchButton("button_circle", "B"),
+            BAR_LEFT = new TouchButton("button_bar", "icon_pause"), BAR_RIGHT = new TouchButton("button_bar", "icon_back");
 
     public static final float MIN_SIZE = 8, MAX_SIZE = 96;
     private static final float DEFAULT_THRESHOLD = 0.5f;
@@ -75,14 +83,14 @@ public class TouchHandler extends InputHandler {
     public void toStage(Stage stage) {
         for(int i=0; i<BUTTONS.size; i++) {
             BUTTONS.get(i).clearListeners();
-            BUTTONS.get(i).addAction(Actions.alpha(0.5f));
+            BUTTONS.get(i).addAction(Actions.alpha(0.7f));
 
             //setting the button's input value to be that of the controller mapping
             BUTTONS.get(Asset.CONTROLS.getInteger(Asset.INPUT_LIST[i])).setName(Asset.INPUT_LIST[i]);
             stage.addActor(BUTTONS.get(i));
         }
 
-        touchpad.addAction(Actions.alpha(0.5f));
+        touchpad.addAction(Actions.alpha(0.7f));
         touchpad.setName("touchpad");
         touchpad.addListener(new ChangeListener() {
             @Override
@@ -152,5 +160,53 @@ public class TouchHandler extends InputHandler {
         table.padRight(border);
         table.padLeft(border);
         table.padBottom(bottom);
+    }
+
+    /** What's drawn on a touch button, to show which one it is in the controls menu. Null if there's no such button. */
+    public static Actor createSymbol(int button) {
+        return button >= 0 && button < BUTTONS.size ? ((TouchButton) BUTTONS.get(button)).createSymbol() : null;
+    }
+
+    /** A button with a picture, and a letter or an icon on top of it. */
+    private static class TouchButton extends Button {
+        private static final float ART_SIZE = 64;  //the pictures were drawn for buttons of this size
+        private final String picture, symbol;
+
+        TouchButton(String picture) {
+            this(picture, null);
+        }
+
+        TouchButton(String picture, String symbol) {
+            this.picture = picture;
+            this.symbol = symbol;
+            TextureRegionDrawable up = new TextureRegionDrawable(Asset.getUIAtlas().findRegion(picture));
+            setStyle(new ButtonStyle(up, up.tint(Color.GRAY), null));
+        }
+
+        Actor createSymbol() {
+            if(symbol == null) return new Image(Asset.getUIAtlas().findRegion(picture));
+            if(symbol.startsWith("icon")) return new Image(Asset.getUIAtlas().findRegion(symbol));
+            return new Label(symbol, Asset.getSkin());
+        }
+
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            super.draw(batch, parentAlpha);
+            if(symbol == null) return;
+
+            float scale = getWidth() / ART_SIZE;
+            if(symbol.startsWith("icon")) {
+                TextureRegion icon = Asset.getUIAtlas().findRegion(symbol);
+                float width = icon.getRegionWidth() * scale, height = icon.getRegionHeight() * scale;
+                batch.setColor(1, 1, 1, getColor().a * parentAlpha);
+                batch.draw(icon, getX() + (getWidth() - width) / 2, getY() + (getHeight() - height) / 2, width, height);
+            } else {
+                BitmapFont font = Asset.getBodyFont();
+                font.getData().setScale(1.6f * scale);
+                Asset.GLYPH.setText(font, symbol, new Color(1, 1, 1, getColor().a * parentAlpha), 0, Align.left, false);
+                font.draw(batch, Asset.GLYPH, getX() + (getWidth() - Asset.GLYPH.width) / 2, getY() + (getHeight() + Asset.GLYPH.height) / 2);
+                font.getData().setScale(1);
+            }
+        }
     }
 }

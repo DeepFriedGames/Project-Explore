@@ -1,6 +1,7 @@
 package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Peripheral;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerAdapter;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
@@ -147,6 +149,8 @@ public class ControlsMenu extends Menu {
 				}
 
 				Asset.CONTROLS.flush();
+				for(String key : inputButtons.keySet())
+					showInput(inputButtons.get(key), Asset.CONTROLS.getInteger(key));
 			}
 		});
 		selectBox.setName("Select Box");
@@ -247,7 +251,7 @@ public class ControlsMenu extends Menu {
 
 		//creates a table with touchScreen input representations
 		for(int i=0; i<touchButtons.size; i++) {
-			touchButtons.get(i).addAction(Actions.alpha(0.5f));
+			touchButtons.get(i).addAction(Actions.alpha(0.7f));
 			touchButtons.get(i).setName("Touch Button " + i);
 			touchButtons.get(i).addListener(new InputListener() {
 				@Override
@@ -266,7 +270,7 @@ public class ControlsMenu extends Menu {
 			});
 		}
 
-		touchPad.addAction(Actions.alpha(0.5f));
+		touchPad.addAction(Actions.alpha(0.7f));
 		touchTable.setName("Touch Table");
 
 		//finally, all of the inputs received by the game
@@ -277,15 +281,19 @@ public class ControlsMenu extends Menu {
 			//along with all of the buttons used to change the input values
 			Label buttonLabel = new Label(key.toUpperCase().concat(": "), Asset.getSkin());
 			buttonLabel.setName(key + " label");
-			final TextButton button = new TextButton(String.valueOf(Asset.CONTROLS.getInteger(key)), Asset.getSkin());
+			final TextButton button = new TextButton("", Asset.getSkin());
+			showInput(button, Asset.CONTROLS.getInteger(key));
 			button.addListener(new ClickListener() {
 				@Override
 				public void clicked(InputEvent event, float x, float y) {
 					if(inputKey == null) {
-						button.setText("--");
+						button.clearChildren();
+						button.add("--");
 						inputKey = key;
 
 						inputDialog.clear();
+						inputDialog.getContentTable().clearChildren();
+						inputDialog.add(inputDialog.getContentTable()).row();
 						inputDialog.text("Press the desired input \nfor " + key.toUpperCase() + " now.");
 						table.addActor(inputDialog);
 
@@ -340,11 +348,26 @@ public class ControlsMenu extends Menu {
 		inputDialog.setPosition((width - inputDialog.getWidth()) / 2, (height - inputDialog.getHeight()) / 2);
 	}
 
+	/** Shows which input a setting uses: the same symbol as on the touch button, the name of a key, or a gamepad's number. */
+	private void showInput(TextButton button, int code) {
+		String controller = Asset.CONTROLS.getString("controller");
+		Actor symbol = controller.equals("touch") ? TouchHandler.createSymbol(code) : null;
+		button.clearChildren();
+		if(symbol instanceof Image)
+			button.add(symbol).size(20);
+		else if(symbol != null)
+			button.add(symbol);
+		else {
+			String name = controller.equals("keyboard") ? Input.Keys.toString(code) : null;
+			button.add(name != null ? name : String.valueOf(code));
+		}
+	}
+
 	private boolean replaceInput(int keycode) {
 		if(inputKey != null) {
 			Asset.CONTROLS.putInteger(inputKey, keycode);
 			Asset.CONTROLS.flush();
-			inputButtons.get(inputKey).setText(String.valueOf(keycode));
+			showInput(inputButtons.get(inputKey), keycode);
 			inputKey = null;
 			Asset.getStage().unfocus(inputDialog);
 			inputDialog.remove();
