@@ -164,20 +164,40 @@ public class TouchHandler extends InputHandler {
         table.padBottom(bottom);
     }
 
-    /** The symbols on the bars say what they do, so they always do that,
-     *  and only their places can be swapped. Earlier versions let the player change them:
-     *  an action that took the place of start or back gets the button that start or back was on. */
+    /** The symbols on the bars say what they do, so they always do that, and only their places can be swapped.
+     *  Earlier versions let the player change them, or put two actions on one button. This repairs such settings. */
     public static void resetBars() {
-        resetBar("start", BUTTONS.indexOf(BAR_LEFT, true));
-        resetBar("back", BUTTONS.indexOf(BAR_RIGHT, true));
+        //numbers that aren't buttons were saved for a keyboard, and are still needed there
+        for(int i=0; i<BUTTONS.size; i++) {
+            int button = Asset.CONTROLS.getInteger(Asset.INPUT_LIST[i]);
+            if(button < 0 || button >= BUTTONS.size) return;
+        }
+
+        //actions keep their buttons, unless it's a bar or already taken
+        boolean[] used = new boolean[BUTTONS.size];
+        Array<String> homeless = new Array<String>();
+        for(int i=0; i<BUTTONS.size; i++) {
+            String input = Asset.INPUT_LIST[i];
+            if(input.equals("start") || input.equals("back")) continue;
+
+            int button = Asset.CONTROLS.getInteger(input);
+            if(isBar(button) || used[button]) homeless.add(input);
+            else used[button] = true;
+        }
+        for(String input : homeless)
+            for(int button=0; button<BUTTONS.size; button++)
+                if(!isBar(button) && !used[button]) {
+                    used[button] = true;
+                    Asset.CONTROLS.putInteger(input, button);
+                    break;
+                }
+        Asset.CONTROLS.putInteger("start", BUTTONS.indexOf(BAR_LEFT, true));
+        Asset.CONTROLS.putInteger("back", BUTTONS.indexOf(BAR_RIGHT, true));
         Asset.CONTROLS.flush();
     }
 
-    private static void resetBar(String input, int bar) {
-        for(String other : Asset.INPUT_LIST)
-            if(!other.equals(input) && !other.endsWith("axis") && Asset.CONTROLS.getInteger(other) == bar)
-                Asset.CONTROLS.putInteger(other, Asset.CONTROLS.getInteger(input));
-        Asset.CONTROLS.putInteger(input, bar);
+    private static boolean isBar(int button) {
+        return BUTTONS.get(button) == BAR_LEFT || BUTTONS.get(button) == BAR_RIGHT;
     }
 
     /** Hides the bars while the player picks a button for something else. */

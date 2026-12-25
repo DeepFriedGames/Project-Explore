@@ -332,6 +332,17 @@ public class ControlsMenu extends Menu {
 							inputDialog.add(touchTable).expandX();
 							TouchHandler.setBarsVisible(false);
 						}
+
+						//the window blocks everything outside of it, so it needs its own way out
+						TextButton buttonCancel = new TextButton("Cancel", Asset.getSkin());
+						buttonCancel.addListener(new ChangeListener() {
+							@Override
+							public void changed(ChangeEvent event, Actor actor) {
+								backButtonPressed = true;
+							}
+						});
+						inputDialog.row();
+						inputDialog.add(buttonCancel).size(96, 40).pad(5);
 						placeInputDialog();
 					}
 				}
