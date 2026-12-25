@@ -24,6 +24,7 @@ import java.util.Set;
 
 public class Player extends Entity {
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
+    private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
     private static final float TRAUMA_RATIO = 0.1f / 3;  //the amount of trauma per damage
     public static final Preferences INVENTORY = Gdx.app.getPreferences("inventory");
     public static Player CURRENT;
@@ -126,6 +127,14 @@ public class Player extends Entity {
 
     private boolean isRiding() {
         return rideFrames > 0 && !MORPH;
+    }
+
+    /** Whether the player fits with their feet at this height, all the way across, and with room to stand up. */
+    private boolean hasHeadroom(float feet) {
+        float top = feet + (MORPH ? getHeight() : STAND_HEIGHT);
+        return !World.CURRENT.isBlocked(getX(), top)
+                && !World.CURRENT.isBlocked(getCenterX(), top)
+                && !World.CURRENT.isBlocked(getRight(), top);
     }
 
     @Override
@@ -248,7 +257,7 @@ public class Player extends Entity {
             Asset.MESSAGES.add(message);
             addToInventory(item);
         } if (e instanceof Snail || e instanceof Dropper) {
-            if (!World.CURRENT.isBlocked(getCenterX(), getTop() + speed) && d.y <= 0
+            if (hasHeadroom(e.getTop()) && d.y <= 0
                     //the ride may have moved away too since the last frame, for example up a wall
                     && Math.abs(getY() - e.getTop()) <= Math.abs(d.y) + Math.abs(e.d.y) + 0.5f
                     && getRight() > e.getX() && getX() < e.getRight()) {
