@@ -46,8 +46,9 @@ public class Enemy extends Entity {
         if(!hurt || Asset.RANDOM.nextBoolean()) {
             if (d.angle() == 270 || d.angle() == 90)
                 batch.draw(this, getX(), getY(), getWidth() / 2, getHeight() / 2, getWidth(), getHeight(), 1, 1, 0, d.angle() == (left ? 90 : 270));
-            else
-                batch.draw(this, getX(), getY(), getWidth() / 2, getHeight() / 2, getWidth(), getHeight(), 1, 1, d.angle() + (left ? 180 : 0));
+            else //one that isn't moving is only mirrored
+                batch.draw(this, getX(), getY(), getWidth() / 2, getHeight() / 2, getWidth(), getHeight(), 1, 1,
+                        d.isZero() ? 0 : d.angle() + (left ? 180 : 0));
         }
     }
 

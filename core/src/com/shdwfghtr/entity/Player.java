@@ -34,6 +34,8 @@ public class Player extends Entity {
     private final HashMap<String, Animation<TextureRegion>> animations = new HashMap<>();
     public float charge = 1, jump_speed = 4.55f, bullet_life = 0.18f; //bullet_life is in seconds
     public boolean UP, SPIN, RUN, DOWN, MORPH, MISSILE;
+    private Entity ride; //the snail or dropper the player last stood on
+    private int rideFrames; //above 0 while standing on it
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
 
     public Player() {
@@ -122,6 +124,15 @@ public class Player extends Entity {
 
     }
 
+    private boolean isRiding() {
+        return rideFrames > 0 && !MORPH;
+    }
+
+    @Override
+    boolean onGround() {
+        return isRiding() || super.onGround();
+    }
+
     public boolean canJump() {
         if(itemActive("double_jump"))
             return (SPIN && d.y > -3.8 && d.y < -1.6) || onGround();
@@ -144,14 +155,14 @@ public class Player extends Entity {
                     newName = newName.concat("jump_wall");
                 else if (itemActive("razor_jump")) newName = newName.concat("razor_spin");
                 else newName = newName.concat("spin");
-            else if (d.y != 0)
+            else if (d.y != 0 && !isRiding())
                 if (UP) newName = newName.concat("jump_up");
                 else if (DOWN) newName = newName.concat("jump_down");
                 else newName = newName.concat("jump");
             else if (((GdxGame) Gdx.app.getApplicationListener()).getScreen() instanceof GameScreen)
                 if (((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).getState() == GameState.PAUSE)
                     newName = newName.concat("stand_front");
-                else if (d.x != 0)
+                else if (isRiding() ? Math.abs(d.x - ride.d.x) > 0.01f : d.x != 0)
                     if (UP) newName = newName.concat("walk_up");
                     else if (RUN) newName = newName.concat("run");
                     else newName = newName.concat("walk");
@@ -251,6 +262,8 @@ public class Player extends Entity {
                 if (itemActive("razor_jump") && SPIN) e.takeDamage(12);
                 setY(e.getTop());
                 SPIN = false;
+                ride = e;
+                rideFrames = 2; //the ride may be checked before or after the player moves
                 if (MORPH) d.y /= -3;
                 else d.y = Math.abs(e.d.y) < 0.01f ? 0 : e.d.y;
             }
@@ -270,6 +283,7 @@ public class Player extends Entity {
     public void checkCollisions() {
         if(Math.abs(d.x) >= speed * 2 ) d.x = Math.copySign(speed * 2, d.x);
         d.y -= World.CURRENT.getGravity();
+        if(rideFrames > 0) rideFrames--;
 
         float[] ys = {getY(), getCenterY(), getTop()};
         for(float y : ys)
