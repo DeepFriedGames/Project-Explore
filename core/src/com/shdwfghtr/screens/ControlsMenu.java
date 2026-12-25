@@ -119,7 +119,7 @@ public class ControlsMenu extends Menu {
 
 		//first the table
 		table.setName("Controls Table");
-		if(Asset.CONTROLS.getString("controller").matches("touch")) TouchHandler.resetBars();
+		if(Asset.CONTROLS.getString("controller").matches("touch")) TouchHandler.repairButtons();
 		adapter = new ControllerAdapter() {
 			@Override
 			public boolean buttonDown(Controller controller, int button) {
@@ -157,19 +157,20 @@ public class ControlsMenu extends Menu {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
 				if(selectBox.getSelected().contains("Keyboard"))
-					Asset.CONTROLS.putString("controller", "keyboard");
+					Asset.setController("keyboard");
 				else if(selectBox.getSelected().contains("Touch Screen"))
-					Asset.CONTROLS.putString("controller", "touch");
+					Asset.setController("touch");
 				else {
 					Controller[] controllers = Controllers.getControllers().toArray(Controller.class);
 					for(Controller controller : controllers)
 						if(controller.getName().contains(selectBox.getSelected().substring(1, selectBox.getSelected().length() -  1))) {
-							Asset.CONTROLS.putString("controller", "gamepad");
 							GamepadHandler.GAMEPAD = controller;
+							Asset.setController("gamepad");
 						}
 				}
 
-				Asset.CONTROLS.flush();
+				checkBox.setChecked(Asset.CONTROLS.getBoolean("use_axis"));
+				layoutControls();
 				for(String key : inputButtons.keySet())
 					showInput(inputButtons.get(key), Asset.CONTROLS.getInteger(key));
 			}
@@ -182,7 +183,7 @@ public class ControlsMenu extends Menu {
 		checkBox.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				Asset.CONTROLS.putBoolean("use_axis", !Asset.CONTROLS.getBoolean("use_axis"));
+				Asset.CONTROLS.putBoolean("use_axis", checkBox.isChecked());
 				Asset.CONTROLS.flush();
 				layoutControls();
 			}
