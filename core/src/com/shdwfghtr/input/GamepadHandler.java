@@ -1,5 +1,7 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerListener;
 import com.badlogic.gdx.controllers.Controllers;
@@ -25,10 +27,10 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
                 return getSideways() > 0;
         if(input.matches("down"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == -1;
+                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == 1;
         if(input.matches("up"))
             if(Asset.CONTROLS.getBoolean("use_axis"))
-                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == 1;
+                return GAMEPAD.getAxis(Asset.CONTROLS.getInteger("y-axis")) == -1;
         
         return GAMEPAD.getButton(Asset.CONTROLS.getInteger(input));
     }
@@ -77,14 +79,19 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 		}
 	}
 
+	/** A handler stays on the controller's list after its planet is left, until another menu clears the list. */
+	private boolean isClosed() {
+		return ((Game) Gdx.app.getApplicationListener()).getScreen() != gameScreen;
+	}
+
 	@Override
 	public boolean buttonDown(Controller controller, int buttonCode) {
-		return super.inputDown(new InputEvent(), buttonCode);
+		return !isClosed() && super.inputDown(new InputEvent(), buttonCode);
 	}
 
 	@Override
 	public boolean buttonUp(Controller controller, int buttonCode) {
-		return super.inputUp(new InputEvent(), buttonCode);
+		return !isClosed() && super.inputUp(new InputEvent(), buttonCode);
 	}
 
 	@Override
@@ -103,7 +110,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public boolean axisMoved(Controller controller, int axisCode, float value) {
-		if(Asset.CONTROLS.getBoolean("use_axis")) {
+		if(!isClosed() && Asset.CONTROLS.getBoolean("use_axis")) {
 			//letting go of the stick stops the player, but moving it doesn't
 			if(axisCode == Asset.CONTROLS.getInteger("x-axis") && Math.abs(value) > DEAD_ZONE && Math.abs(value) < 1)
 				return true;
