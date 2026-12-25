@@ -250,7 +250,11 @@ public class WorldLoader implements Runnable {
         //Optional items include: Long Shot, Speed boots, Charge Missile, Charge Shot, Wide Shot, Charge Bomb, Seeking Missile,
         //Razor Jump.        
         Array<Character> special = new Array<Character>();
-        char[] main_items = {'I', 'C', 'B', 'W', 'G', 'J', 'T', 'P'};
+        //One of the eight places used to be an empty room. The planet's seed picks what takes that place, because removing
+        //it, or drawing another random number, would change planets that players already know.
+        char[] extra_items = {'C', 'B', 'W', 'G', 'J', 'P'};
+        char extra = extra_items[(int) (seed % extra_items.length)];
+        char[] main_items = {'I', 'C', 'B', 'W', 'G', 'J', extra, 'P'};
         char[] opt_items = {'O', 'M', 'A'};
         char[] other = {'$'};
         special.addAll('S');
