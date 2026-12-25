@@ -26,6 +26,7 @@ import com.shdwfghtr.entity.ChainEnemy;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
@@ -124,7 +125,7 @@ public class GameScreen implements Screen {
         } else if(getState() == GameState.PLAY) {
             //Oxygen is running out slowly
             if(Asset.TIME % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
-                Player.CURRENT.health--;
+                if(!Cheats.noDamage) Player.CURRENT.health--;
                 Player.CURRENT.oxygenEffect = Asset.getParticles().obtain("oxygen", true);
             }
 
@@ -302,6 +303,7 @@ public class GameScreen implements Screen {
         buttonResume.setPosition(menu.getWidth() - buttonResume.getWidth() - menuBorder,
                 menu.getHeight() - buttonResume.getHeight() - menuBorder);
         menu.addActor(buttonResume);
+        if(Cheats.available) addCheats(buttonResume);
 
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
@@ -380,6 +382,108 @@ public class GameScreen implements Screen {
             addItemActor(key);
         }
 
+    }
+
+    /** Adds a button below the given one, which opens and closes a panel of cheats. */
+    private void addCheats(Actor above) {
+        final Table panel = new Table();
+        final TextButton buttonCheats = new TextButton("", Asset.getSkin()) {
+            @Override
+            public void act(float delta) {
+                super.act(delta);
+                setText(Cheats.anyActive() ? "Cheats: ON" : "Cheats");
+            }
+        };
+        buttonCheats.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if(!panel.remove()) menu.addActor(panel);
+            }
+        });
+        buttonCheats.setBounds(above.getX(), above.getY() - above.getHeight() - 8, above.getWidth(), above.getHeight());
+        menu.addActor(buttonCheats);
+
+        panel.setBackground(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("window_background")));
+        panel.setTouchable(Touchable.enabled);
+        panel.defaults().size(180, 48).pad(4);
+        panel.add(new CheatButton("No damage") {
+            @Override
+            boolean isOn() { return Cheats.noDamage; }
+
+            @Override
+            void switchCheat() {
+                Cheats.noDamage = !Cheats.noDamage;
+                Player.CURRENT.health = Player.CURRENT.maxHealth;
+            }
+        });
+        panel.add(new CheatButton("Strong shots") {
+            @Override
+            boolean isOn() { return Cheats.strongShots; }
+
+            @Override
+            void switchCheat() { Cheats.strongShots = !Cheats.strongShots; }
+        }).row();
+        panel.add(new CheatButton("Endless missiles") {
+            @Override
+            boolean isOn() { return Cheats.endlessMissiles; }
+
+            @Override
+            void switchCheat() { Cheats.endlessMissiles = !Cheats.endlessMissiles; }
+        });
+        panel.add(new CheatButton("All items") {
+            @Override
+            boolean isOn() { return Cheats.allItems; }
+
+            @Override
+            void switchCheat() { Cheats.allItems = !Cheats.allItems; }
+        }).row();
+
+        TextButton buttonBoss = new TextButton("Go to boss", Asset.getSkin());
+        buttonBoss.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                panel.remove();
+                setState(GameState.PLAY);
+                if(!Cheats.goToBoss(world)) Asset.MESSAGES.add("No boss here");
+            }
+        });
+        panel.add(buttonBoss);
+        TextButton buttonDoors = new TextButton("Unlock doors", Asset.getSkin());
+        buttonDoors.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                panel.remove();
+                setState(GameState.PLAY);
+                Asset.MESSAGES.add("Doors unlocked: " + Cheats.unlockDoors(world));
+            }
+        });
+        panel.add(buttonDoors);
+        panel.pack();
+        panel.setPosition(Math.round((menu.getWidth() - panel.getWidth()) / 2), Math.round((menu.getHeight() - panel.getHeight()) / 2));
+    }
+
+    private abstract static class CheatButton extends TextButton {
+        private final String title;
+
+        CheatButton(String title) {
+            super("", Asset.getSkin());
+            this.title = title;
+            addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    switchCheat();
+                    showState();
+                }
+            });
+            showState();
+        }
+
+        private void showState() {
+            setText(title + (isOn() ? ": ON" : ": off"));
+        }
+
+        abstract boolean isOn();
+        abstract void switchCheat();
     }
 
     public void addItemActor(final String key) {
