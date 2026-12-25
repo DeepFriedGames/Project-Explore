@@ -1,6 +1,6 @@
 package com.shdwfghtr.entity;
 
-import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -39,8 +39,8 @@ public class Glibber extends Boss {
 
     @Override
     public void initialize(final World world) {
-        GdxGame.audioService.setMusic("audio/Bergamot_Intro.ogg", false);  //TODO make Glibber intro and music
-        GdxGame.audioService.queueMusic("audio/Bergamot.ogg");
+        intro_music = GdxGame.assetService.GetResource("audio/Bergamot_Intro.ogg", Music.class);  //TODO make Glibber intro and music
+        main_music = GdxGame.assetService.GetResource("audio/Bergamot.ogg", Music.class);
 
         spawnTimer = new TimeService.Timer(8) {
             @Override

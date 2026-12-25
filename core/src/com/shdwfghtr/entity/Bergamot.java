@@ -1,6 +1,6 @@
 package com.shdwfghtr.entity;
 
-import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.GdxGame;
@@ -27,9 +27,8 @@ public class Bergamot extends Boss {
 
     @Override
     public void initialize(final World world) {
-        GdxGame.audioService.setMusic("Bergamot_Intro.ogg", false);
-        GdxGame.audioService.fadeIn(1);
-        GdxGame.audioService.queueMusic("Bergamot.ogg");
+        intro_music = GdxGame.assetService.GetResource("audio/Bergamot_Intro.ogg", Music.class);
+        main_music = GdxGame.assetService.GetResource("audio/Bergamot.ogg", Music.class);
         wormHives = new Enemy[2];
         Enemy[] vines = new Enemy[4];
         crawlers = new Crawler[]{new Crawler(), new Crawler()};
@@ -111,6 +110,10 @@ public class Bergamot extends Boss {
 
     @Override
     public void update(float delta) {
+        if(!main_music.isPlaying() && !intro_music.isPlaying()) {
+            GdxGame.audioService.setVolume(1);
+            GdxGame.audioService.setMusic(intro_music, false);
+        }
         if(door == null) {
             GdxGame.uiService.addMessage("-BERGAMOT-");
             float minDst2 = 1000000f;
