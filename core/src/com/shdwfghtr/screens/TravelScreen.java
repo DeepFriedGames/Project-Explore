@@ -7,8 +7,10 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -26,7 +28,6 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 
@@ -46,11 +47,15 @@ public class TravelScreen extends Menu {
     private final Array<Actor> items = new Array<Actor>();
     private final Array<Texture> planetTextures = new Array<Texture>();
 
+    private final Group system = new Group(); //the star and its planets, which are always behind the rest
     private Actor star;
+    private Label title;
+    private Table buttonBar;
     private ImageButton buttonNew, buttonSettings, buttonStats;
     private WorldLoader[] loaders;
     private WorldLoader loading;
-    private static final int BUTTON_SIZE = 32;//these buttons are square
+    private static final int BUTTON_WIDTH = 150, BUTTON_HEIGHT = 48, BAR_HEIGHT = BUTTON_HEIGHT + 8, TITLE_HEIGHT = 40;
+    private static final int STAR_SIZE = 256;
 
     public TravelScreen() {
         super("Destination");
@@ -72,6 +77,11 @@ public class TravelScreen extends Menu {
 
         headerText = "";
         super.show();
+        table.addActor(system);
+
+        title = new Label("Choose a Destination", new Label.LabelStyle(Asset.getHeaderFont(), Color.WHITE));
+        title.setTouchable(Touchable.disabled);
+        table.addActor(title);
 
         createStarSystem();
         createButtons();
@@ -81,20 +91,24 @@ public class TravelScreen extends Menu {
     public void resize(int width, int height) {
         super.resize(width, height);
 
-        star.setPosition((table.getWidth() - star.getWidth()) / 2, (table.getHeight() - star.getHeight()) / 2);
-
-        float right = Math.round(table.getWidth() - BUTTON_SIZE);
-        float top = Math.round(table.getHeight() - BUTTON_SIZE);
-        buttonNew.setPosition(right, top);
-        buttonSettings.setPosition(right, 0);
-        buttonStats.setPosition(0, 0);
+        star.setPosition((table.getWidth() - star.getWidth()) / 2, getSystemY() - star.getHeight() / 2);
+        title.setPosition(Math.round((table.getWidth() - title.getWidth()) / 2),
+                Math.round(table.getHeight() - (TITLE_HEIGHT + title.getHeight()) / 2));
+        buttonBar.setBounds(0, 0, table.getWidth(), BAR_HEIGHT);
 
         createPauseMenu();
     }
 
-    private void createStarSystem() {
-        int starSize = 256;
+    /** The middle of the space between the buttons and the title. */
+    private float getSystemY() {
+        return BAR_HEIGHT + getSystemHeight() / 2;
+    }
 
+    private float getSystemHeight() {
+        return table.getHeight() - BAR_HEIGHT - TITLE_HEIGHT;
+    }
+
+    private void createStarSystem() {
         int num_worlds = RANDOM.nextInt(4) + 3;
         loaders = new WorldLoader[num_worlds];
         for(int i = 0; i < num_worlds; i++) {
@@ -116,7 +130,7 @@ public class TravelScreen extends Menu {
             loader.world = world;
             loaders[i] = loader;
 
-            final int r = RANDOM.nextInt(Math.round(Asset.UI_HEIGHT/2)) + starSize/2; //radius of rotation
+            final int r = RANDOM.nextInt(Math.round(Asset.UI_HEIGHT/2)) + STAR_SIZE/2; //radius of rotation
             final double a = RANDOM.nextFloat() * 2 * Math.PI; //starting angle
             final float s = RANDOM.nextFloat() / 50; //speed at which planets orbit
 
@@ -131,10 +145,13 @@ public class TravelScreen extends Menu {
                 @Override
                 public void act(float delta) {
                     super.act(delta);
-                    float cX = table.getWidth() / 2, cY = table.getHeight() / 2;
-                    float x = Math.round(cX + r * Math.cos(Asset.TIME * s + a)),
-                            y = Math.round(cY + r * Math.sin(Asset.TIME * s + a) / 2);
-                    setPosition(x, y);
+                    //the widest orbit just fits between the edges of the screen, the title and the buttons
+                    float widest = Asset.UI_HEIGHT / 2 + STAR_SIZE / 2;
+                    float stretchX = Math.min(1, (table.getWidth() - getWidth()) / 2 / widest),
+                            stretchY = Math.min(0.5f, (getSystemHeight() - getHeight()) / 2 / widest);
+                    float cX = table.getWidth() / 2 + r * stretchX * (float) Math.cos(Asset.TIME * s + a),
+                            cY = getSystemY() + r * stretchY * (float) Math.sin(Asset.TIME * s + a);
+                    setPosition(Math.round(cX - getWidth() / 2), Math.round(cY - getHeight() / 2));
                 }
             };
             planet.addListener(new ClickListener() {
@@ -151,15 +168,17 @@ public class TravelScreen extends Menu {
                                 Asset.getMusicHandler().fadeOut(0.5f);
                                 Thread thread = new Thread(loading);
                                 thread.start();
-                                Asset.getStage().addActor(new Label("Please wait...", Asset.getSkin()));
-
+                                title.setText("Please wait...");
+                                title.pack();
+                                title.setX(Math.round((table.getWidth() - title.getWidth()) / 2));
                             }
                             //remove dialog
                             remove();
                         }
                     };
-                    dialog.setBounds(planet.getX() + planet.getWidth() / 2,
-                            planet.getY() + planet.getHeight() / 2 - DIALOG_HEIGHT,
+                    dialog.setBounds(
+                            MathUtils.clamp(planet.getX() + planet.getWidth() / 2, 0, table.getWidth() - DIALOG_WIDTH),
+                            Math.max(planet.getY() + planet.getHeight() / 2 - DIALOG_HEIGHT, 0),
                             DIALOG_WIDTH, DIALOG_HEIGHT);
 
                     String text =
@@ -176,25 +195,27 @@ public class TravelScreen extends Menu {
             planet.setSize(planetSize, planetSize);
             world.setName(Asset.Convert.toString(loader.seed));
             planet.setName("Planet " + world.getName());
-            table.addActor(planet);
+            system.addActor(planet);
         }
 
+        //a paler shade of the first planet's sky, so that the planets stand out
+        float[] hsv = loaders[0].world.palette[7].toHsv(new float[3]);
+        hsv[1] = 0.2f;
+        final Color color = new Color(1, 1, 1, 1).fromHsv(hsv);
         star = new Actor() {
             final Animation<TextureRegion> animation = getStarAnimation();
 
             @Override
             public void draw(Batch batch, float parentAlpha) {
-                Color batchColor = batch.getColor();
-
-                batch.setColor(loaders[0].world.palette[7]);
+                batch.setColor(color);
                 batch.draw(animation.getKeyFrame(Asset.TIME), getX(), getY(), getWidth(), getHeight());
-                batch.setColor(batchColor);
+                batch.setColor(Color.WHITE);
             }
         };
-        star.setSize(starSize, starSize);
+        star.setSize(STAR_SIZE, STAR_SIZE);
         star.setTouchable(Touchable.disabled);
         star.setName("Star");
-        table.addActor(star);
+        system.addActor(star);
 
         GdxGame.fadeColor = loaders[0].world.palette[7];
     }
@@ -212,6 +233,7 @@ public class TravelScreen extends Menu {
             }
         });
         buttonNew.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_new"))));
+        buttonNew.add("New System").padLeft(6);
         buttonNew.setName("New Button");
 
         buttonSettings = new ImageButton(Asset.getSkin());
@@ -223,6 +245,7 @@ public class TravelScreen extends Menu {
             }
         });
         buttonSettings.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_settings"))));
+        buttonSettings.add("Options").padLeft(6);
         buttonSettings.setName("Settings Button");
 
         buttonStats = new ImageButton(Asset.getSkin());
@@ -243,6 +266,7 @@ public class TravelScreen extends Menu {
             }
         });
         buttonStats.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_stats"))));
+        buttonStats.add("Information").padLeft(6);
         buttonStats.setName("Stats Button");
 
         menu.addListener(new InputListener() {
@@ -256,16 +280,16 @@ public class TravelScreen extends Menu {
             }
         });
 
-        for(ImageButton b : new ImageButton[]{buttonNew, buttonSettings, buttonStats}) {
-            b.setSize(BUTTON_SIZE, BUTTON_SIZE);
-            table.addActor(b);
-        }
+        buttonBar = new Table();
+        for(ImageButton b : new ImageButton[]{buttonNew, buttonSettings, buttonStats})
+            buttonBar.add(b).size(BUTTON_WIDTH, BUTTON_HEIGHT).expandX();
+        table.addActor(buttonBar);
     }
 
     @Override
     public void render(float delta) {
         //sort the actors based on y-position
-        table.getChildren().sort(new PlanetComparator());
+        system.getChildren().sort(new PlanetComparator());
         super.render(delta);
 
         if(loading != null) {
@@ -293,7 +317,7 @@ public class TravelScreen extends Menu {
         menu.clearChildren();
         items.clear();
         menu.setBackground(new TextureRegionDrawable(new TextureRegion(Asset.getUIAtlas().findRegion("pauseMenu"))));
-        menu.setBounds(BUTTON_SIZE, BUTTON_SIZE, Asset.getStage().getWidth() - 2*BUTTON_SIZE, Asset.getStage().getHeight() - 2*BUTTON_SIZE);
+        menu.setBounds(8, BAR_HEIGHT, Asset.getStage().getWidth() - 16, Asset.getStage().getHeight() - BAR_HEIGHT);
         menu.setName("Pause Menu");
         menu.setLayoutEnabled(false);
         if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
@@ -302,8 +326,6 @@ public class TravelScreen extends Menu {
 
         String head = "System " + Asset.Convert.toString(Asset.DATA.getLong("seed"));
         Label menuHeader = new Label(head, Asset.getSkin(), "title", Asset.getPalette("ui")[1]);
-        Asset.GLYPH.setText(Asset.getBodyFont(), head);
-        menuHeader.setSize(Asset.GLYPH.width, Asset.GLYPH.height);
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menuHeader.setTouchable(Touchable.disabled);
         menu.addActor(menuHeader);
@@ -321,21 +343,18 @@ public class TravelScreen extends Menu {
         menu.addActor(buttonBack);
 
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
+        final int lines = 5;
+        final float labelHeight = Asset.getBodyFont().getLineHeight() * lines;
+        final int rows = Math.max(1, (int) (menuHeader.getY() / labelHeight)); //the rest goes into the next column
         for(int i = 0; i< loaders.length; i++) {
             WorldLoader loader = loaders[i];
-            int lines = 5;
-            float labelHeight = Asset.getBodyFont().getLineHeight() * lines;
             final String name = "Planet " + loader.world.getName();
             Label label = new Label(name + '\n' +
                     "  Type: " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
                     "  Gravity: " + loader.world.getGravityLabel() + '\n' +
                     "  Atmosphere: " + Math.round(loader.world.atmosphere * 100) + '%', style);
-            float x = menuHeader.getX(),
-                    y = menuHeader.getY() - labelHeight * (i + 1);
-            if(y <= 0) {
-                x += menuBreak + 2 * menuBorder;
-                y += labelHeight * 5;
-            }
+            float x = menuHeader.getX() + i / rows * (menuBreak + 2 * menuBorder),
+                    y = menuHeader.getY() - labelHeight * (i % rows + 1);
             label.addListener(new ClickListener(){
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
