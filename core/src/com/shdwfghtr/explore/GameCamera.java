@@ -14,7 +14,7 @@ public class GameCamera extends OrthographicCamera {
 	private static final Perlin PERLIN = new Perlin();	//Noise used for shaking the camera
 	private static final float H_WEIGHT = 0.5f, UP_WEIGHT = 0.1f, DN_WEIGHT = 0.2f;	//% distance to target each frame by direction
 
-	private float padding = Tile.WIDTH, trauma = 0, maxAngle = 4, maxOffsetX = 12, maxOffsetY = 9;
+	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
 	GameCamera() {
 		super(Asset.CAM_WIDTH, Asset.CAM_HEIGHT);
@@ -76,12 +76,10 @@ public class GameCamera extends OrthographicCamera {
 			//camera shake
 			float time = Asset.TIME;
 			float shake = trauma * trauma;  //trauma cubed "feels" best
-			float angle = maxAngle * shake * PERLIN.getFloat(time, -1, 1);
 			SHAKE.x = maxOffsetX * shake * PERLIN.getFloat(time + 1, -1, 1);
 			SHAKE.y = maxOffsetY * shake * PERLIN.getFloat(time + 2, -1, 1);
 
-			setAngle(angle);
-			position.add(SHAKE);			
+			if(Asset.CONTROLS.getBoolean("shake", true)) position.add(SHAKE);
 			addTrauma(-0.02f);  //trauma decreases linearly over time
 		}
 	}
@@ -109,12 +107,5 @@ public class GameCamera extends OrthographicCamera {
 
 	public float getTop() {
 		return position.y + viewportHeight * zoom / 2;
-	}
-	
-	private void setAngle(float angle) {
-		up.set(0, 1, 0);
-		direction.set(0, 0, -1);
-		rotate(angle);
-		
 	}
 }
