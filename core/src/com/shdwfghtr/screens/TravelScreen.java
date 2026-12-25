@@ -73,20 +73,6 @@ public class TravelScreen extends Menu {
         headerText = "";
         super.show();
 
-        Asset.getCurtain().setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
-        Asset.getCurtain().addAction(Actions.alpha(1));
-        Asset.getCurtain().setName("Curtain");
-        Asset.getCurtain().setTouchable(Touchable.disabled);
-        Asset.getStage().addActor(Asset.getCurtain());
-        Asset.getCurtain().addAction(Actions.fadeOut(2));
-        Asset.TIMERS.add(new Timer(2) {
-            @Override
-            public boolean onCompletion() {
-                Asset.getCurtain().remove();
-                return super.onCompletion();
-            }
-        });
-
         createStarSystem();
         createButtons();
     }
@@ -160,11 +146,9 @@ public class TravelScreen extends Menu {
                         protected void result(Object object) {
                             if(object.equals(0)){
                                 //Travel to the destination
-                                Asset.getCurtain().setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
-                                Asset.getStage().addActor(Asset.getCurtain());
-                                Asset.getCurtain().addAction(Actions.fadeIn(1.0f));
                                 World.CURRENT = loader.world;
                                 loading = loader;
+                                Asset.getMusicHandler().fadeOut(0.5f);
                                 Thread thread = new Thread(loading);
                                 thread.start();
                                 Asset.getStage().addActor(new Label("Please wait...", Asset.getSkin()));
@@ -221,19 +205,10 @@ public class TravelScreen extends Menu {
         buttonNew.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.getCurtain().setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
-                Asset.getStage().addActor(Asset.getCurtain());
-                Asset.getCurtain().addAction(Actions.fadeIn(1.0f));
-                Asset.TIMERS.add(new Timer(1.0f) {
-                    @Override
-                    public boolean onCompletion() {
-                        if(menu.hasParent()) menu.remove();
-                        Asset.DATA.remove("seed");
-                        Asset.DATA.flush();
-                        goToScreen(new TravelScreen());
-                        return true;
-                    }
-                });
+                Asset.getMusicHandler().playSound("select");
+                Asset.DATA.remove("seed");
+                Asset.DATA.flush();
+                goToScreen(new TravelScreen());
             }
         });
         buttonNew.add(new Image(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("icon_new"))));
@@ -295,18 +270,7 @@ public class TravelScreen extends Menu {
 
         if(loading != null) {
             table.setTouchable(Touchable.disabled);
-            Asset.getMusicHandler().fadeOut(0.5f);
-
-            if (loading.getProgress() >= 1 && !Asset.getCurtain().hasActions()) {
-
-                World.recolorAtlasByRegion(Asset.getPalette("environment"),
-                        loading.world.palette, loading.world.entityAtlas,
-                        "bossSheet", "enemySheet");
-                loading.world.generateTileRegions();
-                loading.world.sectorAtlas = World.generateSectorAtlas(loading.world);
-                loading.world.createEntities();
-                goToScreen(new GameScreen(loading.world));
-            }
+            if(loading.getProgress() >= 1 && !GdxGame.isLeaving()) goToScreen(new GameScreen(loading.world));
         }
     }
 

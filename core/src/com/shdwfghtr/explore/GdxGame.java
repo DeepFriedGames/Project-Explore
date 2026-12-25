@@ -1,6 +1,10 @@
 package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
@@ -21,6 +25,10 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	/** The game moves on in steps of this many seconds, however often the screen is drawn. All its speeds are per step. */
 	public static final float STEP = 1/60f;
 	private static final int MAX_STEPS = 4; //in one frame. After a longer pause the game doesn't race to catch up
+	private static final float FADE = 0.5f; //seconds to black, and again to the next screen
+	private ShapeRenderer shade;
+	private float dark = 1; //how black the display is: 0 not at all, 1 completely
+	private Screen nextScreen; //waits for the display to be black
 	private float behind; //how many steps the clock is ahead of the game. Below 0, the last step isn't over yet
 
 	public GdxGame(ActionResolver actionResolver) {
@@ -36,6 +44,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		if(Asset.CONTROLS.getBoolean("fullscreen", false))
 			Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
 
+		shade = new ShapeRenderer();
 		setScreen(new Splash());
 		profiler = new GLProfiler(Gdx.graphics);
 		profiler.enable();
@@ -72,11 +81,50 @@ public class GdxGame extends com.badlogic.gdx.Game {
 
 		//draws the current screen to the display
 		getScreen().render(delta);
+		fade(delta);
 		Asset.getMusicHandler().update(delta);
 //
 //			System.out.println(Gdx.graphics.isContinuousRendering() + ", " + ( 1 / Gdx.graphics.getRawDeltaTime()));
 //			System.out.println("texture bindings: " + GLProfiler.textureBindings);
 		profiler.reset();
+	}
+
+	/** Fades to black, changes the screen, and fades in again. Nothing can be touched until then. */
+	public static void goToScreen(Screen screen) {
+		GdxGame game = (GdxGame) Gdx.app.getApplicationListener();
+		if(game.nextScreen != null) return; //already on the way
+		game.nextScreen = screen;
+		Asset.getStage().getRoot().setTouchable(Touchable.disabled);
+	}
+
+	public static boolean isLeaving() {
+		return ((GdxGame) Gdx.app.getApplicationListener()).nextScreen != null;
+	}
+
+	/** Changes the screen at once, for instance when the player dies. Every screen starts black and fades in. */
+	@Override
+	public void setScreen(Screen screen) {
+		nextScreen = null;
+		dark = 1;
+		if(asset != null && Asset.getStage() != null) Asset.getStage().getRoot().setTouchable(Touchable.enabled);
+		super.setScreen(screen);
+	}
+
+	private void fade(float delta) {
+		float change = Math.min(delta, 1/30f) / FADE; //loading can take a moment, and shouldn't swallow the fade
+		dark = MathUtils.clamp(nextScreen != null ? dark + change : dark - change, 0, 1);
+
+		if(dark > 0) {
+			Gdx.gl.glEnable(GL20.GL_BLEND);
+			Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+			shade.setProjectionMatrix(Asset.getStage().getCamera().combined);
+			shade.begin(ShapeRenderer.ShapeType.Filled);
+			shade.setColor(0, 0, 0, dark);
+			shade.rect(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
+			shade.end();
+			Gdx.gl.glDisable(GL20.GL_BLEND);
+		}
+		if(nextScreen != null && dark == 1) setScreen(nextScreen);
 	}
 
 	/** Takes the steps that are due: usually one per frame at 60 fps, one every other frame at 120, and two at 30. */
@@ -103,13 +151,13 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	public void resize(int width, int height) {
 		//the interface is resized first, so that each screen can lay itself out for the new size
 		Asset.getStage().getViewport().update(width, height, true);
-		Asset.getCurtain().setSize(Asset.getStage().getWidth(), Asset.getStage().getHeight());
 		super.resize(width, height);
 	}
 
 	@Override
 	public void dispose() {
 		super.dispose();
+		shade.dispose();
 		asset.dispose();
 	}
 }
