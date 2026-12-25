@@ -22,7 +22,7 @@ import com.shdwfghtr.explore.GdxGame;
 /** What the menus on a planet and on the star map have in common: the player, with statistics and items, on the
  *  left, and a title and a button to close the menu on the right. */
 public class PauseMenuTable extends Table {
-    protected static final float BORDER = 15;
+    public static final float BORDER = 15;
 
     private final Array<Actor> items = new Array<Actor>();
     private Actor inventory;
