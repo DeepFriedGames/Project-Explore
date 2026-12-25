@@ -57,7 +57,7 @@ public class Boss extends Enemy {
 
         Asset.MESSAGES.add(title);
         door.openTimer.onCompletion();
-        door.setLocked(true);
+        door.seal();
         return true;
     }
 
