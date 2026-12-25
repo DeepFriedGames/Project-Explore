@@ -32,7 +32,8 @@ public class Soak {
             World w = new World(l.width, l.height);
             w.index = r.nextInt(World.NUM_INDICES);
             w.setName("soak" + number);
-            World.class.getField("palette").set(w, World.class.getMethod("generatePalette", float.class).invoke(null, 0.1f));
+            Class<?> colors = World.class; try { colors = Class.forName("com.shdwfghtr.asset.PaletteService"); } catch (ClassNotFoundException older) { }
+            World.class.getField("palette").set(w, colors.getMethod("generatePalette", float.class).invoke(null, 0.1f));
             World.class.getField("atmosphere").setFloat(w, 1f);
             float g = r.nextFloat(); GameDriver.field(World.class, "gravity").setFloat(w, g < 1 / 3f ? 0.6f : g < 2 / 3f ? 1f : 1.4f); // LIGHT, STANDARD or HEAVY, like World.java
             l.world = w;

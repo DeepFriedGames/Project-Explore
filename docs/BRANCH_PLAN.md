@@ -32,6 +32,8 @@ The structure matters because it makes later work easier: `GameScreen` is 654 li
 
 ## Steps
 
+**Progress, 25 December 2026:** steps 1 to 3 are done and merged (#98 map generator, #99 fixes, #100 star map and fades). Step 4 is built and waits for your test. It's one pull request with a commit for each part, instead of about six, so there's only one thing to test and merge.
+
 Each step is one or more small pull requests into `main`, and the game stays playable after each.
 
 | Step | What | Pull requests | What you do |
