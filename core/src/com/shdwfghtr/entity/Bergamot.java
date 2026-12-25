@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -27,8 +28,8 @@ public class Bergamot extends Boss {
 
     @Override
     public void initialize(final World world) {
-        intro_music = Asset.getManager().get("audio/Bergamot_Intro.ogg", Music.class);
-        main_music = Asset.getManager().get("audio/Bergamot.ogg", Music.class);
+        intro_music = GdxGame.getAssetService().getResource("audio/Bergamot_Intro.ogg", Music.class);
+        main_music = GdxGame.getAssetService().getResource("audio/Bergamot.ogg", Music.class);
         wormHives = new Enemy[2];
         Enemy[] vines = new Enemy[4];
         crawlers = new Crawler[]{new Crawler(), new Crawler()};
@@ -121,8 +122,8 @@ public class Bergamot extends Boss {
     public void update(float delta) {
         if(!startFight("-BERGAMOT-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
-            Asset.getMusicHandler().setVolume(1);
-            Asset.getMusicHandler().setMusic(intro_music, false);
+            GdxGame.getAudioService().setVolume(1);
+            GdxGame.getAudioService().setMusic(intro_music, false);
         }
         if(spawnTimer.isComplete()) spawnTimer.reset();
 
@@ -166,7 +167,7 @@ public class Bergamot extends Boss {
 
     @Override
     public void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+        if(!hurt) GdxGame.getAudioService().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
         super.takeDamage(amount);
     }
 

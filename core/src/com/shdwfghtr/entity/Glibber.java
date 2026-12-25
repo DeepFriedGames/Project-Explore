@@ -40,8 +40,8 @@ public class Glibber extends Boss {
 
     @Override
     public void initialize(final World world) {
-        intro_music = Asset.getManager().get("audio/Bergamot_Intro.ogg", Music.class);  //TODO make Glibber intro and music
-        main_music = Asset.getManager().get("audio/Bergamot.ogg", Music.class);
+        intro_music = GdxGame.getAssetService().getResource("audio/Bergamot_Intro.ogg", Music.class);  //TODO make Glibber intro and music
+        main_music = GdxGame.getAssetService().getResource("audio/Bergamot.ogg", Music.class);
 
         spawnTimer = new Timer(8) {
             @Override
@@ -85,8 +85,8 @@ public class Glibber extends Boss {
     public void update(float delta) {
         if(!startFight("-GLIBBER-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
-            Asset.getMusicHandler().setVolume(1);
-            Asset.getMusicHandler().setMusic(intro_music, false);
+            GdxGame.getAudioService().setVolume(1);
+            GdxGame.getAudioService().setMusic(intro_music, false);
         }
 
         if(body.isDead() && !TimeService.contains(spawnTimer))
@@ -196,7 +196,7 @@ public class Glibber extends Boss {
 
     @Override
     public void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+        if(!hurt) GdxGame.getAudioService().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
         super.takeDamage(amount);
     }
 

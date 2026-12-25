@@ -13,6 +13,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 
 public class OptionsMenu extends Menu {
     private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
@@ -66,11 +67,11 @@ public class OptionsMenu extends Menu {
             @Override
             public void act(float delta) {
                 if(isDragging())
-                    Asset.getMusicHandler().setMaxVolume(getValue());
+                    GdxGame.getAudioService().setMaxVolume(getValue());
                 super.act(delta);
             }
         };
-        sliderVolume.setValue(Asset.getMusicHandler().getMaxVolume());
+        sliderVolume.setValue(GdxGame.getAudioService().getMaxVolume());
         
         //creates an input box to type a seed. It has letters, digits and maybe a minus sign in front
         final long oldSeed = DataService.getSeed();

@@ -520,7 +520,7 @@ public class World {
             timer.t = getChar(x, y);
             timer.reset();
             Vector2 center = timer.box.getCenter(Asset.VECTOR2);
-            Asset.getMusicHandler().playSound("disruption", 0.7f, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, (center.x - Player.CURRENT.getCenterX()) / Tile.WIDTH);
+            GdxGame.getAudioService().playSound("disruption", 0.7f, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, (center.x - Player.CURRENT.getCenterX()) / Tile.WIDTH);
             ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("break", false);
             ParticleService.colorEffect(effect, World.CURRENT.palette[2]);
             effect.setPosition(center.x, center.y);
@@ -651,7 +651,7 @@ public class World {
 
         @Override
         public boolean onCompletion() {
-            Asset.getMusicHandler().playSound("disruption", 0.4f);
+            GdxGame.getAudioService().playSound("disruption", 0.4f);
             ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("disrupt", false);
             ParticleService.colorEffect(effect, World.CURRENT.palette[2]);
             Vector2 center = box.getCenter(Asset.VECTOR2);

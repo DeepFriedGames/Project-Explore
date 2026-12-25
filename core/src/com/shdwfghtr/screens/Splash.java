@@ -15,7 +15,7 @@ public class Splash implements Screen{
 	
 	@Override
 	public void render(float delta) {
-		if(Asset.getManager().update()) {
+		if(GdxGame.getAssetService().update()) {
 			((GdxGame) Gdx.app.getApplicationListener()).asset.initializeResources();
 			Asset.initialize();
             numDots++;
@@ -25,7 +25,7 @@ public class Splash implements Screen{
 		}
 
 		Asset.GLYPH.setText(font, "Loading");
-		numDots = Math.round(Asset.getManager().getProgress() * 3);
+		numDots = Math.round(GdxGame.getAssetService().getProgress() * 3);
 		batch.setProjectionMatrix(Asset.getStage().getCamera().combined);
 		batch.begin();
 		font.draw(batch, "Loading", 10, Asset.GLYPH.height + 10);

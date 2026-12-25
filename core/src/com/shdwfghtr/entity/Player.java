@@ -92,7 +92,7 @@ public class Player extends Entity {
     void takeDamage(float amount) {
         if(Cheats.noDamage) return;
         if(!hurt) {
-            Asset.getMusicHandler().playSound("player_damage");
+            GdxGame.getAudioService().playSound("player_damage");
             if(amount > 0) armor--;
             amount -= armor;
             if(amount <= 0) amount = 0;
@@ -114,7 +114,7 @@ public class Player extends Entity {
             super.update(delta);
             slideSpeed = d.x;
         }
-        final Sound razorJumpSound = Asset.getManager().get("audio/razor_jump.wav", Sound.class);
+        final Sound razorJumpSound = GdxGame.getAssetService().getResource("audio/razor_jump.wav", Sound.class);
         if(SPIN && itemActive("razor_jump") && soundID < 0)
             soundID = razorJumpSound.loop(0.7f);
         else if(!SPIN || !itemActive("razor_jump")) {
@@ -276,24 +276,24 @@ public class Player extends Entity {
             String itemName = item.getName();
             if(itemName.contains("O2_large")) {
                 health += 25;
-                Asset.getMusicHandler().playSound("oxygen");
+                GdxGame.getAudioService().playSound("oxygen");
             } else if(itemName.contains("O2_small")) {
                 health += 10;
-                Asset.getMusicHandler().playSound("oxygen");
+                GdxGame.getAudioService().playSound("oxygen");
             } else if(itemName.contains("oxygen_tank")) {
                 maxHealth += 100;
                 health = maxHealth;
-                Asset.getMusicHandler().playSound("oxygen");
+                GdxGame.getAudioService().playSound("oxygen");
             } else if(itemName.contains("ammo")) {
                 missiles += 1;
-                Asset.getMusicHandler().playSound("ammo");
+                GdxGame.getAudioService().playSound("ammo");
             } else if(itemName.contains("armor")) {
                 armor += 2;
                 if(itemName.contains("armor_up"))
                     maxArmor += 2;
-                Asset.getMusicHandler().playSound("armor");
+                GdxGame.getAudioService().playSound("armor");
             } else {
-                Asset.getMusicHandler().playSound("power_up");
+                GdxGame.getAudioService().playSound("power_up");
                 if(itemName.contains("oxygen_tank")) {
                     maxHealth += 100;
                     health = maxHealth;
@@ -324,7 +324,7 @@ public class Player extends Entity {
                 if (Math.abs(d.y) < Math.abs(e.d.y)) {
                     d.y = e.d.y;
                 }
-                if (d.y < -speed) Asset.getMusicHandler().playSound("footstep");
+                if (d.y < -speed) GdxGame.getAudioService().playSound("footstep");
                 if (itemActive("razor_jump") && SPIN) e.takeDamage(12);
                 setY(e.getTop());
                 SPIN = false;
@@ -387,7 +387,7 @@ public class Player extends Entity {
                         setY(box.y + box.height);
 
                     if (d.y < -3) {
-                        Asset.getMusicHandler().playSound("footstep", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+                        GdxGame.getAudioService().playSound("footstep", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
                         stepEffect = GdxGame.getParticleService().obtain("dust", true);
 
                         if (stepEffect != null) {
@@ -450,7 +450,7 @@ public class Player extends Entity {
             else if(itemActive("wide_shot")) bullet.name = "wide_shot";
             else bullet.name = "bullet";
             bullet.loadAnimation(World.CURRENT);
-            Asset.getMusicHandler().playSound(bullet.name, 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+            GdxGame.getAudioService().playSound(bullet.name, 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
 
             //set the width and height of the bullet
             float w = Asset.getEntityAtlas().findRegion(bullet.name).getRegionWidth(),
@@ -502,7 +502,7 @@ public class Player extends Entity {
             //bullet is added to the World.CURRENT
             World.CURRENT.addEntity(bullet);
         } else if(itemActive("bomb")) {
-            Asset.getMusicHandler().playSound("bomb");
+            GdxGame.getAudioService().playSound("bomb");
             Bomb bomb = Bomb.POOL.obtain();
             bomb.setDelete(false);
             bomb.setPower(charge);

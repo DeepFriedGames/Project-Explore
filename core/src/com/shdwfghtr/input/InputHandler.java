@@ -148,7 +148,7 @@ public class InputHandler extends InputListener {
             }
             if (inputCode == Asset.CONTROLS.getInteger("jump")) {
                 if (player.canJump() && !player.MORPH) {
-                    Asset.getMusicHandler().playSound("jump");
+                    GdxGame.getAudioService().playSound("jump");
                     if (player.d.x != 0) {
                         player.SPIN = true;
                         player.d.y = player.jump_speed * 0.94f;

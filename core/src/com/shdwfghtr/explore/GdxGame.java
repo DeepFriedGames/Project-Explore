@@ -10,6 +10,8 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.shdwfghtr.asset.AssetManagerService;
+import com.shdwfghtr.asset.AudioService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService;
@@ -22,6 +24,8 @@ import java.awt.Desktop;
 public class GdxGame extends com.badlogic.gdx.Game {
 	//each game has its own, because on Android a new one can start before the old one has closed
 	public Asset asset = null;
+	private AssetManagerService assetService;
+	private AudioService audioService;
 	private ParticleService particleService;
 	private final Vector2 cursor = new Vector2();
 	private static ActionResolver ACTION_RESOLVER;
@@ -44,6 +48,14 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		return (GdxGame) Gdx.app.getApplicationListener();
 	}
 
+	public static AssetManagerService getAssetService() {
+		return get().assetService;
+	}
+
+	public static AudioService getAudioService() {
+		return get().audioService;
+	}
+
 	public static ParticleService getParticleService() {
 		return get().particleService;
 	}
@@ -51,8 +63,9 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	@Override
 	public void create () {
 		//Generates the loading screen which will load all assets asynchronously
+		assetService = new AssetManagerService();
+		audioService = new AudioService(assetService);
 		asset = new Asset();
-		asset.load();
 		particleService = new ParticleService();
 
 		if(OptionsService.isFullscreen())
@@ -96,7 +109,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		//draws the current screen to the display
 		getScreen().render(delta);
 		fade(delta);
-		Asset.getMusicHandler().update(delta);
+		audioService.update(delta);
 //
 //			System.out.println(Gdx.graphics.isContinuousRendering() + ", " + ( 1 / Gdx.graphics.getRawDeltaTime()));
 //			System.out.println("texture bindings: " + GLProfiler.textureBindings);
@@ -170,6 +183,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	public void dispose() {
 		super.dispose();
 		shade.dispose();
+		assetService.dispose();
 		asset.dispose();
 		particleService.dispose();
 	}

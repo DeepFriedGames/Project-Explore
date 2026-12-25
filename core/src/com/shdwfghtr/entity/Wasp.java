@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 
 public class Wasp extends Enemy implements Pool.Poolable {
     public static final Pool<Wasp> POOL = new Pool<Wasp>() {
@@ -57,7 +57,7 @@ public class Wasp extends Enemy implements Pool.Poolable {
 
     @Override
     public void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("enemy_damage");
+        if(!hurt) GdxGame.getAudioService().playSound("enemy_damage");
         super.takeDamage(amount);
     }
 

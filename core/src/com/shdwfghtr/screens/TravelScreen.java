@@ -76,7 +76,7 @@ public class TravelScreen extends Menu {
             DataService.setSeed(seed);
         }
 
-        Asset.getMusicHandler().setMusic("Intro");
+        GdxGame.getAudioService().setMusic("Intro");
 
         headerText = "";
         super.show();
@@ -168,7 +168,7 @@ public class TravelScreen extends Menu {
                                 //Travel to the destination
                                 World.CURRENT = loader.world;
                                 loading = loader;
-                                Asset.getMusicHandler().fadeOut(0.5f);
+                                GdxGame.getAudioService().fadeOut(0.5f);
                                 Thread thread = new Thread(loading);
                                 thread.start();
                                 title.setText("Please wait...");
@@ -229,7 +229,7 @@ public class TravelScreen extends Menu {
         buttonNew.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.getMusicHandler().playSound("select");
+                GdxGame.getAudioService().playSound("select");
                 DataService.clearSeed();
                 goToScreen(new TravelScreen());
             }
@@ -242,7 +242,7 @@ public class TravelScreen extends Menu {
         buttonSettings.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.getMusicHandler().playSound("select");
+                GdxGame.getAudioService().playSound("select");
                 goToScreen(new OptionsMenu());
             }
         });
@@ -255,8 +255,8 @@ public class TravelScreen extends Menu {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 if(menu.hasParent()) {
-                    Asset.getMusicHandler().playSound("select");
-                    Asset.getMusicHandler().setVolume(1f);
+                    GdxGame.getAudioService().playSound("select");
+                    GdxGame.getAudioService().setVolume(1f);
                     menu.remove();
                     Asset.getStage().setKeyboardFocus(table);
                 } else {

@@ -34,7 +34,7 @@ public class Boss extends Enemy {
             @Override
             public void onCompletion(Music music) {
                 main_music.setVolume(0.7f);
-                Asset.getMusicHandler().setMusic(main_music, true);
+                GdxGame.getAudioService().setMusic(main_music, true);
             }
         });
     }
@@ -117,7 +117,7 @@ public class Boss extends Enemy {
                 for(ParticleEffectPool.PooledEffect effect : effects) {
                     if(Asset.RANDOM.nextFloat() < 0.05f) {
                         GdxGame.getParticleService().add(effect);
-                        Asset.getMusicHandler().playSound("explosion");
+                        GdxGame.getAudioService().playSound("explosion");
                         float rx = Asset.RANDOM.nextInt((int) this.getWidth()) + this.getX();
                         float ry = Asset.RANDOM.nextInt((int) this.getHeight()) + this.getY();
                         effect.setPosition(rx, ry);
@@ -145,14 +145,14 @@ public class Boss extends Enemy {
             }
         };
         world.addEntity(explosion);
-        Asset.getMusicHandler().fadeOut(3);
+        GdxGame.getAudioService().fadeOut(3);
         if(door != null) door.setLocked(false);
         TimeService.addTimer(new Timer(3) {
             @Override
             public boolean onCompletion() {
                 explosion.destroy();
-                Asset.getMusicHandler().setMusic("World" + world.index);
-                Asset.getMusicHandler().fadeIn(3);
+                GdxGame.getAudioService().setMusic("World" + world.index);
+                GdxGame.getAudioService().fadeIn(3);
                 return true;
             }
         });

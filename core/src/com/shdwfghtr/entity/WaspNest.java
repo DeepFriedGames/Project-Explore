@@ -2,6 +2,7 @@ package com.shdwfghtr.entity;
 
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
 /**
@@ -44,7 +45,7 @@ public class WaspNest extends Enemy {
 
     @Override
     public void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("damage1");
+        if(!hurt) GdxGame.getAudioService().playSound("damage1");
         super.takeDamage(amount);
     }
 

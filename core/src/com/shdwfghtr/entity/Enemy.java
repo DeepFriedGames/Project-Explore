@@ -104,7 +104,7 @@ public class Enemy extends Entity {
 
 	@Override
     void destroy() {
-        Asset.getMusicHandler().playSound("explosion", 1, Asset.RANDOM.nextFloat() *0.4f + 0.8f, 0);
+        GdxGame.getAudioService().playSound("explosion", 1, Asset.RANDOM.nextFloat() *0.4f + 0.8f, 0);
 		ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
 		ParticleService.colorEffect(effect, World.CURRENT.palette[8]);
 		effect.setPosition(getCenterX(), getCenterY());

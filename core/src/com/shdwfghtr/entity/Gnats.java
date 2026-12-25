@@ -56,7 +56,7 @@ public class Gnats extends Enemy {
     public void collideWith(Entity e) {
         super.collideWith(e);
         if(e instanceof Player && !e.hurt) {
-            Asset.getMusicHandler().playSound("gnat", 0.4f, 1, (getCenterX() - e.getCenterX()) / 16f);
+            GdxGame.getAudioService().playSound("gnat", 0.4f, 1, (getCenterX() - e.getCenterX()) / 16f);
             ((Player) e).health -= 2;
             e.takeDamage(0);
         }
@@ -64,7 +64,7 @@ public class Gnats extends Enemy {
 
     @Override
     public void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("enemy_damage");
+        if(!hurt) GdxGame.getAudioService().playSound("enemy_damage");
         super.takeDamage(amount);
     }
         

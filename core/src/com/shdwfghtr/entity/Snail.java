@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -82,7 +83,7 @@ public class Snail extends Enemy {
 
     @Override
     void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("damage1");
+        if(!hurt) GdxGame.getAudioService().playSound("damage1");
         super.takeDamage(amount);
     }
 

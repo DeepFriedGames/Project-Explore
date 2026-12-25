@@ -4,9 +4,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.Input.Peripheral;
 import com.badlogic.gdx.Preferences;
-import com.badlogic.gdx.assets.AssetManager;
-import com.badlogic.gdx.audio.Music;
-import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.graphics.Cursor;
@@ -23,7 +20,6 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.kotcrab.vis.ui.VisUI;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
-import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.input.GamepadHandler;
 
@@ -32,77 +28,21 @@ import java.util.Random;
 
 public class Asset {
     //Global Resources
-    private final AssetManager manager;
-    private final MusicHandler musicHandler;
     private final Stage stage;
     private TextureAtlas uiAtlas, entityAtlas, environmentAtlas, bgAtlas, explosionAtlas;
     private Skin skin;
 
     public Asset() {
-        this.manager = new AssetManager();
-        this.musicHandler = new MusicHandler();
         this.stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
     }
 
-    void load() {
-        //here we load a butt ton of assets, which I would LOVE to do systematically, but java
-        //doesn't support that, so brute force it is.  Just don't forget to add new assets here.
-        manager.load("atlas/BG.atlas", TextureAtlas.class);
-        manager.load("atlas/Entity.atlas", TextureAtlas.class);
-        manager.load("atlas/Environment.atlas", TextureAtlas.class);
-        manager.load("atlas/Explosions.atlas", TextureAtlas.class);
-        manager.load("atlas/particle.atlas", TextureAtlas.class);
-        manager.load("atlas/UI.atlas", TextureAtlas.class);
-
-        manager.load("audio/ammo.wav", Sound.class);
-        manager.load("audio/armor.wav", Sound.class);
-        manager.load("audio/bomb.wav", Sound.class);
-        manager.load("audio/boss_damage.wav", Sound.class);
-        manager.load("audio/boss_explosion.wav", Sound.class);
-        manager.load("audio/bullet.wav", Sound.class);
-        manager.load("audio/damage1.wav", Sound.class);
-        manager.load("audio/disruption.wav", Sound.class);
-        manager.load("audio/door_close.wav", Sound.class);
-        manager.load("audio/door_open.wav", Sound.class);
-        manager.load("audio/enemy.wav", Sound.class);
-        manager.load("audio/enemy_damage.wav", Sound.class);
-        manager.load("audio/explosion.wav", Sound.class);
-        manager.load("audio/footstep.wav", Sound.class);
-        manager.load("audio/gnat.wav", Sound.class);
-        manager.load("audio/item.wav", Sound.class);
-        manager.load("audio/jump.wav", Sound.class);
-        manager.load("audio/missile.wav", Sound.class);
-        manager.load("audio/oxygen.wav", Sound.class);
-        manager.load("audio/phase_shot.wav", Sound.class);
-        manager.load("audio/player_damage.wav", Sound.class);
-        manager.load("audio/power_up.wav", Sound.class);
-        manager.load("audio/razor_jump.wav", Sound.class);
-        manager.load("audio/select.wav", Sound.class);
-        manager.load("audio/select_disabled.wav", Sound.class);
-        manager.load("audio/switch.wav", Sound.class);
-        manager.load("audio/wide_shot.wav", Sound.class);
-
-        manager.load("audio/Bergamot.ogg", Music.class);
-        manager.load("audio/Bergamot_Intro.ogg", Music.class);
-        manager.load("audio/Intro.ogg", Music.class);
-        manager.load("audio/Item.ogg", Music.class);
-        manager.load("audio/World0.ogg", Music.class);
-        manager.load("audio/World1.ogg", Music.class);
-        manager.load("audio/World2.ogg", Music.class);
-        manager.load("audio/World3.ogg", Music.class);
-        manager.load("audio/World4.ogg", Music.class);
-
-        manager.load("skin/font-export.fnt", BitmapFont.class);
-        manager.load("skin/font-title-export.fnt", BitmapFont.class);
-    }
-
     public void initializeResources() {
-        uiAtlas = manager.get("atlas/UI.atlas", TextureAtlas.class);
-        bgAtlas = manager.get("atlas/BG.atlas", TextureAtlas.class);
-        environmentAtlas = manager.get("atlas/Environment.atlas", TextureAtlas.class);
-        entityAtlas = manager.get("atlas/Entity.atlas", TextureAtlas.class);
-        explosionAtlas = manager.get("atlas/Explosions.atlas", TextureAtlas.class);
+        uiAtlas = GdxGame.getAssetService().getResource("atlas/UI.atlas", TextureAtlas.class);
+        bgAtlas = GdxGame.getAssetService().getResource("atlas/BG.atlas", TextureAtlas.class);
+        environmentAtlas = GdxGame.getAssetService().getResource("atlas/Environment.atlas", TextureAtlas.class);
+        entityAtlas = GdxGame.getAssetService().getResource("atlas/Entity.atlas", TextureAtlas.class);
+        explosionAtlas = GdxGame.getAssetService().getResource("atlas/Explosions.atlas", TextureAtlas.class);
 
         skin = new Skin(Gdx.files.internal("skin/neutralizer-ui.json"));
 
@@ -110,7 +50,6 @@ public class Asset {
     }
 
     void dispose() {
-        manager.dispose();
         uiAtlas.dispose();
         entityAtlas.dispose();
         environmentAtlas.dispose();
@@ -140,10 +79,6 @@ public class Asset {
     public static final Array<String> MESSAGES = new Array<String>();
     public static final String[] INPUT_LIST = {"up", "down", "left", "right", "jump", "shoot", "dash", "switch", "start", "back", "x-axis", "y-axis"};
     private static final int BUTTON_INPUTS = 10;    //the inputs before the axes, which each need their own button
-
-    public static AssetManager getManager() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.manager;
-    }
 
     public static TextureAtlas getUIAtlas() {
         return ((GdxGame) Gdx.app.getApplicationListener()).asset.uiAtlas;
@@ -179,10 +114,6 @@ public class Asset {
 
     public static Skin getSkin() {
         return ((GdxGame) Gdx.app.getApplicationListener()).asset.skin;
-    }
-
-    public static MusicHandler getMusicHandler() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.musicHandler;
     }
 
     public static void initialize() {

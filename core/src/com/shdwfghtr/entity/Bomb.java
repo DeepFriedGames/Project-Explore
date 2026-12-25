@@ -9,6 +9,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
 public class Bomb extends Entity implements Pool.Poolable{
@@ -23,7 +24,7 @@ public class Bomb extends Entity implements Pool.Poolable{
         @Override
         public boolean onCompletion() {
             Asset.CAMERA.addTrauma(power * TRAUMA_RATIO);
-            Asset.getMusicHandler().playSound("explosion", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+            GdxGame.getAudioService().playSound("explosion", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
             Explosion explosion = new Explosion("small", power, getCenterX(), getCenterY(), 16, 16);
             World.CURRENT.addEntity(explosion);
             destroy();

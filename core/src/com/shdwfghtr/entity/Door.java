@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -87,8 +88,8 @@ public class Door extends Entity {
 	private void setOpen(boolean b) {
 		if(!isLocked()) {
             if(Asset.CAMERA.getBox().overlaps(getBox())) {
-                if (b) Asset.getMusicHandler().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
-                else Asset.getMusicHandler().playSound("door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+                if (b) GdxGame.getAudioService().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+                else GdxGame.getAudioService().playSound("door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
             }
 			if(b) animationTime = 0;
 			else animationTime = getAnimation().getFrameDuration() * 3;

@@ -70,8 +70,8 @@ public class GameScreen implements Screen {
         world.sectorAtlas = World.generateSectorAtlas(world);
         world.createEntities();
 
-        Asset.getMusicHandler().setMusic("World" + world.index);
-        Asset.getMusicHandler().fadeIn(5);
+        GdxGame.getAudioService().setMusic("World" + world.index);
+        GdxGame.getAudioService().fadeIn(5);
         Asset.getStage().clear();
         if(Asset.CONTROLS.getString("controller").matches("touch"))
             input = new TouchHandler();
@@ -596,8 +596,8 @@ public class GameScreen implements Screen {
     public void setState(final GameState gameState) {
         if(gameState == GameState.PLAY) {
             //if the new state is play
-            Asset.getMusicHandler().playSound("select");
-            Asset.getMusicHandler().setVolume(1f);
+            GdxGame.getAudioService().playSound("select");
+            GdxGame.getAudioService().setVolume(1f);
             menu.setTouchable(Touchable.disabled);
             menu.clearActions();
             menu.addAction(Actions.fadeOut(0.6f));
@@ -618,8 +618,8 @@ public class GameScreen implements Screen {
             menu.clearActions();
             menu.addAction(Actions.sequence(Actions.alpha(0), Actions.fadeIn(0.6f)));
             Asset.getStage().addActor(menu);
-            Asset.getMusicHandler().playSound("select");
-            Asset.getMusicHandler().setVolume(0.5f);
+            GdxGame.getAudioService().playSound("select");
+            GdxGame.getAudioService().setVolume(0.5f);
             fillPauseMenu();
             Player.CURRENT.save();
             state = gameState;
