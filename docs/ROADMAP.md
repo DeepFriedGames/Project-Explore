@@ -56,7 +56,7 @@ Clean up `main` and `refactor` separately, before any merge.
 | Same speed at every frame rate (#5) | Builder; you check the feel |
 | Run the four-part branch test in the plan | Reviewer, then you |
 
-**Decision for you:** if `refactor` hasn't passed after about 20 hours of your time, build on `main`.
+**Update, 25 December:** the suggestion is now to build on `main` and move the best of `refactor` over in steps. See the [branch plan](BRANCH_PLAN.md).
 
 **Done when:** the chosen branch passes the test, becomes `main`, and a scripted 10-minute session runs without a crash.
 
