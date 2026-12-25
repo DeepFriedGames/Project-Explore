@@ -41,6 +41,7 @@ public class World {
     private final Array<Entity> inactiveEntities = new Array<Entity>();
 	private final Array<Entity> viewInterests = new Array<Entity>();
     private final Array<Spawner> spawners = new Array<Spawner>();
+    Sector beforeLostBoss; //the room left of a boss room that has no map, so would have held its locked door
 
     public final Sector[][] sectorMap;
 
@@ -409,11 +410,14 @@ public class World {
                             }
                         }
                     }
+                if(sector == beforeLostBoss)
+                    switches.put(null, null); //stands for the door that a boss room would have had here
             }
         for(Door door : switches.keySet())
             if(switchPositions.size() > 0) {
                 Switch s = switches.get(door);
                 float[] pos = switchPositions.remove(Asset.RANDOM.nextInt(switchPositions.size()));
+                if(door == null) continue; //its switch is used up all the same, so the other switches stay put
                 setChar('=', pos[0], pos[1]);
                 s.setPosition(pos[0], pos[1]);
                 door.setLocked(Asset.DATA.getBoolean(Entity.getSaveString(this, door), true));
