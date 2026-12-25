@@ -27,7 +27,6 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
@@ -51,7 +50,6 @@ public class Asset {
     private final Stage stage;
     private TextureAtlas uiAtlas, entityAtlas, environmentAtlas, bgAtlas, explosionAtlas;
     private Skin skin;
-    private final Image curtain = new Image(new Texture(1, 1, Pixmap.Format.RGB565));
     private final HashMap<String, Color[]> palettes = new HashMap<String, Color[]>();
 
     public Asset() {
@@ -257,10 +255,6 @@ public class Asset {
 
     public static Skin getSkin() {
         return ((GdxGame) Gdx.app.getApplicationListener()).asset.skin;
-    }
-
-    public static Image getCurtain() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.curtain;
     }
 
     public static MusicHandler getMusicHandler() {

@@ -1,10 +1,8 @@
 package com.shdwfghtr.input;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
@@ -12,7 +10,6 @@ import com.shdwfghtr.entity.Turret;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.TravelScreen;
@@ -86,19 +83,7 @@ public class InputHandler extends InputListener {
                 Dialog dialog = new Dialog("Leave Planet?", Asset.getSkin()) {
                     @Override
                     protected void result(Object object) {
-                        if(object.equals(1)) {
-                            Asset.getCurtain().setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
-                            Asset.getStage().addActor(Asset.getCurtain());
-                            Asset.getCurtain().addAction(Actions.fadeIn(1.0f));
-                            Asset.TIMERS.add(new Timer(1.0f) {
-                                @Override
-                                public boolean onCompletion() {
-                                    ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new TravelScreen());
-                                    return super.onCompletion();
-                                }
-                            });
-                        }
-
+                        if(object.equals(1)) GdxGame.goToScreen(new TravelScreen());
                         remove();
                     }
                 };

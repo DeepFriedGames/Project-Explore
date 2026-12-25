@@ -60,6 +60,13 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
+        //this takes a moment, so it's done here, while the display is black
+        World.recolorAtlasByRegion(Asset.getPalette("environment"), world.palette, world.entityAtlas,
+                "bossSheet", "enemySheet");
+        world.generateTileRegions();
+        world.sectorAtlas = World.generateSectorAtlas(world);
+        world.createEntities();
+
         Asset.getMusicHandler().setMusic("World" + world.index);
         Asset.getMusicHandler().fadeIn(5);
         Asset.getStage().clear();
@@ -79,9 +86,6 @@ public class GameScreen implements Screen {
                     setState(GameState.PLAY);
                 }
             });
-
-        Asset.getStage().addActor(Asset.getCurtain());
-        Asset.getCurtain().addAction(Actions.fadeOut(1.0f));
 
         input.setGameScreen(this);
         input.setPlayer(Player.CURRENT);

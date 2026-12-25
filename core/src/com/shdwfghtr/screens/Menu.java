@@ -77,17 +77,12 @@ class Menu implements Screen {
 
 		if(backButtonPressed) {
 			backButtonPressed = false;
-			goToPreviousScreen();
+			if(!GdxGame.isLeaving()) goToPreviousScreen();
 		}
 	}
 
 	void goToScreen(Screen screen) {
-		try {
-			((GdxGame) Gdx.app.getApplicationListener()).setScreen(screen);
-			Asset.getParticles().remove(STARS);
-		} catch(Exception e) {
-			e.printStackTrace();
-		}
+		GdxGame.goToScreen(screen);
 	}
 
 	/** Adds a button to the top right corner, for players who don't have or know about a back key. */
@@ -146,6 +141,7 @@ class Menu implements Screen {
 	@Override
 	public void dispose() {
 		Controllers.clearListeners();
+		Asset.getParticles().remove(STARS);
 		table.clear();
 		table.remove();
 		Asset.getStage().getRoot().clearChildren();
