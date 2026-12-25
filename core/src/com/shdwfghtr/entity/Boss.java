@@ -36,6 +36,31 @@ public class Boss extends Enemy {
     }
 
 
+    /** Starts the fight by locking the player in with the boss. The camera can wake a boss from the next room,
+     *  so nothing happens until the player is inside. Returns whether the fight has started. */
+    boolean startFight(String title) {
+        if(door != null) return true;
+        if(world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY())
+                != world.getSector(getCenterX(), getCenterY())) return false;
+
+        float minDst2 = 1000000f;
+        for(Entity e : world.getActiveEntities()) {
+            if (!(e instanceof Door)) continue;
+
+            float dst2 = getCenter().dst2(e.getCenterX(), e.getCenterY());
+            if(dst2 < minDst2) {
+                door = (Door) e;
+                minDst2 = dst2;
+            }
+        }
+        if(door == null) return false;
+
+        Asset.MESSAGES.add(title);
+        door.openTimer.onCompletion();
+        door.setLocked(true);
+        return true;
+    }
+
     @Override
     public void destroy() {
         super.destroy();
@@ -84,7 +109,7 @@ public class Boss extends Enemy {
         };
         world.addEntity(explosion);
         Asset.getMusicHandler().fadeOut(3);
-        door.setLocked(false);
+        if(door != null) door.setLocked(false);
         Asset.TIMERS.add(new Timer(3) {
             @Override
             public boolean onCompletion() {
