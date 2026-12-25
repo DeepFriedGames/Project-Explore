@@ -1,4 +1,4 @@
-include 'desktop', 'core'
+include 'desktop', 'core', 'mapgeneration'
 
 // Android needs the Android SDK. Leave it out on computers without one, so the desktop game still builds.
 def hasAndroidSdk() {

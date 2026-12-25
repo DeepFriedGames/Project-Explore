@@ -1,6 +1,9 @@
 package com.shdwfghtr.explore;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
@@ -14,10 +17,63 @@ public class GameCamera extends OrthographicCamera {
 	private static final Perlin PERLIN = new Perlin();	//Noise used for shaking the camera
 	private static final float H_WEIGHT = 0.5f, UP_WEIGHT = 0.1f, DN_WEIGHT = 0.2f;	//% distance to target each frame by direction
 
-	private float padding = Tile.WIDTH, trauma = 0, maxAngle = 4, maxOffsetX = 12, maxOffsetY = 9;
+	private final Vector3 last = new Vector3(), next = new Vector3();  //where it's drawn before and after the last step
+	private final Vector3 actual = new Vector3();
+	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
 	GameCamera() {
-		super(Asset.CAM_WIDTH, Asset.CAM_HEIGHT);
+		super(Sector.pWIDTH, Sector.pHEIGHT);
+	}
+
+	/** Until endView, everything is drawn in the middle of the screen, in the shape of one sector. What's left
+	 *  of the screen stays black, so nobody sees more than one sector, however wide the screen is. */
+	public void beginView() {
+		int width = Gdx.graphics.getWidth(), height = Gdx.graphics.getHeight();
+		float scale = Math.min(width / viewportWidth, height / viewportHeight);
+		int w = Math.round(viewportWidth * scale), h = Math.round(viewportHeight * scale);
+		int x = (width - w) / 2, y = (height - h) / 2;
+		//black bars, without touching the color of the planet's sky in between
+		if(x > 0) {
+			drawBar(0, 0, x, height);
+			drawBar(x + w, 0, width - x - w, height);
+		}
+		if(y > 0) {
+			drawBar(0, 0, width, y);
+			drawBar(0, y + h, width, height - y - h);
+		}
+		HdpiUtils.glViewport(x, y, w, h);
+	}
+
+	private void drawBar(int x, int y, int width, int height) {
+		Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+		HdpiUtils.glScissor(x, y, width, height);
+		Gdx.gl.glClearColor(0, 0, 0, 1);
+		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+		Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+	}
+
+	/** Goes back to the whole screen, which the interface uses. */
+	public void endView() {
+		HdpiUtils.glViewport(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+	}
+
+	/** Called before each step of the game. */
+	public void rememberPosition() {
+		last.set(next);
+		next.set(position);
+	}
+
+	/** Moves the camera to where it belongs in a picture between two steps, where blend is the part of the last one
+	 *  that has passed. After drawing, it has to go back with endDraw(). */
+	public void beginDraw(float blend) {
+		actual.set(position);
+		position.set(next);
+		if(blend < 1 && last.dst(next) < World.MAX_BLEND) position.set(last).lerp(next, blend);
+		super.update();
+	}
+
+	public void endDraw() {
+		position.set(actual);
 	}
 
 	@Override
@@ -76,12 +132,10 @@ public class GameCamera extends OrthographicCamera {
 			//camera shake
 			float time = Asset.TIME;
 			float shake = trauma * trauma;  //trauma cubed "feels" best
-			float angle = maxAngle * shake * PERLIN.getFloat(time, -1, 1);
 			SHAKE.x = maxOffsetX * shake * PERLIN.getFloat(time + 1, -1, 1);
 			SHAKE.y = maxOffsetY * shake * PERLIN.getFloat(time + 2, -1, 1);
 
-			setAngle(angle);
-			position.add(SHAKE);			
+			if(Asset.CONTROLS.getBoolean("shake", true)) position.add(SHAKE);
 			addTrauma(-0.02f);  //trauma decreases linearly over time
 		}
 	}
@@ -109,12 +163,5 @@ public class GameCamera extends OrthographicCamera {
 
 	public float getTop() {
 		return position.y + viewportHeight * zoom / 2;
-	}
-	
-	private void setAngle(float angle) {
-		up.set(0, 1, 0);
-		direction.set(0, 0, -1);
-		rotate(angle);
-		
 	}
 }

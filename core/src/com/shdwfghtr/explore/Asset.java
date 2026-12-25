@@ -30,6 +30,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.kotcrab.vis.ui.VisUI;
 import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
@@ -57,7 +58,7 @@ public class Asset {
         this.manager = new AssetManager();
         this.musicHandler = new MusicHandler();
         this.particles = new Particles();
-        this.stage = new Stage();
+        this.stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
     }
 
@@ -201,14 +202,22 @@ public class Asset {
     public static final Random RANDOM = new Random();
     public static final Vector2 VECTOR2	= new Vector2();
     public static final Rectangle RECTANGLE = new Rectangle();
+    //A third of the normal PC window, which the interface is laid out for. The camera sets its own size.
     public static final int CAM_WIDTH = Sector.pWIDTH;
     public static final int CAM_HEIGHT = Sector.WIDTH * 10;
+    //How big the interface is: 1 looks as it does in the normal PC window, 1.2 is a fifth bigger
+    private static final float UI_ZOOM = 1f;
+    //The least space the interface has for its layout, which is the size of the normal PC window.
+    //This is scaled to fit the screen, and the longer side of the screen gets extra space.
+    public static final float UI_WIDTH = CAM_WIDTH * 3 / UI_ZOOM;
+    public static final float UI_HEIGHT = CAM_HEIGHT * 3 / UI_ZOOM;
     public static final float GRAVITY = 0.14f;
     public static final GlyphLayout GLYPH = new GlyphLayout();
     public static final GameCamera CAMERA = new GameCamera();
     public static final Array<String> MESSAGES = new Array<String>();
     public static final ArrayList<Timer> TIMERS = new ArrayList<Timer>();
     public static final String[] INPUT_LIST = {"up", "down", "left", "right", "jump", "shoot", "dash", "switch", "start", "back", "x-axis", "y-axis"};
+    private static final int BUTTON_INPUTS = 10;    //the inputs before the axes, which each need their own button
 
     public static AssetManager getManager() {
         return ((GdxGame) Gdx.app.getApplicationListener()).asset.manager;
@@ -272,26 +281,24 @@ public class Asset {
         Player.CURRENT = new Player();
         Player.load(Player.CURRENT);
 
-        String[] itemsOpt = {"charge_shot", "charge_missile", "wide_shot", "homing_missile",
-                "razor_jump", "charge_bomb", "swift_boots"};
-        boolean add;
-        for(String item : itemsOpt) {
-            add = true;
-            for(String key : Player.INVENTORY.get().keySet())
-                if(key.contains(item)) add = false;
-            if(add) Item.OPTIONAL_ITEMS.add(item);
-        }
+        //particles are on until the player turns them off
+        if(!CONTROLS.contains("particles")) CONTROLS.putBoolean("particles", true);
+
+        fillOptionalItems();
 
         String[] itemsGen = {"power_up", "jump_up", "speed_up", "range_up"};
         Collections.addAll(Item.GENERIC_ITEMS, itemsGen);
 
-        if(CONTROLS.contains("controller"))
-            if((CONTROLS.getString("controller").matches("gamepad") && Controllers.getControllers().size < 1)
-                    || (CONTROLS.getString("controller").matches("keyboard") && !Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard))
-                    || (CONTROLS.getString("controller").matches("touch") && !Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen))) {
-                CONTROLS.remove("controller");
-            }
-        if(!CONTROLS.contains("controller")) resetControls();
+        String controller = CONTROLS.getString("controller");
+        if(!CONTROLS.getBoolean("separate_controls")) {
+            removeMixedControls(controller);
+            CONTROLS.putBoolean("separate_controls", true);
+        }
+        if((controller.equals("gamepad") && Controllers.getControllers().size > 0)
+                || (controller.equals("keyboard") && Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard))
+                || (controller.equals("touch") && Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)))
+            fillControls(controller);
+        else resetControls();
         CONTROLS.flush();
 
     }
@@ -301,75 +308,140 @@ public class Asset {
         return TIMERS.toArray(array);
     }
 
+    /** lists the upgrades that the player doesn't have yet */
+    private static void fillOptionalItems() {
+        Item.OPTIONAL_ITEMS.clear();
+        String[] itemsOpt = {"charge_shot", "charge_missile", "wide_shot", "homing_missile",
+                "razor_jump", "charge_bomb", "swift_boots"};
+        boolean add;
+        for(String item : itemsOpt) {
+            add = true;
+            for(String key : Player.INVENTORY.get().keySet())
+                if(key.contains(item)) add = false;
+            if(add) Item.OPTIONAL_ITEMS.add(item);
+        }
+    }
+
     public static void resetData() {
         Asset.DATA.clear();
         Asset.DATA.flush();
         Player.INVENTORY.clear();
         Player.INVENTORY.flush();
+        fillOptionalItems();
     }
 
+    /** Picks an input device that is connected, with the controls that were saved for it. */
     public static void resetControls() {
         System.out.println("resetting controls");
-        if(Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)) {
-            CONTROLS.putString("controller", "touch");
-            //The touchscreen controls are in an ordered list called buttons
-            //each button gets it's name from the corresponding items in the INPUT_LIST
-            //these names are then used to pass on commands
-            CONTROLS.putInteger("up", 0);
-            CONTROLS.putInteger("down", 1);
-            CONTROLS.putInteger("left", 2);
-            CONTROLS.putInteger("right", 3);
-            CONTROLS.putInteger("jump", 4);
-            CONTROLS.putInteger("shoot", 5);
-            CONTROLS.putInteger("dash", 6);
-            CONTROLS.putInteger("switch", 7);
-            CONTROLS.putInteger("start", 8);
-            CONTROLS.putInteger("back", 9);
-        } if(Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard)) {
-            CONTROLS.putString("controller", "keyboard");
-            CONTROLS.putInteger("up", Keys.UP);
-            CONTROLS.putInteger("down", Keys.DOWN);
-            CONTROLS.putInteger("left", Keys.LEFT);
-            CONTROLS.putInteger("right", Keys.RIGHT);
-            CONTROLS.putInteger("jump", Keys.Z);
-            CONTROLS.putInteger("shoot", Keys.X);
-            CONTROLS.putInteger("dash", Keys.CONTROL_LEFT);
-            CONTROLS.putInteger("switch", Keys.ALT_LEFT);
-            CONTROLS.putInteger("start", Keys.ENTER);
-            CONTROLS.putInteger("back", Keys.ESCAPE);
-        } if(Controllers.getControllers().size > 0) {
-            CONTROLS.putString("controller", "gamepad");
+        if(Controllers.getControllers().size > 0) {
             GamepadHandler.GAMEPAD = Controllers.getControllers().first();
-            ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
-            CONTROLS.putInteger("up", mapping.buttonDpadUp);
-            CONTROLS.putInteger("down", mapping.buttonDpadDown);
-            CONTROLS.putInteger("left", mapping.buttonDpadLeft);
-            CONTROLS.putInteger("right", mapping.buttonDpadRight);
-            CONTROLS.putInteger("jump", mapping.buttonA);
-            CONTROLS.putInteger("shoot", mapping.buttonB);
-            CONTROLS.putInteger("dash", mapping.buttonX);
-            CONTROLS.putInteger("switch", mapping.buttonY);
-            CONTROLS.putInteger("start", mapping.buttonStart);
-            CONTROLS.putInteger("back", mapping.buttonBack);
+            setController("gamepad");
+        } else if(Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard))
+            setController("keyboard");
+        else if(Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen))
+            setController("touch");
+    }
+
+    /** Changes the input device. The controls in use are saved under their own names, such as "jump",
+     *  while those of the other devices are kept under names such as "touch.jump". */
+    public static void setController(String controller) {
+        String previous = CONTROLS.getString("controller");
+        if(controller.equals(previous)) return;
+
+        for(String input : INPUT_LIST) {
+            if(CONTROLS.contains(input) && !previous.isEmpty())
+                CONTROLS.putInteger(previous + "." + input, CONTROLS.getInteger(input));
+            if(CONTROLS.contains(controller + "." + input))
+                CONTROLS.putInteger(input, CONTROLS.getInteger(controller + "." + input));
+            else CONTROLS.remove(input);
         }
-        CONTROLS.putBoolean("use_axis", false);
+        if(!previous.isEmpty()) CONTROLS.putBoolean(previous + ".use_axis", CONTROLS.getBoolean("use_axis"));
+        CONTROLS.putBoolean("use_axis", CONTROLS.getBoolean(controller + ".use_axis"));
+        CONTROLS.putString("controller", controller);
+        fillControls(controller);
         CONTROLS.flush();
     }
 
-    public static void recolorTextureRegion(TextureRegion region, Color oldPalette[], Color newPalette[]) {
-        //changes all instances of Color1 in the given Texture to Color2
-        int length = Math.min(oldPalette.length, newPalette.length);
+    /** The buttons that a device starts with, in the order of the INPUT_LIST. */
+    private static int[] getDefaultControls(String controller) {
+        if(controller.equals("gamepad")) {
+            if(GamepadHandler.GAMEPAD == null) GamepadHandler.GAMEPAD = Controllers.getControllers().first();
+            ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
+            return new int[]{mapping.buttonDpadUp, mapping.buttonDpadDown, mapping.buttonDpadLeft, mapping.buttonDpadRight,
+                    mapping.buttonA, mapping.buttonB, mapping.buttonX, mapping.buttonY,
+                    mapping.buttonStart, mapping.buttonBack, mapping.axisLeftX, mapping.axisLeftY};
+        } else if(controller.equals("keyboard"))
+            return new int[]{Keys.UP, Keys.DOWN, Keys.LEFT, Keys.RIGHT, Keys.Z, Keys.X, Keys.CONTROL_LEFT, Keys.ALT_LEFT,
+                    Keys.ENTER, Keys.ESCAPE, 0, 0};
 
-        for(int i=0; i < length; i++)
-            recolorTextureRegion(region, oldPalette[i], newPalette[i]);
+        //The touchscreen controls are in an ordered list called buttons
+        //each button gets it's name from the corresponding items in the INPUT_LIST
+        //these names are then used to pass on commands
+        return new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0};
     }
 
-    static Texture recolorTextureRegion(TextureRegion region, Color oldColor, Color newColor) {
-        //changes all instances of Color1 in the given Texture to Color2
-        Texture tex = region.getTexture();
-        TextureData texData = tex.getTextureData();
+    /** Gives every action without a button its usual one, or a free one if that's taken. */
+    private static void fillControls(String controller) {
+        int[] defaults = getDefaultControls(controller);
+        for(int i=0; i<INPUT_LIST.length; i++) {
+            if(CONTROLS.contains(INPUT_LIST[i])) continue;
+
+            int button = defaults[i];
+            for(int j=0; j<BUTTON_INPUTS && i<BUTTON_INPUTS && isButtonUsed(button); j++)
+                button = defaults[j];
+            CONTROLS.putInteger(INPUT_LIST[i], button);
+        }
+    }
+
+    private static boolean isButtonUsed(int button) {
+        for(int i=0; i<BUTTON_INPUTS; i++)
+            if(CONTROLS.contains(INPUT_LIST[i]) && CONTROLS.getInteger(INPUT_LIST[i]) == button) return true;
+        return false;
+    }
+
+    /** Earlier versions had one set of controls, which stayed the same when the player chose another device.
+     *  Removes numbers that came from another device. Touch controls are repaired by the TouchHandler. */
+    private static void removeMixedControls(String controller) {
+        boolean mixed = false, fromTouch = true, fromKeyboard = true;
+        for(int i=0; i<BUTTON_INPUTS; i++) {
+            int button = CONTROLS.getInteger(INPUT_LIST[i]);
+            //no keyboard has keys with these numbers
+            if(CONTROLS.contains(INPUT_LIST[i]) && (button < Keys.NUM_0 && button != Keys.BACK || isGamepadKey(button))) mixed = true;
+            //the first four are the directions
+            if(i < 4 && button > 9) fromTouch = false;
+            if(i < 4 && (button < Keys.UP || button > Keys.RIGHT)) fromKeyboard = false;
+        }
+
+        int[] keys = getDefaultControls("keyboard");
+        for(int i=0; i<BUTTON_INPUTS; i++) {
+            int button = CONTROLS.getInteger(INPUT_LIST[i]);
+            if((controller.equals("keyboard") && mixed && (button < Keys.UP || isGamepadKey(button)))
+                    || (controller.equals("gamepad") && fromTouch && button <= 9)
+                    || (controller.equals("gamepad") && fromKeyboard && button == keys[i]))
+                CONTROLS.remove(INPUT_LIST[i]);
+        }
+    }
+
+    private static boolean isGamepadKey(int button) {
+        return button >= Keys.BUTTON_A && button <= Keys.BUTTON_MODE;
+    }
+
+    public static void recolorTextureRegion(TextureRegion region, Color oldPalette[], Color newPalette[]) {
+        //gives the region a new texture, which has to be disposed when the region is no longer used
+        //the old texture is left as it was, because it can be shared
+        int length = Math.min(oldPalette.length, newPalette.length);
+        TextureData texData = region.getTexture().getTextureData();
         if(!texData.isPrepared()) texData.prepare();
         Pixmap pixmap = texData.consumePixmap();
+
+        for(int i=0; i < length; i++)
+            recolorPixmap(pixmap, region, oldPalette[i], newPalette[i]);
+        region.setTexture(new Texture(pixmap));
+        pixmap.dispose();
+    }
+
+    private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color oldColor, Color newColor) {
+        //changes all instances of Color1 in the given Pixmap to Color2
         pixmap.setColor(newColor);
 
         int y1 = region.getRegionY() - 1, x1 = region.getRegionX() - 1;
@@ -380,9 +452,6 @@ public class Asset {
                     pixmap.drawPixel(x, y);
             }
         }
-        region.setTexture(new Texture(pixmap));
-        return region.getTexture();
-
     }
 
     public static class Particles {
@@ -469,23 +538,29 @@ public class Asset {
     }
 
     static class Cursors {
+        private static final HashMap<String, Cursor> CURSORS = new HashMap<String, Cursor>();
         private static String CURRENT = "";
 
         static void setCurrent(String name) {
             if(CURRENT.matches(name)) return;
 
             CURRENT = name;
-            Cursor cursor = Gdx.graphics.newCursor(
-                    new Pixmap(Gdx.files.internal("cursor/" + CURRENT + ".png")),
-                    0, 0);
-            Gdx.graphics.setCursor(cursor);
+            if(!CURSORS.containsKey(name)) {
+                Pixmap pixmap = new Pixmap(Gdx.files.internal("cursor/" + name + ".png"));
+                CURSORS.put(name, Gdx.graphics.newCursor(pixmap, 0, 0));
+                pixmap.dispose();
+            }
+            Gdx.graphics.setCursor(CURSORS.get(name));
         }
     }
 
     public static class Convert {
         private static final String ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+        /** Negative numbers start with a minus sign. Planets are named with this, so positive ones have to stay as they are. */
         public static String toString(long l) {
+            if(l == 0) return "0";
+
             StringBuilder result = new StringBuilder();
             long tmp = l;
             while (tmp != 0) {
@@ -493,17 +568,24 @@ public class Asset {
                 result.insert(0, ALPHABET.charAt((int) Math.abs(module)));
                 tmp /= ALPHABET.length();
             }
+            if(l < 0) result.insert(0, '-');
             return result.toString();
         }
 
+        /** Turns any text into a number. Characters that aren't used are skipped, and too many of them
+         *  simply lead to another number. */
         public static long toLong(String s) {
             long result = 0;
-            int power = 0;
-            for (int i = s.length() - 1; i >= 0; i--) {
-                int mantissa = ALPHABET.indexOf(s.charAt(i));
-                result += mantissa * Math.pow(ALPHABET.length(), power++);
+            for (int i = 0; i < s.length(); i++) {
+                int digit = ALPHABET.indexOf(s.charAt(i));
+                if(digit >= 0) result = result * ALPHABET.length() + digit;
             }
-            return result;
+            return s.startsWith("-") ? -result : result;
+        }
+
+        /** Whether this character can be part of a number. */
+        public static boolean isDigit(char c) {
+            return ALPHABET.indexOf(c) >= 0;
         }
 
     }

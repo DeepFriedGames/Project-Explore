@@ -1,6 +1,7 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -54,7 +55,7 @@ public class Glibber extends Boss {
 
             @Override
             public void reset() {
-                ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("boss_glibber", true);
+                ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("glibber", true);
                 effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
                 super.reset();
             }
@@ -80,24 +81,10 @@ public class Glibber extends Boss {
 
     @Override
     public void update(float delta) {
+        if(!startFight("-GLIBBER-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
             Asset.getMusicHandler().setVolume(1);
             Asset.getMusicHandler().setMusic(intro_music, false);
-        }
-        if(door == null) {
-            Asset.MESSAGES.add("-GLIBBER-");
-            float minDst2 = 1000000f;
-            for(Entity e : world.getActiveEntities()) {
-                if (!(e instanceof Door)) continue;
-
-                float dst2 = getCenter().dst2(e.getCenterX(), e.getCenterY());
-                if(dst2 < minDst2) {
-                    door = (Door) e;
-                    minDst2 = dst2;
-                }
-            }
-            door.openTimer.onCompletion();
-            door.setLocked(true);
         }
 
         if(body.isDead() && !Asset.TIMERS.contains(spawnTimer))
@@ -129,14 +116,14 @@ public class Glibber extends Boss {
                     dy = body.getY() + EYE_POSITION.y - getY();
             if (Math.abs(dx) >= speed) {
                 d.x = Math.copySign(speed, dx);
-                body.d.setZero();
+                body.waiting = true;
             } else {
                 d.x = 0;
                 setX(body.getX() + EYE_POSITION.x);
             }
             if (Math.abs(dy) >= speed) {
                 d.y = Math.copySign(speed, dy);
-                body.d.setZero();
+                body.waiting = true;
             } else {
                 d.y = 0;
                 setY(body.getY() + EYE_POSITION.y);
@@ -146,26 +133,27 @@ public class Glibber extends Boss {
         super.update(delta);
     }
 
-//    @Override
-//    public void draw(Batch batch) {
-//        //draw the body
-//        TextureRegion tr;
-//        //this top if statement creates a flashing effect if the entity is hurt
-//        if(!hurt || Asset.RANDOM.nextBoolean()) {
-//            //draw the eye looking at the player
-//            float angle = getCenter().sub(Player.CURRENT.getCenter()).angle();
-//            tr = getAnimation().getKeyFrame(0);
-//            batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
-//
-//            if(body.isDead()) {
-//                tr = Asset.getEntityAtlas().findRegion("boss_glibber_regroup");
-//                float p = (Asset.TIME - spawnTimer.start) / spawnTimer.duration;
-//                if(p > 1) p = 0;
-//                batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
-//                        p*tr.getRegionWidth(), p*tr.getRegionHeight());
-//            }
-//        }
-//    }
+    @Override
+    public void draw(Batch batch) {
+        TextureRegion tr;
+        //this top if statement creates a flashing effect if the entity is hurt
+        if(!hurt || Asset.RANDOM.nextBoolean()) {
+            //draw the eye looking at the player
+            //(not with getCenter(): every entity returns the same shared vector, so the difference is always zero)
+            float angle = Asset.VECTOR2.set(getCenterX() - Player.CURRENT.getCenterX(),
+                    getCenterY() - Player.CURRENT.getCenterY()).angle();
+            tr = getAnimation().getKeyFrame(0);
+            batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
+
+            if(body.isDead()) {
+                tr = Asset.getEntityAtlas().findRegion("boss_glibber_regroup");
+                float p = (Asset.TIME - spawnTimer.start) / spawnTimer.duration;
+                if(p > 1) p = 0;
+                batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
+                        p*tr.getRegionWidth(), p*tr.getRegionHeight());
+            }
+        }
+    }
 
     @Override
     void checkCollisions() {
@@ -219,6 +207,7 @@ public class Glibber extends Boss {
 
     private class Body extends Enemy {
         private boolean crawling = false;
+        private boolean waiting = false;  //holds the body still while the eye climbs back into it
 
         private Body(float x, float y) {
             super("boss_glibber_body", x, y);
@@ -226,6 +215,13 @@ public class Glibber extends Boss {
             this.health = BODY_HEALTH;
             this.power = 8;
             this.drawLayer = DrawLayer.FOREGROUND;
+        }
+
+        @Override
+        public void update(float delta) {
+            //stopping by zeroing d would lose the crawling direction, and throw the body across the room
+            if(waiting) waiting = false;
+            else super.update(delta);
         }
 
         @Override
@@ -254,7 +250,7 @@ public class Glibber extends Boss {
         void checkCollisions() {
             if(crawling) {
                 Enemy.geemerCollisionAI(this);
-                if(onGround()) Slick.spawn(getCenterX(), getY() - speed);
+                //no slime trail like a snail's: up to 6 tiles of floor would be slippery, which makes the fight harder
             } else {
                 Rectangle box;
                 d.sub(0, world.getGravity());
@@ -285,6 +281,7 @@ public class Glibber extends Boss {
             super.respawn();
             this.health = BODY_HEALTH;
             this.crawling = false;
+            this.waiting = false;
             this.setSize(42, 42);
             this.setPosition(spawnX + (getWidth() - 48)/2, spawnY);
             this.d.setAngle(0);

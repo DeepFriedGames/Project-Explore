@@ -1,5 +1,6 @@
 package com.shdwfghtr.entity;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -64,9 +65,14 @@ public class Wasp extends Enemy implements Pool.Poolable {
         setPosition(0, 0);
     }
     
-    @Override
-    public void destroy() {
-        super.destroy();
-        POOL.free(this);
+    /** Returns this wasp to the pool. Only for the one that spawned it, once it has noticed that the wasp is dead. */
+    void free() {
+        //the world holds on to it until the next frame, and would refuse to add it again before that
+        Gdx.app.postRunnable(new Runnable() {
+            @Override
+            public void run() {
+                POOL.free(Wasp.this);
+            }
+        });
     }
 }

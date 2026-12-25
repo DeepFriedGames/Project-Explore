@@ -1,0 +1,73 @@
+---
+name: soak-worlds
+description: Generate hundreds or thousands of Project-Explore planets automatically and report which ones are broken - sealed starts, unreachable bosses or items, missing boss rooms, crashes, hangs, and seeds that don't repeat. Use this whenever world generation, room files, doors, planet types, seeds or anything in WorldLoader, World or Sector changes, before merging such a change, or when someone reports being stuck, trapped, or facing an empty or unreachable room on a planet - even if they don't mention testing.
+---
+
+# Soak-test the planets
+
+One good planet says nothing about the next thousand. This skill generates many inside the real game, checks each, and gives you seeds so any failure can be repeated.
+
+```bash
+S=.claude/skills/soak-worlds/scripts/soak.sh
+$S                                       # 200 planets, your working files, seconds
+$S --count 1000                          # before merging
+$S --ref origin/refactor                 # another branch, without switching
+$S --count 1 --seed 1067                 # one planet in detail: the start area drawn, and the whole map
+```
+
+It uses the `run-game` skill to build and run the game, so both folders must be present.
+
+## Reading the report
+
+Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet can have several.
+
+| Problem | Meaning for a player |
+|---|---|
+| `start_ledge_too_high_for_gravity` | Gravity is above 215% and the start room needs a climb of more than one tile, so the player can't jump out (#24). Only the start room is checked |
+| `sealed_in_first_3_rooms` | Walled in right at the start |
+| `sealed_in_a_quarter_of_the_map` | Walled into less than a quarter of the rooms |
+| `walled_in_boss`, `walled_in_item_X` | No way in, even through one-tile gaps |
+| `behind_one_tile_gap_...` | Needs the compression orb. Fine if the orb is found first; a boss here isn't |
+| `boss_file_missing` | The boss door leads to nothing (#4) |
+| `landing_crash ...` | Landing there crashes; shows the file and line |
+| `generator_crash`, `hang` | Planet can't be built, or took over 5 seconds |
+| `room_cut_off`, `no_boss_room`, `start_rooms` | The planet's layout itself is wrong |
+| `same_seed_differs` | The same seed made two different planets, so saves and shared seeds break. Checked on every fifth planet only. One cause is that the generator keeps leftover numbers from the previous planet. The soak clears them, so its own seeds do repeat |
+| `checker_error` | A fault in this tool or its limits, not proof of a game bug |
+
+Item letters are listed in the `room-format` skill.
+
+## What it can't tell you
+
+**`clean` means "there's a wide enough path", not "a player can climb it".** Apart from the first ledge, it doesn't model jumping, so real numbers are worse. It also ignores locked switch doors, enemies and oxygen. For those, play the planet.
+
+The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java`. It also draws gravity itself, copying `TravelScreen.java`, so change both together.
+
+## Working with it
+
+1. **Get a baseline first.** Run it on the unchanged code with the same `--count` and `--seed`. Some problems already exist, so only the difference is yours.
+2. **Find the cause.** The last line of the report lists the room files found most often where a sealed area ends. Draw one bad planet with `--count 1`: `~` marks where the player can go. Then test your suspicion: in a scratch copy, replace that room file with a plain one, and rerun the same seeds. If the number drops, you've found it.
+3. **Look before you trust.** See one failure with your own eyes before reporting or fixing it:
+
+   ```bash
+   G=.claude/skills/run-game/scripts/game.sh
+   $G build --name look --extra .claude/skills/soak-worlds/scripts
+   $G start --name look --fresh
+   $G send --name look "run Soak land 1067" god "auto Left 600" "auto Right 600" world "shot /absolute/path/stuck.png"
+   $G stop --name look
+   ```
+
+   `Soak land` works only from the star map, so restart the game before each one. The autopilot getting stuck proves nothing by itself, so compare with the drawing.
+
+4. **Fix the cause, then rerun the same seeds.** Adding one planet's fix to the generator, or removing a failing seed from the range, hides the problem.
+5. **Finish with different seeds** (`--seed 500000`), so you know the fix isn't only good for the ones you studied.
+
+Report it like this: *"1,000 planets, seeds 1000 to 1999: planets sealed in went from 53 to 0, nothing else got worse."*
+
+If you add a check to `Soak.java`, first confirm that it catches a known bad planet and passes a good one.
+
+## Why it works this way
+
+- [Spelunky Generator Lessons](https://tinysubversions.com/spelunkyGen/) by Darius Kazemi: Spelunky builds a guaranteed route from entrance to exit first, then fills in the rest. This game places rooms first and hopes that the doors line up, which is why reachability has to be checked. Building the route first would be the lasting fix.
+- [Rooms and Mazes](https://journal.stuffwithstuff.com/2014/12/21/rooms-and-mazes/) by Robert Nystrom, author of *Game Programming Patterns*: fills a dungeon with separate regions, then deliberately stitches them into one connected whole. Useful when repairing connections between rooms.
+- [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/) by Glenn Fiedler: on why exact repeatability from the same inputs is worth protecting. `same_seed_differs` guards the same idea here.

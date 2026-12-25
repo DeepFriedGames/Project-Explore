@@ -1,13 +1,14 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Bergamot extends Boss {
-    private Door door = null;
     private Enemy[] wormHives;
     private Crawler[] crawlers;
     private Snail snail;
@@ -30,7 +31,6 @@ public class Bergamot extends Boss {
         wormHives = new Enemy[2];
         Enemy[] vines = new Enemy[4];
         crawlers = new Crawler[]{new Crawler(), new Crawler()};
-        snail = new Snail();
         spawnTimer = new Timer(2) {
             @Override
             public boolean onCompletion() {
@@ -51,12 +51,16 @@ public class Bergamot extends Boss {
                 return true;
             }
         };
+        //everything is placed around the middle of Bergamot, which is the part above the petals
+        float left = getX() + Tile.WIDTH, right = getRight() - Tile.WIDTH, middle = getX() + getWidth() / 2;
+
         //creates a couple of worm spawners
-        wormHives[0] = new Enemy("boss_bergamot_nest_right", getRight() - 5.5f, getTop() - 9);
+        wormHives[0] = new Enemy("boss_bergamot_nest_right", right - 5.5f, getTop() - 9);
         wormHives[0].health = 10;
         world.addEntity(wormHives[0]);
 
-        wormHives[1] = new Enemy("boss_bergamot_nest_left",getX() - 5.5f, getTop() - 9);
+        wormHives[1] = new Enemy("boss_bergamot_nest_left", left + 5.5f, getTop() - 9);
+        wormHives[1].translateX(-wormHives[1].getWidth());
         wormHives[1].health = 10;
         world.addEntity(wormHives[1]);
 
@@ -65,12 +69,12 @@ public class Bergamot extends Boss {
             Enemy vine = new Enemy("boss_bergamot_vine");
             vine.setSize(9, 34);
             if(i < vines.length/2)
-                vine.setPosition(getX() - Tile.WIDTH * (i + 1) - vine.getWidth(), getTop() - vine.getHeight());
+                vine.setPosition(left - Tile.WIDTH * (i + 1) - vine.getWidth(), getTop() - vine.getHeight());
             else
-                vine.setPosition(getRight() + Tile.WIDTH * (i - 1), getTop() - vine.getHeight());
+                vine.setPosition(right + Tile.WIDTH * (i - 1), getTop() - vine.getHeight());
             vine.health = 6;
             vine.power = 10;
-            if(vine.getX() > getCenterX()) vine.left = true;
+            if(vine.getX() > middle) vine.left = true;
             vines[i] = vine;
             world.addEntity(vine);
             vine.getAnimation().setFrameDuration(1.5f);
@@ -78,21 +82,16 @@ public class Bergamot extends Boss {
 
         //creates an shield around Bergamot's petals that stops bullets
         Entity petals = new Entity();
-        petals.setBounds(getX() - 16, getY() - 14, 64, 16);
-        //sets the petal shield tiles to be solid
-        for(int i=-1; i<=1; i++)
-            world.setChar('=',getCenterX() + Tile.WIDTH * i, petals.getCenterY());
+        petals.setBounds(getX(), getY() + 2, 64, 16);
+        //sets the petal shield tiles to be solid, all the way across so Bergamot can't be shot from below
+        for(int i=-2; i<=2; i++)
+            world.setChar('=', middle + Tile.WIDTH * i, petals.getCenterY());
         petals.power = 4;
         world.addEntity(petals);
 
         //creates a snail that will respawn with the crawlers
-        if(world.getChar(getCenterX() - Tile.WIDTH * 8, getCenterY() - Tile.HEIGHT * 8) == '!')
-            snailPos = new float[]{getCenterX() - Tile.WIDTH * 8, getCenterY() - Tile.HEIGHT * 8};
-        else {
-            snailPos = new float[]{getCenterX() + Tile.WIDTH * 8, getCenterY() - Tile.HEIGHT * 8};
-            snail.left = true;
-        }
-        snail.setPosition(snailPos[0], snailPos[1]);
+        snail = createSnail(world, middle - Tile.WIDTH / 2f, getY() + Tile.HEIGHT * 2);
+        snailPos = new float[]{snail.getX(), snail.getY()};
         world.addEntity(snail);
 
         int size = crawlers.length;
@@ -106,26 +105,23 @@ public class Bergamot extends Boss {
         super.initialize(world);
     }
 
+    /** The snail that climbs the wall of Bergamot's room. It's the way back up to the door on a heavy planet.
+     *  It starts in a gap in the wall (!), 8 tiles below and to the side of the boss's place on the map. */
+    public static Snail createSnail(World world, float mapX, float mapY) {
+        Snail snail = new Snail(mapX - Tile.WIDTH * 8, mapY - Tile.HEIGHT * 8);
+        if(world.getChar(snail.getX(), snail.getY()) != '!') {
+            snail.setX(mapX + Tile.WIDTH * 8);
+            snail.left = true;
+        }
+        return snail;
+    }
+
     @Override
     public void update(float delta) {
+        if(!startFight("-BERGAMOT-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
             Asset.getMusicHandler().setVolume(1);
             Asset.getMusicHandler().setMusic(intro_music, false);
-        }
-        if(door == null) {
-            Asset.MESSAGES.add("-BERGAMOT-");
-            float minDst2 = 1000000f;
-            for(Entity e : world.getActiveEntities()) {
-                if (!(e instanceof Door)) continue;
-
-                float dst2 = getCenter().dst2(e.getCenterX(), e.getCenterY());
-                if(dst2 < minDst2) {
-                    door = (Door) e;
-                    minDst2 = dst2;
-                }
-            }            
-            door.openTimer.onCompletion();
-            door.setLocked(true);
         }
         if(spawnTimer.isComplete()) spawnTimer.reset();
 
@@ -143,18 +139,29 @@ public class Bergamot extends Boss {
                 wasp.d.set(0, -wasp.speed);
             }
             if (wasp.isDead()) {
-                Wasp.POOL.free(wasp);
+                wasp.free();
                 wasp = null;
             }
         }
 
     }
-//
-//    @Override
-//    public void draw(Batch batch) {
-//        if(!hurt || Asset.RANDOM.nextBoolean())
-//            batch.draw(getAnimation().getKeyFrame(Asset.TIME), getX() - 16, getY() - 16);
-//    }
+
+    @Override
+    public void draw(Batch batch) {
+        super.draw(batch);
+        //the worm nests sit in front of the boss
+        for(Enemy hive : wormHives)
+            if(!hive.isDead()) hive.draw(batch);
+    }
+
+    /** Only the part above the petals can be hit. */
+    @Override
+    public Rectangle getBox() {
+        Rectangle box = super.getBox();
+        box.y += Tile.HEIGHT;
+        box.height -= Tile.HEIGHT;
+        return box;
+    }
 
     @Override
     public void takeDamage(float amount) {

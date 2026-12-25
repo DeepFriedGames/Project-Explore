@@ -14,6 +14,7 @@ import com.shdwfghtr.explore.World;
  * of the tile.
  */
 public class Snail extends Enemy {
+    private float slimeX, slimeY; //where the snail last left slime
 
     Snail() {
         this(0, 0);
@@ -23,7 +24,7 @@ public class Snail extends Enemy {
         super("enemy_snail", x, y);
         this.health = 4;
         this.power = 0;
-        this.speed = 0.1f;
+        this.speed = 0.11f;
     }
 
     @Override
@@ -36,8 +37,20 @@ public class Snail extends Enemy {
     @Override
     public void checkCollisions() {
         Enemy.geemerCollisionAI(this);
-        if(onGround()) Slick.spawn(getCenterX(), getY() - speed);
-            
+        leaveSlime();
+    }
+
+    /** Leaves slime on each tile the snail has covered completely, on the side that it crawls on. */
+    private void leaveSlime() {
+        int dx = (int) Math.signum(d.x), dy = (int) Math.signum(d.y);
+        int sideX = left ? dy : -dy, sideY = left ? -dx : dx; //away from the surface
+        float tailX = getCenterX() - dx * (Tile.WIDTH / 2 - 1), tailY = getCenterY() - dy * (Tile.HEIGHT / 2 - 1);
+        float x = World.getTileX(tailX) - sideX * Tile.WIDTH, y = World.getTileY(tailY) - sideY * Tile.HEIGHT;
+        if(x == slimeX && y == slimeY) return;
+        if(!World.CURRENT.isBlocked(x, y) || World.CURRENT.isBlocked(tailX, tailY)) return;
+        slimeX = x;
+        slimeY = y;
+        Slick.spawn(this, x, y, sideX, sideY);
     }
 
     @Override
@@ -78,5 +91,6 @@ public class Snail extends Enemy {
         super.respawn();
         this.health = 4;
         this.d.setAngle(0);
+        this.slimeX = this.slimeY = 0;
     }
 }

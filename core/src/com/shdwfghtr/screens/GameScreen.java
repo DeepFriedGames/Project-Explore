@@ -1,5 +1,6 @@
 package com.shdwfghtr.screens;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -16,6 +17,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
@@ -24,7 +27,9 @@ import com.shdwfghtr.entity.ChainEnemy;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.Timer;
@@ -44,9 +49,11 @@ public class GameScreen implements Screen {
     private final Array<Actor> items = new Array<Actor>();
     private final ShapeRenderer sr = new ShapeRenderer();
     private final Table menu = new Table(), hudTable = new Table();
+    private Table msgTable;
     private GameState state;
     private Image[][] mapImages;
     public final World world;
+    public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
 
 
     GameScreen(World world) { this.world = world;}
@@ -65,6 +72,13 @@ public class GameScreen implements Screen {
 
         createHUD();
         createPauseMenu();
+        if(Asset.CONTROLS.getString("controller").matches("touch"))
+            menu.addListener(new InputListener() {
+                @Override
+                public void	touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                    setState(GameState.PLAY);
+                }
+            });
 
         Asset.getStage().addActor(Asset.getCurtain());
         Asset.getCurtain().addAction(Actions.fadeOut(1.0f));
@@ -89,32 +103,25 @@ public class GameScreen implements Screen {
         });
     }
 
-    @Override
-    public void render(float delta) {
+    /** Moves the game on by GdxGame.STEP seconds. Everything in the game that moves, does so here. */
+    public void step() {
+        Player player = Player.CURRENT;
+        Asset.CAMERA.rememberPosition();
+        world.rememberPositions();
+
         if(getState() == GameState.CUTSCENE) {
 
             Asset.CAMERA.update();
-            world.update(delta);
-
-            batch.setProjectionMatrix(Asset.CAMERA.combined);
-            batch.begin();
-            world.draw(batch);
-            batch.end();
+            world.update(GdxGame.STEP);
 
             if(Player.CURRENT.d.x < 0) Player.CURRENT.d.x = -Player.CURRENT.speed;
             Player.CURRENT.getBox().setPosition(Player.CURRENT.getBox().getPosition(Asset.VECTOR2).add(Player.CURRENT.d));
             Player.CURRENT.checkCollisions();
 
-        } else  if(getState() == GameState.PAUSE) {
-            batch.setProjectionMatrix(Asset.CAMERA.combined);
-            batch.begin();
-            world.draw(batch);
-            batch.end();
-
         } else if(getState() == GameState.PLAY) {
             //Oxygen is running out slowly
             if(Asset.TIME % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
-                Player.CURRENT.health--;
+                if(!Cheats.noDamage) Player.CURRENT.health--;
                 Player.CURRENT.oxygenEffect = Asset.getParticles().obtain("oxygen", true);
             }
 
@@ -123,27 +130,35 @@ public class GameScreen implements Screen {
                 if(t.update() && Asset.TIMERS.contains(t)) Asset.TIMERS.remove(t);
 
             Asset.CAMERA.update();
-            world.update(delta);
-            if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().update(delta);
-
-            batch.setProjectionMatrix(Asset.CAMERA.combined);
-            batch.begin();
-            world.draw(batch);
-            if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().draw(batch);
-            batch.end();
-
-//			debugRender();
+            world.update(GdxGame.STEP);
+            if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().update(GdxGame.STEP);
         }
 
+        if(player.health > 0) player.pose();
+        input.act(GdxGame.STEP);
+    }
+
+    /** Draws the game as it is now, and doesn't change it: at 120 fps this happens twice for each step. */
+    @Override
+    public void render(float delta) {
+        Asset.CAMERA.beginDraw(blend);
+        Asset.CAMERA.beginView();
+        batch.setProjectionMatrix(Asset.CAMERA.combined);
+        batch.begin();
+        world.draw(batch, blend);
+        if(getState() == GameState.PLAY && Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().draw(batch);
+        batch.end();
+        Asset.CAMERA.endView();
+        Asset.CAMERA.endDraw();
+
+//			debugRender();
+
         Asset.getStage().act(delta);
-        input.act(delta);
         Asset.getStage().draw();
         Asset.getStage().getBatch().setColor(Color.WHITE);
     }
 
     private void createHUD() {
-        hudTable.setBounds(0, Asset.getStage().getHeight() - HUD_HEIGHT, Asset.getStage().getWidth(), HUD_HEIGHT);
-
         Table ammoTable = new Table();
         ammoTable.add(new Image(Asset.getUIAtlas().findRegion("hud_missile"))).left();
         ammoTable.add(new Label(": " + Player.CURRENT.missiles, Asset.getSkin()) {
@@ -212,7 +227,7 @@ public class GameScreen implements Screen {
             }
         }).expandX().height(12).left().bottom();
 
-        Table msgTable = new Table() {
+        msgTable = new Table() {
             private final Timer msgTimer = new Timer(3) {
                 @Override
                 public boolean onCompletion() {
@@ -233,9 +248,9 @@ public class GameScreen implements Screen {
             }
         };
         msgTable.setBackground(new TextureRegionDrawable(new TextureRegion(msgBox)));
-        msgTable.setBounds(Asset.getStage().getWidth() / 3, Asset.getStage().getHeight(), Asset.getStage().getWidth() / 3, HUD_HEIGHT);
+        msgTable.setBounds(0, HUD_HEIGHT, 0, HUD_HEIGHT);	//waits just above the screen
         msgTable.setTouchable(Touchable.disabled);
-        Asset.getStage().addActor(msgTable);
+        hudTable.addActor(msgTable);
 
         Table miniMap = new Table() {
             @Override
@@ -268,6 +283,8 @@ public class GameScreen implements Screen {
     }
 
     private void createPauseMenu() {
+        menu.clearChildren();
+        items.clear();
         menu.setBackground(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("pauseMenu")));
         menu.setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight() - HUD_HEIGHT - 1);
         menu.setName("Pause Menu");
@@ -280,9 +297,23 @@ public class GameScreen implements Screen {
         menuHeader.setPosition(menuBreak + menuBorder*2, menu.getHeight() - menuHeader.getHeight() - menuBorder);
         menu.addActor(menuHeader);
 
+        //the pause menu covers the touch controls, so it needs its own way out
+        TextButton buttonResume = new TextButton("Resume", Asset.getSkin());
+        buttonResume.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                setState(GameState.PLAY);
+            }
+        });
+        buttonResume.setSize(96, 48);
+        buttonResume.setPosition(menu.getWidth() - buttonResume.getWidth() - menuBorder,
+                menu.getHeight() - buttonResume.getHeight() - menuBorder);
+        menu.addActor(buttonResume);
+        if(Cheats.available) addCheats(buttonResume);
+
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
-                "  Gravity: " + Math.round(world.gravity * 100) + "%\n" +
+                "  Gravity: " + world.getGravityLabel() + '\n' +
                 "  Atmosphere: " + Math.round(world.atmosphere * 100) + '%', style);
         label.setPosition(menuHeader.getX(), menuHeader.getY() - Asset.getBodyFont().getLineHeight()*4);
         menu.addActor(label);
@@ -356,15 +387,109 @@ public class GameScreen implements Screen {
         for(String key : inventory.keySet()) {
             addItemActor(key);
         }
-		
-		if(Asset.CONTROLS.getString("controller").matches("touch"))
-			menu.addListener(new InputListener() {
-				@Override
-				public void	touchUp(InputEvent event, float x, float y, int pointer, int button) {
-					setState(GameState.PLAY);
-				}
-			});
 
+    }
+
+    /** Adds a button below the given one, which opens and closes a panel of cheats. */
+    private void addCheats(Actor above) {
+        final Table panel = new Table();
+        final TextButton buttonCheats = new TextButton("", Asset.getSkin()) {
+            @Override
+            public void act(float delta) {
+                super.act(delta);
+                setText(Cheats.anyActive() ? "Cheats: ON" : "Cheats");
+            }
+        };
+        buttonCheats.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if(!panel.remove()) menu.addActor(panel);
+            }
+        });
+        buttonCheats.setBounds(above.getX(), above.getY() - above.getHeight() - 8, above.getWidth(), above.getHeight());
+        menu.addActor(buttonCheats);
+
+        panel.setBackground(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("window_background")));
+        panel.setTouchable(Touchable.enabled);
+        panel.defaults().size(180, 48).pad(4);
+        panel.add(new CheatButton("No damage") {
+            @Override
+            boolean isOn() { return Cheats.noDamage; }
+
+            @Override
+            void switchCheat() {
+                Cheats.noDamage = !Cheats.noDamage;
+                Player.CURRENT.health = Player.CURRENT.maxHealth;
+            }
+        });
+        panel.add(new CheatButton("Strong shots") {
+            @Override
+            boolean isOn() { return Cheats.strongShots; }
+
+            @Override
+            void switchCheat() { Cheats.strongShots = !Cheats.strongShots; }
+        }).row();
+        panel.add(new CheatButton("Endless missiles") {
+            @Override
+            boolean isOn() { return Cheats.endlessMissiles; }
+
+            @Override
+            void switchCheat() { Cheats.endlessMissiles = !Cheats.endlessMissiles; }
+        });
+        panel.add(new CheatButton("All items") {
+            @Override
+            boolean isOn() { return Cheats.allItems; }
+
+            @Override
+            void switchCheat() { Cheats.allItems = !Cheats.allItems; }
+        }).row();
+
+        TextButton buttonBoss = new TextButton("Go to boss", Asset.getSkin());
+        buttonBoss.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                panel.remove();
+                setState(GameState.PLAY);
+                if(!Cheats.goToBoss(world)) Asset.MESSAGES.add("No boss here");
+            }
+        });
+        panel.add(buttonBoss);
+        TextButton buttonDoors = new TextButton("Unlock doors", Asset.getSkin());
+        buttonDoors.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                panel.remove();
+                setState(GameState.PLAY);
+                Asset.MESSAGES.add("Doors unlocked: " + Cheats.unlockDoors(world));
+            }
+        });
+        panel.add(buttonDoors);
+        panel.pack();
+        panel.setPosition(Math.round((menu.getWidth() - panel.getWidth()) / 2), Math.round((menu.getHeight() - panel.getHeight()) / 2));
+    }
+
+    private abstract static class CheatButton extends TextButton {
+        private final String title;
+
+        CheatButton(String title) {
+            super("", Asset.getSkin());
+            this.title = title;
+            addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    switchCheat();
+                    showState();
+                }
+            });
+            showState();
+        }
+
+        private void showState() {
+            setText(title + (isOn() ? ": ON" : ": off"));
+        }
+
+        abstract boolean isOn();
+        abstract void switchCheat();
     }
 
     public void addItemActor(final String key) {
@@ -422,8 +547,14 @@ public class GameScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        Asset.getStage().getViewport().update(width, height);
-
+        //this is also called right after show()
+        float stageWidth = Asset.getStage().getWidth(), stageHeight = Asset.getStage().getHeight();
+        hudTable.setBounds(0, stageHeight - HUD_HEIGHT, stageWidth, HUD_HEIGHT);
+        msgTable.setX(stageWidth / 3);
+        msgTable.setWidth(stageWidth / 3);
+        createPauseMenu();
+        if(getState() == GameState.PAUSE) fillPauseMenu();
+        input.resize();
     }
 
     @Override
@@ -444,6 +575,14 @@ public class GameScreen implements Screen {
         Asset.getStage().removeListener(input);
         world.dispose();
         Asset.TIMERS.clear();
+        //the player can die while this screen is still drawing, so these are freed after the frame
+        Gdx.app.postRunnable(new Runnable() {
+            @Override
+            public void run() {
+                batch.dispose();
+                sr.dispose();
+            }
+        });
     }
 
     public GameState getState() {
@@ -456,11 +595,12 @@ public class GameScreen implements Screen {
             Asset.getMusicHandler().playSound("select");
             Asset.getMusicHandler().setVolume(1f);
             menu.setTouchable(Touchable.disabled);
+            menu.clearActions();
             menu.addAction(Actions.fadeOut(0.6f));
             Asset.TIMERS.add(new Timer(0.6f){
                 @Override
                 public boolean onCompletion() {
-                    menu.remove();
+                    if(state != GameState.PAUSE) menu.remove(); //the player may have paused again already
                     return true;
                 }
             });
@@ -471,25 +611,30 @@ public class GameScreen implements Screen {
         } else if(gameState == GameState.PAUSE) {
             // if the new state is pause
             menu.setTouchable(Touchable.childrenOnly);
+            menu.clearActions();
             menu.addAction(Actions.sequence(Actions.alpha(0), Actions.fadeIn(0.6f)));
             Asset.getStage().addActor(menu);
             Asset.getMusicHandler().playSound("select");
             Asset.getMusicHandler().setVolume(0.5f);
-            Sector sector = world.getSector(Player.CURRENT.getCenter());
-            mapImages[sector.getYi()][sector.getXi()].addAction(Actions.forever(Actions.sequence(Actions.fadeOut(0.3f), Actions.fadeIn(0.2f))));
-
-            int size = items.size;
-            for(int n=0; n<size; n++) {
-                Actor item = items.get(n);
-                if(item.hasParent()) continue;
-                Actor inv = Asset.getStage().getRoot().findActor("Inventory Label");
-                item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n+2));
-                menu.addActor(item);
-            }
-
+            fillPauseMenu();
             Player.CURRENT.save();
             state = gameState;
         } else state = gameState;
+    }
+
+    private void fillPauseMenu() {
+        //the player's place on the map blinks
+        Sector sector = world.getSector(Player.CURRENT.getCenter());
+        mapImages[sector.getYi()][sector.getXi()].addAction(Actions.forever(Actions.sequence(Actions.fadeOut(0.3f), Actions.fadeIn(0.2f))));
+
+        int size = items.size;
+        for(int n=0; n<size; n++) {
+            Actor item = items.get(n);
+            if(item.hasParent()) continue;
+            Actor inv = menu.findActor("Inventory Label");
+            item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n+2));
+            menu.addActor(item);
+        }
     }
 
     public void setMapImage(String name, int xi, int yi) {

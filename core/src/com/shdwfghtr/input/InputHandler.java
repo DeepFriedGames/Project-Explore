@@ -1,7 +1,6 @@
 package com.shdwfghtr.input;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -19,6 +18,8 @@ import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.TravelScreen;
 
 public class InputHandler extends InputListener {
+    private static final float FULL_PUSH = 0.9f;
+
     Player player;
     GameScreen gameScreen;
 
@@ -28,14 +29,12 @@ public class InputHandler extends InputListener {
             if(isInputDown("left")) {
                 getPlayer().left = true;
                 getPlayer().DOWN = false;
-                if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = -getPlayer().speed;
-                else if(getPlayer().RUN) getPlayer().d.x -= 0.05f;
+                walk(-1);
 
             } else if(isInputDown("right")) {
                 getPlayer().left = false;
                 getPlayer().DOWN = false;
-                if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = getPlayer().speed;
-                else if(getPlayer().RUN) getPlayer().d.x += 0.05f;
+                walk(1);
 
             } if(isInputDown("shoot"))  {
                 if(getPlayer().charge >= Player.MAX_CHARGE)
@@ -46,6 +45,24 @@ public class InputHandler extends InputListener {
                     getPlayer().charge *= Player.CHARGE_RATE;
             }
         }}
+
+    /** Moves the player to the left (-1) or right (1), as fast as the stick is pushed. */
+    private void walk(int direction) {
+        float pace = getPace();
+        if(pace < 1) player.d.x = direction * player.speed * pace;
+        else if(Math.abs(player.d.x) < player.speed) player.d.x = direction * player.speed;
+        else if(player.RUN) player.d.x += direction * 0.05f;
+    }
+
+    /** The part of the full walking speed to use, from 0 to 1. Buttons and keys are all or nothing. */
+    float getPace() {
+        return 1;
+    }
+
+    /** The pace for a stick, from how far it is pushed at any angle. It reaches full speed a little before its edge. */
+    static float getStickPace(float x, float y) {
+        return Math.min((float) Math.sqrt(x * x + y * y) / FULL_PUSH, 1);
+    }
 
     boolean isInputDown(String input) {
         return false;
@@ -60,8 +77,7 @@ public class InputHandler extends InputListener {
                     gameScreen.setState(GameState.PLAY);
             }
             return true;
-        } else if(inputCode == Asset.CONTROLS.getInteger("back")
-                || inputCode == Input.Keys.BACK || inputCode == Input.Keys.ESCAPE) {
+        } else if(inputCode == Asset.CONTROLS.getInteger("back")) {
             if (gameScreen != null && gameScreen.getState() == GameState.PAUSE) {
                 gameScreen.setState(GameState.PLAY);
                 return true;
@@ -196,5 +212,8 @@ public class InputHandler extends InputListener {
     public void toStage(Stage stage) {
         stage.addListener(this);
     }
+
+    /** Called when the size of the screen changes. */
+    public void resize() { }
 
 }

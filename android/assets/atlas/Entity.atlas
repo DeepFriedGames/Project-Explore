@@ -68,14 +68,14 @@ boss_bergamot_body
   index: -1
 boss_bergamot_body
   rotate: false
-  xy: 2, 201
+  xy: 2, 102
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
   index: -1
 boss_bergamot_body
   rotate: false
-  xy: 2, 251
+  xy: 2, 152
   size: 64, 48
   orig: 64, 48
   offset: 0, 0
@@ -103,14 +103,14 @@ boss_glibber_body
   index: -1
 boss_glibber_body
   rotate: false
-  xy: 68, 233
+  xy: 68, 134
   size: 48, 42
   orig: 48, 42
   offset: 0, 0
   index: -1
 boss_glibber_eye
   rotate: false
-  xy: 68, 284
+  xy: 68, 185
   size: 16, 16
   orig: 16, 16
   offset: 0, 0
@@ -1230,44 +1230,44 @@ player_spin
   index: -1
 player_razor_spin
   rotate: false
-  xy: 227, 233
-  size: 16, 16
-  orig: 16, 16
+  xy: 227, 215
+  size: 16, 26
+  orig: 16, 26
   offset: 0, 0
   index: -1
 player_razor_spin
   rotate: false
-  xy: 245, 233
-  size: 16, 16
-  orig: 16, 16
+  xy: 245, 215
+  size: 16, 26
+  orig: 16, 26
   offset: 0, 0
   index: -1
 player_razor_spin
   rotate: false
-  xy: 263, 233
-  size: 16, 16
-  orig: 16, 16
+  xy: 263, 215
+  size: 16, 26
+  orig: 16, 26
   offset: 0, 0
   index: -1
 player_razor_spin
   rotate: false
-  xy: 281, 233
-  size: 16, 16
-  orig: 16, 16
+  xy: 281, 215
+  size: 16, 26
+  orig: 16, 26
   offset: 0, 0
   index: -1
 player_razor_spin
   rotate: false
-  xy: 299, 233
-  size: 16, 16
-  orig: 16, 16
+  xy: 299, 215
+  size: 16, 26
+  orig: 16, 26
   offset: 0, 0
   index: -1
 player_razor_spin
   rotate: false
-  xy: 317, 233
-  size: 16, 16
-  orig: 16, 16
+  xy: 317, 215
+  size: 16, 26
+  orig: 16, 26
   offset: 0, 0
   index: -1
 bullet

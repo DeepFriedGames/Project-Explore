@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -35,12 +36,17 @@ public class World {
     };
     public static final int MIN_WIDTH = 16, MAX_WIDTH = 27, NUM_INDICES = 7;
     public static final float AVG_AREA = 320f, DENSITY = 0.18f;
+    /** Every planet has one of these three gravities. Change the numbers here; 1 is 100%. */
+    public static final float HEAVY_GRAVITY = 1.4f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
+    /** Whatever moves further than this in one step has jumped, and isn't drawn on the way. */
+    public static final float MAX_BLEND = 2 * Tile.WIDTH;
     public static World CURRENT;
 
     private final Array<Entity> activeEntities = new Array<Entity>();
     private final Array<Entity> inactiveEntities = new Array<Entity>();
 	private final Array<Entity> viewInterests = new Array<Entity>();
     private final Array<Spawner> spawners = new Array<Spawner>();
+    Sector beforeLostBoss; //the room left of a boss room that has no map, so would have held its locked door
 
     public final Sector[][] sectorMap;
 
@@ -48,8 +54,11 @@ public class World {
     public final TextureAtlas entityAtlas;
 
     private final EntityUpdateThread entityThread;
+    private final Matrix4 transform = new Matrix4();
+    private Runnable changes; //the entities to add and remove after the last update
     public Color[] palette;
     public TextureAtlas sectorAtlas;
+    private TextureAtlas tileAtlas;
     public String name;
     public int index = 0;
     public float gravity, atmosphere;
@@ -60,7 +69,14 @@ public class World {
         this.entityThread = new EntityUpdateThread();
     }
 
+    /** Called before each step of the game. */
+    public void rememberPositions() {
+        for(Entity entity : activeEntities) entity.rememberPosition();
+    }
+
     public synchronized void update(float delta) {
+        if(changes != null) changes.run(); //with two steps in a frame, this is the second
+
         //marks the player's current sector as explored
         if(!getSector(Player.CURRENT.getBox().getCenter(Asset.VECTOR2)).isExplored())
             getSector(Player.CURRENT.getBox().getCenter(Asset.VECTOR2)).setExplored(true);
@@ -89,7 +105,10 @@ public class World {
                 tx = (int) Math.floor(x % Sector.WIDTH),
                 ty = (int) Math.floor(y % Sector.HEIGHT);
 
-        return getSector(sx, sy).getChar(tx, ty);
+        //a wide view can reach past the edge of the planet
+        Sector sector = getSector(sx, sy);
+        if(x < 0 || y < 0 || sector == null) return ' ';
+        return sector.getChar(tx, ty);
     }
 
     public static int getTileX(float x) {
@@ -100,9 +119,10 @@ public class World {
         return (int) Math.floor(y / Tile.HEIGHT) * Tile.HEIGHT;
     }
 
-    public void draw(Batch batch) {
+    /** Blend is the part of the last step that has passed, from 0 to 1. */
+    public void draw(Batch batch, float blend) {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
-        drawEntities(batch);
+        drawEntities(batch, blend);
         drawTiles(batch);
         drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, atmosphere / 4), 1.0f, Asset.TIME);
     }
@@ -148,9 +168,18 @@ public class World {
         return 0;
     }
 
-    private void drawEntities(Batch batch) {
-        for(Entity entity : getActiveEntities())
-            entity.draw(batch);
+    private void drawEntities(Batch batch, float blend) {
+        for(Entity entity : getActiveEntities()) {
+            //only the picture is shifted. Moving the entity itself could change what happens in the game
+            Vector2 lag = entity.getLag().scl(1 - blend);
+            if(lag.isZero())
+                entity.draw(batch);
+            else {
+                batch.setTransformMatrix(transform.setToTranslation(lag.x, lag.y, 0));
+                entity.draw(batch);
+                batch.setTransformMatrix(transform.idt());
+            }
+        }
     }
 
     private void drawBackgroundTexture(Batch batch, String name, Color color, float parallax, float offset) throws NullPointerException {
@@ -159,18 +188,20 @@ public class World {
         //draws a parallax scrolling background image
         int w = bg.getRegionWidth(),
                 h = bg.getRegionHeight();
-        float camX = Asset.CAMERA.getBox().x,
-                camY = Asset.CAMERA.getBox().y;
+        float camX = Asset.CAMERA.getX(),
+                camY = Asset.CAMERA.getY();
         int cutX = Math.round((camX * parallax + offset) % w),
-                cutY = h - Math.round((camY * parallax + offset) % h);
+                cutY = Math.round((camY * parallax + offset) % h);
+        if(cutX < 0) cutX += w;
+        if(cutY < 0) cutY += h;
 
         Color c = new Color(batch.getColor());
         batch.setColor(color);
 
-        batch.draw(new TextureRegion(bg, cutX, 0, w - cutX, cutY), camX, camY);
-        batch.draw(new TextureRegion(bg, cutX, cutY, w - cutX, h - cutY), camX, camY + cutY);
-        batch.draw(new TextureRegion(bg, 0, 0, cutX, cutY), camX + w - cutX, camY);
-        batch.draw(new TextureRegion(bg, 0, cutY, cutX, h - cutY), camX + w - cutX, camY + cutY);
+        //repeated until it fills the view
+        for(float y = camY - cutY; y < Asset.CAMERA.getTop(); y += h)
+            for(float x = camX - cutX; x < Asset.CAMERA.getRight(); x += w)
+                batch.draw(bg, x, y);
 
         batch.setColor(c.r, c.g, c.b, c.a);
     }
@@ -200,6 +231,7 @@ public class World {
 
     private void setActive(Entity e, boolean activate) {
         if(activate) {
+            e.rememberPosition();
             inactiveEntities.removeValue(e, true);
             if(!activeEntities.contains(e, true))
                 switch (e.drawLayer) {
@@ -251,7 +283,7 @@ public class World {
         return activeEntities.toArray(Entity.class);
     }
 
-    private Entity[] getInactiveEntities() {
+    Entity[] getInactiveEntities() {
         return inactiveEntities.toArray(Entity.class);
     }
 
@@ -288,6 +320,7 @@ public class World {
     public void createEntities() {
         LinkedHashMap<Door, Switch> switches = new LinkedHashMap<Door, Switch>();
         ArrayList<float[]> switchPositions = new ArrayList<float[]>();
+        ArrayList<Door> doorsWithoutSwitch = new ArrayList<Door>();
         for(Sector[] array : sectorMap)
             for(final Sector sector : array) {
                 for (int y = 0; y < Sector.HEIGHT; y++)
@@ -300,8 +333,16 @@ public class World {
                         if (id == '+')
                             switchPositions.add(new float[]{worldX, worldY});
                         else if (id == '$') {
-                            if(index == 0)
-                                addEntity(new Bergamot(this, worldX - 8, worldY - 8));
+                            if(Boss.isDefeated(this)) {
+                                Boss.addPrizes(this);
+                                if(index == 0) {
+                                    //without its snail the player couldn't climb back out
+                                    Snail snail = Bergamot.createSnail(this, worldX, worldY);
+                                    addSpawner(new Spawner(snail));
+                                    addEntity(snail);
+                                }
+                            } else if(index == 0)
+                                addEntity(new Bergamot(this, worldX - 24, worldY - 32));
                             else if(index == 2)
                                 addEntity(new Glibber(this, worldX - 8, worldY));
                         } else if (id == '@') {
@@ -325,6 +366,10 @@ public class World {
                                     Player.load(Player.CURRENT);
                                 addEntity(Player.CURRENT);
                             } else if (id == 'I') {
+                                if(Item.OPTIONAL_ITEMS.isEmpty()) {   //the player already has every upgrade
+                                    Asset.RANDOM.nextInt(1);  //still draw a number, so the rest of the planet stays the same
+                                    continue;
+                                }
                                 int index = Asset.RANDOM.nextInt(Item.OPTIONAL_ITEMS.size());
                                 String name = Item.OPTIONAL_ITEMS.get(index);
                                 System.out.println("index " + index + ": " + name);
@@ -362,6 +407,7 @@ public class World {
                                         });
                                     }
                                     addEntity(door);
+                                    doorsWithoutSwitch.add(door);
                                 }
                             } else if (id == 'W')
                                 addEntity(new Item("item_wall_jump", worldX, worldY));
@@ -370,7 +416,7 @@ public class World {
                             else if (id == 'B')
                                 addEntity(new Item("item_bomb", worldX, worldY));
                             else if (id == 'G')
-                                addEntity(new Item("item_grapple_shot", worldX, worldY));
+                                addEntity(new Item("item_gravity_suit", "item_grapple_shot", worldX, worldY));
                             else if (id == 'A')
                                 addEntity(new Item("item_mach_boots", worldX, worldY));
                             else if (id == 'J')
@@ -409,18 +455,25 @@ public class World {
                             }
                         }
                     }
+                if(sector == beforeLostBoss)
+                    switches.put(null, null); //stands for the door that a boss room would have had here
             }
         for(Door door : switches.keySet())
             if(switchPositions.size() > 0) {
                 Switch s = switches.get(door);
                 float[] pos = switchPositions.remove(Asset.RANDOM.nextInt(switchPositions.size()));
+                if(door == null) continue; //its switch is used up all the same, so the other switches stay put
                 setChar('=', pos[0], pos[1]);
                 s.setPosition(pos[0], pos[1]);
                 door.setLocked(Asset.DATA.getBoolean(Entity.getSaveString(this, door), true));
                 if(!door.isLocked())
                     s.name = s.name.replace("_locked", "");
                 addEntity(s);
+                doorsWithoutSwitch.remove(door);
             }
+        //older saves can hold a boss door that was locked by a fight, with no switch to open it
+        for(Door door : doorsWithoutSwitch)
+            if(door.isLocked()) door.setLocked(false);
     }
 
     public void setName(String name) {
@@ -430,6 +483,18 @@ public class World {
     public String getName() { return this.name; }
 
     public float getGravity() { return Asset.GRAVITY * gravity; }
+
+    /** Turns a random number from 0 to 1 into one of the three gravities, with even odds. */
+    public static float pickGravity(float random) {
+        if(random < 1 / 3f) return LIGHT_GRAVITY;
+        return random < 2 / 3f ? STANDARD_GRAVITY : HEAVY_GRAVITY;
+    }
+
+    /** What the player is told about the gravity, instead of a number. */
+    public String getGravityLabel() {
+        if(gravity > STANDARD_GRAVITY) return "HEAVY";
+        return gravity < STANDARD_GRAVITY ? "LIGHT" : "STANDARD";
+    }
 
     public void disruptTile(float x, float y) {
         if(Tile.isDisruptable(getChar(x, y))) {
@@ -462,6 +527,7 @@ public class World {
     public void dispose() {
         entityAtlas.dispose();
         sectorAtlas.dispose();
+        tileAtlas.dispose();
     }
 
     public static String getType(int index) {
@@ -508,6 +574,7 @@ public class World {
                             for (int tx = 0; tx < Sector.WIDTH; tx++)
                                 pixmap.drawPixel(tx, ty,
                                         texMap.getPixel(tr.getRegionX() + tx, tr.getRegionY() + ty));
+                        texMap.dispose();
 
                     } else {
                         pixmap.setColor(world.palette[1]);
@@ -521,6 +588,7 @@ public class World {
                     }
                     //pack the pixmap
                     packer.pack(sector.name, pixmap);
+                    pixmap.dispose();
                 }
             }
 
@@ -550,7 +618,7 @@ public class World {
     }
 
     public void generateTileRegions() {
-        TextureAtlas tileAtlas = new TextureAtlas("atlas/Environment.atlas");
+        tileAtlas = new TextureAtlas("atlas/Environment.atlas");
         recolorAtlasByRegion(Asset.getPalette("environment"),
                 palette, tileAtlas,"tileSheet");
 
@@ -561,14 +629,15 @@ public class World {
 
     public static void recolorAtlasByRegion(Color[] oldPalette, Color[] newPalette, TextureAtlas atlas, String... regionNames) {
         //get the original texture of the atlas
-        int length = Math.min(oldPalette.length, newPalette.length);
         Texture first = atlas.getTextures().first();
         Texture texture = first;
 
         //recolor the texture
-        for(String name : regionNames)
-            for(int i=0; i < length; i++)
-                texture = Asset.recolorTextureRegion(atlas.findRegion(name), oldPalette[i], newPalette[i]);
+        for(String name : regionNames) {
+            if(texture != first) texture.dispose(); //each region starts from the original texture again
+            Asset.recolorTextureRegion(atlas.findRegion(name), oldPalette, newPalette);
+            texture = atlas.findRegion(name).getTexture();
+        }
 
         //assign the texture to the texture regions
         TextureRegion[] regions = atlas.getRegions().toArray(TextureRegion.class);
@@ -576,6 +645,7 @@ public class World {
             tr.setTexture(texture);
         atlas.getTextures().add(texture);
         atlas.getTextures().remove(first);
+        first.dispose();
 
     }
 
@@ -683,9 +753,11 @@ public class World {
                     spawner.spawn();
 
             // post a Runnable to the rendering thread that processes the result
-            Gdx.app.postRunnable(new Runnable() {
+            changes = new Runnable() {
                 @Override
                 public void run() {
+                    if(changes != this) return; //the next step came first
+                    changes = null;
                     for(Object e : dead.toArray(Entity.class))
                         removeEntity((Entity) e);
                     for(Object e : activate.toArray(Entity.class))
@@ -693,7 +765,8 @@ public class World {
                     for(Object e : deactivate.toArray(Entity.class))
                         setActive((Entity) e, false);
                 }
-            });
+            };
+            Gdx.app.postRunnable(changes);
         }
     }
 }
