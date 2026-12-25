@@ -54,7 +54,8 @@ public class Enemy extends Entity {
     static void geemerCollisionAI(Enemy e) {
         if(e.d.isZero())
             e.initiateMovement();
-        float right = e.getRight(), top = e.getTop(),
+        //where it is before turning a corner, which moves it
+        float x = e.getX(), right = e.getRight(), top = e.getTop(),
                 centerX = e.getCenterX(), centerY = e.getCenterY();
         if (e.d.angle() == 0) {
             if (!World.CURRENT.isBlocked(centerX, e.left ? top + e.speed : e.getY() - e.speed)) {
@@ -70,7 +71,7 @@ public class Enemy extends Entity {
                 e.setPosition(centerX - e.getHeight(), (e.left ? e.getY() : top) - e.getWidth() / 2);
                 e.d.rotate90(e.left ? 1 : -1);
             }
-            if (World.CURRENT.isBlocked(e.getX() - e.speed, centerY)) {
+            if (World.CURRENT.isBlocked(x - e.speed, centerY)) {
                 if(e.left) e.setY(top - e.getWidth());
                 e.d.rotate90(e.left ? -1 : 1);
             }
