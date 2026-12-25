@@ -307,7 +307,7 @@ public class GameScreen implements Screen {
 
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
-                "  Gravity: " + Math.round(world.gravity * 100) + "%\n" +
+                "  Gravity: " + world.getGravityLabel() + '\n' +
                 "  Atmosphere: " + Math.round(world.atmosphere * 100) + '%', style);
         label.setPosition(menuHeader.getX(), menuHeader.getY() - Asset.getBodyFont().getLineHeight()*4);
         menu.addActor(label);

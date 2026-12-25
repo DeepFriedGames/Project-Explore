@@ -123,7 +123,7 @@ public class TravelScreen extends Menu {
             World world = new World(loader.width, loader.height);
             world.index = RANDOM.nextInt(World.NUM_INDICES);
             world.palette = World.generatePalette(RANDOM.nextFloat());
-            world.gravity = RANDOM.nextFloat() * 2 + 0.5f;
+            world.gravity = World.pickGravity(RANDOM.nextFloat());
             while(world.atmosphere <= 0)
                 world.atmosphere = (float) RANDOM.nextGaussian() * 0.5f + 1.0f;
             loader.world = world;
@@ -177,7 +177,7 @@ public class TravelScreen extends Menu {
 
                     String text =
                             "Type:  " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
-                                    "Gravity:  " + Math.round(loader.world.gravity * 100) + "%\n" +
+                                    "Gravity:  " + loader.world.getGravityLabel() + '\n' +
                                     "Atmosphere:  " + Math.round(loader.world.atmosphere * 100) + '%';
                     dialog.text(text).button("Travel", 0).button("Return", 1);
                     Asset.getStage().addActor(dialog);
@@ -350,7 +350,7 @@ public class TravelScreen extends Menu {
             final String name = "Planet " + loader.world.getName();
             Label label = new Label(name + '\n' +
                     "  Type: " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
-                    "  Gravity: " + Math.round(loader.world.gravity * 100) + "%\n" +
+                    "  Gravity: " + loader.world.getGravityLabel() + '\n' +
                     "  Atmosphere: " + Math.round(loader.world.atmosphere * 100) + '%', style);
             float x = menuHeader.getX(),
                     y = menuHeader.getY() - labelHeight * (i + 1);
