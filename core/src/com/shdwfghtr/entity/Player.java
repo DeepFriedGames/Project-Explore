@@ -30,6 +30,7 @@ public class Player extends Entity {
     public static final Preferences INVENTORY = Gdx.app.getPreferences("inventory");
     public static Player CURRENT;
     private static long soundID = -1;
+    private static final float FRICTION = 0.95f; //the part of the speed that is left after a frame of walking
 
     public ParticleEffectPool.PooledEffect oxygenEffect;
     private ParticleEffectPool.PooledEffect stepEffect;
@@ -39,6 +40,8 @@ public class Player extends Entity {
     private boolean doubleJumped; //since the player last jumped from the ground
     private Entity ride; //the snail or dropper the player last stood on
     private int rideFrames; //above 0 while standing on it
+    private boolean sliding; //on slime
+    private float slideSpeed; //the real speed while sliding. d.x is the speed that the player is trying to reach
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
 
     public Player() {
@@ -104,7 +107,12 @@ public class Player extends Entity {
 
     @Override
     public void update(float delta) {
-        super.update(delta);
+        sliding = !MORPH && !isRiding() && d.y <= 0 && Slick.isFloor(getCenterX(), getY() - 1);
+        if(sliding) slide(delta);
+        else {
+            super.update(delta);
+            slideSpeed = d.x;
+        }
         final Sound razorJumpSound = Asset.getManager().get("audio/razor_jump.wav", Sound.class);
         if(SPIN && itemActive("razor_jump") && soundID < 0)
             soundID = razorJumpSound.loop(0.7f);
@@ -125,6 +133,13 @@ public class Player extends Entity {
         if(armor < 0) armor = 0;
         else if(armor > maxArmor) armor = maxArmor;
 
+    }
+
+    /** The gravity suit makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
+    private float getGravity() {
+        float gravity = World.CURRENT.getGravity();
+        if(itemActive("gravity_suit")) return Math.min(gravity, Asset.GRAVITY * World.STANDARD_GRAVITY);
+        return gravity;
     }
 
     private boolean isRiding() {
@@ -178,8 +193,8 @@ public class Player extends Entity {
         return false;
     }
 
-    @Override
-    public void draw(Batch batch) {
+    /** Chooses the player's picture, which also decides how tall they are. Called once after each step of the game. */
+    public void pose() {
         try {
             String newName = "player_";
 
@@ -215,12 +230,6 @@ public class Player extends Entity {
 
             setRegion(getAnimation().getKeyFrame(Asset.TIME));
             setSize(getRegionWidth() * SCALE, getRegionHeight() * SCALE);
-            if (itemActive("mach_boots"))
-                for (int i = 1; i < speed * 2; i++)
-                    if (Math.abs(d.x) > speed && Asset.RANDOM.nextFloat() < 0.4f)
-                        batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
-            super.draw(batch);
-            if (charge > 1.2f) drawGlow(batch);
 
             //creates cute little dust particles when the player takes a step
 
@@ -228,7 +237,7 @@ public class Player extends Entity {
                 float efx = left ? getX() : getRight() - 5;
                 stepEffect = Asset.getParticles().obtain("step", true);
 
-                if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * Gdx.graphics.getDeltaTime()) && stepEffect != null) {
+                if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * GdxGame.STEP) && stepEffect != null) {
                     Asset.Particles.colorEffect(stepEffect, World.CURRENT.palette[2]);
                     stepEffect.setPosition(efx, getY());
                 }
@@ -237,6 +246,16 @@ public class Player extends Entity {
             System.out.println(getName());
             e.printStackTrace();
         }
+    }
+
+    @Override
+    public void draw(Batch batch) {
+        if (itemActive("mach_boots"))
+            for (int i = 1; i < speed * 2; i++)
+                if (Math.abs(d.x) > speed && Asset.RANDOM.nextFloat() < 0.4f)
+                    batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
+        super.draw(batch);
+        if (charge > 1.2f) drawGlow(batch);
     }
 
     /** Adds the player's picture on top of itself, which brightens it. It pulses, and gets stronger with the charge. */
@@ -329,7 +348,7 @@ public class Player extends Entity {
     @Override
     public void checkCollisions() {
         if(Math.abs(d.x) >= speed * 2 ) d.x = Math.copySign(speed * 2, d.x);
-        d.y -= World.CURRENT.getGravity();
+        d.y -= getGravity();
         if(rideFrames > 0) rideFrames--;
 
         float[] ys = {getY(), getCenterY(), getTop()};
@@ -379,8 +398,8 @@ public class Player extends Entity {
                     SPIN = false;
                     if (MORPH) d.y /= -3;
                     else d.y = 0;
-                    if (World.CURRENT.isSlick(getCenterX(), getY() - speed) || !RUN)
-                        d.x *= Slick.FRICTION;
+                    if (!RUN && !sliding)
+                        d.x *= FRICTION;
                 }
             }
             if(d.y > 0) {
@@ -396,6 +415,20 @@ public class Player extends Entity {
                 }
             }
         }
+    }
+
+    /** Moves the player over slime: they start, stop and turn around gently.
+     *  d.x stays what it would be without slime, so a jump is the same as from normal ground. */
+    private void slide(float delta) {
+        if(Math.abs(d.x) >= speed * 2) d.x = Math.copySign(speed * 2, d.x);
+        float wanted = RUN ? d.x : d.x * FRICTION;
+        float change = wanted - slideSpeed;
+        float grip = Math.max(Math.abs(change) * Slick.GRIP, Slick.MIN_GRIP);
+        slideSpeed += Math.copySign(Math.min(grip, Math.abs(change)), change);
+        d.x = slideSpeed;
+        super.update(delta);
+        if(d.x == 0) slideSpeed = 0; //against a wall, or as good as stopped
+        else d.x = wanted;
     }
 
     public boolean itemActive(String itemName) {
@@ -514,17 +547,41 @@ public class Player extends Entity {
         return range;
     }
 
+    /** Whether an item only fills up oxygen, missiles or armor. Enemies drop these all the time. */
+    private static boolean isRefill(String itemName) {
+        return itemName.startsWith("item_O2_") || itemName.equals("item_ammo") || itemName.equals("item_armor");
+    }
+
     private void addToInventory(Item item) {
-        String s = Entity.getSaveString(item);
-        if(!INVENTORY.contains(s)) {
-            INVENTORY.putBoolean(s, true);
-            INVENTORY.flush();
-            ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).addItemActor(s);
+        if(!isRefill(item.getName()) && health > 0) {
+            saveStats(); //with the item, or its effect would be lost if the game closes before the next save
+            String s = Entity.getSaveString(item);
+            if(!INVENTORY.contains(s)) {
+                INVENTORY.putBoolean(s, true);
+                INVENTORY.flush();
+                ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).addItemActor(s);
+            }
         }
         item.destroy();
     }
 
+    /** Older versions remembered where every refill was picked up, and none could be dropped there again. */
+    private static void removeRefills() {
+        boolean changed = false;
+        for(String key : INVENTORY.get().keySet().toArray(new String[0]))
+            if(isRefill(key.split(",")[0])) {
+                INVENTORY.remove(key);
+                changed = true;
+            }
+        if(changed) INVENTORY.flush();
+    }
+
     public void save() {
+        saveStats();
+        Asset.MESSAGES.add("Saved");
+    }
+
+    private void saveStats() {
         Asset.DATA.putFloat("bullet_life", bullet_life);
         Asset.DATA.putFloat("speed", speed);
         Asset.DATA.putFloat("jump_speed", jump_speed);
@@ -540,10 +597,10 @@ public class Player extends Entity {
         //INVENTORY is awkward to save, we need to store the world seed and xy values so
         //if a player returns to a world the items don't respawn for easy pickups.
         Asset.DATA.flush();
-        Asset.MESSAGES.add("Saved");
     }
 
     public static void load(Player player) {
+        removeRefills();
         player.bullet_life = Asset.DATA.getFloat("bullet_life", player.bullet_life);
         player.speed = Asset.DATA.getFloat("speed", player.speed);
         player.jump_speed = Asset.DATA.getFloat("jump_speed", player.jump_speed);

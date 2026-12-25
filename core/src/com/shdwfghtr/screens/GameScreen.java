@@ -1,5 +1,6 @@
 package com.shdwfghtr.screens;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -28,6 +29,7 @@ import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.Timer;
@@ -51,6 +53,7 @@ public class GameScreen implements Screen {
     private GameState state;
     private Image[][] mapImages;
     public final World world;
+    public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
 
 
     GameScreen(World world) { this.world = world;}
@@ -100,31 +103,20 @@ public class GameScreen implements Screen {
         });
     }
 
-    @Override
-    public void render(float delta) {
+    /** Moves the game on by GdxGame.STEP seconds. Everything in the game that moves, does so here. */
+    public void step() {
+        Player player = Player.CURRENT;
+        Asset.CAMERA.rememberPosition();
+        world.rememberPositions();
+
         if(getState() == GameState.CUTSCENE) {
 
             Asset.CAMERA.update();
-            world.update(delta);
-
-            Asset.CAMERA.beginView();
-            batch.setProjectionMatrix(Asset.CAMERA.combined);
-            batch.begin();
-            world.draw(batch);
-            batch.end();
-            Asset.CAMERA.endView();
+            world.update(GdxGame.STEP);
 
             if(Player.CURRENT.d.x < 0) Player.CURRENT.d.x = -Player.CURRENT.speed;
             Player.CURRENT.getBox().setPosition(Player.CURRENT.getBox().getPosition(Asset.VECTOR2).add(Player.CURRENT.d));
             Player.CURRENT.checkCollisions();
-
-        } else  if(getState() == GameState.PAUSE) {
-            Asset.CAMERA.beginView();
-            batch.setProjectionMatrix(Asset.CAMERA.combined);
-            batch.begin();
-            world.draw(batch);
-            batch.end();
-            Asset.CAMERA.endView();
 
         } else if(getState() == GameState.PLAY) {
             //Oxygen is running out slowly
@@ -138,22 +130,30 @@ public class GameScreen implements Screen {
                 if(t.update() && Asset.TIMERS.contains(t)) Asset.TIMERS.remove(t);
 
             Asset.CAMERA.update();
-            world.update(delta);
-            if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().update(delta);
-
-            Asset.CAMERA.beginView();
-            batch.setProjectionMatrix(Asset.CAMERA.combined);
-            batch.begin();
-            world.draw(batch);
-            if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().draw(batch);
-            batch.end();
-            Asset.CAMERA.endView();
-
-//			debugRender();
+            world.update(GdxGame.STEP);
+            if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().update(GdxGame.STEP);
         }
 
+        if(player.health > 0) player.pose();
+        input.act(GdxGame.STEP);
+    }
+
+    /** Draws the game as it is now, and doesn't change it: at 120 fps this happens twice for each step. */
+    @Override
+    public void render(float delta) {
+        Asset.CAMERA.beginDraw(blend);
+        Asset.CAMERA.beginView();
+        batch.setProjectionMatrix(Asset.CAMERA.combined);
+        batch.begin();
+        world.draw(batch, blend);
+        if(getState() == GameState.PLAY && Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().draw(batch);
+        batch.end();
+        Asset.CAMERA.endView();
+        Asset.CAMERA.endDraw();
+
+//			debugRender();
+
         Asset.getStage().act(delta);
-        input.act(delta);
         Asset.getStage().draw();
         Asset.getStage().getBatch().setColor(Color.WHITE);
     }
@@ -313,7 +313,7 @@ public class GameScreen implements Screen {
 
         Label.LabelStyle style = new Label.LabelStyle(Asset.getBodyFont(), Color.WHITE);
         Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
-                "  Gravity: " + Math.round(world.gravity * 100) + "%\n" +
+                "  Gravity: " + world.getGravityLabel() + '\n' +
                 "  Atmosphere: " + Math.round(world.atmosphere * 100) + '%', style);
         label.setPosition(menuHeader.getX(), menuHeader.getY() - Asset.getBodyFont().getLineHeight()*4);
         menu.addActor(label);
@@ -575,6 +575,14 @@ public class GameScreen implements Screen {
         Asset.getStage().removeListener(input);
         world.dispose();
         Asset.TIMERS.clear();
+        //the player can die while this screen is still drawing, so these are freed after the frame
+        Gdx.app.postRunnable(new Runnable() {
+            @Override
+            public void run() {
+                batch.dispose();
+                sr.dispose();
+            }
+        });
     }
 
     public GameState getState() {

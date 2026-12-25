@@ -427,19 +427,21 @@ public class Asset {
     }
 
     public static void recolorTextureRegion(TextureRegion region, Color oldPalette[], Color newPalette[]) {
-        //changes all instances of Color1 in the given Texture to Color2
+        //gives the region a new texture, which has to be disposed when the region is no longer used
+        //the old texture is left as it was, because it can be shared
         int length = Math.min(oldPalette.length, newPalette.length);
-
-        for(int i=0; i < length; i++)
-            recolorTextureRegion(region, oldPalette[i], newPalette[i]);
-    }
-
-    static Texture recolorTextureRegion(TextureRegion region, Color oldColor, Color newColor) {
-        //changes all instances of Color1 in the given Texture to Color2
-        Texture tex = region.getTexture();
-        TextureData texData = tex.getTextureData();
+        TextureData texData = region.getTexture().getTextureData();
         if(!texData.isPrepared()) texData.prepare();
         Pixmap pixmap = texData.consumePixmap();
+
+        for(int i=0; i < length; i++)
+            recolorPixmap(pixmap, region, oldPalette[i], newPalette[i]);
+        region.setTexture(new Texture(pixmap));
+        pixmap.dispose();
+    }
+
+    private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color oldColor, Color newColor) {
+        //changes all instances of Color1 in the given Pixmap to Color2
         pixmap.setColor(newColor);
 
         int y1 = region.getRegionY() - 1, x1 = region.getRegionX() - 1;
@@ -450,9 +452,6 @@ public class Asset {
                     pixmap.drawPixel(x, y);
             }
         }
-        region.setTexture(new Texture(pixmap));
-        return region.getTexture();
-
     }
 
     public static class Particles {
@@ -539,23 +538,29 @@ public class Asset {
     }
 
     static class Cursors {
+        private static final HashMap<String, Cursor> CURSORS = new HashMap<String, Cursor>();
         private static String CURRENT = "";
 
         static void setCurrent(String name) {
             if(CURRENT.matches(name)) return;
 
             CURRENT = name;
-            Cursor cursor = Gdx.graphics.newCursor(
-                    new Pixmap(Gdx.files.internal("cursor/" + CURRENT + ".png")),
-                    0, 0);
-            Gdx.graphics.setCursor(cursor);
+            if(!CURSORS.containsKey(name)) {
+                Pixmap pixmap = new Pixmap(Gdx.files.internal("cursor/" + name + ".png"));
+                CURSORS.put(name, Gdx.graphics.newCursor(pixmap, 0, 0));
+                pixmap.dispose();
+            }
+            Gdx.graphics.setCursor(CURSORS.get(name));
         }
     }
 
     public static class Convert {
         private static final String ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+        /** Negative numbers start with a minus sign. Planets are named with this, so positive ones have to stay as they are. */
         public static String toString(long l) {
+            if(l == 0) return "0";
+
             StringBuilder result = new StringBuilder();
             long tmp = l;
             while (tmp != 0) {
@@ -563,17 +568,24 @@ public class Asset {
                 result.insert(0, ALPHABET.charAt((int) Math.abs(module)));
                 tmp /= ALPHABET.length();
             }
+            if(l < 0) result.insert(0, '-');
             return result.toString();
         }
 
+        /** Turns any text into a number. Characters that aren't used are skipped, and too many of them
+         *  simply lead to another number. */
         public static long toLong(String s) {
             long result = 0;
-            int power = 0;
-            for (int i = s.length() - 1; i >= 0; i--) {
-                int mantissa = ALPHABET.indexOf(s.charAt(i));
-                result += mantissa * Math.pow(ALPHABET.length(), power++);
+            for (int i = 0; i < s.length(); i++) {
+                int digit = ALPHABET.indexOf(s.charAt(i));
+                if(digit >= 0) result = result * ALPHABET.length() + digit;
             }
-            return result;
+            return s.startsWith("-") ? -result : result;
+        }
+
+        /** Whether this character can be part of a number. */
+        public static boolean isDigit(char c) {
+            return ALPHABET.indexOf(c) >= 0;
         }
 
     }
