@@ -14,8 +14,8 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Cheats;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
@@ -102,7 +102,7 @@ public class Player extends Entity {
             hurtTimer.entity = this;
             hurtTimer.duration = 0.8f;
             hurtTimer.reset();
-            Asset.CAMERA.addTrauma(amount * TRAUMA_RATIO);
+            GameCamera.CURRENT.addTrauma(amount * TRAUMA_RATIO);
         }
     }
 
@@ -139,7 +139,7 @@ public class Player extends Entity {
     /** The gravity suit makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
     private float getGravity() {
         float gravity = World.CURRENT.getGravity();
-        if(itemActive("gravity_suit")) return Math.min(gravity, Asset.GRAVITY * World.STANDARD_GRAVITY);
+        if(itemActive("gravity_suit")) return Math.min(gravity, World.GRAVITY * World.STANDARD_GRAVITY);
         return gravity;
     }
 
@@ -253,7 +253,7 @@ public class Player extends Entity {
     public void draw(Batch batch) {
         if (itemActive("mach_boots"))
             for (int i = 1; i < speed * 2; i++)
-                if (Math.abs(d.x) > speed && Asset.RANDOM.nextFloat() < 0.4f)
+                if (Math.abs(d.x) > speed && World.RANDOM.nextFloat() < 0.4f)
                     batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
         super.draw(batch);
         if (charge > 1.2f) drawGlow(batch);
@@ -311,7 +311,7 @@ public class Player extends Entity {
                     bullet_life += 0.6f;
             }
             final String message = itemName.replace("item_", "").toUpperCase().replace('_', ' ');
-            Asset.MESSAGES.add(message);
+            GdxGame.getUiService().addMessage(message);
             addToInventory(item);
         } if (e instanceof Snail || e instanceof Dropper) {
             if (hasHeadroom(getX(), e.getTop()) && d.y <= 0
@@ -339,9 +339,9 @@ public class Player extends Entity {
                 e.takeDamage(12);
             else if(!Cheats.noDamage) {
                 takeDamage(e.power);
-                Asset.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
-                Asset.VECTOR2.limit(1.8f);
-                d.set(Asset.VECTOR2);
+                World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
+                World.VECTOR2.limit(1.8f);
+                d.set(World.VECTOR2);
             }
         }
     }
@@ -383,11 +383,11 @@ public class Player extends Entity {
                 if (itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);
                 else {
-                    if(Asset.VECTOR2.set(getCenterX(), getY()).dst2(x, box.y + box.height) < Tile.HEIGHT * Tile.HEIGHT)
+                    if(World.VECTOR2.set(getCenterX(), getY()).dst2(x, box.y + box.height) < Tile.HEIGHT * Tile.HEIGHT)
                         setY(box.y + box.height);
 
                     if (d.y < -3) {
-                        GdxGame.getAudioService().playSound("footstep", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+                        GdxGame.getAudioService().playSound("footstep", 1, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
                         stepEffect = GdxGame.getParticleService().obtain("dust", true);
 
                         if (stepEffect != null) {
@@ -450,7 +450,7 @@ public class Player extends Entity {
             else if(itemActive("wide_shot")) bullet.name = "wide_shot";
             else bullet.name = "bullet";
             bullet.loadAnimation(World.CURRENT);
-            GdxGame.getAudioService().playSound(bullet.name, 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+            GdxGame.getAudioService().playSound(bullet.name, 1, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
 
             //set the width and height of the bullet
             float w = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionWidth(),
@@ -487,7 +487,7 @@ public class Player extends Entity {
             if(MISSILE && itemActive("homing_missile")) {
                 float oldDst2 = 100000f;
                 for(Entity e : World.CURRENT.getActiveEntities()) {
-                    if (!(e instanceof Enemy) || !e.getBox().overlaps(Asset.CAMERA.getBox())) continue;
+                    if (!(e instanceof Enemy) || !e.getBox().overlaps(GameCamera.CURRENT.getBox())) continue;
                     float newDst2 = e.getCenter().dst2(bullet.getCenterX(), bullet.getCenterY());
                     if (bullet.target == null || newDst2 < oldDst2) {
                         bullet.target = e;
@@ -513,8 +513,8 @@ public class Player extends Entity {
     }
 
     public static float calculateJumpHeight(float initial_velocity) {
-        float maxX = (initial_velocity - Asset.GRAVITY) / Asset.GRAVITY; //max of the jump parabola
-        float maxHeight = (initial_velocity - Asset.GRAVITY)*maxX - 0.5f*Asset.GRAVITY*maxX*maxX; //jump height in pixels
+        float maxX = (initial_velocity - World.GRAVITY) / World.GRAVITY; //max of the jump parabola
+        float maxHeight = (initial_velocity - World.GRAVITY)*maxX - 0.5f*World.GRAVITY*maxX*maxX; //jump height in pixels
         maxHeight /= Tile.HEIGHT; //jump height in meters
         maxHeight *= 100; //round to the nearest 100th
         maxHeight = Math.round(maxHeight);
@@ -555,7 +555,7 @@ public class Player extends Entity {
 
     public void save() {
         DataService.save(this);
-        Asset.MESSAGES.add("Saved");
+        GdxGame.getUiService().addMessage("Saved");
     }
 
     public static void load(Player player) {

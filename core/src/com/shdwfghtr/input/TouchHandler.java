@@ -20,7 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
 
 import java.util.HashMap;
@@ -38,7 +38,7 @@ public class TouchHandler extends InputHandler {
 
     private final HashMap<Integer, String> pointers = new HashMap<Integer, String>(5);
     private final Table table = new Table();
-    private final Touchpad touchpad = new Touchpad(0, Asset.getSkin());
+    private final Touchpad touchpad = new Touchpad(0, GdxGame.getUiService().getSkin());
     private final HashSet<String> stickInputs = new HashSet<String>(4); //directions the stick is pushed in
 
     public static final Array<Button> BUTTONS = new Array<Button>(new Button[]{ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, CIRCLE_UP, CIRCLE_DOWN, CIRCLE_LEFT, CIRCLE_RIGHT, BAR_LEFT, BAR_RIGHT});
@@ -136,7 +136,7 @@ public class TouchHandler extends InputHandler {
     /** Fills the table with the touch controls, placed along the bottom of the screen using the player's settings.
      *  The same layout is used in play and as a preview in the controls menu. */
     public static void layoutControls(Table table, Touchpad touchpad) {
-        float width = Asset.getStage().getWidth(), height = Asset.getStage().getHeight();
+        float width = GdxGame.getUiService().getStage().getWidth(), height = GdxGame.getUiService().getStage().getHeight();
 
         //the controls are 6 buttons wide and 3 high. Settings may have been saved on a screen
         //with another shape, so they are limited to what fits this one.
@@ -253,7 +253,7 @@ public class TouchHandler extends InputHandler {
                 return arrow;
             }
             if(symbol.startsWith("icon")) return new Image(GdxGame.getTextureAtlasService().findUIRegion(symbol));
-            return new Label(symbol, Asset.getSkin());
+            return new Label(symbol, GdxGame.getUiService().getSkin());
         }
 
         @Override
@@ -268,10 +268,10 @@ public class TouchHandler extends InputHandler {
                 batch.setColor(1, 1, 1, getColor().a * parentAlpha);
                 batch.draw(icon, getX() + (getWidth() - width) / 2, getY() + (getHeight() - height) / 2, width, height);
             } else {
-                BitmapFont font = Asset.getBodyFont();
+                BitmapFont font = GdxGame.getUiService().getBodyFont();
                 font.getData().setScale(1.6f * scale);
-                Asset.GLYPH.setText(font, symbol, new Color(1, 1, 1, getColor().a * parentAlpha), 0, Align.left, false);
-                font.draw(batch, Asset.GLYPH, getX() + (getWidth() - Asset.GLYPH.width) / 2, getY() + (getHeight() + Asset.GLYPH.height) / 2);
+                UserInterfaceService.GLYPH.setText(font, symbol, new Color(1, 1, 1, getColor().a * parentAlpha), 0, Align.left, false);
+                font.draw(batch, UserInterfaceService.GLYPH, getX() + (getWidth() - UserInterfaceService.GLYPH.width) / 2, getY() + (getHeight() + UserInterfaceService.GLYPH.height) / 2);
                 font.getData().setScale(1);
             }
         }

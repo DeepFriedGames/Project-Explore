@@ -15,13 +15,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
 
 class Menu implements Screen {
 	private final SpriteBatch BATCH = new SpriteBatch();
 	private ParticleEffectPool.PooledEffect STARS;
-	final Table table = new Table(Asset.getSkin());
+	final Table table = new Table(GdxGame.getUiService().getSkin());
 	private Actor header;
 	private float starScale;
 	String headerText = "";
@@ -33,9 +33,9 @@ class Menu implements Screen {
 
 	@Override
 	public void show() {
-		Asset.getStage().addActor(table);
-		Asset.getStage().setKeyboardFocus(table);
-		table.setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
+		GdxGame.getUiService().getStage().addActor(table);
+		GdxGame.getUiService().getStage().setKeyboardFocus(table);
+		table.setBounds(0, 0, GdxGame.getUiService().getStage().getWidth(), GdxGame.getUiService().getStage().getHeight());
 		table.addListener(new InputListener() {
 			@Override
 			public boolean keyUp(InputEvent event, int keycode) {
@@ -49,14 +49,14 @@ class Menu implements Screen {
 		});
 
 		//adds the header to the stage
-		Asset.GLYPH.setText(Asset.getHeaderFont(), headerText);
+		UserInterfaceService.GLYPH.setText(GdxGame.getUiService().getHeaderFont(), headerText);
 		header = new Actor() {
 			@Override
 			public void draw(Batch batch, float parentAlpha) {
-				Asset.getHeaderFont().draw(batch, headerText, getX(), getY());
+				GdxGame.getUiService().getHeaderFont().draw(batch, headerText, getX(), getY());
 			}
 		};
-		header.setHeight(Asset.GLYPH.height);
+		header.setHeight(UserInterfaceService.GLYPH.height);
 		table.addActor(header);
 
 		STARS = GdxGame.getParticleService().obtain("stars", false);
@@ -65,15 +65,15 @@ class Menu implements Screen {
 
 	@Override
 	public void render(float delta) {
-		Asset.getStage().act(delta);
+		GdxGame.getUiService().getStage().act(delta);
 		GdxGame.getParticleService().update(delta);
 
-		BATCH.setProjectionMatrix(Asset.getStage().getCamera().combined);
+		BATCH.setProjectionMatrix(GdxGame.getUiService().getStage().getCamera().combined);
 		BATCH.begin();
 		GdxGame.getParticleService().draw(BATCH);
 		BATCH.end();
 
-		Asset.getStage().draw();
+		GdxGame.getUiService().getStage().draw();
 
 		if(backButtonPressed) {
 			backButtonPressed = false;
@@ -87,7 +87,7 @@ class Menu implements Screen {
 
 	/** Adds a button to the top right corner, for players who don't have or know about a back key. */
 	void addBackButton() {
-		TextButton buttonBack = new TextButton("Back", Asset.getSkin());
+		TextButton buttonBack = new TextButton("Back", GdxGame.getUiService().getSkin());
 		buttonBack.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
@@ -107,13 +107,13 @@ class Menu implements Screen {
 	@Override
 	public void resize(int width, int height) {
 		//this is also called right after show()
-		float stageWidth = Asset.getStage().getWidth(), stageHeight = Asset.getStage().getHeight();
+		float stageWidth = GdxGame.getUiService().getStage().getWidth(), stageHeight = GdxGame.getUiService().getStage().getHeight();
 		table.setBounds(0, 0, stageWidth, stageHeight);
 		header.setPosition(0, stageHeight);
 		header.setWidth(stageWidth);
 
 		//scale the stars to the right size
-		float scale = Math.max(stageWidth / Asset.CAM_WIDTH, stageHeight / Asset.CAM_HEIGHT);
+		float scale = Math.max(stageWidth / UserInterfaceService.CAM_WIDTH, stageHeight / UserInterfaceService.CAM_HEIGHT);
 		STARS.setPosition(stageWidth / 2, stageHeight / 2);
 		STARS.scaleEffect(scale / starScale);
 		starScale = scale;
@@ -144,7 +144,7 @@ class Menu implements Screen {
 		GdxGame.getParticleService().remove(STARS);
 		table.clear();
 		table.remove();
-		Asset.getStage().getRoot().clearChildren();
+		GdxGame.getUiService().getStage().getRoot().clearChildren();
 		//the screen can change while this one is still drawing, so its batch is freed after the frame
 		Gdx.app.postRunnable(new Runnable() {
 			@Override

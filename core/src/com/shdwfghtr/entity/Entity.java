@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService.Timer;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
@@ -83,7 +82,7 @@ public class Entity extends Sprite {
 
             setFlip(left, false);
 
-            if (!hurt || Asset.RANDOM.nextBoolean())
+            if (!hurt || World.RANDOM.nextBoolean())
                 super.draw(batch);
         } catch (Exception e) {
             System.out.println(name + " cannot be drawn");

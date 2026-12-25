@@ -8,14 +8,13 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.shdwfghtr.asset.AssetManagerService;
 import com.shdwfghtr.asset.AudioService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TextureAtlasService;
 import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.Splash;
 
@@ -24,12 +23,11 @@ import java.awt.Desktop;
 @SuppressWarnings("ALL")
 public class GdxGame extends com.badlogic.gdx.Game {
 	//each game has its own, because on Android a new one can start before the old one has closed
-	public Asset asset = null;
+	private UserInterfaceService uiService;
 	private AssetManagerService assetService;
 	private AudioService audioService;
 	private TextureAtlasService textureAtlasService; //only once everything is loaded
 	private ParticleService particleService;
-	private final Vector2 cursor = new Vector2();
 	private static ActionResolver ACTION_RESOLVER;
 	private GLProfiler profiler;
 	public static Color fadeColor = Color.BLACK;
@@ -62,6 +60,10 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		return get().textureAtlasService;
 	}
 
+	public static UserInterfaceService getUiService() {
+		return get().uiService;
+	}
+
 	public static ParticleService getParticleService() {
 		return get().particleService;
 	}
@@ -71,7 +73,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		//Generates the loading screen which will load all assets asynchronously
 		assetService = new AssetManagerService();
 		audioService = new AudioService(assetService);
-		asset = new Asset();
+		uiService = new UserInterfaceService();
 		particleService = new ParticleService();
 
 		if(OptionsService.isFullscreen())
@@ -87,14 +89,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	public void render () {
 		float delta = Gdx.graphics.getRawDeltaTime();
 
-		//changes the cursor if it is over a touchable interface
-		cursor.set(Gdx.input.getX(), Gdx.input.getY());
-		cursor.set(Asset.getStage().screenToStageCoordinates(cursor));
-		Actor hit = Asset.getStage().hit(cursor.x, cursor.y, true);
-		if (hit != null && hit.isTouchable() && hit.isVisible())
-			Asset.Cursors.setCurrent("hand");
-		else
-			Asset.Cursors.setCurrent("arrow");
+		uiService.updateCursor();
 
 		if(getScreen() instanceof GameScreen)
 			play((GameScreen) getScreen(), delta);
@@ -125,7 +120,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	/** Called once the AssetManagerService is done. */
 	public void finishLoading() {
 		textureAtlasService = new TextureAtlasService(assetService);
-		asset.initializeResources();
+		uiService.loadSkin();
 	}
 
 	/** Fades to black, changes the screen, and fades in again. Nothing can be touched until then. */
@@ -133,7 +128,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		GdxGame game = (GdxGame) Gdx.app.getApplicationListener();
 		if(game.nextScreen != null) return; //already on the way
 		game.nextScreen = screen;
-		Asset.getStage().getRoot().setTouchable(Touchable.disabled);
+		game.uiService.getStage().getRoot().setTouchable(Touchable.disabled);
 	}
 
 	public static boolean isLeaving() {
@@ -145,7 +140,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	public void setScreen(Screen screen) {
 		nextScreen = null;
 		dark = 1;
-		if(asset != null && Asset.getStage() != null) Asset.getStage().getRoot().setTouchable(Touchable.enabled);
+		if(uiService != null) uiService.getStage().getRoot().setTouchable(Touchable.enabled);
 		super.setScreen(screen);
 	}
 
@@ -156,10 +151,10 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		if(dark > 0) {
 			Gdx.gl.glEnable(GL20.GL_BLEND);
 			Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-			shade.setProjectionMatrix(Asset.getStage().getCamera().combined);
+			shade.setProjectionMatrix(uiService.getStage().getCamera().combined);
 			shade.begin(ShapeRenderer.ShapeType.Filled);
 			shade.setColor(0, 0, 0, dark);
-			shade.rect(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
+			shade.rect(0, 0, uiService.getStage().getWidth(), uiService.getStage().getHeight());
 			shade.end();
 			Gdx.gl.glDisable(GL20.GL_BLEND);
 		}
@@ -187,7 +182,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	@Override
 	public void resize(int width, int height) {
 		//the interface is resized first, so that each screen can lay itself out for the new size
-		Asset.getStage().getViewport().update(width, height, true);
+		uiService.getStage().getViewport().update(width, height, true);
 		super.resize(width, height);
 	}
 
@@ -196,7 +191,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		super.dispose();
 		shade.dispose();
 		assetService.dispose();
-		asset.dispose();
+		uiService.dispose();
 		particleService.dispose();
 	}
 }

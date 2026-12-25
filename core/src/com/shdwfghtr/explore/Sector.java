@@ -10,8 +10,8 @@ import java.io.BufferedReader;
 
 public class Sector {
 	public static final int WIDTH = 17, HEIGHT = 14;
-	static final int pHEIGHT = HEIGHT * Tile.HEIGHT;
-	static final int pWIDTH = WIDTH * Tile.WIDTH;
+	public static final int pHEIGHT = HEIGHT * Tile.HEIGHT;
+	public static final int pWIDTH = WIDTH * Tile.WIDTH;
 
     private final float x, y; //global position of the sector's bottom left corner
 	private final char[][] charMap = new char[HEIGHT][WIDTH];
@@ -55,7 +55,7 @@ public class Sector {
 	}
     
 	public Rectangle getBox() {
-		return Asset.RECTANGLE.set(x, y, pWIDTH, pHEIGHT);
+		return World.RECTANGLE.set(x, y, pWIDTH, pHEIGHT);
 	}
 
 	public float getX() {

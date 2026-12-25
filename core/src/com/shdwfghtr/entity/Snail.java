@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
@@ -57,7 +56,7 @@ public class Snail extends Enemy {
     @Override
     public void collideWith(Entity entity) {
         if (entity instanceof Bullet || entity instanceof Bomb.Explosion) {
-            Rectangle hitBox = Asset.RECTANGLE;
+            Rectangle hitBox = World.RECTANGLE;
             if(left) {
                 if (d.angle() == 0)
                     hitBox.set(getCenterX(), getCenterY(), getWidth() / 2, getHeight() / 2);

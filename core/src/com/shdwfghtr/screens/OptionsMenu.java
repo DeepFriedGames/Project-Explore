@@ -12,7 +12,7 @@ import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
 
 public class OptionsMenu extends Menu {
@@ -28,7 +28,7 @@ public class OptionsMenu extends Menu {
 		addBackButton();
 
         //creates a checkbox to turn particle effects on and off
-        final CheckBox checkParticles = new CheckBox(" Particles", Asset.getSkin());
+        final CheckBox checkParticles = new CheckBox(" Particles", GdxGame.getUiService().getSkin());
         checkParticles.setChecked(OptionsService.areParticlesEnabled());
         checkParticles.addListener(new ChangeListener() {
             @Override
@@ -38,7 +38,7 @@ public class OptionsMenu extends Menu {
         });
 
         //creates a checkbox to turn screen shake on and off
-        final CheckBox checkShake = new CheckBox(" Screen shake", Asset.getSkin());
+        final CheckBox checkShake = new CheckBox(" Screen shake", GdxGame.getUiService().getSkin());
         checkShake.setChecked(OptionsService.isShakeEnabled());
         checkShake.addListener(new ChangeListener() {
             @Override
@@ -48,7 +48,7 @@ public class OptionsMenu extends Menu {
         });
 
         //creates a checkbox to turn fullscreen on and off
-        final CheckBox checkFullscreen = new CheckBox(" Fullscreen", Asset.getSkin());
+        final CheckBox checkFullscreen = new CheckBox(" Fullscreen", GdxGame.getUiService().getSkin());
         checkFullscreen.setChecked(OptionsService.isFullscreen());
         checkFullscreen.addListener(new ChangeListener() {
             @Override
@@ -56,14 +56,14 @@ public class OptionsMenu extends Menu {
                 if(checkFullscreen.isChecked())
                     Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
                 else
-                    Gdx.graphics.setWindowedMode(Asset.CAM_WIDTH * 3, Asset.CAM_HEIGHT * 3);
+                    Gdx.graphics.setWindowedMode(UserInterfaceService.CAM_WIDTH * 3, UserInterfaceService.CAM_HEIGHT * 3);
 
                 OptionsService.toggleFullscreen();
             }
         });
 
         //creates a slider for volume control
-        Slider sliderVolume = new Slider(0, 1.0f, 0.01f, false, Asset.getSkin()) {
+        Slider sliderVolume = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin()) {
             @Override
             public void act(float delta) {
                 if(isDragging())
@@ -77,7 +77,7 @@ public class OptionsMenu extends Menu {
         final long oldSeed = DataService.getSeed();
         final TextField fieldSeed = new TextField(
                 DataService.hasSeed() ? ConversionService.toString(oldSeed) : "",
-                Asset.getSkin());
+                GdxGame.getUiService().getSkin());
         fieldSeed.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -97,7 +97,7 @@ public class OptionsMenu extends Menu {
 
         //creates buttons for going back to the travel screen, to the controls screen, and to reset the player
         TextButton buttonControls, buttonReset, buttonExit;
-        buttonControls = new TextButton("Controls", Asset.getSkin());
+        buttonControls = new TextButton("Controls", GdxGame.getUiService().getSkin());
         buttonControls.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -105,7 +105,7 @@ public class OptionsMenu extends Menu {
 
             }
         });
-        buttonReset = new TextButton("New Player", Asset.getSkin());
+        buttonReset = new TextButton("New Player", GdxGame.getUiService().getSkin());
         buttonReset.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -115,7 +115,7 @@ public class OptionsMenu extends Menu {
 
             }
         });
-        buttonExit = new TextButton("Exit Game", Asset.getSkin());
+        buttonExit = new TextButton("Exit Game", GdxGame.getUiService().getSkin());
         buttonExit.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {

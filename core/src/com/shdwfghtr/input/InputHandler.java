@@ -8,7 +8,7 @@ import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.entity.Turret;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
@@ -81,7 +81,7 @@ public class InputHandler extends InputListener {
                 return true;
             } else {
                 player.save();
-                Dialog dialog = new Dialog("Leave Planet?", Asset.getSkin()) {
+                Dialog dialog = new Dialog("Leave Planet?", GdxGame.getUiService().getSkin()) {
                     @Override
                     protected void result(Object object) {
                         if(object.equals(1)) GdxGame.goToScreen(new TravelScreen());
@@ -91,8 +91,8 @@ public class InputHandler extends InputListener {
                 dialog.text("Are you sure you want\nto leave this Planet?")
                         .button("Yes", 1)
                         .button("No", 0);
-                Asset.getStage().addActor(dialog);
-                dialog.show(Asset.getStage());
+                GdxGame.getUiService().getStage().addActor(dialog);
+                dialog.show(GdxGame.getUiService().getStage());
                 dialog.toFront();
                 return true;
             }
@@ -174,7 +174,7 @@ public class InputHandler extends InputListener {
 
                 //quick check to make turrets fire when the player does
                 for (Entity entity : gameScreen.world.getActiveEntities()) {
-                    if (entity instanceof Turret && Asset.CAMERA.getBox().overlaps(entity.getBox()))
+                    if (entity instanceof Turret && GameCamera.CURRENT.getBox().overlaps(entity.getBox()))
                         ((Turret) entity).fire();
                 }
             }

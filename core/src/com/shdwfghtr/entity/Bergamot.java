@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
@@ -136,7 +136,7 @@ public class Bergamot extends Boss {
                 world.addEntity(wasp);
             }
         } else {
-            if (!Asset.CAMERA.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
+            if (!GameCamera.CURRENT.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
                 wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
                 wasp.d.set(0, -wasp.speed);
             }

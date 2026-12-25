@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.shdwfghtr.asset.ParticleService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
@@ -40,16 +40,16 @@ public class Gnats extends Enemy {
     public void update(float delta) {
         super.update(delta);
         if(effect == null) effect = GdxGame.getParticleService().obtain("gnats", true);
-        if(!Asset.CAMERA.getBox().overlaps(World.CURRENT.getSector(getCenter()).getBox()))
+        if(!GameCamera.CURRENT.getBox().overlaps(World.CURRENT.getSector(getCenter()).getBox()))
             setDelete(true);            
         effect.setPosition(getCenterX(), getCenterY());
 
         if(d.isZero(0.01f))
-            d.set(Asset.RANDOM.nextFloat(), Asset.RANDOM.nextFloat()).setLength(speed);
+            d.set(World.RANDOM.nextFloat(), World.RANDOM.nextFloat()).setLength(speed);
         else if(getCenter().dst2(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY()) < MIN_DST2_TO_PLAYER)
 			d.set(Player.CURRENT.getCenterX() - getCenterX(), Player.CURRENT.getCenterY() - getCenterY()).setLength(3 * speed);
 		else
-            d.setAngle(Asset.RANDOM.nextInt(20) + (d.angle() - 10)).setLength(speed);
+            d.setAngle(World.RANDOM.nextInt(20) + (d.angle() - 10)).setLength(speed);
     }
     
     @Override

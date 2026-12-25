@@ -9,7 +9,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
@@ -54,13 +54,13 @@ public class Bullet extends Entity  implements Pool.Poolable {
     @Override
     public void update(float delta) {
         super.update(delta);
-        if(!Asset.CAMERA.getBox().overlaps(getBox()))
+        if(!GameCamera.CURRENT.getBox().overlaps(getBox()))
             destroy();
 
         if(target != null && !target.isDead() && stateTime < HOMING_TIME) {
-            Asset.VECTOR2.set(target.getCenter().sub(getCenterX(), getCenterY()));
+            World.VECTOR2.set(target.getCenter().sub(getCenterX(), getCenterY()));
             //the shortest way to turn, from -180 to 180 degrees
-            float turn = (Asset.VECTOR2.angle() - d.angle() + 540) % 360 - 180;
+            float turn = (World.VECTOR2.angle() - d.angle() + 540) % 360 - 180;
             d.setAngle(d.angle() + MathUtils.clamp(turn, -TURN_RATE, TURN_RATE));
         }
     }
@@ -78,7 +78,7 @@ public class Bullet extends Entity  implements Pool.Poolable {
             if (!Player.CURRENT.itemActive("phase_shot")) destroy();
             World.CURRENT.breakTile(getCenterX(), getCenterY());
             if(getName().matches("missile"))
-                Asset.CAMERA.addTrauma(power * TRAUMA_RATIO);
+                GameCamera.CURRENT.addTrauma(power * TRAUMA_RATIO);
         }
     }
 

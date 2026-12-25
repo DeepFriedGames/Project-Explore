@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
@@ -59,7 +58,7 @@ public class Boss extends Enemy {
         }
         if(door == null) return false;
 
-        Asset.MESSAGES.add(title);
+        GdxGame.getUiService().addMessage(title);
         door.openTimer.onCompletion();
         door.seal();
         return true;
@@ -107,7 +106,7 @@ public class Boss extends Enemy {
         final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];
         for(int i=0; i<size; i++) {
             final ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
-            effect.setPosition(Asset.RANDOM.nextInt((int) getWidth()) + getX(), Asset.RANDOM.nextInt((int) getHeight()) + getY());
+            effect.setPosition(World.RANDOM.nextInt((int) getWidth()) + getX(), World.RANDOM.nextInt((int) getHeight()) + getY());
             effects[i] = effect;
         }
 
@@ -115,14 +114,14 @@ public class Boss extends Enemy {
             @Override
             public void update(float delta) {
                 for(ParticleEffectPool.PooledEffect effect : effects) {
-                    if(Asset.RANDOM.nextFloat() < 0.05f) {
+                    if(World.RANDOM.nextFloat() < 0.05f) {
                         GdxGame.getParticleService().add(effect);
                         GdxGame.getAudioService().playSound("explosion");
-                        float rx = Asset.RANDOM.nextInt((int) this.getWidth()) + this.getX();
-                        float ry = Asset.RANDOM.nextInt((int) this.getHeight()) + this.getY();
+                        float rx = World.RANDOM.nextInt((int) this.getWidth()) + this.getX();
+                        float ry = World.RANDOM.nextInt((int) this.getHeight()) + this.getY();
                         effect.setPosition(rx, ry);
-                        if(Asset.RANDOM.nextFloat() < 0.2f) {
-                            PooledItem pooledItemDrop = new PooledItem("item_" + Item.GENERIC_ITEMS.get(Asset.RANDOM.nextInt(Item.GENERIC_ITEMS.size())), rx, ry);
+                        if(World.RANDOM.nextFloat() < 0.2f) {
+                            PooledItem pooledItemDrop = new PooledItem("item_" + Item.GENERIC_ITEMS.get(World.RANDOM.nextInt(Item.GENERIC_ITEMS.size())), rx, ry);
                             pooledItemDrop.lifeTimer.reset();
                             world.addEntity(pooledItemDrop);
                         }
@@ -140,7 +139,7 @@ public class Boss extends Enemy {
 
             @Override
             public void draw(Batch batch) {
-                if(Asset.RANDOM.nextBoolean())
+                if(World.RANDOM.nextBoolean())
                     batch.draw(boss.getAnimation().getKeyFrame(0), this.getX(), this.getY());
             }
         };

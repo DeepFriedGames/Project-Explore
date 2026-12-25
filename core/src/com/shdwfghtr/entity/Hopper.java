@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
@@ -23,14 +22,14 @@ public class Hopper extends Enemy {
 	public void update(float delta) {
         super.update(delta);
 		if(onGround()) {
-			if(Asset.RANDOM.nextFloat() < TURN_PROB)
+			if(World.RANDOM.nextFloat() < TURN_PROB)
 				left = !left;
-			if(Asset.RANDOM.nextFloat() < JUMP_PROB)
-				if(Asset.RANDOM.nextBoolean()) {
+			if(World.RANDOM.nextFloat() < JUMP_PROB)
+				if(World.RANDOM.nextBoolean()) {
 					d.set(speed, JUMP_HEIGHT * 0.6f);
 				} else
 					d.set(speed, JUMP_HEIGHT);
-		} else if(Asset.RANDOM.nextBoolean())
+		} else if(World.RANDOM.nextBoolean())
 			d.x = speed;
 		
 		if(left) d.x = -Math.abs(d.x);
@@ -44,7 +43,7 @@ public class Hopper extends Enemy {
 		if((!texture.isFlipX() && left) || (texture.isFlipX() && !left))
 			texture.flip(true, false);
 		
-		if(!hurt || Asset.RANDOM.nextBoolean())
+		if(!hurt || World.RANDOM.nextBoolean())
 			batch.draw(texture, getX() - 1, getY());
 	}
 

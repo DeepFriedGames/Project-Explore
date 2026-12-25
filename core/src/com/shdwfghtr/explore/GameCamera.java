@@ -19,11 +19,14 @@ public class GameCamera extends OrthographicCamera {
 	private static final Perlin PERLIN = new Perlin();	//Noise used for shaking the camera
 	private static final float H_WEIGHT = 0.5f, UP_WEIGHT = 0.1f, DN_WEIGHT = 0.2f;	//% distance to target each frame by direction
 
+	/** The one camera, which shows the planet the player is on. */
+	public static final GameCamera CURRENT = new GameCamera();
+
 	private final Vector3 last = new Vector3(), next = new Vector3();  //where it's drawn before and after the last step
 	private final Vector3 actual = new Vector3();
 	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
-	GameCamera() {
+	private GameCamera() {
 		super(Sector.pWIDTH, Sector.pHEIGHT);
 	}
 

@@ -1,7 +1,7 @@
 package com.shdwfghtr.entity;
 
 import com.shdwfghtr.asset.TimeService.Timer;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
@@ -32,7 +32,7 @@ public class WaspNest extends Enemy {
                 spawnTimer.reset();
             }
         } else if(wasp != null){
-            if (!Asset.CAMERA.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
+            if (!GameCamera.CURRENT.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
                 wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
                 wasp.d.set(0, -wasp.speed);
             }

@@ -9,8 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GameState;
+import com.shdwfghtr.explore.GdxGame;
 
 public class GamepadHandler extends InputHandler implements ControllerListener {
 	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
@@ -103,9 +103,9 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public void disconnected(Controller controller) {
-		Asset.MESSAGES.add(controller.getName().toUpperCase() + " DISCONNECTED");
+		GdxGame.getUiService().addMessage(controller.getName().toUpperCase() + " DISCONNECTED");
 		ControllerService.resetControls();
-		Asset.MESSAGES.add("USING: " + ControllerService.getController().toUpperCase());
+		GdxGame.getUiService().addMessage("USING: " + ControllerService.getController().toUpperCase());
 		
 	}
 

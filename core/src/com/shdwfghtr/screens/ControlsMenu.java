@@ -24,19 +24,20 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.UserInterfaceService;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.input.TouchHandler;
 
 import java.util.HashMap;
 
 public class ControlsMenu extends Menu {
-	private final Table touchTable = new Table(Asset.getSkin());
+	private final Table touchTable = new Table(GdxGame.getUiService().getSkin());
 	private final HashMap<String, TextButton> inputButtons = new HashMap<String, TextButton>();
 	private final Array<Button> touchButtons = new Array<Button>(TouchHandler.BUTTONS);
 	private final Array<Slider> touchSliders = new Array<Slider>(5);
-	private final Touchpad touchPad = new Touchpad(0, Asset.getSkin());
-	private final Dialog inputDialog = new Dialog("Reset Input", Asset.getSkin());
+	private final Touchpad touchPad = new Touchpad(0, GdxGame.getUiService().getSkin());
+	private final Dialog inputDialog = new Dialog("Reset Input", GdxGame.getUiService().getSkin());
 	private String inputKey = null;
 	private CheckBox checkBox, swapBox;
 	private ControllerAdapter adapter;
@@ -134,11 +135,11 @@ public class ControlsMenu extends Menu {
 		};
 
 		//a Table for the input selections
-		Table selectionTable = new Table(Asset.getSkin());
+		Table selectionTable = new Table(GdxGame.getUiService().getSkin());
 
 		//first a list of possible input devices to choose from
-		Label selectLabel = new Label("Choose Input Device:", Asset.getSkin());
-		final SelectBox<String> selectBox = new SelectBox<String>(Asset.getSkin());
+		Label selectLabel = new Label("Choose Input Device:", GdxGame.getUiService().getSkin());
+		final SelectBox<String> selectBox = new SelectBox<String>(GdxGame.getUiService().getSkin());
 		Array<String> items = new Array<String>();
 		if(Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard)) items.add(" Keyboard");
 		if(Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)) items.add(" Touch Screen");
@@ -179,7 +180,7 @@ public class ControlsMenu extends Menu {
 		selectBox.setName("Select Box");
 
 		//a checkbox allowing users to use a controller's axis
-		checkBox = new CheckBox(" XY Axis", Asset.getSkin());
+		checkBox = new CheckBox(" XY Axis", GdxGame.getUiService().getSkin());
 		checkBox.setChecked(ControllerService.isUsingAxis());
 		checkBox.addListener(new ChangeListener() {
 			@Override
@@ -191,7 +192,7 @@ public class ControlsMenu extends Menu {
 		checkBox.setName("Check Box");
 
 		//trades the places of the pause and back buttons on the screen
-		swapBox = new CheckBox(" Swap pause and back", Asset.getSkin());
+		swapBox = new CheckBox(" Swap pause and back", GdxGame.getUiService().getSkin());
 		swapBox.setChecked(ControllerService.areBarsSwapped());
 		swapBox.addListener(new ChangeListener() {
 			@Override
@@ -209,7 +210,7 @@ public class ControlsMenu extends Menu {
 				position = ControllerService.getTouchPosition();
 
 		//a more sensitive stick needs less of a push
-		final Slider sensitivitySlider = new Slider(0.1f, 0.9f, 0.1f, false, Asset.getSkin());
+		final Slider sensitivitySlider = new Slider(0.1f, 0.9f, 0.1f, false, GdxGame.getUiService().getSkin());
 		sensitivitySlider.setValue(1 - TouchHandler.getStickThreshold());
 		sensitivitySlider.addListener(new ChangeListener() {
 			@Override
@@ -219,7 +220,7 @@ public class ControlsMenu extends Menu {
 		});
 		sensitivitySlider.setName("Sensitivity Slider");
 
-		final Slider paddingSlider = new Slider(0, 32, 1, false, Asset.getSkin());
+		final Slider paddingSlider = new Slider(0, 32, 1, false, GdxGame.getUiService().getSkin());
 		paddingSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
@@ -230,7 +231,7 @@ public class ControlsMenu extends Menu {
 		paddingSlider.setValue(padding);
 		paddingSlider.setName("Padding Slider");
 
-		final Slider sizeSlider = new Slider(TouchHandler.MIN_SIZE, TouchHandler.MAX_SIZE, 2, false, Asset.getSkin());
+		final Slider sizeSlider = new Slider(TouchHandler.MIN_SIZE, TouchHandler.MAX_SIZE, 2, false, GdxGame.getUiService().getSkin());
 		sizeSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
@@ -241,8 +242,8 @@ public class ControlsMenu extends Menu {
 		sizeSlider.setValue(size);
 		sizeSlider.setName("Size Slider");
 
-		final Slider borderSlider = new Slider(0, Asset.UI_WIDTH / 3,
-				1, false, Asset.getSkin());
+		final Slider borderSlider = new Slider(0, UserInterfaceService.UI_WIDTH / 3,
+				1, false, GdxGame.getUiService().getSkin());
 		borderSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
@@ -253,8 +254,8 @@ public class ControlsMenu extends Menu {
 		borderSlider.setValue(border);
 		borderSlider.setName("Border Slider");
 
-		final Slider positionSlider = new Slider(0, Asset.UI_HEIGHT - 150,
-				2, true, Asset.getSkin());
+		final Slider positionSlider = new Slider(0, UserInterfaceService.UI_HEIGHT - 150,
+				2, true, GdxGame.getUiService().getSkin());
 		positionSlider.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
@@ -291,13 +292,13 @@ public class ControlsMenu extends Menu {
 
 		//finally, all of the inputs received by the game
 		//these buttons have their own Table as well
-		final Table inputTable = new Table(Asset.getSkin());
+		final Table inputTable = new Table(GdxGame.getUiService().getSkin());
 
 		for(final String key : ControllerService.INPUT_LIST) {
 			//along with all of the buttons used to change the input values
-			Label buttonLabel = new Label(key.toUpperCase().concat(": "), Asset.getSkin());
+			Label buttonLabel = new Label(key.toUpperCase().concat(": "), GdxGame.getUiService().getSkin());
 			buttonLabel.setName(key + " label");
-			final TextButton button = new TextButton("", Asset.getSkin());
+			final TextButton button = new TextButton("", GdxGame.getUiService().getSkin());
 			showInput(button, ControllerService.getInput(key));
 			button.addListener(new ClickListener() {
 				@Override
@@ -321,7 +322,7 @@ public class ControlsMenu extends Menu {
 									return replaceInput(keycode);
 								}
 							});
-							Asset.getStage().setKeyboardFocus(inputDialog);
+							GdxGame.getUiService().getStage().setKeyboardFocus(inputDialog);
 						} else if(ControllerService.isGamepad())
 							Controllers.addListener(adapter);
 						else if(ControllerService.isTouch()) {
@@ -330,7 +331,7 @@ public class ControlsMenu extends Menu {
 						}
 
 						//the window blocks everything outside of it, so it needs its own way out
-						TextButton buttonCancel = new TextButton("Cancel", Asset.getSkin());
+						TextButton buttonCancel = new TextButton("Cancel", GdxGame.getUiService().getSkin());
 						buttonCancel.addListener(new ChangeListener() {
 							@Override
 							public void changed(ChangeEvent event, Actor actor) {
@@ -354,7 +355,7 @@ public class ControlsMenu extends Menu {
 		table.add(inputTable).pad(pad).row();
 		//shows the touch controls behind the settings, just where they will be during play
 		table.addActorAt(0, touchTable);
-		Asset.getStage().addActor(table);
+		GdxGame.getUiService().getStage().addActor(table);
 	}
 
 	@Override
@@ -369,7 +370,7 @@ public class ControlsMenu extends Menu {
 	}
 
 	private void placeInputDialog() {
-		float width = Asset.getStage().getWidth(), height = Asset.getStage().getHeight();
+		float width = GdxGame.getUiService().getStage().getWidth(), height = GdxGame.getUiService().getStage().getHeight();
 		if(touchTable.isDescendantOf(inputDialog))
 			inputDialog.setSize(width, Math.min(height, touchTable.getHeight() * 2));
 		else
@@ -410,7 +411,7 @@ public class ControlsMenu extends Menu {
 
 	private void closeInputDialog() {
 		inputKey = null;
-		Asset.getStage().setKeyboardFocus(table);
+		GdxGame.getUiService().getStage().setKeyboardFocus(table);
 		inputDialog.remove();
 		Controllers.removeListener(adapter);
 		TouchHandler.setBarsVisible(true);
