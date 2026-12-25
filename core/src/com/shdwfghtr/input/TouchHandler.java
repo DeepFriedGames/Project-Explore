@@ -81,6 +81,7 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public void toStage(Stage stage) {
+        resetBars();
         for(int i=0; i<BUTTONS.size; i++) {
             BUTTONS.get(i).clearListeners();
             BUTTONS.get(i).addAction(Actions.alpha(0.7f));
@@ -160,6 +161,27 @@ public class TouchHandler extends InputHandler {
         table.padRight(border);
         table.padLeft(border);
         table.padBottom(bottom);
+    }
+
+    /** The symbols on the bars say what they do, so they always do that. Earlier versions let the player change them:
+     *  an action that took the place of start or back gets the button that start or back was on. */
+    public static void resetBars() {
+        resetBar("start", BUTTONS.indexOf(BAR_LEFT, true));
+        resetBar("back", BUTTONS.indexOf(BAR_RIGHT, true));
+        Asset.CONTROLS.flush();
+    }
+
+    private static void resetBar(String input, int bar) {
+        for(String other : Asset.INPUT_LIST)
+            if(!other.equals(input) && !other.endsWith("axis") && Asset.CONTROLS.getInteger(other) == bar)
+                Asset.CONTROLS.putInteger(other, Asset.CONTROLS.getInteger(input));
+        Asset.CONTROLS.putInteger(input, bar);
+    }
+
+    /** Hides the bars while the player picks a button for something else. */
+    public static void setBarsVisible(boolean visible) {
+        BAR_LEFT.setVisible(visible);
+        BAR_RIGHT.setVisible(visible);
     }
 
     /** What's drawn on a touch button, to show which one it is in the controls menu. Null if there's no such button. */
