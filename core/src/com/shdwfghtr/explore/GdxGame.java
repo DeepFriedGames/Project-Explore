@@ -80,6 +80,14 @@ public class GdxGame extends com.badlogic.gdx.Game {
 //	}
 
 	@Override
+	public void resize(int width, int height) {
+		//the interface is resized first, so that each screen can lay itself out for the new size
+		Asset.getStage().getViewport().update(width, height, true);
+		Asset.getCurtain().setSize(Asset.getStage().getWidth(), Asset.getStage().getHeight());
+		super.resize(width, height);
+	}
+
+	@Override
 	public void dispose() {
 		super.dispose();
 		asset.dispose();

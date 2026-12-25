@@ -46,6 +46,7 @@ public class GameScreen implements Screen {
     private final Array<Actor> items = new Array<Actor>();
     private final ShapeRenderer sr = new ShapeRenderer();
     private final Table menu = new Table(), hudTable = new Table();
+    private Table msgTable;
     private GameState state;
     private Image[][] mapImages;
     public final World world;
@@ -67,6 +68,13 @@ public class GameScreen implements Screen {
 
         createHUD();
         createPauseMenu();
+        if(Asset.CONTROLS.getString("controller").matches("touch"))
+            menu.addListener(new InputListener() {
+                @Override
+                public void	touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                    setState(GameState.PLAY);
+                }
+            });
 
         Asset.getStage().addActor(Asset.getCurtain());
         Asset.getCurtain().addAction(Actions.fadeOut(1.0f));
@@ -144,8 +152,6 @@ public class GameScreen implements Screen {
     }
 
     private void createHUD() {
-        hudTable.setBounds(0, Asset.getStage().getHeight() - HUD_HEIGHT, Asset.getStage().getWidth(), HUD_HEIGHT);
-
         Table ammoTable = new Table();
         ammoTable.add(new Image(Asset.getUIAtlas().findRegion("hud_missile"))).left();
         ammoTable.add(new Label(": " + Player.CURRENT.missiles, Asset.getSkin()) {
@@ -214,7 +220,7 @@ public class GameScreen implements Screen {
             }
         }).expandX().height(12).left().bottom();
 
-        Table msgTable = new Table() {
+        msgTable = new Table() {
             private final Timer msgTimer = new Timer(3) {
                 @Override
                 public boolean onCompletion() {
@@ -235,9 +241,9 @@ public class GameScreen implements Screen {
             }
         };
         msgTable.setBackground(new TextureRegionDrawable(new TextureRegion(msgBox)));
-        msgTable.setBounds(Asset.getStage().getWidth() / 3, Asset.getStage().getHeight(), Asset.getStage().getWidth() / 3, HUD_HEIGHT);
+        msgTable.setBounds(0, HUD_HEIGHT, 0, HUD_HEIGHT);	//waits just above the screen
         msgTable.setTouchable(Touchable.disabled);
-        Asset.getStage().addActor(msgTable);
+        hudTable.addActor(msgTable);
 
         Table miniMap = new Table() {
             @Override
@@ -270,6 +276,8 @@ public class GameScreen implements Screen {
     }
 
     private void createPauseMenu() {
+        menu.clearChildren();
+        items.clear();
         menu.setBackground(new TextureRegionDrawable(Asset.getUIAtlas().findRegion("pauseMenu")));
         menu.setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight() - HUD_HEIGHT - 1);
         menu.setName("Pause Menu");
@@ -371,14 +379,6 @@ public class GameScreen implements Screen {
         for(String key : inventory.keySet()) {
             addItemActor(key);
         }
-		
-		if(Asset.CONTROLS.getString("controller").matches("touch"))
-			menu.addListener(new InputListener() {
-				@Override
-				public void	touchUp(InputEvent event, float x, float y, int pointer, int button) {
-					setState(GameState.PLAY);
-				}
-			});
 
     }
 
@@ -437,8 +437,14 @@ public class GameScreen implements Screen {
 
     @Override
     public void resize(int width, int height) {
-        Asset.getStage().getViewport().update(width, height);
-
+        //this is also called right after show()
+        float stageWidth = Asset.getStage().getWidth(), stageHeight = Asset.getStage().getHeight();
+        hudTable.setBounds(0, stageHeight - HUD_HEIGHT, stageWidth, HUD_HEIGHT);
+        msgTable.setX(stageWidth / 3);
+        msgTable.setWidth(stageWidth / 3);
+        createPauseMenu();
+        if(getState() == GameState.PAUSE) fillPauseMenu();
+        input.resize();
     }
 
     @Override
@@ -492,21 +498,25 @@ public class GameScreen implements Screen {
             Asset.getStage().addActor(menu);
             Asset.getMusicHandler().playSound("select");
             Asset.getMusicHandler().setVolume(0.5f);
-            Sector sector = world.getSector(Player.CURRENT.getCenter());
-            mapImages[sector.getYi()][sector.getXi()].addAction(Actions.forever(Actions.sequence(Actions.fadeOut(0.3f), Actions.fadeIn(0.2f))));
-
-            int size = items.size;
-            for(int n=0; n<size; n++) {
-                Actor item = items.get(n);
-                if(item.hasParent()) continue;
-                Actor inv = Asset.getStage().getRoot().findActor("Inventory Label");
-                item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n+2));
-                menu.addActor(item);
-            }
-
+            fillPauseMenu();
             Player.CURRENT.save();
             state = gameState;
         } else state = gameState;
+    }
+
+    private void fillPauseMenu() {
+        //the player's place on the map blinks
+        Sector sector = world.getSector(Player.CURRENT.getCenter());
+        mapImages[sector.getYi()][sector.getXi()].addAction(Actions.forever(Actions.sequence(Actions.fadeOut(0.3f), Actions.fadeIn(0.2f))));
+
+        int size = items.size;
+        for(int n=0; n<size; n++) {
+            Actor item = items.get(n);
+            if(item.hasParent()) continue;
+            Actor inv = menu.findActor("Inventory Label");
+            item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n+2));
+            menu.addActor(item);
+        }
     }
 
     public void setMapImage(String name, int xi, int yi) {

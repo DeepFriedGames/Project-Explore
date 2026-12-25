@@ -1,5 +1,6 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.Input;
@@ -21,6 +22,8 @@ public class TouchHandler extends InputHandler {
             CIRCLE_LEFT = new Button(Asset.getSkin()), CIRCLE_UP = new Button(Asset.getSkin()),
             BAR_RIGHT = new Button(Asset.getSkin()), BAR_LEFT = new Button(Asset.getSkin());
     private static final Touchpad TOUCHPAD = new Touchpad(0, Asset.getSkin());
+
+    public static final float MIN_SIZE = 8, MAX_SIZE = 96;
 
     private final HashMap<Integer, String> pointers = new HashMap<Integer, String>(5);
     private final Table table = new Table();
@@ -74,13 +77,6 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public void toStage(Stage stage) {
-        float size = Asset.CONTROLS.getFloat("touch_size", 64f),
-                padding = Asset.CONTROLS.getFloat("touch_padding", 1f),
-                border = Asset.CONTROLS.getFloat("touch_border", 5f),
-                position = Asset.CONTROLS.getFloat("touch_position", 5f);
-
-        table.setBounds(0, 0, stage.getWidth(), (size + 2 * padding) * 3);
-
         for(int i=0; i<BUTTONS.size; i++) {
             BUTTONS.get(i).clearListeners();
             BUTTONS.get(i).addAction(Actions.alpha(0.5f));
@@ -90,7 +86,6 @@ public class TouchHandler extends InputHandler {
             stage.addActor(BUTTONS.get(i));
         }
 
-        TOUCHPAD.setSize(size * 2, size * 2);
         TOUCHPAD.addAction(Actions.alpha(0.5f));
         TOUCHPAD.setName("touchpad");
         TOUCHPAD.addListener(new ChangeListener() {
@@ -117,6 +112,35 @@ public class TouchHandler extends InputHandler {
             }
         });
 
+        layoutControls(table, TOUCHPAD);
+        stage.addActor(table);
+        super.toStage(stage);
+
+    }
+
+    @Override
+    public void resize() {
+        layoutControls(table, TOUCHPAD);
+    }
+
+    /** Fills the table with the touch controls, placed along the bottom of the screen using the player's settings.
+     *  The same layout is used in play and as a preview in the controls menu. */
+    public static void layoutControls(Table table, Touchpad touchpad) {
+        float width = Asset.getStage().getWidth(), height = Asset.getStage().getHeight();
+
+        //the controls are 6 buttons wide and 3 high. Settings may have been saved on a screen
+        //with another shape, so they are limited to what fits this one.
+        float size = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_size", 64f), MIN_SIZE, Math.min(MAX_SIZE, width / 6)),
+                padding = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_padding", 1f), 0, (width / 6 - size) / 2),
+                cell = size + 2 * padding,
+                border = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_border", 5f), 0, (width - 6 * cell) / 2),
+                //the controls are raised by half of the position setting
+                bottom = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_position", 5f) / 2, 0, height - 3 * cell);
+
+        table.clearChildren();
+        table.setBounds(0, 0, width, 3 * cell + bottom);
+        touchpad.setSize(size * 2, size * 2);
+
         Table circleTable = new Table();
         circleTable.add(CIRCLE_UP).size(size).pad(padding).center().colspan(2).row();
         circleTable.add(CIRCLE_LEFT).size(size).pad(padding);
@@ -130,7 +154,7 @@ public class TouchHandler extends InputHandler {
         dPadTable.add(ARROW_DOWN).size(size).pad(padding).center().colspan(2);
 
         if(Asset.CONTROLS.getBoolean("use_axis"))
-            table.add(TOUCHPAD).size(size * 2).pad(padding).center();
+            table.add(touchpad).size(size * 2).pad(padding).center();
         else
             table.add(dPadTable);
 
@@ -140,10 +164,6 @@ public class TouchHandler extends InputHandler {
 
         table.padRight(border);
         table.padLeft(border);
-        table.padBottom(position);
-
-        stage.addActor(table);
-        super.toStage(stage);
-
+        table.padBottom(bottom);
     }
 }
