@@ -301,7 +301,15 @@ public class World {
                         if (id == '+')
                             switchPositions.add(new float[]{worldX, worldY});
                         else if (id == '$') {
-                            if(index == 0)
+                            if(Boss.isDefeated(this)) {
+                                Boss.addPrizes(this);
+                                if(index == 0) {
+                                    //without its snail the player couldn't climb back out
+                                    Snail snail = Bergamot.createSnail(this, worldX, worldY);
+                                    addSpawner(new Spawner(snail));
+                                    addEntity(snail);
+                                }
+                            } else if(index == 0)
                                 addEntity(new Bergamot(this, worldX - 24, worldY - 32));
                             else if(index == 2)
                                 addEntity(new Glibber(this, worldX - 8, worldY));

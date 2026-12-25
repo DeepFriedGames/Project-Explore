@@ -4,12 +4,13 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Boss extends Enemy {
-    //TODO make bosses perma-dead
-//    public static final Preferences DATA = Gdx.app.getPreferences("boss");
+    private static final int PRIZE_SIZE = 18;
     Door door = null;
     Music intro_music;
     Music main_music;
@@ -61,9 +62,37 @@ public class Boss extends Enemy {
         return true;
     }
 
+    private static String getDefeatString(World world) {
+        return "boss," + world.getName();
+    }
+
+    /** Whether this planet's boss has been beaten, now or in an earlier visit. */
+    public static boolean isDefeated(World world) {
+        return Asset.DATA.contains(getDefeatString(world));
+    }
+
+    /** Puts back the prizes of a boss beaten in an earlier visit. The world leaves out any that were collected. */
+    public static void addPrizes(World world) {
+        String[] position = Asset.DATA.getString(getDefeatString(world)).split(",");
+        addPrizes(world, Float.parseFloat(position[0]), Float.parseFloat(position[1]));
+    }
+
+    private static void addPrizes(World world, float x, float y) {
+        world.addEntity(new Item("item_armor_up", x, y));
+        world.addEntity(new Item("item_oxygen_tank", x + PRIZE_SIZE, y));
+    }
+
     @Override
     public void destroy() {
         super.destroy();
+        //the prizes appear side by side, between the walls of the room
+        Sector room = world.getSector(getCenterX(), getCenterY());
+        final float prizeX = Math.max(room.getX() + Tile.WIDTH,
+                Math.min(room.getRight() - Tile.WIDTH - PRIZE_SIZE * 2, getCenterX() - PRIZE_SIZE));
+        final float prizeY = getY();
+        //the defeat is saved with the place of the prizes, so they can still be collected in a later visit
+        Asset.DATA.putString(getDefeatString(world), prizeX + "," + prizeY);
+        Asset.DATA.flush();
         int size = 3;
         final Boss boss = this;
         final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];
@@ -94,8 +123,7 @@ public class Boss extends Enemy {
 
             @Override
             public void destroy() {
-                world.addEntity(new Item("item_armor_up", getX(), getY()));
-                world.addEntity(new Item("item_oxygen_tank", getRight() - 18, getY()));
+                addPrizes(world, prizeX, prizeY);
                 super.destroy();
                 for(ParticleEffectPool.PooledEffect effect : effects)
                     Asset.getParticles().remove(effect);
