@@ -23,7 +23,7 @@ public class Snail extends Enemy {
         super("enemy_snail", x, y);
         this.health = 4;
         this.power = 0;
-        this.speed = 0.1f;
+        this.speed = 0.11f;
     }
 
     @Override
