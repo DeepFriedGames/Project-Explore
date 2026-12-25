@@ -75,8 +75,8 @@ public class TouchHandler extends InputHandler {
     /** How far the stick has to be pushed before it counts, where 1 is all the way. */
     public static float getStickThreshold() {
         float threshold = Asset.CONTROLS.getFloat("touch_sensitivity", DEFAULT_THRESHOLD);
-        //the controls menu used to save values from 1 to 32, which the stick can never pass
-        return threshold < 1 ? threshold : DEFAULT_THRESHOLD;
+        //the controls menu used to save whole numbers: the stick always passes 0 and never passes the rest
+        return threshold > 0 && threshold < 1 ? threshold : DEFAULT_THRESHOLD;
     }
 
     @Override
