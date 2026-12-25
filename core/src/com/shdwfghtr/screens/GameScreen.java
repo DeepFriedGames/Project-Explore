@@ -142,11 +142,13 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         Asset.CAMERA.beginDraw(blend);
+        Asset.CAMERA.beginView();
         batch.setProjectionMatrix(Asset.CAMERA.combined);
         batch.begin();
         world.draw(batch, blend);
         if(getState() == GameState.PLAY && Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().draw(batch);
         batch.end();
+        Asset.CAMERA.endView();
         Asset.CAMERA.endDraw();
 
 //			debugRender();
@@ -546,7 +548,6 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         //this is also called right after show()
-        Asset.CAMERA.resize(width, height);
         float stageWidth = Asset.getStage().getWidth(), stageHeight = Asset.getStage().getHeight();
         hudTable.setBounds(0, stageHeight - HUD_HEIGHT, stageWidth, HUD_HEIGHT);
         msgTable.setX(stageWidth / 3);
