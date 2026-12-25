@@ -31,7 +31,6 @@ public class Bergamot extends Boss {
         wormHives = new Enemy[2];
         Enemy[] vines = new Enemy[4];
         crawlers = new Crawler[]{new Crawler(), new Crawler()};
-        snail = new Snail();
         spawnTimer = new Timer(2) {
             @Override
             public boolean onCompletion() {
@@ -90,15 +89,9 @@ public class Bergamot extends Boss {
         petals.power = 4;
         world.addEntity(petals);
 
-        //creates a snail that will respawn with the crawlers. It starts in a gap in the wall (!), 8 tiles below
-        //and to the side of the boss's place on the map
-        float mapX = middle - Tile.WIDTH / 2f, mapY = getY() + Tile.HEIGHT * 2;
-        snailPos = new float[]{mapX - Tile.WIDTH * 8, mapY - Tile.HEIGHT * 8};
-        if(world.getChar(snailPos[0], snailPos[1]) != '!') {
-            snailPos[0] = mapX + Tile.WIDTH * 8;
-            snail.left = true;
-        }
-        snail.setPosition(snailPos[0], snailPos[1]);
+        //creates a snail that will respawn with the crawlers
+        snail = createSnail(world, middle - Tile.WIDTH / 2f, getY() + Tile.HEIGHT * 2);
+        snailPos = new float[]{snail.getX(), snail.getY()};
         world.addEntity(snail);
 
         int size = crawlers.length;
@@ -110,6 +103,17 @@ public class Bergamot extends Boss {
         }
         spawnTimer.reset();
         super.initialize(world);
+    }
+
+    /** The snail that climbs the wall of Bergamot's room. It's the way back up to the door on a heavy planet.
+     *  It starts in a gap in the wall (!), 8 tiles below and to the side of the boss's place on the map. */
+    public static Snail createSnail(World world, float mapX, float mapY) {
+        Snail snail = new Snail(mapX - Tile.WIDTH * 8, mapY - Tile.HEIGHT * 8);
+        if(world.getChar(snail.getX(), snail.getY()) != '!') {
+            snail.setX(mapX + Tile.WIDTH * 8);
+            snail.left = true;
+        }
+        return snail;
     }
 
     @Override
