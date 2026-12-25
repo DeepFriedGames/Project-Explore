@@ -107,20 +107,24 @@ public class GameScreen implements Screen {
             Asset.CAMERA.update();
             world.update(delta);
 
+            Asset.CAMERA.beginView();
             batch.setProjectionMatrix(Asset.CAMERA.combined);
             batch.begin();
             world.draw(batch);
             batch.end();
+            Asset.CAMERA.endView();
 
             if(Player.CURRENT.d.x < 0) Player.CURRENT.d.x = -Player.CURRENT.speed;
             Player.CURRENT.getBox().setPosition(Player.CURRENT.getBox().getPosition(Asset.VECTOR2).add(Player.CURRENT.d));
             Player.CURRENT.checkCollisions();
 
         } else  if(getState() == GameState.PAUSE) {
+            Asset.CAMERA.beginView();
             batch.setProjectionMatrix(Asset.CAMERA.combined);
             batch.begin();
             world.draw(batch);
             batch.end();
+            Asset.CAMERA.endView();
 
         } else if(getState() == GameState.PLAY) {
             //Oxygen is running out slowly
@@ -137,11 +141,13 @@ public class GameScreen implements Screen {
             world.update(delta);
             if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().update(delta);
 
+            Asset.CAMERA.beginView();
             batch.setProjectionMatrix(Asset.CAMERA.combined);
             batch.begin();
             world.draw(batch);
             if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().draw(batch);
             batch.end();
+            Asset.CAMERA.endView();
 
 //			debugRender();
         }
@@ -542,7 +548,6 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         //this is also called right after show()
-        Asset.CAMERA.resize(width, height);
         float stageWidth = Asset.getStage().getWidth(), stageHeight = Asset.getStage().getHeight();
         hudTable.setBounds(0, stageHeight - HUD_HEIGHT, stageWidth, HUD_HEIGHT);
         msgTable.setX(stageWidth / 3);

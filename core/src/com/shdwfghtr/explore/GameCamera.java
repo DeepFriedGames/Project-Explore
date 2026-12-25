@@ -1,7 +1,9 @@
 package com.shdwfghtr.explore;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
@@ -15,19 +17,42 @@ public class GameCamera extends OrthographicCamera {
 	private static final Perlin PERLIN = new Perlin();	//Noise used for shaking the camera
 	private static final float H_WEIGHT = 0.5f, UP_WEIGHT = 0.1f, DN_WEIGHT = 0.2f;	//% distance to target each frame by direction
 
-	private final Rectangle area = new Rectangle();  //the connected rooms around the player, as far as they matter for the view
 	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
 	GameCamera() {
 		super(Sector.pWIDTH, Sector.pHEIGHT);
 	}
 
-	/** Always shows exactly the height of one sector. The width follows the shape of the screen. */
-	public void resize(int width, int height) {
-		if(width <= 0 || height <= 0) return;  //minimized
-		viewportHeight = Sector.pHEIGHT;
-		viewportWidth = viewportHeight * width / height;
-		super.update();  //the picture has to fit the new shape even while the game is paused
+	/** Until endView, everything is drawn in the middle of the screen, in the shape of one sector. What's left
+	 *  of the screen stays black, so nobody sees more than one sector, however wide the screen is. */
+	public void beginView() {
+		int width = Gdx.graphics.getWidth(), height = Gdx.graphics.getHeight();
+		float scale = Math.min(width / viewportWidth, height / viewportHeight);
+		int w = Math.round(viewportWidth * scale), h = Math.round(viewportHeight * scale);
+		int x = (width - w) / 2, y = (height - h) / 2;
+		//black bars, without touching the color of the planet's sky in between
+		if(x > 0) {
+			drawBar(0, 0, x, height);
+			drawBar(x + w, 0, width - x - w, height);
+		}
+		if(y > 0) {
+			drawBar(0, 0, width, y);
+			drawBar(0, y + h, width, height - y - h);
+		}
+		HdpiUtils.glViewport(x, y, w, h);
+	}
+
+	private void drawBar(int x, int y, int width, int height) {
+		Gdx.gl.glEnable(GL20.GL_SCISSOR_TEST);
+		HdpiUtils.glScissor(x, y, width, height);
+		Gdx.gl.glClearColor(0, 0, 0, 1);
+		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+		Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+	}
+
+	/** Goes back to the whole screen, which the interface uses. */
+	public void endView() {
+		HdpiUtils.glViewport(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 	}
 
 	@Override
@@ -73,13 +98,10 @@ public class GameCamera extends OrthographicCamera {
 				POSITION.y = sector.getTop() - viewportHeight * zoom / 2;
 			if(!sector.DOWN && POSITION.y - viewportHeight * zoom / 2 < sector.getY())
 				POSITION.y = sector.getY() + viewportHeight * zoom / 2;
-			//the view can be wider than a sector, so sideways it's the whole row of connected sectors that counts
-			findArea(sector);
-			if(area.width <= viewportWidth * zoom)
-				POSITION.x = area.x + area.width / 2;
-			else
-				POSITION.x = MathUtils.clamp(POSITION.x, area.x + viewportWidth * zoom / 2,
-						area.x + area.width - viewportWidth * zoom / 2);
+			if(!sector.RIGHT && POSITION.x + viewportWidth * zoom / 2 > sector.getRight())
+				POSITION.x = sector.getRight() - viewportWidth * zoom / 2;
+			if(!sector.LEFT && POSITION.x - viewportWidth * zoom / 2 < sector.getX())
+				POSITION.x = sector.getX() + viewportWidth * zoom / 2;
 
 			//smoothly move camera to target position using asymptotic averaging
 			float dx = POSITION.x - position.x, dy = POSITION.y - position.y;
@@ -97,36 +119,13 @@ public class GameCamera extends OrthographicCamera {
 		}
 	}
 
-	/** Finds how far the player's sector is open to the left and right, and whether it's open above and below. */
-	private void findArea(Sector sector) {
-		int reach = MathUtils.ceil(viewportWidth * zoom / Sector.pWIDTH);
-		Sector left = sector, right = sector;
-		for(int i = 0; i < reach && left.LEFT; i++) {
-			Sector next = World.CURRENT.getSector(left.getXi() - 1, left.getYi());
-			if(next == null) break;
-			left = next;
-		}
-		for(int i = 0; i < reach && right.RIGHT; i++) {
-			Sector next = World.CURRENT.getSector(right.getXi() + 1, right.getYi());
-			if(next == null) break;
-			right = next;
-		}
-		float bottom = sector.DOWN ? sector.getY() - Sector.pHEIGHT : sector.getY(),
-				top = sector.UP ? sector.getTop() + Sector.pHEIGHT : sector.getTop();
-		area.set(left.getX(), bottom, right.getRight() - left.getX(), top - bottom);
-	}
-
 	public void addTrauma(float amount) {
 		this.trauma += amount;
 		this.trauma = MathUtils.clamp(trauma, 0, 1);  //maintain trauma in [0,1]
 	}
 
-	/** The part of the view that belongs to the rooms the player is in. A wide screen can also show rooms
-	 * behind a wall or door, and nothing there should wake up yet. */
 	public Rectangle getBox() {
-		RECTANGLE.set(getX(), getY(), viewportWidth * zoom, viewportHeight * zoom);
-		if(area.width > 0) Intersector.intersectRectangles(RECTANGLE, area, RECTANGLE);
-		return RECTANGLE;
+		return RECTANGLE.set(getX(), getY(), viewportWidth * zoom, viewportHeight * zoom);
 	}
 
 	public float getX() {
