@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -42,6 +43,8 @@ public class TravelScreen extends Menu {
     private final Table menu = new Table();
     private final Array<Actor> items = new Array<Actor>();
 
+    private Actor star;
+    private ImageButton buttonNew, buttonSettings, buttonStats;
     private WorldLoader[] loaders;
     private WorldLoader loading;
     private static final int BUTTON_SIZE = 32;//these buttons are square
@@ -83,6 +86,20 @@ public class TravelScreen extends Menu {
 
         createStarSystem();
         createButtons();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+
+        star.setPosition((table.getWidth() - star.getWidth()) / 2, (table.getHeight() - star.getHeight()) / 2);
+
+        float right = Math.round(table.getWidth() - BUTTON_SIZE);
+        float top = Math.round(table.getHeight() - BUTTON_SIZE);
+        buttonNew.setPosition(right, top);
+        buttonSettings.setPosition(right, 0);
+        buttonStats.setPosition(0, 0);
+
         createPauseMenu();
     }
 
@@ -110,7 +127,7 @@ public class TravelScreen extends Menu {
             loader.world = world;
             loaders[i] = loader;
 
-            final int r = RANDOM.nextInt(Math.round(table.getHeight()/2)) + starSize/2; //radius of rotation
+            final int r = RANDOM.nextInt(Math.round(Asset.UI_HEIGHT/2)) + starSize/2; //radius of rotation
             final double a = RANDOM.nextFloat() * 2 * Math.PI; //starting angle
             final float s = RANDOM.nextFloat() / 50; //speed at which planets orbit
 
@@ -173,7 +190,7 @@ public class TravelScreen extends Menu {
             table.addActor(planet);
         }
 
-        Actor star = new Actor() {
+        star = new Actor() {
             final Animation<TextureRegion> animation = getStarAnimation();
 
             @Override
@@ -185,7 +202,7 @@ public class TravelScreen extends Menu {
                 batch.setColor(batchColor);
             }
         };
-        star.setBounds((table.getWidth() - starSize) / 2, (table.getHeight() - starSize) / 2, starSize, starSize);
+        star.setSize(starSize, starSize);
         star.setTouchable(Touchable.disabled);
         star.setName("Star");
         table.addActor(star);
@@ -194,7 +211,6 @@ public class TravelScreen extends Menu {
     }
 
     private void createButtons() {
-        final ImageButton buttonNew, buttonSettings, buttonStats;
         //Adds the listeners to each button so that they take the player to the proper menu
         buttonNew = new ImageButton(Asset.getSkin());
         buttonNew.addListener(new ChangeListener() {
@@ -238,15 +254,6 @@ public class TravelScreen extends Menu {
                     Asset.getMusicHandler().setVolume(1f);
                     menu.remove();
                 } else {
-                    int size = items.size;
-                    for (int n = 0; n < size; n++) {
-                        Actor item = items.get(n);
-                        if (item.hasParent()) continue;
-                        Actor inv = menu.findActor("Inventory Label");
-                        item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n + 2));
-                        menu.addActor(item);
-                    }
-
                     menu.setTouchable(Touchable.childrenOnly);
                     menu.addAction(Actions.fadeIn(0.6f));
                     table.addActor(menu);
@@ -266,11 +273,6 @@ public class TravelScreen extends Menu {
             }
         });
 
-        float right = Math.round(table.getWidth() - BUTTON_SIZE);
-        float top = Math.round(table.getHeight() - BUTTON_SIZE);
-        buttonNew.setPosition(right, top);
-        buttonSettings.setPosition(right, 0);
-        buttonStats.setPosition(0, 0);
         for(ImageButton b : new ImageButton[]{buttonNew, buttonSettings, buttonStats}) {
             b.setSize(BUTTON_SIZE, BUTTON_SIZE);
             table.addActor(b);
@@ -305,6 +307,8 @@ public class TravelScreen extends Menu {
     }
 
     private void createPauseMenu() {
+        menu.clearChildren();
+        items.clear();
         menu.setBackground(new TextureRegionDrawable(new TextureRegion(Asset.getUIAtlas().findRegion("pauseMenu"))));
         menu.setBounds(BUTTON_SIZE, BUTTON_SIZE, Asset.getStage().getWidth() - 2*BUTTON_SIZE, Asset.getStage().getHeight() - 2*BUTTON_SIZE);
         menu.setName("Pause Menu");
@@ -343,8 +347,9 @@ public class TravelScreen extends Menu {
                     super.clicked(event, x, y);
                     ((ImageButton) Asset.getStage().getRoot().findActor("Stats Button")).toggle();
                     Image planet = Asset.getStage().getRoot().findActor(name);
-                    Gdx.input.setCursorPosition(Math.round(planet.getX() + planet.getWidth()/2),
-                            Math.round(Asset.getStage().getHeight() - (planet.getY() + planet.getHeight()/2)));
+                    Vector2 center = Asset.getStage().stageToScreenCoordinates(
+                            new Vector2(planet.getX() + planet.getWidth()/2, planet.getY() + planet.getHeight()/2));
+                    Gdx.input.setCursorPosition(Math.round(center.x), Math.round(center.y));
                 }
 
             });
@@ -401,6 +406,11 @@ public class TravelScreen extends Menu {
         Map<String, ?> inventory = Player.INVENTORY.get();
         for(String key : inventory.keySet()) {
             addItemActor(key);
+        }
+        for (int n = 0; n < items.size; n++) {
+            Actor item = items.get(n);
+            item.setPosition(inv.getX(), inv.getY() - item.getHeight() * (n + 2));
+            menu.addActor(item);
         }
 
     }
