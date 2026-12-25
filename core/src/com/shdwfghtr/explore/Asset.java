@@ -28,6 +28,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.kotcrab.vis.ui.VisUI;
+import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.input.GamepadHandler;
@@ -153,7 +154,6 @@ public class Asset {
 
     //Global static constants
     public static final Preferences CONTROLS = Gdx.app.getPreferences("controls");
-    public static final Preferences OPTIONS = Gdx.app.getPreferences("options");
     public static final Preferences DATA = Gdx.app.getPreferences("data");
     public static final Random RANDOM = new Random();
     public static final Vector2 VECTOR2	= new Vector2();
@@ -228,8 +228,7 @@ public class Asset {
         Player.CURRENT = new Player();
         Player.load(Player.CURRENT);
 
-        //particles are on until the player turns them off
-        if(!CONTROLS.contains("particles")) CONTROLS.putBoolean("particles", true);
+        OptionsService.initialize();
 
         fillOptionalItems();
 
@@ -392,7 +391,7 @@ public class Asset {
         }
 
         public void add(ParticleEffectPool.PooledEffect effect) {
-            if(Asset.CONTROLS.getBoolean("particles")) {
+            if(OptionsService.areParticlesEnabled()) {
                 if(effect.getEmitters().first().isAdditive()) {
                     if (!ADDITIVE_EFFECTS.contains(effect, true)) {
                         ADDITIVE_EFFECTS.add(effect);

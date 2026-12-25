@@ -2,12 +2,12 @@ package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
+import com.shdwfghtr.asset.OptionsService;
 
 public class MusicHandler {
     private Music music;
     private float fadeTime = 3;
-    private static final float DEFAULT_VOLUME = 0.7f; //until the player moves the slider
-    private float MAX_VOLUME = Asset.OPTIONS.getFloat("volume", DEFAULT_VOLUME);
+    private float MAX_VOLUME = OptionsService.getVolume();
     private float volume = MAX_VOLUME;
     private MusicState currentState, previousState;
 	
@@ -138,8 +138,7 @@ public class MusicHandler {
         MAX_VOLUME = amount;
         volume = MAX_VOLUME;
         music.setVolume(MAX_VOLUME);
-        Asset.OPTIONS.putFloat("volume", MAX_VOLUME);
-        Asset.OPTIONS.flush();
+        OptionsService.setVolume(MAX_VOLUME);
     }
 
     public float getMaxVolume() { return MAX_VOLUME; }

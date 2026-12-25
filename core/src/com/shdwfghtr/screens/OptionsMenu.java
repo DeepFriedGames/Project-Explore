@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.shdwfghtr.asset.ConversionService;
+import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.explore.Asset;
 
 public class OptionsMenu extends Menu {
@@ -25,29 +26,27 @@ public class OptionsMenu extends Menu {
 
         //creates a checkbox to turn particle effects on and off
         final CheckBox checkParticles = new CheckBox(" Particles", Asset.getSkin());
-        checkParticles.setChecked(Asset.CONTROLS.getBoolean("particles"));
+        checkParticles.setChecked(OptionsService.areParticlesEnabled());
         checkParticles.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.CONTROLS.putBoolean("particles", checkParticles.isChecked());
-                Asset.CONTROLS.flush();
+                OptionsService.setParticlesEnabled(checkParticles.isChecked());
             }
         });
 
         //creates a checkbox to turn screen shake on and off
         final CheckBox checkShake = new CheckBox(" Screen shake", Asset.getSkin());
-        checkShake.setChecked(Asset.CONTROLS.getBoolean("shake", true));
+        checkShake.setChecked(OptionsService.isShakeEnabled());
         checkShake.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.CONTROLS.putBoolean("shake", checkShake.isChecked());
-                Asset.CONTROLS.flush();
+                OptionsService.setShakeEnabled(checkShake.isChecked());
             }
         });
 
         //creates a checkbox to turn fullscreen on and off
         final CheckBox checkFullscreen = new CheckBox(" Fullscreen", Asset.getSkin());
-        checkFullscreen.setChecked(Asset.CONTROLS.getBoolean("fullscreen", false));
+        checkFullscreen.setChecked(OptionsService.isFullscreen());
         checkFullscreen.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -56,8 +55,7 @@ public class OptionsMenu extends Menu {
                 else
                     Gdx.graphics.setWindowedMode(Asset.CAM_WIDTH * 3, Asset.CAM_HEIGHT * 3);
 
-                Asset.CONTROLS.putBoolean("fullscreen", !Asset.CONTROLS.getBoolean("fullscreen"));
-                Asset.CONTROLS.flush();
+                OptionsService.toggleFullscreen();
             }
         });
 

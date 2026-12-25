@@ -22,6 +22,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.ChainEnemy;
 import com.shdwfghtr.entity.Entity;
@@ -135,7 +136,7 @@ public class GameScreen implements Screen {
 
             Asset.CAMERA.update();
             world.update(GdxGame.STEP);
-            if(Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().update(GdxGame.STEP);
+            if(OptionsService.areParticlesEnabled()) Asset.getParticles().update(GdxGame.STEP);
         }
 
         if(player.health > 0) player.pose();
@@ -150,7 +151,7 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(Asset.CAMERA.combined);
         batch.begin();
         world.draw(batch, blend);
-        if(getState() == GameState.PLAY && Asset.CONTROLS.getBoolean("particles")) Asset.getParticles().draw(batch);
+        if(getState() == GameState.PLAY && OptionsService.areParticlesEnabled()) Asset.getParticles().draw(batch);
         batch.end();
         Asset.CAMERA.endView();
         Asset.CAMERA.endDraw();
