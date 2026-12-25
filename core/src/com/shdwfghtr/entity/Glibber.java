@@ -1,6 +1,7 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -132,26 +133,27 @@ public class Glibber extends Boss {
         super.update(delta);
     }
 
-//    @Override
-//    public void draw(Batch batch) {
-//        //draw the body
-//        TextureRegion tr;
-//        //this top if statement creates a flashing effect if the entity is hurt
-//        if(!hurt || Asset.RANDOM.nextBoolean()) {
-//            //draw the eye looking at the player
-//            float angle = getCenter().sub(Player.CURRENT.getCenter()).angle();
-//            tr = getAnimation().getKeyFrame(0);
-//            batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
-//
-//            if(body.isDead()) {
-//                tr = Asset.getEntityAtlas().findRegion("boss_glibber_regroup");
-//                float p = (Asset.TIME - spawnTimer.start) / spawnTimer.duration;
-//                if(p > 1) p = 0;
-//                batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
-//                        p*tr.getRegionWidth(), p*tr.getRegionHeight());
-//            }
-//        }
-//    }
+    @Override
+    public void draw(Batch batch) {
+        TextureRegion tr;
+        //this top if statement creates a flashing effect if the entity is hurt
+        if(!hurt || Asset.RANDOM.nextBoolean()) {
+            //draw the eye looking at the player
+            //(not with getCenter(): every entity returns the same shared vector, so the difference is always zero)
+            float angle = Asset.VECTOR2.set(getCenterX() - Player.CURRENT.getCenterX(),
+                    getCenterY() - Player.CURRENT.getCenterY()).angle();
+            tr = getAnimation().getKeyFrame(0);
+            batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
+
+            if(body.isDead()) {
+                tr = Asset.getEntityAtlas().findRegion("boss_glibber_regroup");
+                float p = (Asset.TIME - spawnTimer.start) / spawnTimer.duration;
+                if(p > 1) p = 0;
+                batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
+                        p*tr.getRegionWidth(), p*tr.getRegionHeight());
+            }
+        }
+    }
 
     @Override
     void checkCollisions() {

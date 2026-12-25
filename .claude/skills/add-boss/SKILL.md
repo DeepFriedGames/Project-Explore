@@ -102,8 +102,6 @@ A script winning shows that the fight works, not that it's fun. Ask a person to 
 
 ## Known problems with today's bosses
 
-- **Glibber's eye is a blank picture**, so its weak point is invisible. It needs new art.
-- **One of Bergamot's four body pictures is blank**, so it blinks out during its animation.
 - **Neither notes a fight in progress**, so quitting halfway can leave the door locked.
 - Glibber plays Bergamot's music.
 
