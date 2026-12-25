@@ -145,8 +145,9 @@ public class Bergamot extends Boss {
     @Override
     public void draw(Batch batch) {
         super.draw(batch);
-        //the left worm nest sits in front of the boss
-        if(!wormHives[1].isDead()) wormHives[1].draw(batch);
+        //the worm nests sit in front of the boss
+        for(Enemy hive : wormHives)
+            if(!hive.isDead()) hive.draw(batch);
     }
 
     /** Only the part above the petals can be hit. */
