@@ -90,7 +90,7 @@ public class Bergamot extends Boss {
 
         //creates a snail that will respawn with the crawlers. It starts in a gap in the wall (!), 8 tiles below
         //and to the side of the boss's place on the map
-        float mapX = middle - Tile.WIDTH / 2f, mapY = getY() + Tile.HEIGHT * 1.5f;
+        float mapX = middle - Tile.WIDTH / 2f, mapY = getY() + Tile.HEIGHT * 2;
         snailPos = new float[]{mapX - Tile.WIDTH * 8, mapY - Tile.HEIGHT * 8};
         if(world.getChar(snailPos[0], snailPos[1]) != '!') {
             snailPos[0] = mapX + Tile.WIDTH * 8;
