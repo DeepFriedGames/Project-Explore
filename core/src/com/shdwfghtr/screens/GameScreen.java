@@ -1,5 +1,6 @@
 package com.shdwfghtr.screens;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -575,6 +576,14 @@ public class GameScreen implements Screen {
         Asset.getStage().removeListener(input);
         world.dispose();
         Asset.TIMERS.clear();
+        //the player can die while this screen is still drawing, so these are freed after the frame
+        Gdx.app.postRunnable(new Runnable() {
+            @Override
+            public void run() {
+                batch.dispose();
+                sr.dispose();
+            }
+        });
     }
 
     public GameState getState() {

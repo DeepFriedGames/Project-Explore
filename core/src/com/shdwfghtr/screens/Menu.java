@@ -149,7 +149,13 @@ class Menu implements Screen {
 		table.clear();
 		table.remove();
 		Asset.getStage().getRoot().clearChildren();
-
+		//the screen can change while this one is still drawing, so its batch is freed after the frame
+		Gdx.app.postRunnable(new Runnable() {
+			@Override
+			public void run() {
+				BATCH.dispose();
+			}
+		});
 	}
 
 	public class MenuButton extends TextButton {
