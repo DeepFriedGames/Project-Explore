@@ -37,7 +37,7 @@ public class ControlsMenu extends Menu {
 	private final Touchpad touchPad = new Touchpad(0, Asset.getSkin());
 	private final Dialog inputDialog = new Dialog("Reset Input", Asset.getSkin());
 	private String inputKey = null;
-	private CheckBox checkBox;
+	private CheckBox checkBox, swapBox;
 	private ControllerAdapter adapter;
 	private final InputListener touchListener = new InputListener() {
 		@Override
@@ -101,6 +101,7 @@ public class ControlsMenu extends Menu {
 				checkBox.setDisabled(true);
 				checkBox.setTouchable(Touchable.disabled);
 			}
+		if(swapBox != null) swapBox.setVisible(Asset.CONTROLS.getString("controller").matches("touch"));
 		if(touchTable.hasParent())
 			touchTable.setVisible(Asset.CONTROLS.getString("controller").matches("touch"));
 
@@ -187,6 +188,19 @@ public class ControlsMenu extends Menu {
 		});
 		checkBox.setName("Check Box");
 
+		//trades the places of the pause and back buttons on the screen
+		swapBox = new CheckBox(" Swap pause and back", Asset.getSkin());
+		swapBox.setChecked(Asset.CONTROLS.getBoolean("swap_bars", false));
+		swapBox.addListener(new ChangeListener() {
+			@Override
+			public void changed(ChangeEvent event, Actor actor) {
+				Asset.CONTROLS.putBoolean("swap_bars", swapBox.isChecked());
+				Asset.CONTROLS.flush();
+				layoutControls();
+			}
+		});
+		swapBox.setName("Swap Box");
+
 		//creates touchscreen options, such as use XYaxis, button padding, button size, button position
 		float size = Asset.CONTROLS.getFloat("touch_size", 64f),
 				padding = Asset.CONTROLS.getFloat("touch_padding", 1f),
@@ -261,6 +275,7 @@ public class ControlsMenu extends Menu {
 		selectionTable.add(selectBox).pad(pad).row();
 		selectionTable.add();
 		selectionTable.add(checkBox).pad(pad).row();
+		selectionTable.add(swapBox).colspan(2).pad(pad).row();
 
 		Slider[] sliders = touchSliders.toArray(Slider.class);
 		for(Slider slider : sliders) {
