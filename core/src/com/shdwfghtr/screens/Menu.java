@@ -59,18 +59,18 @@ class Menu implements Screen {
 		header.setHeight(Asset.GLYPH.height);
 		table.addActor(header);
 
-		STARS = Asset.getParticles().obtain("stars", false);
+		STARS = GdxGame.getParticleService().obtain("stars", false);
 		starScale = 1;
 	}
 
 	@Override
 	public void render(float delta) {
 		Asset.getStage().act(delta);
-		Asset.getParticles().update(delta);
+		GdxGame.getParticleService().update(delta);
 
 		BATCH.setProjectionMatrix(Asset.getStage().getCamera().combined);
 		BATCH.begin();
-		Asset.getParticles().draw(BATCH);
+		GdxGame.getParticleService().draw(BATCH);
 		BATCH.end();
 
 		Asset.getStage().draw();
@@ -117,7 +117,7 @@ class Menu implements Screen {
 		STARS.setPosition(stageWidth / 2, stageHeight / 2);
 		STARS.scaleEffect(scale / starScale);
 		starScale = scale;
-		Asset.getParticles().add(STARS);	//starts them, so it has to come after scaling
+		GdxGame.getParticleService().add(STARS);	//starts them, so it has to come after scaling
 	}
 
 	@Override
@@ -141,7 +141,7 @@ class Menu implements Screen {
 	@Override
 	public void dispose() {
 		Controllers.clearListeners();
-		Asset.getParticles().remove(STARS);
+		GdxGame.getParticleService().remove(STARS);
 		table.clear();
 		table.remove();
 		Asset.getStage().getRoot().clearChildren();

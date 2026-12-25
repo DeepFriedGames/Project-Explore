@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.shdwfghtr.asset.OptionsService;
+import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.Splash;
@@ -19,7 +20,9 @@ import java.awt.Desktop;
 
 @SuppressWarnings("ALL")
 public class GdxGame extends com.badlogic.gdx.Game {
+	//each game has its own, because on Android a new one can start before the old one has closed
 	public Asset asset = null;
+	private ParticleService particleService;
 	private final Vector2 cursor = new Vector2();
 	private static ActionResolver ACTION_RESOLVER;
 	private GLProfiler profiler;
@@ -37,11 +40,20 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		ACTION_RESOLVER = actionResolver;
 	}
 
+	private static GdxGame get() {
+		return (GdxGame) Gdx.app.getApplicationListener();
+	}
+
+	public static ParticleService getParticleService() {
+		return get().particleService;
+	}
+
 	@Override
 	public void create () {
 		//Generates the loading screen which will load all assets asynchronously
 		asset = new Asset();
 		asset.load();
+		particleService = new ParticleService();
 
 		if(OptionsService.isFullscreen())
 			Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
@@ -159,5 +171,6 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		super.dispose();
 		shade.dispose();
 		asset.dispose();
+		particleService.dispose();
 	}
 }

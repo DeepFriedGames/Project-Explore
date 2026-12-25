@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.GdxGame;
@@ -104,10 +105,10 @@ public class Enemy extends Entity {
 	@Override
     void destroy() {
         Asset.getMusicHandler().playSound("explosion", 1, Asset.RANDOM.nextFloat() *0.4f + 0.8f, 0);
-		ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("explosion", false);
-		Asset.Particles.colorEffect(effect, World.CURRENT.palette[8]);
+		ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
+		ParticleService.colorEffect(effect, World.CURRENT.palette[8]);
 		effect.setPosition(getCenterX(), getCenterY());
-        Asset.getParticles().add(effect);
+        GdxGame.getParticleService().add(effect);
 		if(!isDead()) dropItem(getCenterX(), getCenterY());
 		super.destroy();
 	}

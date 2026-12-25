@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
 
@@ -107,9 +108,9 @@ public class Bullet extends Entity  implements Pool.Poolable {
     @Override
     void destroy() {
         if(isDead()) return;
-        ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("bullet", false);
+        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("bullet", false);
         effect.setPosition(getCenterX(), getCenterY());
-        Asset.getParticles().add(effect);
+        GdxGame.getParticleService().add(effect);
         d.setZero();
         super.destroy();
     }

@@ -3,7 +3,9 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
+import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
 /**
@@ -20,7 +22,7 @@ public class Gnats extends Enemy {
         this.health = 1;
         this.speed = 0.5f;
         this.d.set(speed, 0);
-        effect = Asset.getParticles().obtain("gnats", true);
+        effect = GdxGame.getParticleService().obtain("gnats", true);
         ParticleEmitter[] emitters = effect.getEmitters().toArray(ParticleEmitter.class);
         for(ParticleEmitter emitter : emitters)
             emitter.setContinuous(true);
@@ -31,13 +33,13 @@ public class Gnats extends Enemy {
         super.loadAnimation(world);
         getAnimation().setFrameDuration(0.08f);
         getAnimation().setPlayMode(Animation.PlayMode.LOOP_RANDOM);
-        Asset.Particles.colorEffect(effect, world.palette[2]);
+        ParticleService.colorEffect(effect, world.palette[2]);
     }
 
     @Override
     public void update(float delta) {
         super.update(delta);
-        if(effect == null) effect = Asset.getParticles().obtain("gnats", true);
+        if(effect == null) effect = GdxGame.getParticleService().obtain("gnats", true);
         if(!Asset.CAMERA.getBox().overlaps(World.CURRENT.getSector(getCenter()).getBox()))
             setDelete(true);            
         effect.setPosition(getCenterX(), getCenterY());
@@ -81,7 +83,7 @@ public class Gnats extends Enemy {
     @Override
     public void respawn() {
         super.respawn();
-        effect = Asset.getParticles().obtain("gnats", true);
+        effect = GdxGame.getParticleService().obtain("gnats", true);
         this.health = 1;
         this.d.set(speed, 0);
         ParticleEmitter[] emitters = effect.getEmitters().toArray(ParticleEmitter.class);

@@ -9,17 +9,10 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.controllers.Controllers;
-import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Cursor;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
-import com.badlogic.gdx.graphics.g2d.ParticleEffect;
-import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
-import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -41,7 +34,6 @@ public class Asset {
     //Global Resources
     private final AssetManager manager;
     private final MusicHandler musicHandler;
-    private final Particles particles;
     private final Stage stage;
     private TextureAtlas uiAtlas, entityAtlas, environmentAtlas, bgAtlas, explosionAtlas;
     private Skin skin;
@@ -49,7 +41,6 @@ public class Asset {
     public Asset() {
         this.manager = new AssetManager();
         this.musicHandler = new MusicHandler();
-        this.particles = new Particles();
         this.stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
         Gdx.input.setInputProcessor(stage);
     }
@@ -102,24 +93,6 @@ public class Asset {
         manager.load("audio/World3.ogg", Music.class);
         manager.load("audio/World4.ogg", Music.class);
 
-        particles.addParticleEffect(Gdx.files.internal("particle/boss_explosion.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/break.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/bullet.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/damage.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/disrupt.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/dust.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/explosion.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/flame.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/glibber.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/gnats.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/lava.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/midasium.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/oxygen.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/slick.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/spark.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/stars.p"));
-        particles.addParticleEffect(Gdx.files.internal("particle/step.p"));
-
         manager.load("skin/font-export.fnt", BitmapFont.class);
         manager.load("skin/font-title-export.fnt", BitmapFont.class);
     }
@@ -144,7 +117,6 @@ public class Asset {
         bgAtlas.dispose();
         skin.dispose();
         stage.dispose();
-        particles.atlas.dispose();
 
     }
 
@@ -211,10 +183,6 @@ public class Asset {
 
     public static MusicHandler getMusicHandler() {
         return ((GdxGame) Gdx.app.getApplicationListener()).asset.musicHandler;
-    }
-
-    public static Particles getParticles() {
-        return ((GdxGame) Gdx.app.getApplicationListener()).asset.particles;
     }
 
     public static void initialize() {
@@ -334,89 +302,6 @@ public class Asset {
 
     private static boolean isGamepadKey(int button) {
         return button >= Keys.BUTTON_A && button <= Keys.BUTTON_MODE;
-    }
-
-    public static class Particles {
-        private final HashMap<String, ParticleEffectPool> POOLS = new HashMap<String, ParticleEffectPool>();
-        private final Array<ParticleEffectPool.PooledEffect> ADDITIVE_EFFECTS = new Array<ParticleEffectPool.PooledEffect>();
-        private final Array<ParticleEffectPool.PooledEffect> NORMAL_EFFECTS = new Array<ParticleEffectPool.PooledEffect>();
-        final TextureAtlas atlas = new TextureAtlas("atlas/particle.atlas");
-
-        private void addParticleEffect(FileHandle handle) {
-            ParticleEffect effect = new ParticleEffect();
-            effect.load(handle, atlas);
-            POOLS.put(handle.nameWithoutExtension(), new ParticleEffectPool(effect, 1, 5));
-        }
-
-        public ParticleEffectPool.PooledEffect obtain(String key, Boolean add) {
-            ParticleEffectPool.PooledEffect effect = POOLS.get(key).obtain();
-            if(add) add(effect);
-            return effect;
-        }
-
-        public void add(ParticleEffectPool.PooledEffect effect) {
-            if(OptionsService.areParticlesEnabled()) {
-                if(effect.getEmitters().first().isAdditive()) {
-                    if (!ADDITIVE_EFFECTS.contains(effect, true)) {
-                        ADDITIVE_EFFECTS.add(effect);
-                        effect.setEmittersCleanUpBlendFunction(false);
-                    }
-                } else {
-                    if (!NORMAL_EFFECTS.contains(effect, true))  NORMAL_EFFECTS.add(effect);
-                }
-                effect.start();
-            }
-        }
-
-        public void remove(ParticleEffectPool.PooledEffect effect) {
-            if(NORMAL_EFFECTS.contains(effect, true)) {
-                NORMAL_EFFECTS.removeValue(effect, true);
-                effect.free();
-            } else if(ADDITIVE_EFFECTS.contains(effect, true)) {
-                ADDITIVE_EFFECTS.removeValue(effect, true);
-                effect.free();
-            }
-        }
-
-        public void update(float delta) {
-            for(ParticleEffectPool.PooledEffect effect : getEffects()) {
-                if(effect.isComplete()) remove(effect);
-                else effect.update(delta);
-            }
-        }
-
-        public static void colorEffect(ParticleEffectPool.PooledEffect effect, Color color) {
-            ParticleEmitter[] emitters = effect.getEmitters().toArray(ParticleEmitter.class);
-            for(ParticleEmitter emitter : emitters) {
-                float[] colors = emitter.getTint().getColors();
-                colors[0] = color.r;
-                colors[1] = color.g;
-                colors[2] = color.b;
-
-            }
-        }
-
-        public void draw(Batch batch) {
-            //draw all additive blended effects
-            ParticleEffectPool.PooledEffect[] additives = ADDITIVE_EFFECTS.toArray(ParticleEffectPool.PooledEffect.class);
-            for (ParticleEffectPool.PooledEffect additiveEffect : additives)
-                additiveEffect.draw(batch);
-
-            //We need to reset the batch to the original blend state as we have setEmittersCleanUpBlendFunction as false in additiveEffect
-            batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-            //draw all 'normal alpha' blended effects
-            ParticleEffectPool.PooledEffect[] normies = NORMAL_EFFECTS.toArray(ParticleEffectPool.PooledEffect.class);
-            for (ParticleEffectPool.PooledEffect normalEffect : normies)
-                normalEffect.draw(batch);
-        }
-
-        ParticleEffectPool.PooledEffect[] getEffects() {
-            Array<ParticleEffectPool.PooledEffect> all = new Array<ParticleEffectPool.PooledEffect>();
-            all.addAll(ADDITIVE_EFFECTS);
-            all.addAll(NORMAL_EFFECTS);
-
-            return all.toArray(ParticleEffectPool.PooledEffect.class);
-        }
     }
 
     static class Cursors {

@@ -129,7 +129,7 @@ public class GameScreen implements Screen {
             //Oxygen is running out slowly
             if(TimeService.getTime() % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
                 if(!Cheats.noDamage) Player.CURRENT.health--;
-                Player.CURRENT.oxygenEffect = Asset.getParticles().obtain("oxygen", true);
+                Player.CURRENT.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
             }
 
 
@@ -137,7 +137,7 @@ public class GameScreen implements Screen {
 
             Asset.CAMERA.update();
             world.update(GdxGame.STEP);
-            if(OptionsService.areParticlesEnabled()) Asset.getParticles().update(GdxGame.STEP);
+            if(OptionsService.areParticlesEnabled()) GdxGame.getParticleService().update(GdxGame.STEP);
         }
 
         if(player.health > 0) player.pose();
@@ -152,7 +152,7 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(Asset.CAMERA.combined);
         batch.begin();
         world.draw(batch, blend);
-        if(getState() == GameState.PLAY && OptionsService.areParticlesEnabled()) Asset.getParticles().draw(batch);
+        if(getState() == GameState.PLAY && OptionsService.areParticlesEnabled()) GdxGame.getParticleService().draw(batch);
         batch.end();
         Asset.CAMERA.endView();
         Asset.CAMERA.endDraw();

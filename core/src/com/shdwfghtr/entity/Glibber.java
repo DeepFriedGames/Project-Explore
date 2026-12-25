@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -56,7 +57,7 @@ public class Glibber extends Boss {
 
             @Override
             public void reset() {
-                ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("glibber", true);
+                ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("glibber", true);
                 effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
                 super.reset();
             }
@@ -65,7 +66,7 @@ public class Glibber extends Boss {
         //creates a goopy body around the eye
         body = new Body(spawnX + (Tile.WIDTH - 42)/2, spawnY + (Tile.HEIGHT - 42)/2);
         body.setDelete(true);
-        ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("glibber", true);
+        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("glibber", true);
         effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
         world.addEntity(body);
 

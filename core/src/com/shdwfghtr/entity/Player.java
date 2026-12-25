@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
 import com.shdwfghtr.explore.Cheats;
@@ -235,10 +236,10 @@ public class Player extends Entity {
 
             if (name.contains("walk") && (getAnimation().getKeyFrameIndex(TimeService.getTime()) == 1 || getAnimation().getKeyFrameIndex(TimeService.getTime()) == 4)) {
                 float efx = left ? getX() : getRight() - 5;
-                stepEffect = Asset.getParticles().obtain("step", true);
+                stepEffect = GdxGame.getParticleService().obtain("step", true);
 
                 if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * GdxGame.STEP) && stepEffect != null) {
-                    Asset.Particles.colorEffect(stepEffect, World.CURRENT.palette[2]);
+                    ParticleService.colorEffect(stepEffect, World.CURRENT.palette[2]);
                     stepEffect.setPosition(efx, getY());
                 }
             }
@@ -387,10 +388,10 @@ public class Player extends Entity {
 
                     if (d.y < -3) {
                         Asset.getMusicHandler().playSound("footstep", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
-                        stepEffect = Asset.getParticles().obtain("dust", true);
+                        stepEffect = GdxGame.getParticleService().obtain("dust", true);
 
                         if (stepEffect != null) {
-                            Asset.Particles.colorEffect(stepEffect, World.CURRENT.palette[2]);
+                            ParticleService.colorEffect(stepEffect, World.CURRENT.palette[2]);
                             stepEffect.setPosition(getX(), getY());
                         }
                     }

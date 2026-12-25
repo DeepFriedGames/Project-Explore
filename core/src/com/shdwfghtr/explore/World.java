@@ -18,6 +18,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.PaletteService;
+import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.*;
@@ -520,10 +521,10 @@ public class World {
             timer.reset();
             Vector2 center = timer.box.getCenter(Asset.VECTOR2);
             Asset.getMusicHandler().playSound("disruption", 0.7f, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, (center.x - Player.CURRENT.getCenterX()) / Tile.WIDTH);
-            ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("break", false);
-            Asset.Particles.colorEffect(effect, World.CURRENT.palette[2]);
+            ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("break", false);
+            ParticleService.colorEffect(effect, World.CURRENT.palette[2]);
             effect.setPosition(center.x, center.y);
-            Asset.getParticles().add(effect);
+            GdxGame.getParticleService().add(effect);
             setChar(' ', x, y);
         }
     }
@@ -651,11 +652,11 @@ public class World {
         @Override
         public boolean onCompletion() {
             Asset.getMusicHandler().playSound("disruption", 0.4f);
-            ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("disrupt", false);
-            Asset.Particles.colorEffect(effect, World.CURRENT.palette[2]);
+            ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("disrupt", false);
+            ParticleService.colorEffect(effect, World.CURRENT.palette[2]);
             Vector2 center = box.getCenter(Asset.VECTOR2);
             effect.setPosition(center.x, center.y);
-            Asset.getParticles().add(effect);
+            GdxGame.getParticleService().add(effect);
             World.CURRENT.setChar(' ', center.x, center.y);
             RestoreTimer timer = BREAK_TIMER_POOL.obtain();
             timer.t = t;

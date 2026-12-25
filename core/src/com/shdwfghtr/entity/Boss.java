@@ -7,6 +7,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
@@ -105,7 +106,7 @@ public class Boss extends Enemy {
         final Boss boss = this;
         final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];
         for(int i=0; i<size; i++) {
-            final ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("explosion", false);
+            final ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
             effect.setPosition(Asset.RANDOM.nextInt((int) getWidth()) + getX(), Asset.RANDOM.nextInt((int) getHeight()) + getY());
             effects[i] = effect;
         }
@@ -115,7 +116,7 @@ public class Boss extends Enemy {
             public void update(float delta) {
                 for(ParticleEffectPool.PooledEffect effect : effects) {
                     if(Asset.RANDOM.nextFloat() < 0.05f) {
-                        Asset.getParticles().add(effect);
+                        GdxGame.getParticleService().add(effect);
                         Asset.getMusicHandler().playSound("explosion");
                         float rx = Asset.RANDOM.nextInt((int) this.getWidth()) + this.getX();
                         float ry = Asset.RANDOM.nextInt((int) this.getHeight()) + this.getY();
@@ -134,7 +135,7 @@ public class Boss extends Enemy {
                 addPrizes(world, prizeX, prizeY);
                 super.destroy();
                 for(ParticleEffectPool.PooledEffect effect : effects)
-                    Asset.getParticles().remove(effect);
+                    GdxGame.getParticleService().remove(effect);
             }
 
             @Override
