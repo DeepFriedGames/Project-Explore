@@ -3,6 +3,7 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
@@ -13,7 +14,7 @@ import com.shdwfghtr.explore.World;
 
 public class Boss extends Enemy {
     private static final int PRIZE_SIZE = 18;
-    Door door = null;
+    private final Array<Door> doors = new Array<Door>(); //the ones locked for the fight
     Music intro_music;
     Music main_music;
     World world;
@@ -42,26 +43,23 @@ public class Boss extends Enemy {
     /** Starts the fight by locking the player in with the boss. The camera can wake a boss from the next room,
      *  so nothing happens until the player is inside. Returns whether the fight has started. */
     boolean startFight(String title) {
-        if(door != null) return true;
-        if(world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY())
-                != world.getSector(getCenterX(), getCenterY())) return false;
+        if(doors.size > 0) return true;
+        Sector room = world.getSector(getCenterX(), getCenterY());
+        if(world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY()) != room) return false;
 
-        float minDst2 = 1000000f;
-        for(Entity e : world.getActiveEntities()) {
-            if (!(e instanceof Door)) continue;
-
-            float dst2 = getCenter().dst2(e.getCenterX(), e.getCenterY());
-            if(dst2 < minDst2) {
-                door = (Door) e;
-                minDst2 = dst2;
-            }
-        }
-        if(door == null) return false;
+        addDoors(world.getActiveEntities(), room);
+        addDoors(world.getInactiveEntities(), room); //one that's out of view
+        if(doors.size == 0) return false;
 
         GdxGame.getUiService().addMessage(title);
-        door.openTimer.onCompletion();
-        door.seal();
+        for(Door door : doors) door.seal();
         return true;
+    }
+
+    /** Finds the doors of a room. A door is half in one room and half in the next. */
+    private void addDoors(Entity[] entities, Sector room) {
+        for(Entity e : entities)
+            if(e instanceof Door && e.getBox().overlaps(room.getBox())) doors.add((Door) e);
     }
 
     /** Whether this planet's boss has been beaten, now or in an earlier visit. */
@@ -145,7 +143,7 @@ public class Boss extends Enemy {
         };
         world.addEntity(explosion);
         GdxGame.getAudioService().fadeOut(3);
-        if(door != null) door.setLocked(false);
+        for(Door door : doors) door.setLocked(false);
         TimeService.addTimer(new Timer(3) {
             @Override
             public boolean onCompletion() {

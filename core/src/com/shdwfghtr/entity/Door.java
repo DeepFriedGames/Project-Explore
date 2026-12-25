@@ -19,11 +19,12 @@ public class Door extends Entity {
         @Override
         public boolean onCompletion() {
             if (getBox().overlaps(Player.CURRENT.getBox())) {
+                //the edge between the two rooms is in the middle, and belongs to the room to the right or above
                 if(name.contains("horizontal")) {
-                    if (Player.CURRENT.getCenterX() > getCenterX()) Player.CURRENT.setX(getRight());
+                    if (Player.CURRENT.getCenterX() >= getCenterX()) Player.CURRENT.setX(getRight());
                     else Player.CURRENT.setX(getX() - Player.CURRENT.getWidth() - 1);
                 } else {
-                    if (Player.CURRENT.getCenterY() > getCenterY()) Player.CURRENT.setY(getTop());
+                    if (Player.CURRENT.getCenterY() >= getCenterY()) Player.CURRENT.setY(getTop());
                     else Player.CURRENT.setY(getY() - Player.CURRENT.getHeight() - 1);
                     
                 }
@@ -97,8 +98,9 @@ public class Door extends Entity {
 		}
 	}
 
-	/** Locks the door until the boss is beaten. Quitting halfway through the fight leaves it as it was. */
+	/** Shuts and locks the door until the boss is beaten. Quitting halfway through the fight leaves it as it was. */
 	void seal() {
+		if(open) openTimer.onCompletion();
 		sealed = true;
 		showLocked(true);
 	}
