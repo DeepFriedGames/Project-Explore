@@ -47,11 +47,8 @@ public class Door extends Entity {
         this.lockedAnimation = new Animation<TextureRegion>(0.1f,
                 world.entityAtlas.findRegions(lockedName), Animation.PlayMode.NORMAL);
 
-        if(this.name.contains("locked"))
-            setAnimation(this.lockedAnimation);
-        else
-            setAnimation(this.unlockedAnimation);
-
+        //the current world may not be this one yet, while it is still loading
+        setAnimation(Asset.DATA.getBoolean(Entity.getSaveString(world, this)) ? lockedAnimation : unlockedAnimation);
     }
 
     @Override
@@ -59,14 +56,6 @@ public class Door extends Entity {
 		if(open) animationTime += delta;
 		else animationTime -= delta;
 		if(animationTime < 0) animationTime = 0;
-		if(isLocked() && !name.contains("locked")) {
-		    name = name.concat("_locked");
-		    setAnimation(unlockedAnimation);
-        }
-        else if(!isLocked() && name.contains("locked")) {
-		    name = name.replace("_locked", "");
-            setAnimation(lockedAnimation);
-        }
 
         for(float x = getX(); x < getRight(); x += Tile.WIDTH)
             for(float y = getY(); y < getTop(); y += Tile.HEIGHT)
@@ -96,8 +85,8 @@ public class Door extends Entity {
 	private void setOpen(boolean b) {
 		if(!isLocked()) {
             if(Asset.CAMERA.getBox().overlaps(getBox())) {
-                if (b) Asset.getMusicHandler().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterY()) / 16f);
-                else Asset.getMusicHandler().playSound("door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterY()) / 16f);
+                if (b) Asset.getMusicHandler().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+                else Asset.getMusicHandler().playSound("door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
             }
 			if(b) animationTime = 0;
 			else animationTime = getAnimation().getFrameDuration() * 3;
@@ -108,6 +97,7 @@ public class Door extends Entity {
 	public void setLocked(boolean locked) {
 		if(name.contains("_locked") && !locked) this.name = name.replace("_locked", "");
         else if(!name.contains("_locked") && locked) this.name = name.concat("_locked");
+        setAnimation(locked ? lockedAnimation : unlockedAnimation);
         Asset.DATA.putBoolean(Entity.getSaveString(this), locked);
         Asset.DATA.flush();
 	}
