@@ -9,7 +9,6 @@ import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 
 public class Bergamot extends Boss {
-    private Door door = null;
     private Enemy[] wormHives;
     private Crawler[] crawlers;
     private Snail snail;

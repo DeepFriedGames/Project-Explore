@@ -49,7 +49,7 @@ public class Boss extends Enemy {
             effects[i] = effect;
         }
 
-        final Entity explosion = new Entity("explosion", getX(), getY(), getWidth(), getHeight()) {
+        final Entity explosion = new Entity(getName(), getX(), getY(), getWidth(), getHeight()) {
             @Override
             public void update(float delta) {
                 for(ParticleEffectPool.PooledEffect effect : effects) {
@@ -60,7 +60,7 @@ public class Boss extends Enemy {
                         float ry = MathUtils.random((int) this.getHeight()) + this.getY();
                         effect.setPosition(rx, ry);
                         if(MathUtils.random() < 0.2f) {
-                            PooledItem pooledItemDrop = new PooledItem(Item.GENERIC_ITEMS.get(MathUtils.random(Item.GENERIC_ITEMS.size())), rx, ry);
+                            PooledItem pooledItemDrop = new PooledItem("item_" + Item.GENERIC_ITEMS.get(MathUtils.random(Item.GENERIC_ITEMS.size() - 1)), rx, ry);
                             pooledItemDrop.lifeTimer.reset();
                             world.addEntity(pooledItemDrop);
                         }
@@ -70,8 +70,8 @@ public class Boss extends Enemy {
 
             @Override
             public void destroy() {
-                world.addEntity(new Item("armor_up", getX(), getY()));
-                world.addEntity(new Item("oxygen_tank", getRight(), getY()));
+                world.addEntity(new Item("item_armor_up", getX(), getY()));
+                world.addEntity(new Item("item_oxygen_tank", getRight() - 18, getY()));
                 super.destroy();
                 for(ParticleEffectPool.PooledEffect effect : effects)
                     GdxGame.particleService.remove(effect);
@@ -90,8 +90,8 @@ public class Boss extends Enemy {
             @Override
             public boolean onCompletion() {
                 explosion.destroy();
-                GdxGame.audioService.fadeIn(3);
                 GdxGame.audioService.setMusic("World" + world.index, true);
+                GdxGame.audioService.fadeIn(3);
                 return true;
             }
         });
