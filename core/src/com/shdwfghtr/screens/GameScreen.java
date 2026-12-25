@@ -477,11 +477,12 @@ public class GameScreen implements Screen {
             Asset.getMusicHandler().playSound("select");
             Asset.getMusicHandler().setVolume(1f);
             menu.setTouchable(Touchable.disabled);
+            menu.clearActions();
             menu.addAction(Actions.fadeOut(0.6f));
             Asset.TIMERS.add(new Timer(0.6f){
                 @Override
                 public boolean onCompletion() {
-                    menu.remove();
+                    if(state != GameState.PAUSE) menu.remove(); //the player may have paused again already
                     return true;
                 }
             });
@@ -492,6 +493,7 @@ public class GameScreen implements Screen {
         } else if(gameState == GameState.PAUSE) {
             // if the new state is pause
             menu.setTouchable(Touchable.childrenOnly);
+            menu.clearActions();
             menu.addAction(Actions.sequence(Actions.alpha(0), Actions.fadeIn(0.6f)));
             Asset.getStage().addActor(menu);
             Asset.getMusicHandler().playSound("select");
