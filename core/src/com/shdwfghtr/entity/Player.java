@@ -35,6 +35,7 @@ public class Player extends Entity {
     private final HashMap<String, Animation<TextureRegion>> animations = new HashMap<>();
     public float charge = 1, jump_speed = 4.55f, bullet_life = 0.18f; //bullet_life is in seconds
     public boolean UP, SPIN, RUN, DOWN, MORPH, MISSILE;
+    private boolean doubleJumped; //since the player last jumped from the ground
     private Entity ride; //the snail or dropper the player last stood on
     private int rideFrames; //above 0 while standing on it
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
@@ -159,14 +160,21 @@ public class Player extends Entity {
         return isRiding() || super.onGround();
     }
 
+    /** Asked when the jump button is pressed. Saying yes in mid-air, away from a wall, uses up the double jump. */
     public boolean canJump() {
-        if(itemActive("double_jump"))
-            return (SPIN && d.y > -3.8 && d.y < -1.6) || onGround();
-        else if(itemActive("wall_jump"))
-            return (SPIN && ((World.CURRENT.isBlocked(getX() - 9, getY()) && d.x > 0)
-                    || (World.CURRENT.isBlocked(getRight() + 9, getY()) && d.x < 0))) || onGround();
-        else
-            return onGround();
+        if(onGround()) {
+            doubleJumped = false;
+            return true;
+        }
+        if(!SPIN) return false;
+        if(itemActive("wall_jump") && ((World.CURRENT.isBlocked(getX() - 9, getY()) && d.x > 0)
+                || (World.CURRENT.isBlocked(getRight() + 9, getY()) && d.x < 0)))
+            return true;
+        if(itemActive("double_jump") && !doubleJumped && d.y > -3.8 && d.y < -1.6) {
+            doubleJumped = true;
+            return true;
+        }
+        return false;
     }
 
     @Override
