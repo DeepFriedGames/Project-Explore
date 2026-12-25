@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.Asset;
 
 import java.util.HashMap;
@@ -32,7 +33,6 @@ public class TouchHandler extends InputHandler {
             BAR_LEFT = new TouchButton("button_bar", "icon_pause"), BAR_RIGHT = new TouchButton("button_bar", "icon_back");
 
     public static final float MIN_SIZE = 8, MAX_SIZE = 96;
-    private static final float DEFAULT_THRESHOLD = 0.5f;
     private static final float WALK_THRESHOLD = 0.4f;  //part of the threshold that is enough for walking
 
     private final HashMap<Integer, String> pointers = new HashMap<Integer, String>(5);
@@ -45,9 +45,9 @@ public class TouchHandler extends InputHandler {
     @Override
     public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
         String name = event.getTarget().getName();
-        if(name != null && Asset.CONTROLS.contains(name)) {
+        if(name != null && ControllerService.hasInput(name)) {
             pointers.put(pointer, name);
-            return inputDown(event, Asset.CONTROLS.getInteger(name));
+            return inputDown(event, ControllerService.getInput(name));
         }
         return false;
     }
@@ -55,7 +55,7 @@ public class TouchHandler extends InputHandler {
     @Override
     public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
         if(pointers.containsKey(pointer)) {
-            inputUp(event, Asset.CONTROLS.getInteger(pointers.get(pointer)));
+            inputUp(event, ControllerService.getInput(pointers.get(pointer)));
             pointers.remove(pointer);
         }
     }
@@ -64,34 +64,34 @@ public class TouchHandler extends InputHandler {
     @Override
     public boolean keyUp(InputEvent event, int keycode) {
         if(keycode == Input.Keys.BACK)
-            return inputUp(event, Asset.CONTROLS.getInteger("start"));
+            return inputUp(event, ControllerService.getInput("start"));
         return super.keyUp(event, keycode);
     }
 
     @Override
     public boolean isInputDown(String input) {
-        if(Asset.CONTROLS.getBoolean("use_axis") && stickInputs.contains(input)) return true;
+        if(ControllerService.isUsingAxis() && stickInputs.contains(input)) return true;
         return pointers.containsValue(input);
     }
 
     @Override
     float getPace() {
-        return Asset.CONTROLS.getBoolean("use_axis") ? getStickPace(touchpad.getKnobPercentX(), touchpad.getKnobPercentY()) : 1;
+        return ControllerService.isUsingAxis() ? getStickPace(touchpad.getKnobPercentX(), touchpad.getKnobPercentY()) : 1;
     }
 
     /** Passes on a direction of the stick when it changes, just as if its button was pressed or released. */
     private void pushStick(String input, boolean pushed) {
         if(pushed && stickInputs.add(input))
-            inputDown(new InputEvent(), Asset.CONTROLS.getInteger(input));
+            inputDown(new InputEvent(), ControllerService.getInput(input));
         else if(!pushed && stickInputs.remove(input))
-            inputUp(new InputEvent(), Asset.CONTROLS.getInteger(input));
+            inputUp(new InputEvent(), ControllerService.getInput(input));
     }
 
     /** How far the stick has to be pushed before it counts, where 1 is all the way. */
     public static float getStickThreshold() {
-        float threshold = Asset.CONTROLS.getFloat("touch_sensitivity", DEFAULT_THRESHOLD);
+        float threshold = ControllerService.getTouchSensitivity();
         //the controls menu used to save whole numbers: the stick always passes 0 and never passes the rest
-        return threshold > 0 && threshold < 1 ? threshold : DEFAULT_THRESHOLD;
+        return threshold > 0 && threshold < 1 ? threshold : ControllerService.DEFAULT_THRESHOLD;
     }
 
     @Override
@@ -102,7 +102,7 @@ public class TouchHandler extends InputHandler {
             BUTTONS.get(i).addAction(Actions.alpha(0.7f));
 
             //setting the button's input value to be that of the controller mapping
-            BUTTONS.get(Asset.CONTROLS.getInteger(Asset.INPUT_LIST[i])).setName(Asset.INPUT_LIST[i]);
+            BUTTONS.get(ControllerService.getInput(ControllerService.INPUT_LIST[i])).setName(ControllerService.INPUT_LIST[i]);
             stage.addActor(BUTTONS.get(i));
         }
 
@@ -139,12 +139,12 @@ public class TouchHandler extends InputHandler {
 
         //the controls are 6 buttons wide and 3 high. Settings may have been saved on a screen
         //with another shape, so they are limited to what fits this one.
-        float size = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_size", 64f), MIN_SIZE, Math.min(MAX_SIZE, width / 6)),
-                padding = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_padding", 1f), 0, (width / 6 - size) / 2),
+        float size = MathUtils.clamp(ControllerService.getTouchSize(), MIN_SIZE, Math.min(MAX_SIZE, width / 6)),
+                padding = MathUtils.clamp(ControllerService.getTouchPadding(), 0, (width / 6 - size) / 2),
                 cell = size + 2 * padding,
-                border = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_border", 5f), 0, (width - 6 * cell) / 2),
+                border = MathUtils.clamp(ControllerService.getTouchBorder(), 0, (width - 6 * cell) / 2),
                 //the controls are raised by half of the position setting
-                bottom = MathUtils.clamp(Asset.CONTROLS.getFloat("touch_position", 5f) / 2, 0, height - 3 * cell);
+                bottom = MathUtils.clamp(ControllerService.getTouchPosition() / 2, 0, height - 3 * cell);
 
         table.clearChildren();
         table.setBounds(0, 0, width, 3 * cell + bottom);
@@ -163,15 +163,15 @@ public class TouchHandler extends InputHandler {
         dPadTable.add(ARROW_DOWN).size(size).pad(padding).center().colspan(2);
 
         //the arrows can't be left lying around when the stick replaces them
-        if(Asset.CONTROLS.getBoolean("use_axis"))
+        if(ControllerService.isUsingAxis())
             for(Button arrow : new Button[]{ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT}) arrow.remove();
 
-        if(Asset.CONTROLS.getBoolean("use_axis"))
+        if(ControllerService.isUsingAxis())
             table.add(touchpad).size(size * 2).pad(padding).center();
         else
             table.add(dPadTable);
 
-        boolean swapped = Asset.CONTROLS.getBoolean("swap_bars", false);
+        boolean swapped = ControllerService.areBarsSwapped();
         table.add(swapped ? BAR_RIGHT : BAR_LEFT).size(size).pad(padding).expandX().center().bottom();
         table.add(swapped ? BAR_LEFT : BAR_RIGHT).size(size).pad(padding).expandX().center().bottom();
         table.add(circleTable);
@@ -193,10 +193,10 @@ public class TouchHandler extends InputHandler {
         boolean[] used = new boolean[BUTTONS.size];
         Array<String> homeless = new Array<String>();
         for(int i=0; i<BUTTONS.size; i++) {
-            String input = Asset.INPUT_LIST[i];
+            String input = ControllerService.INPUT_LIST[i];
             if(input.equals("start") || input.equals("back")) continue;
 
-            int button = Asset.CONTROLS.getInteger(input);
+            int button = ControllerService.getInput(input);
             if(!isButton(button) || isBar(button) || used[button]) homeless.add(input);
             else used[button] = true;
         }
@@ -204,12 +204,12 @@ public class TouchHandler extends InputHandler {
             for(int button=0; button<BUTTONS.size; button++)
                 if(!isBar(button) && !used[button]) {
                     used[button] = true;
-                    Asset.CONTROLS.putInteger(input, button);
+                    ControllerService.setInput(input, button);
                     break;
                 }
-        Asset.CONTROLS.putInteger("start", BUTTONS.indexOf(BAR_LEFT, true));
-        Asset.CONTROLS.putInteger("back", BUTTONS.indexOf(BAR_RIGHT, true));
-        Asset.CONTROLS.flush();
+        ControllerService.setInput("start", BUTTONS.indexOf(BAR_LEFT, true));
+        ControllerService.setInput("back", BUTTONS.indexOf(BAR_RIGHT, true));
+        ControllerService.save();
     }
 
     private static boolean isBar(int button) {

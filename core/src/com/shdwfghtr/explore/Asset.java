@@ -1,11 +1,6 @@
 package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.Input.Peripheral;
-import com.badlogic.gdx.Preferences;
-import com.badlogic.gdx.controllers.ControllerMapping;
-import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -18,10 +13,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.kotcrab.vis.ui.VisUI;
+import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.input.GamepadHandler;
 
 import java.util.HashMap;
 import java.util.Random;
@@ -60,7 +55,6 @@ public class Asset {
     }
 
     //Global static constants
-    public static final Preferences CONTROLS = Gdx.app.getPreferences("controls");
     public static final Random RANDOM = new Random();
     public static final Vector2 VECTOR2	= new Vector2();
     public static final Rectangle RECTANGLE = new Rectangle();
@@ -77,8 +71,6 @@ public class Asset {
     public static final GlyphLayout GLYPH = new GlyphLayout();
     public static final GameCamera CAMERA = new GameCamera();
     public static final Array<String> MESSAGES = new Array<String>();
-    public static final String[] INPUT_LIST = {"up", "down", "left", "right", "jump", "shoot", "dash", "switch", "start", "back", "x-axis", "y-axis"};
-    private static final int BUTTON_INPUTS = 10;    //the inputs before the axes, which each need their own button
 
     public static TextureAtlas getUIAtlas() {
         return ((GdxGame) Gdx.app.getApplicationListener()).asset.uiAtlas;
@@ -124,115 +116,8 @@ public class Asset {
         OptionsService.initialize();
 
         InventoryService.initialize();
+        ControllerService.initialize();
 
-        String controller = CONTROLS.getString("controller");
-        if(!CONTROLS.getBoolean("separate_controls")) {
-            removeMixedControls(controller);
-            CONTROLS.putBoolean("separate_controls", true);
-        }
-        if((controller.equals("gamepad") && Controllers.getControllers().size > 0)
-                || (controller.equals("keyboard") && Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard))
-                || (controller.equals("touch") && Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)))
-            fillControls(controller);
-        else resetControls();
-        CONTROLS.flush();
-
-    }
-
-    /** Picks an input device that is connected, with the controls that were saved for it. */
-    public static void resetControls() {
-        System.out.println("resetting controls");
-        if(Controllers.getControllers().size > 0) {
-            GamepadHandler.GAMEPAD = Controllers.getControllers().first();
-            setController("gamepad");
-        } else if(Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard))
-            setController("keyboard");
-        else if(Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen))
-            setController("touch");
-    }
-
-    /** Changes the input device. The controls in use are saved under their own names, such as "jump",
-     *  while those of the other devices are kept under names such as "touch.jump". */
-    public static void setController(String controller) {
-        String previous = CONTROLS.getString("controller");
-        if(controller.equals(previous)) return;
-
-        for(String input : INPUT_LIST) {
-            if(CONTROLS.contains(input) && !previous.isEmpty())
-                CONTROLS.putInteger(previous + "." + input, CONTROLS.getInteger(input));
-            if(CONTROLS.contains(controller + "." + input))
-                CONTROLS.putInteger(input, CONTROLS.getInteger(controller + "." + input));
-            else CONTROLS.remove(input);
-        }
-        if(!previous.isEmpty()) CONTROLS.putBoolean(previous + ".use_axis", CONTROLS.getBoolean("use_axis"));
-        CONTROLS.putBoolean("use_axis", CONTROLS.getBoolean(controller + ".use_axis"));
-        CONTROLS.putString("controller", controller);
-        fillControls(controller);
-        CONTROLS.flush();
-    }
-
-    /** The buttons that a device starts with, in the order of the INPUT_LIST. */
-    private static int[] getDefaultControls(String controller) {
-        if(controller.equals("gamepad")) {
-            if(GamepadHandler.GAMEPAD == null) GamepadHandler.GAMEPAD = Controllers.getControllers().first();
-            ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
-            return new int[]{mapping.buttonDpadUp, mapping.buttonDpadDown, mapping.buttonDpadLeft, mapping.buttonDpadRight,
-                    mapping.buttonA, mapping.buttonB, mapping.buttonX, mapping.buttonY,
-                    mapping.buttonStart, mapping.buttonBack, mapping.axisLeftX, mapping.axisLeftY};
-        } else if(controller.equals("keyboard"))
-            return new int[]{Keys.UP, Keys.DOWN, Keys.LEFT, Keys.RIGHT, Keys.Z, Keys.X, Keys.CONTROL_LEFT, Keys.ALT_LEFT,
-                    Keys.ENTER, Keys.ESCAPE, 0, 0};
-
-        //The touchscreen controls are in an ordered list called buttons
-        //each button gets it's name from the corresponding items in the INPUT_LIST
-        //these names are then used to pass on commands
-        return new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0};
-    }
-
-    /** Gives every action without a button its usual one, or a free one if that's taken. */
-    private static void fillControls(String controller) {
-        int[] defaults = getDefaultControls(controller);
-        for(int i=0; i<INPUT_LIST.length; i++) {
-            if(CONTROLS.contains(INPUT_LIST[i])) continue;
-
-            int button = defaults[i];
-            for(int j=0; j<BUTTON_INPUTS && i<BUTTON_INPUTS && isButtonUsed(button); j++)
-                button = defaults[j];
-            CONTROLS.putInteger(INPUT_LIST[i], button);
-        }
-    }
-
-    private static boolean isButtonUsed(int button) {
-        for(int i=0; i<BUTTON_INPUTS; i++)
-            if(CONTROLS.contains(INPUT_LIST[i]) && CONTROLS.getInteger(INPUT_LIST[i]) == button) return true;
-        return false;
-    }
-
-    /** Earlier versions had one set of controls, which stayed the same when the player chose another device.
-     *  Removes numbers that came from another device. Touch controls are repaired by the TouchHandler. */
-    private static void removeMixedControls(String controller) {
-        boolean mixed = false, fromTouch = true, fromKeyboard = true;
-        for(int i=0; i<BUTTON_INPUTS; i++) {
-            int button = CONTROLS.getInteger(INPUT_LIST[i]);
-            //no keyboard has keys with these numbers
-            if(CONTROLS.contains(INPUT_LIST[i]) && (button < Keys.NUM_0 && button != Keys.BACK || isGamepadKey(button))) mixed = true;
-            //the first four are the directions
-            if(i < 4 && button > 9) fromTouch = false;
-            if(i < 4 && (button < Keys.UP || button > Keys.RIGHT)) fromKeyboard = false;
-        }
-
-        int[] keys = getDefaultControls("keyboard");
-        for(int i=0; i<BUTTON_INPUTS; i++) {
-            int button = CONTROLS.getInteger(INPUT_LIST[i]);
-            if((controller.equals("keyboard") && mixed && (button < Keys.UP || isGamepadKey(button)))
-                    || (controller.equals("gamepad") && fromTouch && button <= 9)
-                    || (controller.equals("gamepad") && fromKeyboard && button == keys[i]))
-                CONTROLS.remove(INPUT_LIST[i]);
-        }
-    }
-
-    private static boolean isGamepadKey(int button) {
-        return button >= Keys.BUTTON_A && button <= Keys.BUTTON_MODE;
     }
 
     static class Cursors {

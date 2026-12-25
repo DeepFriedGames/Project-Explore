@@ -22,6 +22,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
@@ -73,16 +74,16 @@ public class GameScreen implements Screen {
         GdxGame.getAudioService().setMusic("World" + world.index);
         GdxGame.getAudioService().fadeIn(5);
         Asset.getStage().clear();
-        if(Asset.CONTROLS.getString("controller").matches("touch"))
+        if(ControllerService.isTouch())
             input = new TouchHandler();
-        else if(Asset.CONTROLS.getString("controller").matches("keyboard"))
+        else if(ControllerService.isKeyboard())
             input = new KeyboardHandler();
-        else if(Asset.CONTROLS.getString("controller").matches("gamepad"))
+        else if(ControllerService.isGamepad())
             input = new GamepadHandler();
 
         createHUD();
         createPauseMenu();
-        if(Asset.CONTROLS.getString("controller").matches("touch"))
+        if(ControllerService.isTouch())
             menu.addListener(new InputListener() {
                 @Override
                 public void	touchUp(InputEvent event, float x, float y, int pointer, int button) {
