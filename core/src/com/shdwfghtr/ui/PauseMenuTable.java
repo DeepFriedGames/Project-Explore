@@ -20,6 +20,7 @@ import com.shdwfghtr.explore.GdxGame;
 
 public class PauseMenuTable extends Window {
     private final TextureRegion playerTextureRegion = GdxGame.textureAtlasService.findEntityRegion("player_stand_front");
+    private boolean open = false;
 
     public PauseMenuTable(String header, Player player) {
         super("Information", GdxGame.uiService.getSkin());
@@ -46,7 +47,7 @@ public class PauseMenuTable extends Window {
     }
 
     public PauseMenuTable(Player player, WorldUIGroup.WorldMap worldMap) {
-        this("World " + worldMap.getName(), player);
+        this(worldMap.getName(), player);
         add(worldMap).pad(6).top().expand();
     }
 
@@ -61,7 +62,9 @@ public class PauseMenuTable extends Window {
     public void toggle() {
         GdxGame.audioService.playSound("select");
         GdxGame.audioService.setVolume(1f);
-        if (isVisible()) {
+        open = !open;
+        this.clearActions();    //the last fade may still be running
+        if (!open) {
             this.addAction(Actions.sequence(
                     Actions.touchable(Touchable.disabled)
                     , Actions.fadeOut(0.6f)

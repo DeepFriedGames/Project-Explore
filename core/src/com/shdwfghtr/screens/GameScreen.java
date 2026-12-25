@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.shdwfghtr.asset.ControllerService;
@@ -33,6 +34,7 @@ public class GameScreen implements Screen {
     private final ShapeRenderer shapeRenderer = new ShapeRenderer();
     private final PauseMenuTable pauseMenu;
     private final HUDTable hud;
+    private final WorldUIGroup.WorldMap worldMap;
     private InputHandler input;
     private GameState state = GameState.PLAY;
 
@@ -44,7 +46,7 @@ public class GameScreen implements Screen {
         int camHeight = Sector.pHEIGHT;
         int camWidth = Gdx.graphics.getWidth() * camHeight / Gdx.graphics.getHeight();
         this.camera = new GameCamera(camWidth, camHeight);
-        WorldUIGroup.WorldMap worldMap = worldUiGroup.new WorldMap();
+        this.worldMap = worldUiGroup.new WorldMap();
 
         this.pauseMenu = new PauseMenuTable(Player.CURRENT, worldMap);
         this.hud = new HUDTable(Player.CURRENT, worldMap.miniMap, GdxGame.uiService.getSkin());
@@ -56,10 +58,13 @@ public class GameScreen implements Screen {
         GdxGame.audioService.fadeIn(5);
 
         Table table = new Table();
-        table.add(hud).fillX().expandX().prefHeight(48);
-        table.add(pauseMenu).fill().expand();
+        table.setFillParent(true);
+        table.top().add(hud).growX().prefHeight(48);
 
+        //the pause menu fills the stage by itself, over the HUD
         GdxGame.uiService.getStage().addActor(table);
+        GdxGame.uiService.getStage().addActor(pauseMenu);
+        GdxGame.uiService.getStage().getRoot().setTouchable(Touchable.enabled);  //turned off while the planet loads
         GdxGame.uiService.getStage().addAction(Actions.fadeIn(1.0f));
 
         if(ControllerService.isTouch())
@@ -155,6 +160,7 @@ public class GameScreen implements Screen {
     public void dispose() {
         GdxGame.uiService.getStage().getRoot().clearChildren();
         GdxGame.uiService.getStage().removeListener(input);
+        worldMap.dispose();
         TimeService.clearTimers();
     }
 

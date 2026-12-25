@@ -1,11 +1,11 @@
 package com.shdwfghtr.ui;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Disposable;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
@@ -87,57 +88,84 @@ public class WorldUIGroup {
             remove();
         }
     }
-    public class WorldMap extends Table {
+    public class WorldMap extends Table implements Disposable {
         private static final int MINIMAP_WIDTH = 5, MINIMAP_HEIGHT = 3;
-        private final Action currentSectorAction = Actions.forever(Actions.sequence(
-                Actions.color(Color.BLACK, 0.5f, Interpolation.smooth)
-                , Actions.color(Color.WHITE, 0.5f, Interpolation.smooth)));
+        private final World world = WorldUIGroup.this.worldLoader.world;
+        private final TextureAtlas sectorAtlas = GdxGame.textureAtlasService.generateSectorAtlas(world);
         public final Table miniMap;
 
         private Actor current;
 
         public WorldMap(){
-            World world = WorldUIGroup.this.worldLoader.world;
             setName(worldName);
 
-            TextureAtlas sectorAtlas = GdxGame.textureAtlasService.generateSectorAtlas(world);
-            for(int yi=0; yi < world.getHeight(); yi++){
-                for(int xi=0; xi < world.getWidth(); xi++){
-                    Sector sector = world.sectorMap[yi][xi];
-                    TextureRegion region = sectorAtlas.findRegion(sector.name);
-                    Image image = new Image(region);
-                    add(image);
-                }
+            //tables are filled from the top down, but the world's first row is at the bottom
+            for(int yi = world.getHeight() - 1; yi >= 0; yi--){
+                for(int xi=0; xi < world.getWidth(); xi++)
+                    add(new SectorActor(world.getSector(xi, yi))).size(Sector.WIDTH, Sector.HEIGHT);
                 row();
             }
-            sectorAtlas.dispose();  //THIS MIGHT NOT BE CORRECT
 
-            this.miniMap = new Table();
-            for(int yi = 0; yi < MINIMAP_HEIGHT; yi ++) {
-                for(int xi = 0; xi < MINIMAP_WIDTH; xi ++) {
-                    miniMap.add().size(Sector.WIDTH, Sector.HEIGHT);
+            this.miniMap = new Table() {
+                @Override
+                public void draw(Batch batch, float parentAlpha) {
+                    batch.setColor(1, 1, 1, parentAlpha);
+                    Sector center = world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY());
+                    for(int row = 0; row < MINIMAP_HEIGHT; row++)
+                        for(int col = 0; col < MINIMAP_WIDTH; col++)
+                            drawSector(batch, world.getSector(center.getXi() + col - MINIMAP_WIDTH / 2,
+                                    center.getYi() + row - MINIMAP_HEIGHT / 2),
+                                    getX() + col * Sector.WIDTH, getY() + row * Sector.HEIGHT);
                 }
-                miniMap.row();
-            }
+            };
+            miniMap.add().size(MINIMAP_WIDTH * Sector.WIDTH, MINIMAP_HEIGHT * Sector.HEIGHT);
+        }
+
+        /** Draws a sector's picture, or an empty cell if the player hasn't been there. */
+        private void drawSector(Batch batch, Sector sector, float x, float y) {
+            if(sector == null) return;
+            TextureRegion region = sectorAtlas.findRegion(sector.explored ? sector.name : "dead0");
+            if(region != null) batch.draw(region, x, y, Sector.WIDTH, Sector.HEIGHT);
         }
 
         @Override
         public void act(float delta) {
+            super.act(delta);
             //set the current sector
             int x = MathUtils.floor(Player.CURRENT.getCenterX() / Sector.pWIDTH);
             int y = MathUtils.floor(Player.CURRENT.getCenterY() / Sector.pHEIGHT);
-            Actor newCurrent = getCells().get(y * x).getActor();
+            Actor newCurrent = getCells().get((world.getHeight() - 1 - y) * world.getWidth() + x).getActor();
 
             if(newCurrent != current) {
                 if(current != null) {
-                    current.setColor(Color.WHITE);
                     current.clearActions();
+                    current.setColor(Color.WHITE);
                 }
 
-                newCurrent.addAction(currentSectorAction);
+                //an action can't be used again once it has been cleared
+                newCurrent.addAction(Actions.forever(Actions.sequence(
+                        Actions.color(Color.BLACK, 0.5f, Interpolation.smooth)
+                        , Actions.color(Color.WHITE, 0.5f, Interpolation.smooth))));
                 current = newCurrent;
+            }
+        }
 
-                //update the minimap
+        @Override
+        public void dispose() {
+            sectorAtlas.dispose();
+        }
+
+        private class SectorActor extends Actor {
+            private final Sector sector;
+
+            private SectorActor(Sector sector) {
+                this.sector = sector;
+            }
+
+            @Override
+            public void draw(Batch batch, float parentAlpha) {
+                batch.setColor(getColor().r, getColor().g, getColor().b, getColor().a * parentAlpha);
+                drawSector(batch, sector, getX(), getY());
             }
         }
     }

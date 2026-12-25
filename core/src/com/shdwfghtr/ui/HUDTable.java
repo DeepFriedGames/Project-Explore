@@ -31,8 +31,8 @@ public class HUDTable extends Table {
         healthTable.add(this.new ArmorTable()).expandX().left().bottom();
 
         Table ammoTable = new Table();
-        add (missileImage).left();
-        add(this.new AmmoLabel()).left().expandX();
+        ammoTable.add(missileImage).left();
+        ammoTable.add(this.new AmmoLabel()).left().expandX();
 
         add(healthTable).expandY().width(80).left().bottom().pad(2);
         add(ammoTable).expand().left().bottom().pad(2);
