@@ -17,15 +17,16 @@
 
 ## Decisions for the project owner
 
-Steps 1 and 2 can start without these, but get answers before merging step 3.
+**Approved, 26 December 2026, from the pictures in this plan:** the starting palettes, the 50% tint, and the bold stars on the star map.
+
+**Still open.** Neither one holds up the work:
 
 | Question | Suggestion |
 |---|---|
-| Do you like the starting palettes [below](#palettes)? | Adjust any of them. They're plain files, so a pixel art program that opens `.pal` files can edit them |
-| How strong should the tint be? | 50%. At 20% it's hard to notice |
 | How often should each star appear? | The mix in step 2. Real space is about three quarters red dwarfs, which would get dull |
-| Bold or pale stars on the star map? | Bold, as pictured. Today's star is pale on purpose, so planets stand out in front of it. An orange planet crossing a red star is harder to see |
-| Should bosses match the planet? ([#96](https://github.com/DeepFriedGames/Project-Explore/issues/96)) | Still your call. This plan works either way and doesn't settle it |
+| Should bosses match the planet? ([#96](https://github.com/DeepFriedGames/Project-Explore/issues/96)) | Your call. This plan works either way and doesn't settle it |
+
+**Worth watching:** an orange planet crossing a red star is harder to see than it is today, because today's star is pale. If it bothers players, make `picture` paler in `StarType`.
 
 ## How colours work today
 
@@ -81,7 +82,7 @@ Today the colours are swapped one after another on the same picture. If a new co
 - In `createStarSystem`, call `PaletteService.planetPalette(World.getType(world.index), RANDOM.nextFloat(), starType)`. **Keep that single `nextFloat()`**; see the traps below.
 - Delete `HSL.java`, which nothing will use any more.
 
-**Done when:** the [checks](#how-to-check-it) pass, and the owner has approved screenshots of every planet type.
+**Done when:** the [checks](#how-to-check-it) pass, and the owner has seen screenshots of every planet type in the running game.
 
 ### 4. Optional: colour the fog
 
