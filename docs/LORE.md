@@ -28,7 +28,7 @@ Worlds whose massive atmosphere and extreme heat has formed a glossy landscape. 
 ### Resources
 
 ## 3 - Barren Worlds
-These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.
+These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.  Earth is now one of these worlds, and is probably unrecognizable.
 ### Atmosphere
 ### Flora
 ### Fauna
