@@ -26,6 +26,7 @@ Only a faint trace.  Nothing grows on the frozen surface.  Deep underground, a t
 ### Fauna
 Living creatures are rare.  A few burrowers feed on the metal-eating crust, deep in the rock.  The real danger is the machines.  The turrets left to guard the mines were never told that the miners are gone, and still shoot anything that moves.  The Foreman, the control unit that runs all the machinery, is still following its last orders.
 ### Resources
+The miners took everything that was easy to reach.  What remains is deep down: iron, nickel, and rare metals like platinum.  Ice in the shadows can be turned into water, air and fuel.  The Foreman never stopped mining, and has filled a huge, neatly sorted stockpile of ore and midasium for a ship that never came.  The stockpile lies in a room beyond the Foreman, sealed until it is defeated.
 
 ## 2 - Ringed Worlds
 Worlds whose massive atmosphere and extreme heat has formed a glossy landscape.  Explorers have used special extraction techniques to retrieve the gasses trapped inside glass bobbles.
