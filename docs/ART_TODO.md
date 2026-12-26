@@ -1,0 +1,33 @@
+# Project-Explore: Art To-Do List
+
+*Started 26 December 2026. A running list, filled in as each world in [LORE.md](LORE.md) is written. Nothing here has been drawn yet.*
+
+## Rules for new art
+
+- Tiles are 16 by 16 pixels, in `android/assets/atlas/Environment.png`. Each planet type has one row. Backgrounds are in `BG.png`.
+- **Use only the nine colours in `palette/environment.pal`.** The game swaps them for each planet's own colours. Any other colour stays the same on every planet.
+- Gold means midasium, and nothing else.
+- Hint at the dark side of the story. Never spell it out.
+- Draw everything from scratch. Take ideas from other games, never pictures.
+
+## By world
+
+| World | What's there now | To do |
+|---|---|---|
+| **0 Terran** | Roots, vines, moss and mushrooms match the lore well | Show midasium tangled in roots, instead of in plain dirt |
+| **1 Rocky** | Pipes, gears, cracked metal and rusty cables tell the mining story well | Turn the strands hanging from the background pipes into icicles. Add frost to a few tiles. Add cracks in the background with stars showing through |
+| **2 Ringed** | Glass bubbles match the lore | *Not reviewed yet* |
+| **3 Barren** | Takes over the brick ruins and carved faces from Gaseous | *Not reviewed yet* |
+| **4 Living** | Teeth, flesh and bone | *Not reviewed yet* |
+| **5 Artificial** | Metal panels and machines | Needs a background |
+| **6 Aquatic** | Starfish, shells and coral | Needs a background |
+| **7 Gaseous** | Nothing, once Barren takes its tiles | Needs a full set of tiles and a background. The look isn't decided |
+
+## For sound
+
+- **Rocky:** softer footsteps and sparse music, because the thin air barely carries sound.
+
+## For builders
+
+- **Rocky:** the lore says there's almost no air, but the game picks every planet's atmosphere at random, so a Rocky world can have thick air today.
+- **Terran boss:** rename Bergamot to Gorgebloom.
