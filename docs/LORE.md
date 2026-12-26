@@ -53,6 +53,7 @@ Only what people left behind: scrap metal from the ruins, old records, and the s
 ## 4 - Living Worlds
 Strange worlds that have evolved over millions of years into a single organism.  Explorers should exercise extreme caution not to be eaten by the landscape.
 ### Atmosphere
+The air is the world's breath, warm, damp and a little sour.  Every so often the whole place slowly breathes in, and then out.  A gentle wind pulls one way through the caves, and then pushes back the other way.
 ### Flora
 ### Fauna
 ### Resources
