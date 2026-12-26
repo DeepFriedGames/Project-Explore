@@ -21,7 +21,7 @@
 
 **Changed afterwards at the owner's request:** Ringed worlds now use smoky and amber glass. The first versions, purple-grey and green, risked looking like the bubble rooms in Super Metroid. **Keep Ringed away from purple and green.**
 
-**Still to choose: golden Living worlds.** The owner has since suggested yellow or gold instead of red, because this world's blood carries midasium. That would replace `living_0.pal`, Flesh. A first try is pale honey: `#FFE9A8`, `#B08A5A`, `#5A3E28`, `#EADFE6`, `#A894A4`, `#6C5C6C`. The contrast is fine, but its ground colour is closer to midasium than any other palette's, so look at it in the game before choosing it.
+**Living worlds are violet.** Their blood carries midasium, which turns violet when it takes on oxygen. Pure midasium stays gold, and violet makes it stand out. This replaced a red palette called Flesh. The purple one was already approved.
 
 **Still open.** Neither one holds up the work:
 
@@ -114,7 +114,7 @@ Two per type to start with. More can be added later by raising `VARIANTS`, as lo
 | `gaseous_1.pal` | Methane blue | `#58C8D8` | `#4C7C9C` | `#283F58` | `#D8F0F0` | `#88A8B0` | `#566E7A` |
 | `barren_0.pal` | Dust | `#BA6A48` | `#A08E76` | `#564A3E` | `#DDD6C6` | `#928A80` | `#645E56` |
 | `barren_1.pal` | Salt flats | `#D07868` | `#A8A098` | `#5A5450` | `#F2EEE6` | `#9C9690` | `#6A6662` |
-| `living_0.pal` | Flesh | `#E0406A` | `#965064` | `#502838` | `#EADDBA` | `#AB9A84` | `#746454` |
+| `living_0.pal` | Violet flesh | `#F07CC8` | `#92508C` | `#4C2850` | `#EADDBA` | `#AB9A84` | `#746454` |
 | `living_1.pal` | Purple mat | `#C85AD0` | `#74589C` | `#3C2C58` | `#E6DCC8` | `#A29AA0` | `#6A6470` |
 | `station_0.pal` | Steel | `#E84A34` | `#7C7468` | `#443F38` | `#C4DCE4` | `#87929A` | `#5A636B` |
 | `station_1.pal` | Old bronze | `#F08A28` | `#86704E` | `#483A28` | `#E2D8BC` | `#989080` | `#686254` |
