@@ -66,6 +66,7 @@ Man-made worlds built from small spacestations but expanded over centuries from 
 ### Atmosphere
 The same air people were breathing when they left.  It is stale, and still hums through the old vents.  Some sections sprang a leak long ago, and have no air left in them at all.
 ### Flora
+Crops that nobody has picked for centuries have burst out of the farm rooms and spread through the halls, under grow lights that still burn.  Everywhere else, mold is slowly eating into the metal, as it once did on the real space station Mir.
 ### Fauna
 ### Resources
 
