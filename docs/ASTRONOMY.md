@@ -311,7 +311,7 @@ They're good for the overall idea, with a few cautions:
 **Decided by the project owner**
 
 - LORE.md leads, and the game is updated to match it.
-- Midasium is the gold in the tiles, and powers faster-than-light travel.
+- Midasium is the gold in the tiles, and powers faster-than-light travel. It bends space: burning it opens a short-lived wormhole between stars.
 - The Collective serves mankind's best interest. It's good from a human point of view, with questionable ethics otherwise.
 - Explorers study *astronomy*. "Astrology" was a typo.
 - Explorers land on Gaseous worlds inside a midasium-powered field that holds back the pressure and heat.
@@ -320,6 +320,5 @@ They're good for the overall idea, with a few cautions:
 
 **Still open**
 
-1. Does midasium travel work by wormhole?
-2. When Barren becomes 4, what happens to the numbers of the other worlds?
-3. Living worlds: is "millions of years" deliberate?
+1. When Barren becomes 4, what happens to the numbers of the other worlds?
+2. Living worlds: is "millions of years" deliberate?
