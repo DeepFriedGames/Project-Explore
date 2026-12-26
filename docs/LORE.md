@@ -4,7 +4,7 @@ Humanity has conquered the deep reaches of space.  Yet resources remain finite. 
 # The Worlds of Project Explore
 Each world contains unique & valuable resources for the furtherment of the human race.
 
-Midasium is found on every type of world.  It is the gold seen in the ground, and it powers faster-than-light travel.
+Midasium is found on every type of world.  It is the gold seen in the ground, and it powers faster-than-light travel.  Midasium bends space.  Burning it opens a short-lived wormhole, a shortcut from one star to another.
 
 ## 0 - Terran Worlds
 Humankind's early beginnings were on a world of this type.
