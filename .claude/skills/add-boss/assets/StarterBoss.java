@@ -3,7 +3,8 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
@@ -37,18 +38,10 @@ public class StarterBoss extends Boss {
         initialize(world);
     }
 
-    // One key per planet, because a boss moves and the usual save name includes its position
-    private static String defeatedKey(World world) { return "boss_defeated," + world.getName(); }
-
-    // Set while the door is shut for a fight, so that quitting halfway doesn't leave it shut for good
-    private String fightingKey() { return "boss_fighting," + world.getName(); }
-
-    public static boolean isDefeated(World world) { return Asset.DATA.getBoolean(defeatedKey(world), false); }
-
     @Override
     void initialize(World world) {
-        intro_music = Asset.getManager().get("audio/Bergamot_Intro.ogg", Music.class); //TODO give it its own music
-        main_music = Asset.getManager().get("audio/Bergamot.ogg", Music.class);
+        intro_music = GdxGame.getAssetService().getResource("audio/Bergamot_Intro.ogg", Music.class); //TODO give it its own music
+        main_music = GdxGame.getAssetService().getResource("audio/Bergamot.ogg", Music.class);
         super.initialize(world);
     }
 
@@ -65,14 +58,11 @@ public class StarterBoss extends Boss {
         inState += delta;
         switch (state) {
             case WAITING:
-                if (playerIsInside()) {
-                    if (shutDoor()) {
-                        Asset.MESSAGES.add("-STARTER BOSS-");
-                        Asset.getMusicHandler().setVolume(1);
-                        Asset.getMusicHandler().setMusic(intro_music, false);
-                        enter(State.HOVERING);
-                    }
-                } else if (Asset.DATA.getBoolean(fightingKey(), false) && findDoor()) openDoor();
+                if (startFight("-STARTER BOSS-")) { // once the player is inside: Boss shuts the door
+                    GdxGame.getAudioService().setVolume(1);
+                    GdxGame.getAudioService().setMusic(intro_music, false);
+                    enter(State.HOVERING);
+                }
                 break;
             case HOVERING: // always slower than the player walks
                 float gap = Player.CURRENT.getCenterX() - getCenterX();
@@ -88,8 +78,8 @@ public class StarterBoss extends Boss {
                 d.y = Math.max(d.y - 0.35f, -MAX_FALL);
                 if (world.isBlocked(getCenterX(), getY() + d.y)) {
                     setY(World.getTileY(getY() + d.y) + Tile.HEIGHT);
-                    Asset.CAMERA.addTrauma(0.3f);
-                    Asset.getMusicHandler().playSound("disruption");
+                    GameCamera.CURRENT.addTrauma(0.3f);
+                    GdxGame.getAudioService().playSound("disruption");
                     enter(State.RESTING);
                     if (health <= 0) destroy();
                 }
@@ -105,34 +95,6 @@ public class StarterBoss extends Boss {
         super.update(delta);
     }
 
-    private boolean playerIsInside() {
-        return world.getSector(getCenterX(), getCenterY()) == world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY());
-    }
-
-    /** Remembers the nearest loaded door in Boss's own field. False when there is none yet. */
-    private boolean findDoor() {
-        float nearest = Float.MAX_VALUE;
-        for (Entity e : world.getActiveEntities()) {
-            if (!(e instanceof Door)) continue;
-            float distance = getCenter().dst2(e.getCenterX(), e.getCenterY());
-            if (distance < nearest) { nearest = distance; door = (Door) e; }
-        }
-        return door != null;
-    }
-
-    private boolean shutDoor() {
-        if (!findDoor()) return false;
-        door.openTimer.onCompletion();
-        Asset.DATA.putBoolean(fightingKey(), true);
-        door.setLocked(true); // also saves the line above
-        return true;
-    }
-
-    private void openDoor() {
-        Asset.DATA.remove(fightingKey());
-        door.setLocked(false);
-    }
-
     @Override
     public void collideWith(Entity other) {
         if (state != State.WAITING) super.collideWith(other); // no free hits through the doorway
@@ -140,13 +102,13 @@ public class StarterBoss extends Boss {
 
     @Override
     public void takeDamage(float amount) {
-        if (!hurt) Asset.getMusicHandler().playSound("boss_damage", 1, 1, 0);
+        if (!hurt) GdxGame.getAudioService().playSound("boss_damage", 1, 1, 0);
         super.takeDamage(amount);
     }
 
     @Override
     public void draw(Batch batch) {
-        if (hurt && Asset.RANDOM.nextBoolean()) return;
+        if (hurt && World.RANDOM.nextBoolean()) return;
         boolean clawsOut = state == State.WARNING || state == State.FALLING;
         Object[] frames = getAnimation().getKeyFrames();
         TextureRegion frame = (TextureRegion) frames[clawsOut ? 3 : (int) (stateTime * 3) % 2];
@@ -165,10 +127,6 @@ public class StarterBoss extends Boss {
             if (state != State.FALLING) enter(State.FALLING);
             return;
         }
-        Asset.DATA.putBoolean(defeatedKey(world), true);
-        Asset.DATA.remove(fightingKey());
-        Asset.DATA.flush();
-        if (door == null) findDoor(); // killed before the fight began: Boss needs a door to unlock
-        super.destroy();
+        super.destroy(); // Boss saves the win, opens the door and leaves the prizes
     }
 }

@@ -1,7 +1,8 @@
 ---
 name: builder
 description: 'Use this agent when one specific bug or small feature in Project-Explore''s Java code should be fixed or built. Typical triggers include "fix #5", "make oxygen drain again", and a reviewer''s finding that needs a repair. Not for planet generation (world-engineer), room files (room-designer), builds and libraries (release-engineer), or reviewing its own work (reviewer).'
-model: inherit
+model: sonnet
+effort: medium
 color: green
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 skills:
@@ -36,11 +37,11 @@ Load other skills when the work touches them: `add-boss` for bosses, `room-forma
 
 ## Things that catch people out here
 
-- **Movement happens once per frame**, without using the time that passed (#5). Test at 60 fps, and don't rely on real time when timing something.
+- **The game runs in fixed steps, 60 a second**, whatever the screen's frame rate (#5). Count steps, and don't rely on real time when timing something.
 - **`World.CURRENT` and `Player.CURRENT` are global.** They can be empty or stale while the screen is changing.
 - **Reused objects** (bullets, small items, effects) go back to a pool. Return each exactly once, and reset everything.
 - **Art, sound and effect names are plain text**, so a wrong one compiles and then crashes in play.
-- **The project's own Gradle build doesn't work from a fresh copy yet (#23).** The `run-game` skill has its own build.
+- **The `run-game` skill has its own build**, so it doesn't prove that the project's Gradle build works. If you add a library or change build files, run `./gradlew :desktop:compileJava` too.
 
 ## Stop and ask when
 

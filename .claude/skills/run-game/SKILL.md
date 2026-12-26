@@ -5,7 +5,7 @@ description: Build, launch and play Project-Explore without a human, on any bran
 
 # Run the game
 
-`scripts/game.sh` compiles the game outside the repo, runs it on an invisible screen, and takes commands. The game's own Gradle build is not used, so this works even while that build is broken (issue #23).
+`scripts/game.sh` compiles the game outside the repo, runs it on an invisible screen, and takes commands. The game's own Gradle build is not used, so this proves nothing about that build.
 
 Needs Java 11 or later and Gradle, plus Xvfb on Linux. Only Linux has been tested; on macOS or Windows (Git Bash) add `--show`.
 
@@ -63,12 +63,12 @@ In `world`: `P` you, `S` start, `=` hall, `|` shaft, `$` boss, a letter for an i
 1. **Reproduce first.** Run the unfixed code and see the bug. Otherwise a passing check proves nothing.
 2. **Change one thing.** Same planet, same commands, same frame rate, before and after.
 3. **Check the picture and the numbers.**
-4. **Test at two frame rates** (`start --fps 60`, then `--fps 120`) for anything that moves. The game advances once per frame, so today it runs twice as fast at 120 (issue #5). Compare distance per *second*, not per frame.
+4. **Test at two frame rates** (`start --fps 60`, then `--fps 120`) for anything that moves. The game runs in fixed steps of a sixtieth of a second, so both must give the same speed *per second*. If they don't, something is counting drawn frames (issue #5).
 5. **Say what you didn't test.** Sound is off, and there is no gamepad or touch input. A computer drawing the screen in software also says nothing about real-world performance.
 
 To land the way a player does: `ui`, `click` the planet, `ui` again, `click` "Travel", then `wait 200`. `land` with a type, `goto`, `god` and `kill-boss` skip normal play. They're good for reaching a bug quickly, but a fix to something a player does should also be checked with real key presses.
 
-Known crashes you may meet, which are the game's and not this tool's: #1 (killing Bergamot, type 0), #2 (approaching Glibber, type 2), #3 (landing on type 0 or 2 on `refactor`).
+Older branches such as `refactor` still have crashes that `main` has fixed: #1 (killing Bergamot, type 0), #2 (approaching Glibber, type 2), #3 (landing on type 0 or 2).
 
 ## Looking inside the running game
 
@@ -76,7 +76,7 @@ To test a theory about a cause, write a class with `public static void run(Strin
 
 ## When something goes wrong
 
-- **`File not found: map/boss1.txt`, `music already playing`, lone letters, and `cannot be drawn` near Bergamot (#20):** normal chatter from the game today, not from your change.
+- **`already playing`, `audio/World5.ogg not loaded` or `World6`, lone letters, and `enemy_gnats not added to world`:** normal chatter from the game today, not from your change.
 - **A dark screenshot:** the screen was still fading in. `wait 90` first.
 - **Someone else is using the same name:** pick another `--name`, or set `PLAY_ROOT` to your own folder.
 

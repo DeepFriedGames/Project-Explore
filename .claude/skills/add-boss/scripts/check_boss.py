@@ -68,11 +68,9 @@ for b in bosses:
         if not os.path.exists(os.path.join(A, "particle", n + ".p")): report("ERROR", b, f'no particle file particle/{n}.p (crashes when used, #2)')
     for n in sorted(set(re.findall(r'"(audio/[\w./]+)"', s))):
         if not os.path.exists(os.path.join(A, n)): report("ERROR", b, f"no file {n}")
-        elif n not in loads and "getManager()" in s: report("ERROR", b, f"{n} is never loaded in Asset.java, so asking for it crashes")
+        elif n not in loads and ("getManager()" in s or "getResource(" in s): report("ERROR", b, f"{n} is never loaded in AssetManagerService.java, so asking for it crashes")
     if b not in types: report("ERROR", b, "never spawned: add it at '$' in createEntities"); continue
     if not os.path.exists(os.path.join(A, "map", f"boss{types[b]}.txt")): report("ERROR", b, f"no room: map/boss{types[b]}.txt is missing")
-    if "fighting" not in s: report("WARN", b, "may leave its door locked for good if the player quits mid-fight")
-    if "efeated" not in s: report("WARN", b, "does not save its defeat, so it comes back every visit (#25)")
     print(f"INFO {b}: planet type {types[b]}")
 missing = [t for t in range(7) if t not in types.values()]
 if missing and not args.boss: print("INFO planet types with no boss:", *missing)

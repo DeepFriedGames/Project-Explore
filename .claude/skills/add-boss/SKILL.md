@@ -39,7 +39,7 @@ A boss is a test of what the player has learned, so start with the lesson:
 
 Write these as five short lines for the user. How a fight should feel is their decision, so show them the idea early. If they aren't available, pick the simplest version and say what you chose.
 
-The player may arrive with no upgrades and on high gravity (#24), so make the fight winnable with the basic shot and a jump of about 2 tiles.
+The player may arrive with no upgrades and on a HEAVY planet, so make the fight winnable with the basic shot and a jump of 3 tiles.
 
 ## 3. Build it
 
@@ -51,9 +51,9 @@ It borrows the Dropper enemy at three times its size. Scaling up a normal enemy 
 |---|---|---|
 | Behaviour | Your new class | One `State` at a time. Add a state rather than another true/false flag |
 | Pictures | `atlas/Entity.atlas`, `Entity.png` | The name must exist, and the picture must not be blank. `atlas/Charger-Sheet.png` has an unused four-picture creature, which you could copy into empty space in `Entity.png` |
-| Room | `map/bossN.txt`, N = planet type | One `$`, door on the left. Keep the floor level with the bottom of the door, because a player at 250% gravity can jump only 1.7 tiles. The camera shows about 19 by 11 tiles, so keep the fight low. Use the `room-format` skill |
+| Room | `map/bossN.txt`, N = planet type | One `$`, door on the left. Keep the floor level with the bottom of the door, because a player on a HEAVY planet can jump only about 3 tiles. The camera shows the whole height of the room. Use the `room-format` skill |
 | Spawn | At `'$'` in `createEntities`: `World.java`, or `WorldLoader.java` on `refactor` | Check the planet type, and skip it if already defeated |
-| Music | Load it in `Asset.java` | Using a file that wasn't loaded crashes. Reusing Bergamot's is fine for now; say so |
+| Music | Load it in `AssetManagerService.java` | Using a file that wasn't loaded crashes. Reusing Bergamot's is fine for now; say so |
 | Effects | `particle/NAME.p` | The name must match the file exactly: `glibber`, not `boss_glibber` (#2) |
 
 The spawn line:
@@ -63,17 +63,16 @@ else if(index == 1 && !StarterBoss.isDefeated(this))
     addEntity(new StarterBoss(this, worldX - 8, worldY));
 ```
 
-**Traps to avoid.** The starter handles all of these, except quitting mid-fight, which also needs a change in `createEntities`:
+**Traps to avoid.** The starter handles all of these:
 
 - **Don't declare a `door` field.** `Boss` has one. A second hides it, and winning crashes. This is Bergamot's bug (#1).
 - **Don't start until a door is loaded and the player is inside.** Otherwise the game crashes, or locks the player out.
-- **Save the defeat under the planet's name**, not with `getSaveString`, which includes the position, and bosses move (#25).
-- **Quitting mid-fight leaves the door locked**, because the lock is saved. If the door has a switch, the player can press it again. Some doors never get one, so in `createEntities`, call `door.setLocked(false)` for any door left without a switch. The starter also saves a "fighting" note and tries to unlock the door, but that only works once the boss is loaded, which may not happen while the player is outside. Don't rely on it alone.
+- **Start the fight with `startFight`**, and call `super.destroy()` at the end. `Boss` then shuts the door until the win, saves the win, and puts the prizes on the floor, also in later visits. Quitting mid-fight leaves the door as it was.
 - **Leave the rewards within reach.** They appear where the boss dies. The starter crashes to the floor first.
 - **`Enemy.draw` turns the picture to face the direction of travel**, so a boss that moves up or down lies on its side. Write your own `draw`, as the starter does.
 - **Remove your timers and helpers in `destroy()`**, or they carry on after the fight.
 
-On `refactor`, `Asset.get...` calls become `GdxGame.audioService`, `particleService` and `uiService`, and timers come from `TimeService`. Port from that branch's `Glibber.java`. `audioService.setMusic("Name", loop)` adds `audio/` and `.ogg` itself. Landing on types 0 and 2 crashes there today (#3).
+On `refactor`, `GdxGame.getAudioService()`, `getParticleService()` and `getUiService()` are fields: `GdxGame.audioService` and so on. `World.RANDOM` and `GameCamera.CURRENT` don't exist there, and what `DataService` can save is different. Port from that branch's `Glibber.java`. `audioService.setMusic("Name", loop)` adds `audio/` and `.ogg` itself. Landing on types 0 and 2 crashes there today (#3).
 
 ## 4. See the whole fight
 
@@ -102,7 +101,6 @@ A script winning shows that the fight works, not that it's fun. Ask a person to 
 
 ## Known problems with today's bosses
 
-- **Neither notes a fight in progress**, so quitting halfway can leave the door locked.
 - Glibber plays Bergamot's music.
 
 ## Why it works this way

@@ -67,11 +67,13 @@ public class GameDriver {
         if (type != null) l.world.index = type;
         World.CURRENT = l.world;
         Field f = field(screen().getClass(), "loading");
-        if (f != null) { // main fades a curtain in and won't leave the map until it is on the stage
-            Class<?> asset = Class.forName("com.shdwfghtr.explore.Asset");
-            com.badlogic.gdx.scenes.scene2d.Stage stage = (com.badlogic.gdx.scenes.scene2d.Stage) asset.getMethod("getStage").invoke(null);
-            com.badlogic.gdx.scenes.scene2d.Actor curtain = (com.badlogic.gdx.scenes.scene2d.Actor) asset.getMethod("getCurtain").invoke(null);
-            curtain.setBounds(0, 0, stage.getWidth(), stage.getHeight()); curtain.clearActions(); stage.addActor(curtain);
+        if (f != null) { // older code won't leave the map until its curtain is on the stage
+            try {
+                Class<?> asset = Class.forName("com.shdwfghtr.explore.Asset");
+                com.badlogic.gdx.scenes.scene2d.Stage stage = (com.badlogic.gdx.scenes.scene2d.Stage) asset.getMethod("getStage").invoke(null);
+                com.badlogic.gdx.scenes.scene2d.Actor curtain = (com.badlogic.gdx.scenes.scene2d.Actor) asset.getMethod("getCurtain").invoke(null);
+                curtain.setBounds(0, 0, stage.getWidth(), stage.getHeight()); curtain.clearActions(); stage.addActor(curtain);
+            } catch (NoSuchMethodException | ClassNotFoundException noCurtain) { } // newer code: the game itself does the fading
             f.set(screen(), l);
         }
         Thread t = new Thread(l); t.setDaemon(true); t.start();
@@ -150,10 +152,11 @@ public class GameDriver {
 
     /** Lists visible on-screen elements, with the point to pass to 'click'. */
     static void ui() throws Exception {
-        com.badlogic.gdx.scenes.scene2d.Stage stage;
-        try { stage = (com.badlogic.gdx.scenes.scene2d.Stage) Class.forName("com.shdwfghtr.explore.Asset").getMethod("getStage").invoke(null); } // main
-        catch (ClassNotFoundException e) { Object service = field(GdxGame.class, "uiService").get(null);
-            stage = (com.badlogic.gdx.scenes.scene2d.Stage) service.getClass().getMethod("getStage").invoke(service); }
+        Object service; // main has the interface behind GdxGame.getUiService(), refactor in a field, and older code in Asset
+        try { service = GdxGame.class.getMethod("getUiService").invoke(null); }
+        catch (NoSuchMethodException e) { Field f = field(GdxGame.class, "uiService"); service = f == null ? null : f.get(null); }
+        com.badlogic.gdx.scenes.scene2d.Stage stage = (com.badlogic.gdx.scenes.scene2d.Stage)
+                (service == null ? Class.forName("com.shdwfghtr.explore.Asset") : service.getClass()).getMethod("getStage").invoke(service);
         list(stage, stage.getRoot());
     }
     static void list(com.badlogic.gdx.scenes.scene2d.Stage stage, com.badlogic.gdx.scenes.scene2d.Group g) {
