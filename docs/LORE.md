@@ -46,7 +46,7 @@ Thin and dusty, worn away over a very long time, with a pale, faded sky.  Wind s
 ### Flora
 Nothing is growing.  Petrified forests still stand, with their stone roots reaching toward the empty canals.  Buried in the dust are seeds, still alive, waiting for rain.  The stone trees are so worn that they are hardly recognizable, but they were once the same as the ones on Terran worlds.
 ### Fauna
-There are no animals left.  Pale, nearly blind figures wander the deepest ruins like lost spirits, where a little water remains.  They hide from the light, and only attack when they are cornered.  They may be what is left of the people who built this place.  The game never says so.
+There are no animals left.  Pale, nearly blind figures wander the deepest ruins like lost spirits, where a little water remains.  They hide from the light, and only attack when they are cornered.  They may be what is left of the people who built this place.  The game never says so.  Carved stone faces cover the ruins, and the largest fills a whole wall.  When an explorer reaches it, a ghostly figure with the same face appears (workshop name needed).  The stone itself never moves.  The spirit once protected the people here, and still thinks it can.
 ### Resources
 
 ## 4 - Living Worlds
