@@ -16,7 +16,7 @@
 |---|---|---|
 | **0 Terran** | Roots, vines, moss and mushrooms match the lore well | Show midasium tangled in roots, instead of in plain dirt |
 | **1 Rocky** | Pipes, gears, cracked metal and rusty cables tell the mining story well | Turn the strands hanging from the background pipes into icicles. Add frost to a few tiles. Add cracks in the background with stars showing through. Design the boss, the Foreman: a mining control unit. Keep it clearly a machine, not a brain in a tank like Mother Brain in Metroid. Design the stockpile room behind it: neat stacks of ore and midasium |
-| **2 Ringed** | Glass bubbles match the lore | Show the ring as a bright arch in a hazy orange sky, with burning pieces falling. Add glass flowers. *Tiles not reviewed yet* |
+| **2 Ringed** | Glass bubbles match the lore | Show the ring as a bright arch in a hazy orange sky, with burning pieces falling. Add glass flowers. Make Glibber's body look like molten glass, with new artwork if needed. *Tiles not reviewed yet* |
 | **3 Barren** | Takes over the brick ruins and carved faces from Gaseous | *Not reviewed yet* |
 | **4 Living** | Teeth, flesh and bone | *Not reviewed yet* |
 | **5 Artificial** | Metal panels and machines | Needs a background |
@@ -33,3 +33,4 @@
 - **Rocky:** the lore says there's almost no air, but the game picks every planet's atmosphere at random, so a Rocky world can have thick air today.
 - **Terran boss:** rename Bergamot to Gorgebloom.
 - **Rocky boss, the Foreman:** the prizes wait in a stockpile room behind the boss, sealed until it's beaten. Not every boss gets a room like this. The owner decides boss by boss, and the Foreman is the only one so far. Today every boss drops its two prizes on the floor where it dies, and the planet layout has no room behind a boss. The generator would need to place one, and never make it the only way to anything else. Check it with `soak-worlds`.
+- **Ringed boss, Glibber:** its body is now molten glass, and the owner is open to changing the fight to suit. For example, new bodies could rise from the floor or drip from the ceiling.
