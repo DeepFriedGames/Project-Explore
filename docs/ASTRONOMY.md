@@ -1,6 +1,6 @@
 # Project-Explore: Astronomy Notes
 
-*December 2026. Background research for [LORE.md](LORE.md). Nothing here is canon: the science is real, and the story ideas are suggestions for the project owner to take, change or drop.*
+*December 2026. Background research for [LORE.md](LORE.md). **LORE.md is the concept document and always wins.** Where the game or these notes disagree with it, they're what should change. The science here is real, and the story ideas are only suggestions.*
 
 **How far to trust it.** Linked facts come from web searches, where I read summaries of the sources and not the full papers. Items marked *(calculated)* are my own arithmetic. Unlinked facts are standard textbook astronomy. Anything called an idea is invented.
 
@@ -46,14 +46,14 @@ That gives the lore two useful rules:
 
 **The pattern:** a resource is valuable if it takes a rare event (a stellar collision), a rare condition (crushing pressure) or a very long time (evolution) to make. That's a handy test for anything new you invent.
 
-### You may already have a signature mineral
+### Midasium
 
-Two things were already in the game before the lore was:
+**Decided:** midasium is the gold in the ground, and it powers faster-than-light travel. Two things already in the game support it:
 
 - Every planet type's tile set includes a **gold-flecked block** (`@`), which breaks open and holds a pickup.
 - The particle effects include one called **"midasium"**, which nothing uses.
 
-**Idea:** the gold flecks are midasium, and midasium is what makes faster-than-light travel possible. Physics even has a gap that fits. Theorists predict an "island of stability", a group of superheavy elements that might last far longer than their neighbours. None has been made in long-lived form. If colliding neutron stars forge it, a dusting would fall on *every* world, which matches the tiles.
+**Idea for what it is:** physics has a gap that fits. Theorists predict an "island of stability", a group of superheavy elements that might last far longer than their neighbours. None has been made in long-lived form. If colliding neutron stars forge it, a dusting would fall on *every* world, which matches the tiles.
 
 ---
 
@@ -211,7 +211,7 @@ Each sheet uses LORE.md's own headings, plus the best story hook I found.
 - **Flora:** none rooted. Drifting plankton high in the clouds is a serious, if speculative, idea.
 - **Fauna:** gas-bag floaters above. Below, scavengers that live on whatever rains down.
 - **Resources:** helium-3, deuterium, helium, diamond, and perhaps metallic hydrogen.
-- **Hook:** the tiles and background show **brick walls, pillars and carved faces**. The lore says landing here only *recently* became possible. So who built the temple?
+- **Art:** new art is planned. The current tiles show brick walls, pillars and carved faces, which don't fit a world nobody could reach until recently.
 - **Problem to solve:** Jupiter's centre is around [22,000 K](https://ebsco.com/research-starters/astronomy-and-astrophysics/jupiters-interior), under tens of millions of atmospheres, and its core is [blurred into the gas around it](https://authors.library.caltech.edu/records/sa0ey-17g31) rather than a solid ball. Three ways out:
   1. **A stripped giant.** Its gas mostly blew away, leaving a core you can stand on. TOI-849b [may be a real one](https://www.nature.com/articles/s41586-020-2421-7), with the density of Earth. *Most scientific.*
   2. **A small, old gas planet**, with a cool rocky core under a deep sky. *Closest to the lore as written.*
@@ -222,7 +222,7 @@ Each sheet uses LORE.md's own headings, plus the best story hook I found.
 - **Flora:** there isn't any. What looks like plants is hair, skin and gut lining.
 - **Fauna:** its immune system. **To this planet, the player is an infection.**
 - **Resources:** enzymes, medicines, and phosphorus gathered from a whole world.
-- **Hook:** single organisms get huge even on Earth. One seagrass plant in Australia [spans 180 km](https://www.uwa.edu.au/news/Article/2022/June/Largest-known-plant-on-earth-discovered-at-Shark-Bay-and-its-4500-years-old), and is about 4,500 years old. But Earth needed *billions* of years to get that far, and the lore says *millions*. Either change the word, or keep it as a clue: something planted this.
+- **Hook:** single organisms get huge even on Earth. One seagrass plant in Australia [spans 180 km](https://www.uwa.edu.au/news/Article/2022/June/Largest-known-plant-on-earth-discovered-at-Shark-Bay-and-its-4500-years-old), and is about 4,500 years old. But Earth needed *billions* of years to get that far, and the lore says *millions*. If *millions* is deliberate, it could be a clue: something planted this.
 
 #### 5. Artificial
 - **Atmosphere:** human air gone stale. Slow leaks, failing scrubbers, sealed sections with none at all.
@@ -291,11 +291,11 @@ Nothing has been changed. These are options, roughly from most to least useful.
 
 ![The game's tiles with today's random colours, and with a suggested palette for each planet type](images/astronomy-planet-palettes.png)
 
-1. **Give each planet type its own colours.** Today one random hue turn is applied to every colour at once, metal and gold included (`PaletteService.java:62`). A palette per type, with small random variation, would make worlds recognisable at a glance. Keeping gold the same everywhere would teach players that gold means treasure.
+1. **Keep palette swapping, but choose from realistic colours.** Today one random hue turn is applied to every colour at once, metal and gold included (`PaletteService.java:62`). Instead, each planet type could have a short list of real materials to pick from, such as rust, basalt or sulphur, followed by a light tint from its star. Worlds would still vary, and stay recognisable at a glance. Keeping gold the same everywhere would teach players that gold means treasure.
 2. **Fix the dark highlights ([#109](https://github.com/DeepFriedGames/Project-Explore/issues/109)).** The cause shows up in the numbers. Turning a colour's hue keeps its *mathematical* lightness but not how bright it *looks*. The red highlight has 3.0:1 contrast against black. Turned to blue, it drops to 1.7:1. About a quarter of all planets land below 3:1, a common minimum for graphics *(calculated)*. All the suggested highlight colours above are at least 5:1.
 3. **Give stars real colours.** The star now borrows its hue from the first planet (`TravelScreen.java:204`), so it can be green or pink. Picking a star type first, then planets that suit it, would make each system hang together.
 4. **Tint the fog.** It's always white (`World.java:141`). Using the sky colour would show the atmosphere at no extra cost.
-5. **Barren worlds never appear.** The game picks types 0 to 6 (`NUM_INDICES = 7`), and Barren is 7. It has a planet picture but no tiles or background. Artificial and Aquatic have tiles but no background.
+5. **Barren worlds never appear.** LORE.md includes them, so the game needs to catch up. The game picks types 0 to 6 (`NUM_INDICES = 7`), and Barren is 7. It has a planet picture but no tiles or background. Artificial and Aquatic have tiles but no background.
 
 ## 7. About the three star charts
 
@@ -306,11 +306,19 @@ They're good for the overall idea, with a few cautions:
 - **One uses °C and two use kelvins.** The difference is only 273 degrees, so it hardly matters for stars.
 - **Rights:** this repository is public, and the charts belong to other people. One is marked sciencenotes.org, and another credits Creative Commons artists. Replacing them with links, or with the chart in section 2, would be safer before release.
 
-## 8. Questions for the project owner
+## 8. Decisions and open questions
 
-1. **Which is right for Gaseous worlds:** a stripped giant, a small old gas planet, or technology?
-2. **Is midasium the gold in the tiles,** and does it power faster-than-light travel?
-3. **Is the Collective good, bad, or unsure of itself?** The harvests on Aquatic and Living worlds depend on it.
-4. **"Well studied in astrology":** is that a joke, or should it be *astronomy*? Either works, but a player will wonder.
-5. **Living worlds: millions of years, or billions?** Millions hints that someone made them.
-6. **How realistic should colours be?** I'd suggest real rules with stronger colours.
+**Decided by the project owner**
+
+- LORE.md leads, and the game is updated to match it.
+- Midasium is the gold in the tiles, and powers faster-than-light travel.
+- The Collective serves mankind's best interest. It's good from a human point of view, with questionable ethics otherwise.
+- Explorers study *astronomy*. "Astrology" was a typo.
+- Barren worlds move to number 4, and Gaseous worlds get new art.
+- Palette swapping or shaders stay, with colours close to reality.
+
+**Still open**
+
+1. How do explorers land on Gaseous worlds?
+2. When Barren becomes 4, what happens to the numbers of the other worlds?
+3. Living worlds: is "millions of years" deliberate?
