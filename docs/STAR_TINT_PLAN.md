@@ -21,6 +21,8 @@
 
 **Changed afterwards at the owner's request:** Ringed worlds now use smoky and amber glass. The first versions, purple-grey and green, risked looking like the bubble rooms in Super Metroid. **Keep Ringed away from purple and green.**
 
+**Still to choose: golden Living worlds.** The owner has since suggested yellow or gold instead of red, because this world's blood carries midasium. That would replace `living_0.pal`, Flesh. A first try is pale honey: `#FFE9A8`, `#B08A5A`, `#5A3E28`, `#EADFE6`, `#A894A4`, `#6C5C6C`. The contrast is fine, but its ground colour is closer to midasium than any other palette's, so look at it in the game before choosing it.
+
 **Still open.** Neither one holds up the work:
 
 | Question | Suggestion |
