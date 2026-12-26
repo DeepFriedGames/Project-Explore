@@ -314,11 +314,12 @@ They're good for the overall idea, with a few cautions:
 - Midasium is the gold in the tiles, and powers faster-than-light travel.
 - The Collective serves mankind's best interest. It's good from a human point of view, with questionable ethics otherwise.
 - Explorers study *astronomy*. "Astrology" was a typo.
+- Explorers land on Gaseous worlds inside a midasium-powered field that holds back the pressure and heat.
 - Barren worlds move to number 4, and Gaseous worlds get new art.
 - Palette swapping or shaders stay, with colours close to reality.
 
 **Still open**
 
-1. How do explorers land on Gaseous worlds?
+1. Does midasium travel work by wormhole?
 2. When Barren becomes 4, what happens to the numbers of the other worlds?
 3. Living worlds: is "millions of years" deliberate?
