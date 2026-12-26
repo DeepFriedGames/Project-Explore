@@ -20,6 +20,7 @@ Living things are worth more here than metal: seeds, soil, and medicines found n
 ## 1 - Rocky Worlds (workshop name)
 Hard cold worlds first mined during humankind's age of resource expansion.  Explorers may find remnants of early mining equipment.
 ### Atmosphere
+Almost none.  The sky is black even in the daytime, and frost never melts in the shadows.  It is eerily quiet, because the thin air barely carries sound.
 ### Flora
 ### Fauna
 ### Resources
