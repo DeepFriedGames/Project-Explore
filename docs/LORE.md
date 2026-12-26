@@ -42,6 +42,7 @@ The glass bubbles hold rare gases like helium, neon and xenon.  The glass itself
 ## 3 - Barren Worlds
 These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.  Earth is now one of these worlds, and is probably unrecognizable.
 ### Atmosphere
+Thin and dusty, worn away over a very long time, with a pale, faded sky.  Wind still blows through the ruins, but there is hardly anything left for it to move.  Endless white plains of salt lie where the oceans used to be.
 ### Flora
 ### Fauna
 ### Resources

@@ -17,7 +17,7 @@
 | **0 Terran** | Roots, vines, moss and mushrooms match the lore well | Show midasium tangled in roots, instead of in plain dirt |
 | **1 Rocky** | Pipes, gears, cracked metal and rusty cables tell the mining story well | Turn the strands hanging from the background pipes into icicles. Add frost to a few tiles. Add cracks in the background with stars showing through. Design the boss, the Foreman: a mining control unit. Keep it clearly a machine, not a brain in a tank like Mother Brain in Metroid. Design the stockpile room behind it: neat stacks of ore and midasium |
 | **2 Ringed** | Glass bubbles match the lore | Show the ring as a bright arch in a hazy orange sky, with burning pieces falling. Add glass flowers. Make Ocullet's body look like molten glass, with new artwork if needed. *Tiles not reviewed yet* |
-| **3 Barren** | Takes over the brick ruins and carved faces from Gaseous | *Not reviewed yet* |
+| **3 Barren** | Takes over the brick ruins and carved faces from Gaseous | Inspired by the old stories of a lost civilization on Mars. Add white salt plains and a pale, dusty sky. *Tiles not reviewed yet* |
 | **4 Living** | Teeth, flesh and bone | *Not reviewed yet* |
 | **5 Artificial** | Metal panels and machines | Needs a background |
 | **6 Aquatic** | Starfish, shells and coral | Needs a background |
