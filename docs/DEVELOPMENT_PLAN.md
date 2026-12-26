@@ -168,6 +168,16 @@ These apply to `refactor`. If the trial fails, `main` also needs its `Asset` cla
 - [**Room designer**](../.claude/agents/room-designer.md): drafts rooms that pass the room checker. A person approves them.
 - [**Release engineer**](../.claude/agents/release-engineer.md): library upgrades, Android and store builds.
 
+**Models.** Each agent has its own fixed model, so it no longer copies the main conversation's. All run at medium effort.
+
+| Agent | Model | Why |
+|---|---|---|
+| Builder, room designer, release engineer | Sonnet | Narrow jobs that get checked afterwards. Costs half as much per token as Opus |
+| Reviewer | Opus | The last check before you, so a missed bug costs the most here |
+| World engineer | Opus | Generator faults are subtle, and one mistake affects every planet |
+
+If a Sonnet agent reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus. For a change of a few lines, skip the builder and have only the reviewer check it.
+
 The reviewer's guard against edits only runs once you've opened this project in Claude Code and accepted the prompt to trust the folder.
 
 ### 3.3 Skills

@@ -1,7 +1,8 @@
 ---
 name: room-designer
 description: 'Use this agent when Project-Explore needs a room drafted, repaired or varied - halls, shafts, item rooms, boss rooms or door pieces in android/assets/map. Typical triggers include "make a new hallway", "hall22 traps people", and "we need more variety". Drafts only, since the owner approves every room. Not for the generator''s code (world-engineer).'
-model: inherit
+model: sonnet
+effort: medium
 color: yellow
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 skills:

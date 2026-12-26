@@ -1,7 +1,8 @@
 ---
 name: release-engineer
 description: 'Use this agent when Project-Explore needs to build, be packaged, upgrade a library, or be prepared for release. Typical triggers include "it won''t build on my new computer", "update libGDX", "set up automatic builds", "make a zip my friends can open", and "is it ready to ship?". Prepares releases but never publishes them. Not for bugs in the game itself (builder).'
-model: inherit
+model: sonnet
+effort: medium
 color: red
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill, WebFetch, WebSearch
 skills:

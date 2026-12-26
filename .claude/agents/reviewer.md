@@ -1,7 +1,8 @@
 ---
 name: reviewer
 description: 'Use this agent when changes to Project-Explore need an independent check before the owner sees or merges them. Use proactively after the builder or another agent finishes. Typical triggers include "review this branch", "is this fix safe?", and a finished pull request. Read-only, so it reports problems and never fixes them.'
-model: inherit
+model: opus
+effort: medium
 color: blue
 tools: Read, Grep, Glob, Bash, Skill
 skills:

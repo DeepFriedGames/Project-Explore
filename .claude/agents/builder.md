@@ -1,7 +1,8 @@
 ---
 name: builder
 description: 'Use this agent when one specific bug or small feature in Project-Explore''s Java code should be fixed or built. Typical triggers include "fix #5", "make oxygen drain again", and a reviewer''s finding that needs a repair. Not for planet generation (world-engineer), room files (room-designer), builds and libraries (release-engineer), or reviewing its own work (reviewer).'
-model: inherit
+model: sonnet
+effort: medium
 color: green
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 skills:

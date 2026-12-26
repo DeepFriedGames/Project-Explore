@@ -1,7 +1,8 @@
 ---
 name: world-engineer
 description: 'Use this agent when Project-Explore''s planet generation needs fixing, changing or measuring. Typical triggers include players getting trapped, unreachable bosses or items, seeds that don''t repeat, lock and key placement, gravity limits, and "how many planets are broken?". Not for drawing single rooms (room-designer) or other game code (builder).'
-model: inherit
+model: opus
+effort: medium
 color: cyan
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 skills:
