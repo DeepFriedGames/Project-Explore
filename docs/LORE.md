@@ -55,6 +55,7 @@ Strange worlds that have evolved over millions of years into a single organism. 
 ### Atmosphere
 The air is the world's breath, warm, damp and a little sour.  Every so often the whole place slowly breathes in, and then out.  A gentle wind pulls one way through the caves, and then pushes back the other way.
 ### Flora
+There are no plants, only parts of the world itself.  A little hair grows near the surface.  Deeper down, fields of cilia ripple in waves like grass in the wind, sweeping things along.  Soft, finger-like villi line the walls and soak up food.  What look like vines are veins, with a slow pulse running through them.
 ### Fauna
 ### Resources
 
