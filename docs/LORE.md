@@ -64,6 +64,7 @@ Medicines and chemicals that cannot be made anywhere else, taken from the world'
 ## 5 - Artificial Worlds (formerly Stations)
 Man-made worlds built from small spacestations but expanded over centuries from the resources gathered by UNFC Explorers.  Abandoned artificial worlds are plentiful in resources and useful technology.
 ### Atmosphere
+The same air people were breathing when they left.  It is stale, and still hums through the old vents.  Some sections sprang a leak long ago, and have no air left in them at all.
 ### Flora
 ### Fauna
 ### Resources
