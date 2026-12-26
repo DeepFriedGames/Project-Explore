@@ -1,0 +1,70 @@
+# The Universe of Project Explore
+Humanity has conquered the deep reaches of space.  Yet resources remain finite.  The UNFC Collective empowers humans to reach far off worlds.  
+
+# The Worlds of Project Explore
+Each world contains unique & valuable resources for the furtherment of the human race.
+
+## 0 - Terran Worlds
+Humankind's early beginnings were on a world of this type.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## 1 - Rocky Worlds (workshop name)
+Hard cold worlds first mined during humankind's age of resource expansion.  Explorers may find remnants of early mining equipment.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## 2 - Ringed Worlds
+Worlds whose massive atmosphere and extreme heat has formed a glossy landscape.  Explorers have used special extraction techniques to retrieve the gasses trapped inside glass bobbles.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## 3 - Gaseous Worlds
+Gas giants for millinia were believed to be unexplorable.  Recent technological advancements allow explorers to now land on the world's core.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## 4 - Living Worlds
+Strange worlds that have evolved over millions of years into a single organism.  Explorers should exercise extreme caution not to be eaten by the landscape.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## 5 - Artificial Worlds (formerly Stations)
+Man-made worlds built from small spacestations but expanded over centuries from the resources gathered by UNFC Explorers.  Abandoned artificial worlds are plentiful in resources and useful technology.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## 6 - Aquatic Worlds
+These worlds' entire surface are surrounded in a liquid.  The Collective values these planets highly.  Once an explorer is able to designate the world as safe, UNFC freight ships are dispatched to harvest the liquid resource.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## 7 - Barren Worlds
+These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.
+### Atmosphere
+### Flora
+### Fauna
+### Resources
+
+## Unexplorable Worlds (workshop name)
+These worlds are either completely unable to be explored or have no resources worth exploring.
+
+# The Player's Role
+The player controls a UNFC explorer.  They are well studied in astrology, aviation, and resourceology.
+
+# The UNFC Collective
+Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.
