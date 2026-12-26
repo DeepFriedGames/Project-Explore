@@ -35,6 +35,7 @@ Thick, crushing and scorching, with a hazy orange sky.  The ring is a huge brigh
 ### Flora
 It is far too hot for leaves or wood.  Thin stalks and petals of glass grow slowly out of the ground, as hot gas pushes up through the melted rock.  They chime softly when something brushes past.  Nobody is sure whether the glass flowers are alive.
 ### Fauna
+Soft, heat-proof blobs slide between the glass flowers and set them chiming.  The largest is Glibber, a single eye in a body of molten glass.  Each time its body is shattered, it gathers a new one from the melted ground.
 ### Resources
 
 ## 3 - Barren Worlds
