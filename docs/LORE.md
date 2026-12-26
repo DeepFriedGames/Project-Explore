@@ -24,6 +24,7 @@ Almost none.  The sky is black even in the daytime, and frost never melts in the
 ### Flora
 Only a faint trace.  Nothing grows on the frozen surface.  Deep underground, a thin crust that looks like rust feeds on metal, and is slowly eating the abandoned machines.
 ### Fauna
+Living creatures are rare.  A few burrowers feed on the metal-eating crust, deep in the rock.  The real danger is the machines.  The turrets left to guard the mines were never told that the miners are gone, and still shoot anything that moves.  A control unit (workshop name) has been running all the machinery ever since.
 ### Resources
 
 ## 2 - Ringed Worlds
