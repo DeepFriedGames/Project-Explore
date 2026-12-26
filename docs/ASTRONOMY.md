@@ -206,16 +206,13 @@ Each sheet uses LORE.md's own headings, plus the best story hook I found.
 - **Resources:** noble gases in bubbles, pure glass, gems, and the ring itself, which can be mined without landing.
 - **Hook: the rings can explain the glass.** Rings form when a moon strays too close and is torn apart. The pieces rain down for millions of years, melting rock and splashing out glass. This has real support: Moon soil contains impact glass beads that [hold water](https://www.nature.com/articles/s41561-023-01159-6), and Earth [may have had a ring](https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago) 466 million years ago. **Each bubble would hold a breath of air from the day it formed.** On a world this hot, the ring must be rock, because ice would boil away.
 
-#### 3. Gaseous
-- **Atmosphere:** hydrogen and helium, with coloured cloud layers from the table in section 2.
-- **Flora:** none rooted. Drifting plankton high in the clouds is a serious, if speculative, idea.
-- **Fauna:** gas-bag floaters above. Below, scavengers that live on whatever rains down.
-- **Resources:** helium-3, deuterium, helium, diamond, and perhaps metallic hydrogen.
-- **Art:** new art is planned. The current tiles show brick walls, pillars and carved faces, which don't fit a world nobody could reach until recently.
-- **Problem to solve:** Jupiter's centre is around [22,000 K](https://ebsco.com/research-starters/astronomy-and-astrophysics/jupiters-interior), under tens of millions of atmospheres, and its core is [blurred into the gas around it](https://authors.library.caltech.edu/records/sa0ey-17g31) rather than a solid ball. Three ways out:
-  1. **A stripped giant.** Its gas mostly blew away, leaving a core you can stand on. TOI-849b [may be a real one](https://www.nature.com/articles/s41586-020-2421-7), with the density of Earth. *Most scientific.*
-  2. **A small, old gas planet**, with a cool rocky core under a deep sky. *Closest to the lore as written.*
-  3. **Collective technology**, such as a field that holds back the pressure. *Simplest, and the field can fail.*
+#### 3. Barren
+- **Atmosphere:** almost none. It leaked away, or the star stripped it. Black sky, salt flats where the seas were.
+- **Flora:** fossils, petrified trunks, dormant spores.
+- **Fauna:** very little moves. That makes the one thing that does frightening.
+- **Resources:** waste heaps an earlier age thought worthless, helium-3 soaked into bare soil, ruins, records.
+- **Art:** the tiles and background with brick walls, pillars and carved faces, which Gaseous uses in the game today.
+- **Hook:** was it nature, or a previous Collective? The lore says the resources "have long since been depleted", which raises the question of who depleted them.
 
 #### 4. Living
 - **Atmosphere:** the creature's breath. Gases that shouldn't exist together, such as oxygen and methane, and pressure that rises and falls.
@@ -239,12 +236,16 @@ Each sheet uses LORE.md's own headings, plus the best story hook I found.
 - **Hook: which liquid?** Water, water with ammonia (stays liquid far below freezing), or methane (Titan). Each means different life and a different reason to harvest. Real ocean worlds could be [10 to 1,000 km deep](https://arxiv.org/pdf/2402.12330), with a floor of [hot, high-pressure ice](https://www.universetoday.com/articles/if-hycean-worlds-really-exist-what-are-their-oceans-like).
 - **Moral question:** the freighters come once the planet is "safe". What happens to whatever lives in the water?
 
-#### 7. Barren
-- **Atmosphere:** almost none. It leaked away, or the star stripped it. Black sky, salt flats where the seas were.
-- **Flora:** fossils, petrified trunks, dormant spores.
-- **Fauna:** very little moves. That makes the one thing that does frightening.
-- **Resources:** waste heaps an earlier age thought worthless, helium-3 soaked into bare soil, ruins, records.
-- **Hook:** was it nature, or a previous Collective? The lore says the resources "have long since been depleted", which raises the question of who depleted them.
+#### 7. Gaseous
+- **Atmosphere:** hydrogen and helium, with coloured cloud layers from the table in section 2.
+- **Flora:** none rooted. Drifting plankton high in the clouds is a serious, if speculative, idea.
+- **Fauna:** gas-bag floaters above. Below, scavengers that live on whatever rains down.
+- **Resources:** helium-3, deuterium, helium, diamond, and perhaps metallic hydrogen.
+- **Art:** new tiles and a background are needed. The brick ruins it uses today become Barren's.
+- **How explorers land** *(decided: option 3, a midasium field)*: Jupiter's centre is around [22,000 K](https://ebsco.com/research-starters/astronomy-and-astrophysics/jupiters-interior), under tens of millions of atmospheres, and its core is [blurred into the gas around it](https://authors.library.caltech.edu/records/sa0ey-17g31) rather than a solid ball. The three options were:
+  1. **A stripped giant.** Its gas mostly blew away, leaving a core you can stand on. TOI-849b [may be a real one](https://www.nature.com/articles/s41586-020-2421-7), with the density of Earth. *Most scientific.*
+  2. **A small, old gas planet**, with a cool rocky core under a deep sky. *Closest to the lore as written.*
+  3. **Collective technology**, such as a field that holds back the pressure. *Simplest, and the field can fail.*
 
 #### Unexplorable worlds
 Real candidates, and good names for the star map:
@@ -295,7 +296,7 @@ Nothing has been changed. These are options, roughly from most to least useful. 
 2. **Fix the dark highlights ([#109](https://github.com/DeepFriedGames/Project-Explore/issues/109)).** The cause shows up in the numbers. Turning a colour's hue keeps its *mathematical* lightness but not how bright it *looks*. The red highlight has 3.0:1 contrast against black. Turned to blue, it drops to 1.7:1. About a quarter of all planets land below 3:1, a common minimum for graphics *(calculated)*. All the suggested highlight colours above are at least 5:1.
 3. **Give stars real colours.** The star now borrows its hue from the first planet (`TravelScreen.java:204`), so it can be green or pink. Picking a star type first, then planets that suit it, would make each system hang together.
 4. **Tint the fog.** It's always white (`World.java:141`). Using the sky colour would show the atmosphere at no extra cost.
-5. **Barren worlds never appear.** LORE.md includes them, so the game needs to catch up. The game picks types 0 to 6 (`NUM_INDICES = 7`), and Barren is 7. It has a planet picture but no tiles or background. Artificial and Aquatic have tiles but no background.
+5. **Update the planet order to match LORE.md.** Barren becomes number 3 and takes over the brick ruins already there. Gaseous becomes number 7 and needs new tiles and a background. The game only picks types 0 to 6 (`NUM_INDICES = 7`), so changing the two names in `World.getType` would bring Barren into play now, and keep Gaseous out until its art is ready. Artificial and Aquatic have tiles but no background.
 
 ## 7. About the three star charts
 
@@ -315,10 +316,10 @@ They're good for the overall idea, with a few cautions:
 - The Collective serves mankind's best interest. It's good from a human point of view, with questionable ethics otherwise.
 - Explorers study *astronomy*. "Astrology" was a typo.
 - Explorers land on Gaseous worlds inside a midasium-powered field that holds back the pressure and heat.
-- Barren worlds move to number 4, and Gaseous worlds get new art.
+- Barren becomes the fourth world (number 3) and uses the brick ruins. Gaseous moves to number 7 and gets new art. The other worlds stay where they are.
 - Palette swapping or shaders stay, with colours close to reality.
 
 **Still open**
 
-1. When Barren becomes 4, what happens to the numbers of the other worlds?
+1. What should Gaseous worlds look like?
 2. Living worlds: is "millions of years" deliberate?

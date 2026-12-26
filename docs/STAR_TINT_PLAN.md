@@ -44,7 +44,7 @@ What gets recoloured: planet pictures, tiles, and enemies. Players, items and do
 
 ## The rules
 
-1. **Palettes are chosen by type name**, such as `terran_0.pal`, never by number. Barren is moving to number 4, and names keep working when numbers change.
+1. **Palettes are chosen by type name**, such as `terran_0.pal`, never by number. Barren and Gaseous are swapping numbers, and names keep working when numbers change.
 2. **Slots 7 and 8 are the same gold everywhere,** and never tinted.
 3. **Tint by multiplying, then restore the brightness.** Simply mixing in the star's colour turns shadows grey: at 20%, the darkest ground colours stood out about 50% more from black. Multiplying kept every colour as visible as before.
 4. **The planets themselves must not change.** Same seed, same rooms, types and gravity as before.
@@ -94,7 +94,7 @@ The fog is always white. Giving it the star's light would show the atmosphere be
 
 ![Every palette, untinted and under each star](images/star-tint-palettes.png)
 
-*Tinted at 50%. Barren shows plain swatches because it has no tiles yet. White and yellow stars look almost alike, as they should: sunlight is nearly white.*
+*Tinted at 50%. Made before Barren took over the brick ruins, which are shown here in Gaseous colours. Gaseous will get new tiles. White and yellow stars look almost alike, as they should: sunlight is nearly white.*
 
 Two per type to start with. More can be added later by raising `VARIANTS`, as long as every type has the same number.
 
@@ -248,5 +248,5 @@ Use the `run-game` skill, with one copy built from `main` and one with the chang
 ## Not part of this plan
 
 - **Shaders.** Worth learning later for effects that change as you play, such as light fading with depth under water, or glowing midasium.
-- **Renumbering the planet types**, new Gaseous art, and Barren tiles. Those are separate jobs.
+- **Renumbering the planet types**, and new Gaseous art. Those are separate jobs.
 - **Matching planet types to stars**, such as no Living worlds around blue stars. It's a good idea, but it would change existing systems.
