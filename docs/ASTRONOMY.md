@@ -202,7 +202,7 @@ Each sheet uses LORE.md's own headings, plus the best story hook I found.
 #### 2. Ringed
 - **Atmosphere:** crushing carbon dioxide and sulphur gases, with an orange sky. The ring makes a bright arch overhead, and a band of shadow below.
 - **Flora:** glassy or mineral growths that look like plants. Heat-loving microbe films.
-- **Fauna:** soft, slimy and heat-proof. Glibber fits.
+- **Fauna:** soft, slimy and heat-proof. Ocullet, the boss, fits.
 - **Resources:** noble gases in bubbles, pure glass, gems, and the ring itself, which can be mined without landing.
 - **Bubbles:** gas boiling up through magma blows them, and the heavy air squeezes them until they set. Real lava does this in Hawaii, making [thin bubbles of brownish-green glass](https://webarchive.library.unt.edu/eot2008/20090826115031/http:/volcanoes.usgs.gov/about/pglossary/limu.php). The lava itself becomes the glass, because it's too cool to melt pure sand.
 - **Hook: the rings can explain the glass.** Rings form when a moon strays too close and is torn apart. The pieces rain down for millions of years, melting rock and splashing out glass. This has real support: Moon soil contains impact glass beads that [hold water](https://www.nature.com/articles/s41561-023-01159-6), and Earth [may have had a ring](https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago) 466 million years ago. **Each bubble would hold a breath of air from the day it formed.** On a world this hot, the ring must be rock, because ice would boil away.
@@ -320,6 +320,7 @@ They're good for the overall idea, with a few cautions:
 - Barren becomes the fourth world (number 3) and uses the brick ruins. Gaseous moves to number 7 and gets new art. The other worlds stay where they are, and Ringed keeps the glass bubbles.
 - Palette swapping or shaders stay, with colours close to reality.
 - The plant boss is now called Gorgebloom. The game still calls it Bergamot.
+- The Ringed boss is now called Ocullet, and its body is molten glass. The game still calls it Glibber.
 
 **Still open**
 
