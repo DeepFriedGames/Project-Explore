@@ -15,7 +15,7 @@
 | World | What's there now | To do |
 |---|---|---|
 | **0 Terran** | Roots, vines, moss and mushrooms match the lore well | Show midasium tangled in roots, instead of in plain dirt |
-| **1 Rocky** | Pipes, gears, cracked metal and rusty cables tell the mining story well | Turn the strands hanging from the background pipes into icicles. Add frost to a few tiles. Add cracks in the background with stars showing through. Design the boss: a mining control unit. Keep it clearly a machine, not a brain in a tank like Mother Brain in Metroid |
+| **1 Rocky** | Pipes, gears, cracked metal and rusty cables tell the mining story well | Turn the strands hanging from the background pipes into icicles. Add frost to a few tiles. Add cracks in the background with stars showing through. Design the boss, the Foreman: a mining control unit. Keep it clearly a machine, not a brain in a tank like Mother Brain in Metroid |
 | **2 Ringed** | Glass bubbles match the lore | *Not reviewed yet* |
 | **3 Barren** | Takes over the brick ruins and carved faces from Gaseous | *Not reviewed yet* |
 | **4 Living** | Teeth, flesh and bone | *Not reviewed yet* |
