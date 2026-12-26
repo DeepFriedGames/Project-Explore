@@ -33,6 +33,7 @@ Worlds whose massive atmosphere and extreme heat has formed a glossy landscape. 
 ### Atmosphere
 Thick, crushing and scorching, with a hazy orange sky.  The ring is a huge bright arch overhead.  It is all that remains of a moon that drifted too close and was torn apart.  Pieces of it still fall like slow, burning rain.
 ### Flora
+It is far too hot for leaves or wood.  Thin stalks and petals of glass grow slowly out of the ground, as hot gas pushes up through the melted rock.  They chime softly when something brushes past.  Nobody is sure whether the glass flowers are alive.
 ### Fauna
 ### Resources
 
