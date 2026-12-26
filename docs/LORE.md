@@ -22,6 +22,7 @@ Hard cold worlds first mined during humankind's age of resource expansion.  Expl
 ### Atmosphere
 Almost none.  The sky is black even in the daytime, and frost never melts in the shadows.  It is eerily quiet, because the thin air barely carries sound.
 ### Flora
+Only a faint trace.  Nothing grows on the frozen surface.  Deep underground, a thin crust that looks like rust feeds on metal, and is slowly eating the abandoned machines.
 ### Fauna
 ### Resources
 
