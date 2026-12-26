@@ -37,6 +37,7 @@ It is far too hot for leaves or wood.  Thin stalks and petals of glass grow slow
 ### Fauna
 Soft, heat-proof blobs slide between the glass flowers and set them chiming.  The largest is Ocullet, a single eye in a body of molten glass.  Each time its body is shattered, it gathers a new one from the melted ground.
 ### Resources
+The glass bubbles hold rare gases like helium, neon and xenon.  The glass itself is valuable because it is so pure, and gems lie where pieces of the ring have struck the ground.  Each bubble sealed in a breath of air from the day it formed.  Some of the oldest hold air that something once breathed, from before the moon fell.
 
 ## 3 - Barren Worlds
 These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.  Earth is now one of these worlds, and is probably unrecognizable.
