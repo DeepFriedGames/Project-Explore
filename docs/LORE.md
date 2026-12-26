@@ -27,8 +27,8 @@ Worlds whose massive atmosphere and extreme heat has formed a glossy landscape. 
 ### Fauna
 ### Resources
 
-## 3 - Gaseous Worlds
-Gas giants for millinia were believed to be unexplorable.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
+## 3 - Barren Worlds
+These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.
 ### Atmosphere
 ### Flora
 ### Fauna
@@ -55,8 +55,8 @@ These worlds' entire surface are surrounded in a liquid.  The Collective values 
 ### Fauna
 ### Resources
 
-## 7 - Barren Worlds
-These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.
+## 7 - Gaseous Worlds
+Gas giants for millinia were believed to be unexplorable.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
 ### Atmosphere
 ### Flora
 ### Fauna
