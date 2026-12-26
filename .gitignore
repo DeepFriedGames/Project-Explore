@@ -25,3 +25,7 @@ hs_err_pid*
 
 # Python cache, made by running the skill scripts
 __pycache__/
+
+# Build output and caches, remade by Gradle and VS Code
+/.gradle/
+/desktop/bin/
