@@ -44,7 +44,7 @@ These worlds may have once been inhabited, but the resources here have long sinc
 ### Atmosphere
 Thin and dusty, worn away over a very long time, with a pale, faded sky.  Wind still blows through the ruins, but there is hardly anything left for it to move.  Endless white plains of salt lie where the oceans used to be.
 ### Flora
-Nothing is growing.  Petrified forests still stand, with their stone roots reaching toward the empty canals.  Buried in the dust are seeds, still alive, waiting for rain.  The stone trees have the same shape as the ones on Terran worlds.
+Nothing is growing.  Petrified forests still stand, with their stone roots reaching toward the empty canals.  Buried in the dust are seeds, still alive, waiting for rain.  The stone trees are so worn that they are hardly recognizable, but they were once the same as the ones on Terran worlds.
 ### Fauna
 ### Resources
 
