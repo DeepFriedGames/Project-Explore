@@ -188,7 +188,7 @@ Each sheet uses LORE.md's own headings, plus the best story hook I found.
 #### 0. Terran
 - **Atmosphere:** nitrogen with around 20% oxygen. The oxygen is made by life, and would vanish within a few million years without it.
 - **Flora:** layered forests, coloured by the star. Vines, roots and fungi suit the existing tiles.
-- **Fauna:** the widest variety. Oxygen can support large, fast animals. Bergamot, the plant boss, belongs here.
+- **Fauna:** the widest variety. Oxygen can support large, fast animals. Gorgebloom, the plant boss, belongs here.
 - **Resources:** living things matter more than minerals: soil, seeds, phosphorus, genes, medicine.
 - **Hook:** Earth's own metals are ordinary. Terran worlds are prized because people can *breathe* on them, so is the Collective really surveying for resources, or for homes?
 
@@ -319,6 +319,7 @@ They're good for the overall idea, with a few cautions:
 - Explorers land on Gaseous worlds inside a midasium-powered field that holds back the pressure and heat.
 - Barren becomes the fourth world (number 3) and uses the brick ruins. Gaseous moves to number 7 and gets new art. The other worlds stay where they are, and Ringed keeps the glass bubbles.
 - Palette swapping or shaders stay, with colours close to reality.
+- The plant boss is now called Gorgebloom. The game still calls it Bergamot.
 
 **Still open**
 
