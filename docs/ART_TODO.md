@@ -27,6 +27,7 @@
 
 - **Rocky:** softer footsteps and sparse music, because the thin air barely carries sound.
 - **Ringed:** glass flowers chime softly when the player or a creature brushes past, so creatures can be heard before they're seen.
+- **Artificial:** work the hum of the old vents into the music. An idea to go with it: the hum fades out in rooms with no air, which warns the player.
 
 ## For builders
 
@@ -37,3 +38,4 @@
 - **Barren creatures:** no ordinary enemies here, only the lost spirits. They hide from the player's light and attack only when cornered, which is new behaviour.
 - **Living worlds breathe:** the drifting fog should slide slowly one way, pause, then slide back. `World.java:141` draws the `fog` texture and moves it by the running time, always in one direction. On Living worlds, pass a value that rises and falls instead, such as a slow sine wave. Later, a gentle push on the player in the same rhythm would make it a wind they can feel. Test that jumps still work before adding it.
 - **Living boss, the Cor:** an idea for the fight is that it's armoured while it squeezes and open while it relaxes, so the player learns the beat. When it's beaten, the pulsing veins and the breathing fog both stop, and stay stopped on later visits.
+- **Artificial worlds leak:** in rooms with no air, the player's oxygen drains faster. Today the whole planet has one atmosphere value, so this would need one per room.
