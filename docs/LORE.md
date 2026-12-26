@@ -31,6 +31,7 @@ The miners took everything that was easy to reach.  What remains is deep down: i
 ## 2 - Ringed Worlds
 Worlds whose massive atmosphere and extreme heat has formed a glossy landscape.  Explorers have used special extraction techniques to retrieve the gasses trapped inside glass bobbles.
 ### Atmosphere
+Thick, crushing and scorching, with a hazy orange sky.  The ring is a huge bright arch overhead.  It is all that remains of a moon that drifted too close and was torn apart.  Pieces of it still fall like slow, burning rain.
 ### Flora
 ### Fauna
 ### Resources
