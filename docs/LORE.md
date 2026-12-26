@@ -59,7 +59,7 @@ There are no plants, only parts of the world itself.  A little hair grows near t
 ### Fauna
 There are no animals, only things that look alive and are really parts of the world.  Some drift through the veins like blood cells and leave explorers alone.  Others hunt like white blood cells, or latch on like antibodies.  To this world, the explorer is the germ.  At the center is its heart, the Cor.  It is doing exactly what it is meant to do.  The explorer is the one in the wrong.  The pulse in the veins grows stronger as an explorer gets closer.  When the heart is defeated, the pulse stops, the breathing stops, and the air goes still.  The game never says that a world has died.
 ### Resources
-Medicines and chemicals that cannot be made anywhere else, taken from the world's own body.  Its blood carries traces of midasium, the way human blood carries iron.  Collecting it is like panning for gold dust in a river.  The Collective's reports only ever call this "harvesting".
+Medicines and chemicals that cannot be made anywhere else, taken from the world's own body.  Its blood carries traces of midasium, the way human blood carries iron.  Iron makes human blood red, and midasium makes this world's blood gold.  Collecting it is like panning for gold dust in a river.  The Collective's reports only ever call this "harvesting".
 
 ## 5 - Artificial Worlds (formerly Stations)
 Man-made worlds built from small spacestations but expanded over centuries from the resources gathered by UNFC Explorers.  Abandoned artificial worlds are plentiful in resources and useful technology.
