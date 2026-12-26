@@ -4,6 +4,8 @@ Humanity has conquered the deep reaches of space.  Yet resources remain finite. 
 # The Worlds of Project Explore
 Each world contains unique & valuable resources for the furtherment of the human race.
 
+Midasium is found on every type of world.  It is the gold seen in the ground, and it powers faster-than-light travel.
+
 ## 0 - Terran Worlds
 Humankind's early beginnings were on a world of this type.
 ### Atmosphere
@@ -64,7 +66,9 @@ These worlds may have once been inhabited, but the resources here have long sinc
 These worlds are either completely unable to be explored or have no resources worth exploring.
 
 # The Player's Role
-The player controls a UNFC explorer.  They are well studied in astrology, aviation, and resourceology.
+The player controls a UNFC explorer.  They are well studied in astronomy, aviation, and resourceology.
 
 # The UNFC Collective
 Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.
+
+The Collective serves the best interest of mankind.  From a purely human perspective they are good, but their ethics may be questionable in other ways.
