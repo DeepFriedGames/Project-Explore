@@ -11,6 +11,7 @@ Humankind's early beginnings were on a world of this type.
 ### Atmosphere
 Mostly nitrogen, with enough oxygen to breathe.  The oxygen comes from the living things here, and would slowly vanish without them.  Explorers keep their suits sealed, because the air carries germs no human body has met before.
 ### Flora
+Forests grow both above and below the ground, with roots and vines reaching deep into the caves.  Leaves are green under a yellow star, and darker under a red one.  Some of the plants hunt.  The most dangerous of them is Bergamot.
 ### Fauna
 ### Resources
 
