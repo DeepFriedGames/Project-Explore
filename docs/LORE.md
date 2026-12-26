@@ -57,6 +57,7 @@ The air is the world's breath, warm, damp and a little sour.  Every so often the
 ### Flora
 There are no plants, only parts of the world itself.  A little hair grows near the surface.  Deeper down, fields of cilia ripple in waves like grass in the wind, sweeping things along.  Soft, finger-like villi line the walls and soak up food.  What look like vines are veins, with a slow pulse running through them.
 ### Fauna
+There are no animals, only things that look alive and are really parts of the world.  Some drift through the veins like blood cells and leave explorers alone.  Others hunt like white blood cells, or latch on like antibodies.  To this world, the explorer is the germ.
 ### Resources
 
 ## 5 - Artificial Worlds (formerly Stations)
