@@ -32,7 +32,7 @@ The structure matters because it makes later work easier: `GameScreen` is 654 li
 
 ## Steps
 
-**Progress, 25 December 2026:** steps 1 to 4 are merged. Steps 5 to 7 are built and wait for you: [#103](https://github.com/DeepFriedGames/Project-Explore/pull/103), [#104](https://github.com/DeepFriedGames/Project-Explore/pull/104) and the map generator experiment, [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108). All three are in test build 24.
+**Finished, 26 December 2026:** steps 1 to 7 are all merged into `main`. Two small things are left: the permanent markers from step 0, and your verdict on the generated rooms, which stay off unless switched on in a test build.
 
 Each step is one or more small pull requests into `main`, and the game stays playable after each.
 
@@ -43,9 +43,9 @@ Each step is one or more small pull requests into `main`, and the game stays pla
 | **2. Generator** | Add `mapgeneration/` with #92's repairs. Not connected to the game yet | [#98](https://github.com/DeepFriedGames/Project-Explore/pull/98) | Merged |
 | **3. Star map** | Title, labelled buttons, softer star, and fades between screens | [#100](https://github.com/DeepFriedGames/Project-Explore/pull/100) | Merged |
 | **4. Split `Asset`** | One part at a time, simplest first: conversion, palettes, options, saves, inventory, timers, particles, sound, controls, pictures, interface | [#101](https://github.com/DeepFriedGames/Project-Explore/pull/101) | Merged |
-| **5. Split `GameScreen`** | HUD, messages, pause menu, planet map and dialogs are their own classes | [#103](https://github.com/DeepFriedGames/Project-Explore/pull/103), open | Play the menus, then merge |
-| **6. Planet generator** | Each planet uses its own random generator | [#104](https://github.com/DeepFriedGames/Project-Explore/pull/104), open | Merge: checked by comparing 400 planets |
-| **7. Connect the map generator** | 20 rooms to try, off by default. See below | [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108), open | Decide if its rooms are fun |
+| **5. Split `GameScreen`** | HUD, messages, pause menu, planet map and dialogs are their own classes | [#103](https://github.com/DeepFriedGames/Project-Explore/pull/103) | Merged |
+| **6. Planet generator** | Each planet uses its own random generator | [#104](https://github.com/DeepFriedGames/Project-Explore/pull/104) | Merged |
+| **7. Connect the map generator** | 20 rooms to try, off by default. See below | [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108) | Merged. Still to decide: are its rooms fun? |
 
 **Order:** step 1 comes before 3 to 6. Step 2 can happen at any time.
 
@@ -78,7 +78,7 @@ New work should start from `main` only. Nothing new goes into `refactor` or `wav
 
 The generator fills one room of 17 by 14 tiles from rules about which tiles may touch. With #92's repairs it has no gaps, and the same seed gives the same room.
 
-**The experiment is ready in [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108).** All four points below are done: 14 halls and 6 shafts, each crossed in both directions by the scripted player. The halls look close to the simpler hand-made ones. The shafts are plainer, and no room has a clear idea of its own.
+**The experiment is merged in [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108).** All four points below are done: 14 halls and 6 shafts, each crossed in both directions by the scripted player. The halls look close to the simpler hand-made ones. The shafts are plainer, and no room has a clear idea of its own.
 
 ![The 20 generated rooms](images/generated-rooms.png)
 
