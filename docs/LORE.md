@@ -48,6 +48,7 @@ Nothing is growing.  Petrified forests still stand, with their stone roots reach
 ### Fauna
 There are no animals left.  Pale, nearly blind figures wander the deepest ruins like lost spirits, where a little water remains.  They hide from the light, and only attack when they are cornered.  They may be what is left of the people who built this place.  The game never says so.  Carved stone faces cover the ruins, and the largest fills a whole wall.  When an explorer reaches it, the Visage appears, a ghostly figure with the same face.  The stone itself never moves.  The spirit once protected the people here, and still thinks it can.
 ### Resources
+Only what people left behind: scrap metal from the ruins, old records, and the sleeping seeds.  A few thin veins of midasium remain, too deep for anyone to have reached.  Deep in the oldest mines, a worn symbol is stamped on the walls.  It is an early version of the Collective's own emblem.  They emptied these worlds long ago, and their orders to explorers never mention it.
 
 ## 4 - Living Worlds
 Strange worlds that have evolved over millions of years into a single organism.  Explorers should exercise extreme caution not to be eaten by the landscape.
