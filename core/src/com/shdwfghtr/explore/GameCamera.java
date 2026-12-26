@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 
 public class GameCamera extends OrthographicCamera {
@@ -24,7 +23,7 @@ public class GameCamera extends OrthographicCamera {
 
 	private final Vector3 last = new Vector3(), next = new Vector3();  //where it's drawn before and after the last step
 	private final Vector3 actual = new Vector3();
-	private float padding = Tile.WIDTH, trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
+	private float trauma = 0, maxOffsetX = 4, maxOffsetY = 3;
 
 	private GameCamera() {
 		super(Sector.pWIDTH, Sector.pHEIGHT);
@@ -85,41 +84,10 @@ public class GameCamera extends OrthographicCamera {
 	public void update() {
 		super.update();
 		if(Player.CURRENT != null) {
+			POSITION.set(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY(), 0);
 
-			//determine the target camera position as a weighted average of points of interest
-			float maxDx = (viewportWidth - 2 * padding) * zoom,
-					maxDy = (viewportHeight - 2 * padding) * zoom;
-					
-			float sumX = 0, sumY = 0, sumXWeight = 0, sumYWeight = 0;
-			
-			Entity[] interests = World.CURRENT.getInterests();
-			for(Entity entity : interests) {
-				float x = entity.getCenterX(),
-						y = entity.getCenterY();
-
-				float dx = Math.abs(x - Player.CURRENT.getCenterX()),
-						dy = Math.abs(y - Player.CURRENT.getCenterY());
-					
-				if(dx < maxDx) {
-					//assign each a weight of proximity * importance
-					float wX = (1 - dx / maxDx) * entity.getImportance();
-							
-					sumX += x * wX;
-					sumXWeight += wX;
-				}
-				if(dy < maxDy) {
-					float wY = (1 - dy / maxDy) * entity.getImportance();
-
-					sumY += y * wY;
-					sumYWeight += wY;
-				}
-			}
-			//calculate weighted average of entity position * weight
-			POSITION.x = sumX / sumXWeight;
-			POSITION.y = sumY / sumYWeight;
-			
 			//constrain target position to edges of sectors
-			Sector sector = World.CURRENT.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY());
+			Sector sector = World.CURRENT.getSector(POSITION.x, POSITION.y);
 			if(!sector.UP && POSITION.y + viewportHeight * zoom / 2 > sector.getTop())
 				POSITION.y = sector.getTop() - viewportHeight * zoom / 2;
 			if(!sector.DOWN && POSITION.y - viewportHeight * zoom / 2 < sector.getY())

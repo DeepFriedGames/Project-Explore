@@ -56,7 +56,6 @@ public class World {
 
     private final Array<Entity> activeEntities = new Array<Entity>();
     private final Array<Entity> inactiveEntities = new Array<Entity>();
-	private final Array<Entity> viewInterests = new Array<Entity>();
     private final Array<Spawner> spawners = new Array<Spawner>();
     Sector beforeLostBoss; //the room left of a boss room that has no map, so would have held its locked door
 
@@ -239,9 +238,6 @@ public class World {
             inactiveEntities.add(entity);
         } else
             System.out.println(entity.getName() + " not added to world");
-		
-		if(entity.getImportance() > 0)
-            viewInterests.add(entity);
     }
 
     private void setActive(Entity e, boolean activate) {
@@ -270,7 +266,6 @@ public class World {
     public void removeEntity(Entity entity) {
         activeEntities.removeValue(entity, true);
         inactiveEntities.removeValue(entity, true);
-		viewInterests.removeValue(entity, true);
     }
 
     private void addSpawner(Spawner spawner) {
@@ -300,10 +295,6 @@ public class World {
 
     public Entity[] getInactiveEntities() {
         return inactiveEntities.toArray(Entity.class);
-    }
-
-    Entity[] getInterests() {
-        return viewInterests.toArray(Entity.class);
     }
 
     private Spawner[] getSpawners() {
