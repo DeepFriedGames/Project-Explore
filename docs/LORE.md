@@ -15,6 +15,7 @@ Forests grow both above and below the ground, with roots and vines reaching deep
 ### Fauna
 More kinds of creature live here than on any other type of world.  The rich air feeds quick, active animals, and lets insects grow to giant sizes.  Crawlers, wasps and gnats are the most common.
 ### Resources
+Living things are worth more here than metal: seeds, soil, and medicines found nowhere else.  Midasium lies tangled in the roots of the oldest trees, so mining it kills the forest.
 
 ## 1 - Rocky Worlds (workshop name)
 Hard cold worlds first mined during humankind's age of resource expansion.  Explorers may find remnants of early mining equipment.
@@ -75,3 +76,6 @@ The player controls a UNFC explorer.  They are well studied in astronomy, aviati
 Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.
 
 The Collective serves the best interest of mankind.  From a purely human perspective they are good, but their ethics may be questionable in other ways.
+
+# Tone
+The story has dark undertones.  The game hints at them, and never says them outright.
