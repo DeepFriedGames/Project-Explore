@@ -8,9 +8,15 @@ import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.ConversionService;
+import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.OptionsService;
+import com.shdwfghtr.asset.UserInterfaceService;
+import com.shdwfghtr.explore.GdxGame;
 
 public class OptionsMenu extends Menu {
+    private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
 
     OptionsMenu() {
         super("Options");
@@ -19,67 +25,79 @@ public class OptionsMenu extends Menu {
     @Override
 	public void show() {
 		super.show();
+		addBackButton();
 
         //creates a checkbox to turn particle effects on and off
-        CheckBox checkParticles = new CheckBox(" Particles", Asset.getSkin());
-        checkParticles.setChecked(Asset.CONTROLS.getBoolean("particles"));
+        final CheckBox checkParticles = new CheckBox(" Particles", GdxGame.getUiService().getSkin());
+        checkParticles.setChecked(OptionsService.areParticlesEnabled());
         checkParticles.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.CONTROLS.putBoolean("particles", !Asset.CONTROLS.getBoolean("particles"));
-                Asset.CONTROLS.flush();
+                OptionsService.setParticlesEnabled(checkParticles.isChecked());
+            }
+        });
+
+        //creates a checkbox to turn screen shake on and off
+        final CheckBox checkShake = new CheckBox(" Screen shake", GdxGame.getUiService().getSkin());
+        checkShake.setChecked(OptionsService.isShakeEnabled());
+        checkShake.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                OptionsService.setShakeEnabled(checkShake.isChecked());
             }
         });
 
         //creates a checkbox to turn fullscreen on and off
-        final CheckBox checkFullscreen = new CheckBox(" Fullscreen", Asset.getSkin());
-        checkFullscreen.setChecked(Asset.CONTROLS.getBoolean("fullscreen", false));
+        final CheckBox checkFullscreen = new CheckBox(" Fullscreen", GdxGame.getUiService().getSkin());
+        checkFullscreen.setChecked(OptionsService.isFullscreen());
         checkFullscreen.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 if(checkFullscreen.isChecked())
                     Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
                 else
-                    Gdx.graphics.setWindowedMode(Asset.CAM_WIDTH * 3, Asset.CAM_HEIGHT * 3);
+                    Gdx.graphics.setWindowedMode(UserInterfaceService.CAM_WIDTH * 3, UserInterfaceService.CAM_HEIGHT * 3);
 
-                Asset.CONTROLS.putBoolean("fullscreen", !Asset.CONTROLS.getBoolean("fullscreen"));
-                Asset.CONTROLS.flush();
+                OptionsService.toggleFullscreen();
             }
         });
 
         //creates a slider for volume control
-        Slider sliderVolume = new Slider(0, 1.0f, 0.01f, false, Asset.getSkin()) {
+        Slider sliderVolume = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin()) {
             @Override
             public void act(float delta) {
                 if(isDragging())
-                    Asset.getMusicHandler().setMaxVolume(getValue());
+                    GdxGame.getAudioService().setMaxVolume(getValue());
                 super.act(delta);
             }
         };
-        sliderVolume.setValue(Asset.getMusicHandler().getMaxVolume());
+        sliderVolume.setValue(GdxGame.getAudioService().getMaxVolume());
         
-        //creates an input box to type a seed
+        //creates an input box to type a seed. It has letters, digits and maybe a minus sign in front
+        final long oldSeed = DataService.getSeed();
         final TextField fieldSeed = new TextField(
-                Asset.DATA.contains("seed") ? Asset.Convert.toString(Asset.DATA.getLong("seed")) : "",
-                Asset.getSkin());
+                DataService.hasSeed() ? ConversionService.toString(oldSeed) : "",
+                GdxGame.getUiService().getSkin());
         fieldSeed.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                try {
-                    System.out.println("new seed is " + fieldSeed.getText());
-                    Asset.DATA.putLong("seed", Asset.Convert.toLong(fieldSeed.getText()));
-                    Asset.DATA.flush();
-                } catch (Exception e) {
-                    System.out.println("seed must be digits only");
-                    e.printStackTrace();
-                }
+                String text = fieldSeed.getText();
+                //clearing the box goes back to the seed it started with
+                boolean empty = text.replace("-", "").isEmpty();
+                DataService.setSeed(empty ? oldSeed : ConversionService.toLong(text));
             }
         });
-        fieldSeed.setTextFieldFilter(new TextField.TextFieldFilter.DigitsOnlyFilter());
+        fieldSeed.setTextFieldFilter(new TextField.TextFieldFilter() {
+            @Override
+            public boolean acceptChar(TextField textField, char c) {
+                return c == '-' || ConversionService.isDigit(c);
+            }
+        });
+        fieldSeed.setMaxLength(MAX_SEED_LENGTH);
 
         //creates buttons for going back to the travel screen, to the controls screen, and to reset the player
         TextButton buttonControls, buttonReset, buttonExit;
-        buttonControls = new TextButton("Controls", Asset.getSkin());
+        buttonControls = new TextButton("Controls", GdxGame.getUiService().getSkin());
         buttonControls.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -87,16 +105,17 @@ public class OptionsMenu extends Menu {
 
             }
         });
-        buttonReset = new TextButton("New Player", Asset.getSkin());
+        buttonReset = new TextButton("New Player", GdxGame.getUiService().getSkin());
         buttonReset.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                Asset.resetData();
+                DataService.reset();
+                InventoryService.reset();
                 backButtonPressed = true;
 
             }
         });
-        buttonExit = new TextButton("Exit Game", Asset.getSkin());
+        buttonExit = new TextButton("Exit Game", GdxGame.getUiService().getSkin());
         buttonExit.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -111,6 +130,7 @@ public class OptionsMenu extends Menu {
         if(Gdx.app.getType() == Application.ApplicationType.Desktop)
             table.add(checkFullscreen).pad(10).colspan(2).row();
         table.add(checkParticles).pad(10).colspan(2).row();
+        table.add(checkShake).pad(10).colspan(2).row();
         table.add(buttonControls).fill().pad(10).colspan(2).left().row();
         table.add(buttonReset).fill().pad(10).colspan(2).left().row();
         table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left();

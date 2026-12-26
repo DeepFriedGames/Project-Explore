@@ -10,6 +10,7 @@ public class AndroidLauncher extends AndroidApplication implements ActionResolve
 	@Override
 	protected void onCreate (Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+		Cheats.available = BuildConfig.DEBUG;
 		AndroidApplicationConfiguration config = new AndroidApplicationConfiguration();
 		initialize(new GdxGame(this), config);
 	}

@@ -13,7 +13,7 @@ You are the release engineer for Project-Explore, a Java and libGDX game with de
 
 ## When to invoke
 
-- **The build is broken.** "It won't build on another computer" (#23).
+- **The build is broken.** "It won't build on another computer", and similar.
 - **An upgrade.** libGDX, Gradle, Java, the desktop backend or the Android version.
 - **A release.** Package a build, check it, and prepare the upload.
 
@@ -37,10 +37,10 @@ Follow the `release-check` skill from start to finish, and use its layout for th
 
 ## What to know
 
-- **The wrapper file is ignored by mistake.** `.gitignore` excludes every `.jar`, including `gradle/wrapper/gradle-wrapper.jar`. Get wrapper files only from Gradle itself, and check them against Gradle's published checksum (`https://services.gradle.org/versions/all` lists them). On `main`, `gradlew` isn't marked as runnable either.
+- **Wrapper files:** get them only from Gradle itself, and check them against Gradle's published checksum (`https://services.gradle.org/versions/all` lists them).
 - **Gradle 7.3.1 can't run on Java 21**, which many new computers have. The newer Gradle in turn may not suit the old Android plugin (7.0.4).
-- **The Android part stops the desktop build** on a computer without the Android tools.
-- **Personal settings are in the repo:** a Java path in `gradle.properties`, and `local.properties`.
+- **The Android part is left out** when the folder in `local.properties` or `ANDROID_HOME` has no Android tools, so the desktop game still builds. `settings.gradle` decides this.
+- **`local.properties` is in the repo by mistake.** It names one computer's Android folder, so on another computer the Android part is left out until that's changed.
 - **Desktop and Android are separate jobs.** Android isn't part of release 1. Keep it from blocking the desktop build, but don't delete it.
 - **Planned order:** make a fresh copy build, add an automatic build, move the desktop version to LWJGL 3 and Java 8, then update libGDX one version at a time. `docs/ROADMAP.md` and `docs/DEVELOPMENT_PLAN.md` have the details.
 - **The `run-game` skill has its own build**, so the game running there doesn't prove that the project builds. In a cloud session, start the real build under Xvfb. The old desktop library also needs the `xrandr` program there.

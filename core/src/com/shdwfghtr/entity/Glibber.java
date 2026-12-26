@@ -1,6 +1,7 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.audio.Music;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -8,9 +9,11 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.GameCamera;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Glibber extends Boss {
@@ -37,8 +40,8 @@ public class Glibber extends Boss {
 
     @Override
     public void initialize(final World world) {
-        intro_music = Asset.getManager().get("audio/Bergamot_Intro.ogg", Music.class);  //TODO make Glibber intro and music
-        main_music = Asset.getManager().get("audio/Bergamot.ogg", Music.class);
+        intro_music = GdxGame.getAssetService().getResource("audio/Bergamot_Intro.ogg", Music.class);  //TODO make Glibber intro and music
+        main_music = GdxGame.getAssetService().getResource("audio/Bergamot.ogg", Music.class);
 
         spawnTimer = new Timer(8) {
             @Override
@@ -54,7 +57,7 @@ public class Glibber extends Boss {
 
             @Override
             public void reset() {
-                ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("boss_glibber", true);
+                ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("glibber", true);
                 effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
                 super.reset();
             }
@@ -63,7 +66,7 @@ public class Glibber extends Boss {
         //creates a goopy body around the eye
         body = new Body(spawnX + (Tile.WIDTH - 42)/2, spawnY + (Tile.HEIGHT - 42)/2);
         body.setDelete(true);
-        ParticleEffectPool.PooledEffect effect = Asset.getParticles().obtain("glibber", true);
+        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("glibber", true);
         effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
         world.addEntity(body);
 
@@ -80,34 +83,20 @@ public class Glibber extends Boss {
 
     @Override
     public void update(float delta) {
+        if(!startFight("-GLIBBER-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
-            Asset.getMusicHandler().setVolume(1);
-            Asset.getMusicHandler().setMusic(intro_music, false);
-        }
-        if(door == null) {
-            Asset.MESSAGES.add("-GLIBBER-");
-            float minDst2 = 1000000f;
-            for(Entity e : world.getActiveEntities()) {
-                if (!(e instanceof Door)) continue;
-
-                float dst2 = getCenter().dst2(e.getCenterX(), e.getCenterY());
-                if(dst2 < minDst2) {
-                    door = (Door) e;
-                    minDst2 = dst2;
-                }
-            }
-            door.openTimer.onCompletion();
-            door.setLocked(true);
+            GdxGame.getAudioService().setVolume(1);
+            GdxGame.getAudioService().setMusic(intro_music, false);
         }
 
-        if(body.isDead() && !Asset.TIMERS.contains(spawnTimer))
+        if(body.isDead() && !TimeService.contains(spawnTimer))
             if(!isDead()) spawnTimer.reset();
 
         if(intro) d.setZero();
         else if(body.isDead()) {
             //bounce around like a dingus
             if(d.isZero(0.001f)) {
-                left = Asset.RANDOM.nextBoolean();
+                left = World.RANDOM.nextBoolean();
                 if(left) d.x = speed;
                 else d.x = -speed;
 
@@ -129,14 +118,14 @@ public class Glibber extends Boss {
                     dy = body.getY() + EYE_POSITION.y - getY();
             if (Math.abs(dx) >= speed) {
                 d.x = Math.copySign(speed, dx);
-                body.d.setZero();
+                body.waiting = true;
             } else {
                 d.x = 0;
                 setX(body.getX() + EYE_POSITION.x);
             }
             if (Math.abs(dy) >= speed) {
                 d.y = Math.copySign(speed, dy);
-                body.d.setZero();
+                body.waiting = true;
             } else {
                 d.y = 0;
                 setY(body.getY() + EYE_POSITION.y);
@@ -146,26 +135,27 @@ public class Glibber extends Boss {
         super.update(delta);
     }
 
-//    @Override
-//    public void draw(Batch batch) {
-//        //draw the body
-//        TextureRegion tr;
-//        //this top if statement creates a flashing effect if the entity is hurt
-//        if(!hurt || Asset.RANDOM.nextBoolean()) {
-//            //draw the eye looking at the player
-//            float angle = getCenter().sub(Player.CURRENT.getCenter()).angle();
-//            tr = getAnimation().getKeyFrame(0);
-//            batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
-//
-//            if(body.isDead()) {
-//                tr = Asset.getEntityAtlas().findRegion("boss_glibber_regroup");
-//                float p = (Asset.TIME - spawnTimer.start) / spawnTimer.duration;
-//                if(p > 1) p = 0;
-//                batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
-//                        p*tr.getRegionWidth(), p*tr.getRegionHeight());
-//            }
-//        }
-//    }
+    @Override
+    public void draw(Batch batch) {
+        TextureRegion tr;
+        //this top if statement creates a flashing effect if the entity is hurt
+        if(!hurt || World.RANDOM.nextBoolean()) {
+            //draw the eye looking at the player
+            //(not with getCenter(): every entity returns the same shared vector, so the difference is always zero)
+            float angle = World.VECTOR2.set(getCenterX() - Player.CURRENT.getCenterX(),
+                    getCenterY() - Player.CURRENT.getCenterY()).angle();
+            tr = getAnimation().getKeyFrame(0);
+            batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
+
+            if(body.isDead()) {
+                tr = GdxGame.getTextureAtlasService().findEntityRegion("boss_glibber_regroup");
+                float p = (TimeService.getTime() - spawnTimer.start) / spawnTimer.duration;
+                if(p > 1) p = 0;
+                batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
+                        p*tr.getRegionWidth(), p*tr.getRegionHeight());
+            }
+        }
+    }
 
     @Override
     void checkCollisions() {
@@ -192,7 +182,7 @@ public class Glibber extends Boss {
                 if (d.y <= 0 && world.isBlocked(x + d.x, getY() + d.y)) {
                     box = World.getTileBox(x + d.x, getY() + d.y);
                     setPosition(getX(), box.y + box.height);
-                    if(Asset.RANDOM.nextBoolean()) d.y = 5f;
+                    if(World.RANDOM.nextBoolean()) d.y = 5f;
                     else d.y /= -2;
                 }
                 if (d.y >= 0 && world.isBlocked(x + d.x, getTop() + d.y)) {
@@ -206,7 +196,7 @@ public class Glibber extends Boss {
 
     @Override
     public void takeDamage(float amount) {
-        if(!hurt) Asset.getMusicHandler().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+        if(!hurt) GdxGame.getAudioService().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
         super.takeDamage(amount);
     }
 
@@ -214,11 +204,12 @@ public class Glibber extends Boss {
     public void destroy() {
         super.destroy();
         body.destroy();
-        if(Asset.TIMERS.contains(spawnTimer)) Asset.TIMERS.remove(spawnTimer);
+        if(TimeService.contains(spawnTimer)) TimeService.removeTimer(spawnTimer);
     }
 
     private class Body extends Enemy {
         private boolean crawling = false;
+        private boolean waiting = false;  //holds the body still while the eye climbs back into it
 
         private Body(float x, float y) {
             super("boss_glibber_body", x, y);
@@ -229,11 +220,18 @@ public class Glibber extends Boss {
         }
 
         @Override
+        public void update(float delta) {
+            //stopping by zeroing d would lose the crawling direction, and throw the body across the room
+            if(waiting) waiting = false;
+            else super.update(delta);
+        }
+
+        @Override
         public void collideWith(Entity other) {
             if(other instanceof Bullet) {
                 System.out.println(other.toString());
                 System.out.println(this.toString());
-                float angle = Asset.RANDOM.nextFloat() * 60 + 60;
+                float angle = World.RANDOM.nextFloat() * 60 + 60;
                 Goop goop = Goop.POOL.obtain();
                 goop.setPosition(other.getCenterX(), other.getTop());
                 goop.d.setAngle(angle);
@@ -247,14 +245,14 @@ public class Glibber extends Boss {
 //            if(crawling)
 //                super.draw(batch);
 //            else
-//                batch.draw(Asset.getEntityAtlas().findRegion("boss_glibber_regroup"), x, y, width, height);
+//                batch.draw(GdxGame.getTextureAtlasService().findEntityRegion("boss_glibber_regroup"), x, y, width, height);
 //        }
 
         @Override
         void checkCollisions() {
             if(crawling) {
                 Enemy.geemerCollisionAI(this);
-                if(onGround()) Slick.spawn(getCenterX(), getY() - speed);
+                //no slime trail like a snail's: up to 6 tiles of floor would be slippery, which makes the fight harder
             } else {
                 Rectangle box;
                 d.sub(0, world.getGravity());
@@ -285,6 +283,7 @@ public class Glibber extends Boss {
             super.respawn();
             this.health = BODY_HEALTH;
             this.crawling = false;
+            this.waiting = false;
             this.setSize(42, 42);
             this.setPosition(spawnX + (getWidth() - 48)/2, spawnY);
             this.d.setAngle(0);
@@ -292,12 +291,12 @@ public class Glibber extends Boss {
     }
 
     private static class Goop extends Enemy implements Pool.Poolable {
-        private static final Array<TextureAtlas.AtlasRegion> FRAMES = Asset.getEntityAtlas().findRegions("boss_glibber_piece");
+        private static final Array<TextureAtlas.AtlasRegion> FRAMES = GdxGame.getTextureAtlasService().findEntityRegions("boss_glibber_piece");
         private static final Pool<Goop> POOL = new Pool<Goop>() {
             @Override
             protected Goop newObject() {
                 Goop goop = new Goop();
-                goop.texture = FRAMES.get(Asset.RANDOM.nextInt(FRAMES.size));
+                goop.texture = FRAMES.get(World.RANDOM.nextInt(FRAMES.size));
                 goop.setSize(goop.texture.getRegionWidth(), goop.texture.getRegionHeight());
                 return goop;
             }
@@ -317,7 +316,7 @@ public class Glibber extends Boss {
         public void update(float delta) {
             super.update(delta);
             d.y -= World.CURRENT.getGravity();
-            if(!Asset.CAMERA.getBox().contains(getX() + d.x, getY() + d.y)) destroy();
+            if(!GameCamera.CURRENT.getBox().contains(getX() + d.x, getY() + d.y)) destroy();
         }
 
 //        public void draw(Batch batch) {

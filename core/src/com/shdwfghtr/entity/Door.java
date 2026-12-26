@@ -4,23 +4,27 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.explore.GameCamera;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 
 public class Door extends Entity {
 	private boolean open = false;
+	private boolean sealed = false;  //shut by a boss fight, which is never saved
 	private float animationTime;
 	final Timer openTimer = new Timer(5) {
         @Override
         public boolean onCompletion() {
             if (getBox().overlaps(Player.CURRENT.getBox())) {
+                //the edge between the two rooms is in the middle, and belongs to the room to the right or above
                 if(name.contains("horizontal")) {
-                    if (Player.CURRENT.getCenterX() > getCenterX()) Player.CURRENT.setX(getRight());
+                    if (Player.CURRENT.getCenterX() >= getCenterX()) Player.CURRENT.setX(getRight());
                     else Player.CURRENT.setX(getX() - Player.CURRENT.getWidth() - 1);
                 } else {
-                    if (Player.CURRENT.getCenterY() > getCenterY()) Player.CURRENT.setY(getTop());
+                    if (Player.CURRENT.getCenterY() >= getCenterY()) Player.CURRENT.setY(getTop());
                     else Player.CURRENT.setY(getY() - Player.CURRENT.getHeight() - 1);
                     
                 }
@@ -33,7 +37,7 @@ public class Door extends Entity {
     private Animation<TextureRegion> lockedAnimation;
 
     public Door(String name, float x, float y) {
-		super(name, x, y, Asset.getEntityAtlas().findRegion(name).getRegionWidth(), Asset.getEntityAtlas().findRegion(name).getRegionHeight());
+		super(name, x, y, GdxGame.getTextureAtlasService().findEntityRegion(name).getRegionWidth(), GdxGame.getTextureAtlasService().findEntityRegion(name).getRegionHeight());
         drawLayer = DrawLayer.FOREGROUND;
 	}
 
@@ -47,11 +51,8 @@ public class Door extends Entity {
         this.lockedAnimation = new Animation<TextureRegion>(0.1f,
                 world.entityAtlas.findRegions(lockedName), Animation.PlayMode.NORMAL);
 
-        if(this.name.contains("locked"))
-            setAnimation(this.lockedAnimation);
-        else
-            setAnimation(this.unlockedAnimation);
-
+        //the current world may not be this one yet, while it is still loading
+        setAnimation(DataService.isLocked(world, this, false) ? lockedAnimation : unlockedAnimation);
     }
 
     @Override
@@ -59,14 +60,6 @@ public class Door extends Entity {
 		if(open) animationTime += delta;
 		else animationTime -= delta;
 		if(animationTime < 0) animationTime = 0;
-		if(isLocked() && !name.contains("locked")) {
-		    name = name.concat("_locked");
-		    setAnimation(unlockedAnimation);
-        }
-        else if(!isLocked() && name.contains("locked")) {
-		    name = name.replace("_locked", "");
-            setAnimation(lockedAnimation);
-        }
 
         for(float x = getX(); x < getRight(); x += Tile.WIDTH)
             for(float y = getY(); y < getTop(); y += Tile.HEIGHT)
@@ -87,17 +80,17 @@ public class Door extends Entity {
             openTimer.reset();
         }
         else if(!(e instanceof Player)) {
-            if(!Asset.CAMERA.getBox().contains(e.getBox())) e.setDelete(true);
+            if(!GameCamera.CURRENT.getBox().contains(e.getBox())) e.setDelete(true);
         }
     }
     
-    public boolean isLocked() {	return Asset.DATA.getBoolean(Entity.getSaveString(this));	}
+    public boolean isLocked() {	return sealed || DataService.isLocked(World.CURRENT, this, false);	}
 
 	private void setOpen(boolean b) {
 		if(!isLocked()) {
-            if(Asset.CAMERA.getBox().overlaps(getBox())) {
-                if (b) Asset.getMusicHandler().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterY()) / 16f);
-                else Asset.getMusicHandler().playSound("door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterY()) / 16f);
+            if(GameCamera.CURRENT.getBox().overlaps(getBox())) {
+                if (b) GdxGame.getAudioService().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+                else GdxGame.getAudioService().playSound("door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
             }
 			if(b) animationTime = 0;
 			else animationTime = getAnimation().getFrameDuration() * 3;
@@ -105,10 +98,22 @@ public class Door extends Entity {
 		}
 	}
 
+	/** Shuts and locks the door until the boss is beaten. Quitting halfway through the fight leaves it as it was. */
+	void seal() {
+		if(open) openTimer.onCompletion();
+		sealed = true;
+		showLocked(true);
+	}
+
 	public void setLocked(boolean locked) {
+		if(!locked) sealed = false;
+		showLocked(locked);
+        DataService.setLocked(World.CURRENT, this, locked);
+	}
+
+	private void showLocked(boolean locked) {
 		if(name.contains("_locked") && !locked) this.name = name.replace("_locked", "");
         else if(!name.contains("_locked") && locked) this.name = name.concat("_locked");
-        Asset.DATA.putBoolean(Entity.getSaveString(this), locked);
-        Asset.DATA.flush();
+        setAnimation(locked ? lockedAnimation : unlockedAnimation);
 	}
 }

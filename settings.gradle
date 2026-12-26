@@ -1,1 +1,17 @@
-include 'desktop', 'android', 'core'
+include 'desktop', 'core', 'mapgeneration'
+
+// Android needs the Android SDK. Leave it out on computers without one, so the desktop game still builds.
+def hasAndroidSdk() {
+    def settingsFile = new File(rootDir, 'local.properties')
+    def saved = new Properties()
+    if (settingsFile.exists()) settingsFile.withInputStream { saved.load(it) }
+    // The Android plugin uses the folder in local.properties first, so check that one first too.
+    def sdk = saved['sdk.dir'] ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+    return sdk && new File(sdk.toString()).isDirectory()
+}
+
+if (hasAndroidSdk()) {
+    include 'android'
+} else {
+    println 'Android SDK not found: skipping the Android version. The desktop game is not affected.'
+}

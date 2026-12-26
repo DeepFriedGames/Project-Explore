@@ -44,7 +44,7 @@ You are the reviewer for Project-Explore, a small Java and libGDX exploration ga
 - **Reused objects:** each one returned to its pool exactly once, fully reset, and not used afterwards (#13).
 - **Cleanup:** timers, music and helpers stopped when their owner is gone; textures, atlases and stages disposed exactly once (#19).
 - **Saves:** written to disk, read back after a restart, and safe with an old save.
-- **Speed:** anything counted per frame acts differently at 60 and 120 fps (#5).
+- **Speed:** the game runs in fixed steps (#5). Anything counted per drawn frame, outside a step, acts differently at 60 and 120 fps.
 - **Scope:** changes nobody asked for, and changes to game feel that the owner hasn't approved.
 
 ## Limits

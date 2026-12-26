@@ -1,8 +1,8 @@
 package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
@@ -10,7 +10,12 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.ParticleService;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.Cheats;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
@@ -19,20 +24,25 @@ import com.shdwfghtr.screens.GameOverScreen;
 import com.shdwfghtr.screens.GameScreen;
 
 import java.util.HashMap;
-import java.util.Set;
 
 public class Player extends Entity {
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
+    private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
     private static final float TRAUMA_RATIO = 0.1f / 3;  //the amount of trauma per damage
-    public static final Preferences INVENTORY = Gdx.app.getPreferences("inventory");
     public static Player CURRENT;
     private static long soundID = -1;
+    private static final float FRICTION = 0.95f; //the part of the speed that is left after a frame of walking
 
     public ParticleEffectPool.PooledEffect oxygenEffect;
     private ParticleEffectPool.PooledEffect stepEffect;
     private final HashMap<String, Animation<TextureRegion>> animations = new HashMap<>();
     public float charge = 1, jump_speed = 4.55f, bullet_life = 0.18f; //bullet_life is in seconds
     public boolean UP, SPIN, RUN, DOWN, MORPH, MISSILE;
+    private boolean doubleJumped; //since the player last jumped from the ground
+    private Entity ride; //the snail or dropper the player last stood on
+    private int rideFrames; //above 0 while standing on it
+    private boolean sliding; //on slime
+    private float slideSpeed; //the real speed while sliding. d.x is the speed that the player is trying to reach
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
 
     public Player() {
@@ -80,8 +90,9 @@ public class Player extends Entity {
 
     @Override
     void takeDamage(float amount) {
+        if(Cheats.noDamage) return;
         if(!hurt) {
-            Asset.getMusicHandler().playSound("player_damage");
+            GdxGame.getAudioService().playSound("player_damage");
             if(amount > 0) armor--;
             amount -= armor;
             if(amount <= 0) amount = 0;
@@ -91,14 +102,19 @@ public class Player extends Entity {
             hurtTimer.entity = this;
             hurtTimer.duration = 0.8f;
             hurtTimer.reset();
-            Asset.CAMERA.addTrauma(amount * TRAUMA_RATIO);
+            GameCamera.CURRENT.addTrauma(amount * TRAUMA_RATIO);
         }
     }
 
     @Override
     public void update(float delta) {
-        super.update(delta);
-        final Sound razorJumpSound = Asset.getManager().get("audio/razor_jump.wav", Sound.class);
+        sliding = !MORPH && !isRiding() && d.y <= 0 && Slick.isFloor(getCenterX(), getY() - 1);
+        if(sliding) slide(delta);
+        else {
+            super.update(delta);
+            slideSpeed = d.x;
+        }
+        final Sound razorJumpSound = GdxGame.getAssetService().getResource("audio/razor_jump.wav", Sound.class);
         if(SPIN && itemActive("razor_jump") && soundID < 0)
             soundID = razorJumpSound.loop(0.7f);
         else if(!SPIN || !itemActive("razor_jump")) {
@@ -112,6 +128,7 @@ public class Player extends Entity {
             missiles = 0;
             MISSILE = false;
         } else if(missiles > maxMissiles) missiles = maxMissiles;
+        if(Cheats.endlessMissiles) missiles = 99;
         if(health <= 0) ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen());
         else if(health > maxHealth) health = maxHealth;
         if(armor < 0) armor = 0;
@@ -119,18 +136,66 @@ public class Player extends Entity {
 
     }
 
-    public boolean canJump() {
-        if(itemActive("double_jump"))
-            return (SPIN && d.y > -3.8 && d.y < -1.6) || onGround();
-        else if(itemActive("wall_jump"))
-            return (SPIN && ((World.CURRENT.isBlocked(getX() - 9, getY()) && d.x > 0)
-                    || (World.CURRENT.isBlocked(getRight() + 9, getY()) && d.x < 0))) || onGround();
-        else
-            return onGround();
+    /** The gravity suit makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
+    private float getGravity() {
+        float gravity = World.CURRENT.getGravity();
+        if(itemActive("gravity_suit")) return Math.min(gravity, World.GRAVITY * World.STANDARD_GRAVITY);
+        return gravity;
+    }
+
+    private boolean isRiding() {
+        return rideFrames > 0 && !MORPH;
+    }
+
+    /** Whether the player fits with their left side and feet here, all the way across, and with room to stand up. */
+    private boolean hasHeadroom(float x, float feet) {
+        float top = feet + (MORPH ? getHeight() : STAND_HEIGHT);
+        return !World.CURRENT.isBlocked(x, top)
+                && !World.CURRENT.isBlocked(x + getWidth() / 2, top)
+                && !World.CURRENT.isBlocked(x + getWidth(), top);
+    }
+
+    /** Just below a ceiling that only blocks one side of the player, moves them a pixel towards the gap next to it. */
+    private void slideIntoGap() {
+        float feet = getY() + 2; //early enough to finish before a climbing ride gets there
+        if(hasHeadroom(getX(), feet)) return;
+        for(int distance = 1; distance <= getWidth() / 2; distance++)
+            for(int side = -1; side <= 1; side += 2) {
+                if(!hasHeadroom(getX() + side * distance, feet)) continue;
+                float edge = (side < 0 ? getX() : getRight()) + side;
+                if(d.x * side >= 0 //walking the other way stops it
+                        && !World.CURRENT.isBlocked(edge, getY())
+                        && !World.CURRENT.isBlocked(edge, getCenterY())
+                        && !World.CURRENT.isBlocked(edge, getTop()))
+                    translateX(side);
+                return;
+            }
     }
 
     @Override
-    public void draw(Batch batch) {
+    public boolean onGround() {
+        return isRiding() || super.onGround();
+    }
+
+    /** Asked when the jump button is pressed. Saying yes in mid-air, away from a wall, uses up the double jump. */
+    public boolean canJump() {
+        if(onGround()) {
+            doubleJumped = false;
+            return true;
+        }
+        if(!SPIN) return false;
+        if(itemActive("wall_jump") && ((World.CURRENT.isBlocked(getX() - 9, getY()) && d.x > 0)
+                || (World.CURRENT.isBlocked(getRight() + 9, getY()) && d.x < 0)))
+            return true;
+        if(itemActive("double_jump") && !doubleJumped && d.y > -3.8 && d.y < -1.6) {
+            doubleJumped = true;
+            return true;
+        }
+        return false;
+    }
+
+    /** Chooses the player's picture, which also decides how tall they are. Called once after each step of the game. */
+    public void pose() {
         try {
             String newName = "player_";
 
@@ -141,14 +206,14 @@ public class Player extends Entity {
                     newName = newName.concat("jump_wall");
                 else if (itemActive("razor_jump")) newName = newName.concat("razor_spin");
                 else newName = newName.concat("spin");
-            else if (d.y != 0)
+            else if (d.y != 0 && !isRiding())
                 if (UP) newName = newName.concat("jump_up");
                 else if (DOWN) newName = newName.concat("jump_down");
                 else newName = newName.concat("jump");
             else if (((GdxGame) Gdx.app.getApplicationListener()).getScreen() instanceof GameScreen)
                 if (((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).getState() == GameState.PAUSE)
                     newName = newName.concat("stand_front");
-                else if (d.x != 0)
+                else if (isRiding() ? Math.abs(d.x - ride.d.x) > 0.01f : d.x != 0)
                     if (UP) newName = newName.concat("walk_up");
                     else if (RUN) newName = newName.concat("run");
                     else newName = newName.concat("walk");
@@ -156,30 +221,25 @@ public class Player extends Entity {
                 else if (UP) newName = newName.concat("stand_up");
                 else newName = newName.concat("stand");
 
-            if (MISSILE) newName = newName.concat("_missile");
-            if (Asset.RANDOM.nextFloat() * 2 + 1 < charge) newName = newName.concat("charge");
+            //some poses have no picture with missiles, such as the razor spin
+            if (MISSILE && animations.containsKey(newName.concat("_missile"))) newName = newName.concat("_missile");
 
             if (!newName.matches(name)) {
                 name = newName;
                 setAnimation(animations.get(name));
             }
 
-            setRegion(getAnimation().getKeyFrame(Asset.TIME));
+            setRegion(getAnimation().getKeyFrame(TimeService.getTime()));
             setSize(getRegionWidth() * SCALE, getRegionHeight() * SCALE);
-            if (itemActive("mach_boots"))
-                for (int i = 1; i < speed * 2; i++)
-                    if (Math.abs(d.x) > speed && Asset.RANDOM.nextFloat() < 0.4f)
-                        batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
-            super.draw(batch);
 
             //creates cute little dust particles when the player takes a step
 
-            if (name.contains("walk") && (getAnimation().getKeyFrameIndex(Asset.TIME) == 1 || getAnimation().getKeyFrameIndex(Asset.TIME) == 4)) {
+            if (name.contains("walk") && (getAnimation().getKeyFrameIndex(TimeService.getTime()) == 1 || getAnimation().getKeyFrameIndex(TimeService.getTime()) == 4)) {
                 float efx = left ? getX() : getRight() - 5;
-                stepEffect = Asset.getParticles().obtain("step", true);
+                stepEffect = GdxGame.getParticleService().obtain("step", true);
 
-                if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * Gdx.graphics.getDeltaTime()) && stepEffect != null) {
-                    Asset.Particles.colorEffect(stepEffect, World.CURRENT.palette[2]);
+                if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * GdxGame.STEP) && stepEffect != null) {
+                    ParticleService.colorEffect(stepEffect, World.CURRENT.palette[2]);
                     stepEffect.setPosition(efx, getY());
                 }
             }
@@ -190,30 +250,50 @@ public class Player extends Entity {
     }
 
     @Override
+    public void draw(Batch batch) {
+        if (itemActive("mach_boots"))
+            for (int i = 1; i < speed * 2; i++)
+                if (Math.abs(d.x) > speed && World.RANDOM.nextFloat() < 0.4f)
+                    batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
+        super.draw(batch);
+        if (charge > 1.2f) drawGlow(batch);
+    }
+
+    /** Adds the player's picture on top of itself, which brightens it. It pulses, and gets stronger with the charge. */
+    private void drawGlow(Batch batch) {
+        int src = batch.getBlendSrcFunc(), dst = batch.getBlendDstFunc();
+        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        setAlpha(charge / MAX_CHARGE * (0.6f + 0.4f * (float) Math.sin(TimeService.getTime() * 15)));
+        super.draw(batch);
+        setAlpha(1);
+        batch.setBlendFunction(src, dst);
+    }
+
+    @Override
     public void collideWith(Entity e) {
         if(e instanceof Item && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY())) {
             Item item = (Item) e;
             String itemName = item.getName();
             if(itemName.contains("O2_large")) {
                 health += 25;
-                Asset.getMusicHandler().playSound("oxygen");
+                GdxGame.getAudioService().playSound("oxygen");
             } else if(itemName.contains("O2_small")) {
                 health += 10;
-                Asset.getMusicHandler().playSound("oxygen");
+                GdxGame.getAudioService().playSound("oxygen");
             } else if(itemName.contains("oxygen_tank")) {
                 maxHealth += 100;
                 health = maxHealth;
-                Asset.getMusicHandler().playSound("oxygen");
+                GdxGame.getAudioService().playSound("oxygen");
             } else if(itemName.contains("ammo")) {
                 missiles += 1;
-                Asset.getMusicHandler().playSound("ammo");
+                GdxGame.getAudioService().playSound("ammo");
             } else if(itemName.contains("armor")) {
                 armor += 2;
                 if(itemName.contains("armor_up"))
                     maxArmor += 2;
-                Asset.getMusicHandler().playSound("armor");
+                GdxGame.getAudioService().playSound("armor");
             } else {
-                Asset.getMusicHandler().playSound("power_up");
+                GdxGame.getAudioService().playSound("power_up");
                 if(itemName.contains("oxygen_tank")) {
                     maxHealth += 100;
                     health = maxHealth;
@@ -231,11 +311,12 @@ public class Player extends Entity {
                     bullet_life += 0.6f;
             }
             final String message = itemName.replace("item_", "").toUpperCase().replace('_', ' ');
-            Asset.MESSAGES.add(message);
+            GdxGame.getUiService().addMessage(message);
             addToInventory(item);
         } if (e instanceof Snail || e instanceof Dropper) {
-            if (!World.CURRENT.isBlocked(getCenterX(), getTop() + speed) && d.y <= 0
-                    && Math.abs(getY() - e.getTop()) < Math.abs(d.y)
+            if (hasHeadroom(getX(), e.getTop()) && d.y <= 0
+                    //the ride may have moved away too since the last frame, for example up a wall
+                    && Math.abs(getY() - e.getTop()) <= Math.abs(d.y) + Math.abs(e.d.y) + 0.5f
                     && getRight() > e.getX() && getX() < e.getRight()) {
                 if (Math.abs(d.x) < Math.abs(e.d.x)) {
                     d.x = e.d.x;
@@ -243,21 +324,24 @@ public class Player extends Entity {
                 if (Math.abs(d.y) < Math.abs(e.d.y)) {
                     d.y = e.d.y;
                 }
-                if (d.y < -speed) Asset.getMusicHandler().playSound("footstep");
+                if (d.y < -speed) GdxGame.getAudioService().playSound("footstep");
                 if (itemActive("razor_jump") && SPIN) e.takeDamage(12);
                 setY(e.getTop());
                 SPIN = false;
+                ride = e;
+                rideFrames = 2; //the ride may be checked before or after the player moves
                 if (MORPH) d.y /= -3;
                 else d.y = Math.abs(e.d.y) < 0.01f ? 0 : e.d.y;
+                if (e.d.y > 0.01f) slideIntoGap();
             }
         } else if(e instanceof Enemy && !hurt && e.power > 0) {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
-            else {
+            else if(!Cheats.noDamage) {
                 takeDamage(e.power);
-                Asset.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
-                Asset.VECTOR2.limit(1.8f);
-                d.set(Asset.VECTOR2);
+                World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
+                World.VECTOR2.limit(1.8f);
+                d.set(World.VECTOR2);
             }
         }
     }
@@ -265,7 +349,8 @@ public class Player extends Entity {
     @Override
     public void checkCollisions() {
         if(Math.abs(d.x) >= speed * 2 ) d.x = Math.copySign(speed * 2, d.x);
-        d.y -= World.CURRENT.getGravity();
+        d.y -= getGravity();
+        if(rideFrames > 0) rideFrames--;
 
         float[] ys = {getY(), getCenterY(), getTop()};
         for(float y : ys)
@@ -277,7 +362,7 @@ public class Player extends Entity {
                 char c = World.CURRENT.getChar(x, y);
                 if(c == '^') takeDamage(2);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
-                if((itemActive("razor_jump") && SPIN) ||
+                if((itemActive("razor_jump") && SPIN && Tile.isBreakable(c)) ||
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
                     World.CURRENT.breakTile(x, y);
                 else {
@@ -298,15 +383,15 @@ public class Player extends Entity {
                 if (itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);
                 else {
-                    if(Asset.VECTOR2.set(getCenterX(), getY()).dst2(x, box.y + box.height) < Tile.HEIGHT * Tile.HEIGHT)
+                    if(World.VECTOR2.set(getCenterX(), getY()).dst2(x, box.y + box.height) < Tile.HEIGHT * Tile.HEIGHT)
                         setY(box.y + box.height);
 
                     if (d.y < -3) {
-                        Asset.getMusicHandler().playSound("footstep", 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
-                        stepEffect = Asset.getParticles().obtain("dust", true);
+                        GdxGame.getAudioService().playSound("footstep", 1, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+                        stepEffect = GdxGame.getParticleService().obtain("dust", true);
 
                         if (stepEffect != null) {
-                            Asset.Particles.colorEffect(stepEffect, World.CURRENT.palette[2]);
+                            ParticleService.colorEffect(stepEffect, World.CURRENT.palette[2]);
                             stepEffect.setPosition(getX(), getY());
                         }
                     }
@@ -314,8 +399,8 @@ public class Player extends Entity {
                     SPIN = false;
                     if (MORPH) d.y /= -3;
                     else d.y = 0;
-                    if (World.CURRENT.isSlick(getCenterX(), getY() - speed) || !RUN)
-                        d.x *= Slick.FRICTION;
+                    if (!RUN && !sliding)
+                        d.x *= FRICTION;
                 }
             }
             if(d.y > 0) {
@@ -323,7 +408,7 @@ public class Player extends Entity {
                 box.set(World.getTileBox(x, y));
                 if(c == '^') takeDamage(2);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
-                if(itemActive("razor_jump") && SPIN)
+                if(itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);
                 else {
                     setY(box.y - getHeight());
@@ -333,13 +418,23 @@ public class Player extends Entity {
         }
     }
 
+    /** Moves the player over slime: they start, stop and turn around gently.
+     *  d.x stays what it would be without slime, so a jump is the same as from normal ground. */
+    private void slide(float delta) {
+        if(Math.abs(d.x) >= speed * 2) d.x = Math.copySign(speed * 2, d.x);
+        float wanted = RUN ? d.x : d.x * FRICTION;
+        float change = wanted - slideSpeed;
+        float grip = Math.max(Math.abs(change) * Slick.GRIP, Slick.MIN_GRIP);
+        slideSpeed += Math.copySign(Math.min(grip, Math.abs(change)), change);
+        d.x = slideSpeed;
+        super.update(delta);
+        if(d.x == 0) slideSpeed = 0; //against a wall, or as good as stopped
+        else d.x = wanted;
+    }
+
     public boolean itemActive(String itemName) {
-        Set<String> keys = INVENTORY.get().keySet();
-        for(String key : keys) {
-            if(key.contains(itemName) && INVENTORY.getBoolean(key))
-                return true;
-        }
-        return false;
+        if(Cheats.allItems) return true;
+        return InventoryService.isActive(itemName);
     }
 
     public void fire() {
@@ -355,14 +450,15 @@ public class Player extends Entity {
             else if(itemActive("wide_shot")) bullet.name = "wide_shot";
             else bullet.name = "bullet";
             bullet.loadAnimation(World.CURRENT);
-            Asset.getMusicHandler().playSound(bullet.name, 1, Asset.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+            GdxGame.getAudioService().playSound(bullet.name, 1, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
 
             //set the width and height of the bullet
-            float w = Asset.getEntityAtlas().findRegion(bullet.name).getRegionWidth(),
-                    h = Asset.getEntityAtlas().findRegion(bullet.name).getRegionHeight();
+            float w = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionWidth(),
+                    h = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionHeight();
             w += charge - 1;
             h += charge - 1;
             bullet.power = power * charge + (MISSILE ? 2 : 0);
+            if(Cheats.strongShots) bullet.power *= Cheats.SHOT_STRENGTH;
 
             float x, y;
             //set the position of the bullet
@@ -391,7 +487,7 @@ public class Player extends Entity {
             if(MISSILE && itemActive("homing_missile")) {
                 float oldDst2 = 100000f;
                 for(Entity e : World.CURRENT.getActiveEntities()) {
-                    if (!(e instanceof Enemy) || !e.getBox().overlaps(Asset.CAMERA.getBox())) continue;
+                    if (!(e instanceof Enemy) || !e.getBox().overlaps(GameCamera.CURRENT.getBox())) continue;
                     float newDst2 = e.getCenter().dst2(bullet.getCenterX(), bullet.getCenterY());
                     if (bullet.target == null || newDst2 < oldDst2) {
                         bullet.target = e;
@@ -406,7 +502,7 @@ public class Player extends Entity {
             //bullet is added to the World.CURRENT
             World.CURRENT.addEntity(bullet);
         } else if(itemActive("bomb")) {
-            Asset.getMusicHandler().playSound("bomb");
+            GdxGame.getAudioService().playSound("bomb");
             Bomb bomb = Bomb.POOL.obtain();
             bomb.setDelete(false);
             bomb.setPower(charge);
@@ -417,8 +513,8 @@ public class Player extends Entity {
     }
 
     public static float calculateJumpHeight(float initial_velocity) {
-        float maxX = (initial_velocity - Asset.GRAVITY) / Asset.GRAVITY; //max of the jump parabola
-        float maxHeight = (initial_velocity - Asset.GRAVITY)*maxX - 0.5f*Asset.GRAVITY*maxX*maxX; //jump height in pixels
+        float maxX = (initial_velocity - World.GRAVITY) / World.GRAVITY; //max of the jump parabola
+        float maxHeight = (initial_velocity - World.GRAVITY)*maxX - 0.5f*World.GRAVITY*maxX*maxX; //jump height in pixels
         maxHeight /= Tile.HEIGHT; //jump height in meters
         maxHeight *= 100; //round to the nearest 100th
         maxHeight = Math.round(maxHeight);
@@ -448,45 +544,22 @@ public class Player extends Entity {
     }
 
     private void addToInventory(Item item) {
-        String s = Entity.getSaveString(item);
-        if(!INVENTORY.contains(s)) {
-            INVENTORY.putBoolean(s, true);
-            INVENTORY.flush();
-            ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).addItemActor(s);
+        if(!InventoryService.isRefill(item.getName()) && health > 0) {
+            DataService.save(this); //with the item, or its effect would be lost if the game closes before the next save
+            String s = DataService.getSaveString(item);
+            if(InventoryService.add(s))
+                ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).addItemActor(s);
         }
         item.destroy();
     }
 
     public void save() {
-        Asset.DATA.putFloat("bullet_life", bullet_life);
-        Asset.DATA.putFloat("speed", speed);
-        Asset.DATA.putFloat("jump_speed", jump_speed);
-        Asset.DATA.putFloat("power", power);
-        Asset.DATA.putFloat("health", health);
-
-        Asset.DATA.putInteger("maxHealth", maxHealth);
-        Asset.DATA.putInteger("maxMissiles", maxMissiles);
-        Asset.DATA.putInteger("missiles", missiles);
-        Asset.DATA.putInteger("armor", armor);
-        Asset.DATA.putInteger("maxArmor", maxArmor);
-
-        //INVENTORY is awkward to save, we need to store the world seed and xy values so
-        //if a player returns to a world the items don't respawn for easy pickups.
-        Asset.DATA.flush();
-        Asset.MESSAGES.add("Saved");
+        DataService.save(this);
+        GdxGame.getUiService().addMessage("Saved");
     }
 
     public static void load(Player player) {
-        player.bullet_life = Asset.DATA.getFloat("bullet_life", player.bullet_life);
-        player.speed = Asset.DATA.getFloat("speed", player.speed);
-        player.jump_speed = Asset.DATA.getFloat("jump_speed", player.jump_speed);
-        player.power = Asset.DATA.getFloat("power", player.power);
-
-        player.maxHealth = Asset.DATA.getInteger("maxHealth", player.maxHealth);
-        player.maxMissiles = Asset.DATA.getInteger("maxMissiles", player.maxMissiles);
-        player.missiles = Asset.DATA.getInteger("missiles", player.missiles);
-        player.armor = Asset.DATA.getInteger("armor", player.armor);
-        player.maxArmor = Asset.DATA.getInteger("maxArmor", player.maxArmor);
-        player.health = player.maxHealth;
+        InventoryService.removeRefills();
+        DataService.load(player);
     }
 }

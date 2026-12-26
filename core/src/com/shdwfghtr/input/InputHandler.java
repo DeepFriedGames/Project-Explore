@@ -1,43 +1,40 @@
 package com.shdwfghtr.input;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.entity.Turret;
-import com.shdwfghtr.explore.Asset;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Timer;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
-import com.shdwfghtr.screens.TravelScreen;
+import com.shdwfghtr.ui.LeavePlanetDialog;
 
 public class InputHandler extends InputListener {
+    private static final float FULL_PUSH = 0.9f;
+    static final String[] DIRECTIONS = {"left", "right", "up", "down"};
+
     Player player;
     GameScreen gameScreen;
+    final Stick stick = new Stick();
+    private boolean ducking;  //whether holding down keeps the player from walking
 
     public void act(float delta) {
         if(player == null) return;
         if(gameScreen.getState() == GameState.PLAY) {
             if(isInputDown("left")) {
-                getPlayer().left = true;
-                getPlayer().DOWN = false;
-                if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = -getPlayer().speed;
-                else if(getPlayer().RUN) getPlayer().d.x -= 0.05f;
+                if(turn(-1)) walk(-1);
 
             } else if(isInputDown("right")) {
-                getPlayer().left = false;
-                getPlayer().DOWN = false;
-                if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = getPlayer().speed;
-                else if(getPlayer().RUN) getPlayer().d.x += 0.05f;
+                if(turn(1)) walk(1);
 
-            } if(isInputDown("shoot"))  {
+            } else if(!isInputDown("down")) ducking = false;
+            if(isInputDown("shoot"))  {
                 if(getPlayer().charge >= Player.MAX_CHARGE)
                     getPlayer().charge = Player.MAX_CHARGE;
                 else if((getPlayer().MISSILE && !getPlayer().MORPH && getPlayer().itemActive("charge_missile"))
@@ -47,12 +44,59 @@ public class InputHandler extends InputListener {
             }
         }}
 
+    /** Turns the player to the left (-1) or right (1). Returns whether they also move that way: on the ground, holding
+     *  down makes them stop and crouch instead. In the air they keep moving while aiming down. */
+    boolean turn(int direction) {
+        player.left = direction < 0;
+        boolean down = isInputDown("down") && !player.MORPH && !player.UP;
+        if(!down) player.DOWN = false;
+        if(!down || !player.onGround()) {
+            ducking = false;
+            return true;
+        }
+        if(!ducking) player.d.x = 0;  //only once, so a snail can still carry them
+        ducking = true;
+        player.DOWN = true;
+        return false;
+    }
+
+    /** Moves the player to the left (-1) or right (1), as fast as the stick is pushed. */
+    private void walk(int direction) {
+        float pace = getPace();
+        if(pace < 1) player.d.x = direction * player.speed * pace;
+        else if(Math.abs(player.d.x) < player.speed) player.d.x = direction * player.speed;
+        else if(player.RUN) player.d.x += direction * 0.05f;
+    }
+
+    /** The part of the full walking speed to use, from 0 to 1. Buttons and keys are all or nothing. */
+    float getPace() {
+        return 1;
+    }
+
+    /** The pace for a stick, from how far it is pushed at any angle. It reaches full speed a little before its edge. */
+    static float getStickPace(float x, float y) {
+        return Math.min((float) Math.sqrt(x * x + y * y) / FULL_PUSH, 1);
+    }
+
+    /** Passes on the directions of the stick that have changed, just as if their buttons were pressed or released. */
+    void moveStick(float x, float y, float walkZone, float aimZone) {
+        boolean[] before = new boolean[DIRECTIONS.length];
+        for(int i = 0; i < before.length; i++) before[i] = stick.isPushed(DIRECTIONS[i]);
+        stick.move(x, y, walkZone, aimZone);
+        for(int i = 0; i < before.length; i++)
+            if(before[i] && !stick.isPushed(DIRECTIONS[i]))
+                inputUp(new InputEvent(), ControllerService.getInput(DIRECTIONS[i]));
+        for(int i = 0; i < before.length; i++)
+            if(!before[i] && stick.isPushed(DIRECTIONS[i]))
+                inputDown(new InputEvent(), ControllerService.getInput(DIRECTIONS[i]));
+    }
+
     boolean isInputDown(String input) {
         return false;
     }
 
     boolean inputUp(InputEvent event, int inputCode) {
-        if(inputCode == Asset.CONTROLS.getInteger("start")) {
+        if(inputCode == ControllerService.getInput("start")) {
             if(gameScreen != null) {
                 if (gameScreen.getState() == GameState.PLAY)
                     gameScreen.setState(GameState.PAUSE);
@@ -60,49 +104,27 @@ public class InputHandler extends InputListener {
                     gameScreen.setState(GameState.PLAY);
             }
             return true;
-        } else if(inputCode == Asset.CONTROLS.getInteger("back")
-                || inputCode == Input.Keys.BACK || inputCode == Input.Keys.ESCAPE) {
+        } else if(inputCode == ControllerService.getInput("back")) {
             if (gameScreen != null && gameScreen.getState() == GameState.PAUSE) {
                 gameScreen.setState(GameState.PLAY);
                 return true;
             } else {
                 player.save();
-                Dialog dialog = new Dialog("Leave Planet?", Asset.getSkin()) {
-                    @Override
-                    protected void result(Object object) {
-                        if(object.equals(1)) {
-                            Asset.getCurtain().setBounds(0, 0, Asset.getStage().getWidth(), Asset.getStage().getHeight());
-                            Asset.getStage().addActor(Asset.getCurtain());
-                            Asset.getCurtain().addAction(Actions.fadeIn(1.0f));
-                            Asset.TIMERS.add(new Timer(1.0f) {
-                                @Override
-                                public boolean onCompletion() {
-                                    ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new TravelScreen());
-                                    return super.onCompletion();
-                                }
-                            });
-                        }
-
-                        remove();
-                    }
-                };
-                dialog.text("Are you sure you want\nto leave this Planet?")
-                        .button("Yes", 1)
-                        .button("No", 0);
-                Asset.getStage().addActor(dialog);
-                dialog.show(Asset.getStage());
+                Dialog dialog = new LeavePlanetDialog();
+                GdxGame.getUiService().getStage().addActor(dialog);
+                dialog.show(GdxGame.getUiService().getStage());
                 dialog.toFront();
                 return true;
             }
         } else if(player != null && gameScreen.getState() == GameState.PLAY) {
-            if(inputCode == Asset.CONTROLS.getInteger("left") || inputCode == Asset.CONTROLS.getInteger("right"))
+            if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
                 player.d.x = 0;
-            else if (inputCode == Asset.CONTROLS.getInteger("up")) player.UP = false;
-            else if(inputCode == Asset.CONTROLS.getInteger("dash"))	player.RUN = false;
-            else if(inputCode == Asset.CONTROLS.getInteger("jump")) {
+            else if (inputCode == ControllerService.getInput("up")) player.UP = false;
+            else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
+            else if(inputCode == ControllerService.getInput("jump")) {
                 if(player.d.y > 0)
                     player.d.y = 0;
-            } else if(inputCode == Asset.CONTROLS.getInteger("shoot")) {
+            } else if(inputCode == ControllerService.getInput("shoot")) {
                 if(player.charge > 1.2f)
                     player.fire();
                 player.charge = 1;
@@ -114,7 +136,7 @@ public class InputHandler extends InputListener {
     boolean inputDown(InputEvent event, int inputCode) {
         if(player == null) return false;
         if (gameScreen.getState() == GameState.PLAY) {
-            if (inputCode == Asset.CONTROLS.getInteger("up")) {
+            if (inputCode == ControllerService.getInput("up")) {
                 if (player.MORPH && !gameScreen.world.isBlocked(player.getX(), player.getTop() + 3)
                         && !gameScreen.world.isBlocked(player.getRight(), player.getTop() + 3)) {
                     player.MORPH = false;
@@ -125,7 +147,7 @@ public class InputHandler extends InputListener {
                     player.UP = true;
                 }
             }
-            if (inputCode == Asset.CONTROLS.getInteger("down")) {
+            if (inputCode == ControllerService.getInput("down")) {
                 if (player.DOWN && player.itemActive("compression_orb")) {
                     player.MORPH = true;
                     player.charge = 1;
@@ -135,19 +157,19 @@ public class InputHandler extends InputListener {
                 }
 
             }
-            if (inputCode == Asset.CONTROLS.getInteger("dash")) {
+            if (inputCode == ControllerService.getInput("dash")) {
                 if (!player.MORPH && player.itemActive("swift_boots"))
                     player.RUN = true;
             }
-            if (inputCode == Asset.CONTROLS.getInteger("switch")) {
+            if (inputCode == ControllerService.getInput("switch")) {
                 if (player.missiles > 0) {
                     player.MISSILE = !player.MISSILE;
                     player.charge = 1;
                 }
             }
-            if (inputCode == Asset.CONTROLS.getInteger("jump")) {
+            if (inputCode == ControllerService.getInput("jump")) {
                 if (player.canJump() && !player.MORPH) {
-                    Asset.getMusicHandler().playSound("jump");
+                    GdxGame.getAudioService().playSound("jump");
                     if (player.d.x != 0) {
                         player.SPIN = true;
                         player.d.y = player.jump_speed * 0.94f;
@@ -160,7 +182,7 @@ public class InputHandler extends InputListener {
                     player.charge = 1;
                 }
             }
-            if (inputCode == Asset.CONTROLS.getInteger("shoot")) {
+            if (inputCode == ControllerService.getInput("shoot")) {
                 if (player.SPIN) {
                     player.SPIN = false;
                         for (float y = player.getTop(); y <= player.getTop() + 13; y++)
@@ -172,7 +194,7 @@ public class InputHandler extends InputListener {
 
                 //quick check to make turrets fire when the player does
                 for (Entity entity : gameScreen.world.getActiveEntities()) {
-                    if (entity instanceof Turret && Asset.CAMERA.getBox().overlaps(entity.getBox()))
+                    if (entity instanceof Turret && GameCamera.CURRENT.getBox().overlaps(entity.getBox()))
                         ((Turret) entity).fire();
                 }
             }
@@ -196,5 +218,8 @@ public class InputHandler extends InputListener {
     public void toStage(Stage stage) {
         stage.addListener(this);
     }
+
+    /** Called when the size of the screen changes. */
+    public void resize() { }
 
 }

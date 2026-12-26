@@ -1,6 +1,5 @@
 package com.shdwfghtr.entity;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -9,8 +8,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
-import com.shdwfghtr.explore.Asset;
-import com.shdwfghtr.explore.Timer;
+import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.World;
 
 public class Entity extends Sprite {
@@ -34,13 +33,14 @@ public class Entity extends Sprite {
     public boolean persistent = false;
 
     float stateTime = 0, importance;
+    private float lastX, lastY; //where it was before the last step
 
     Entity() {
 		super();
 	}
 
 	public Entity(String name) {
-	    super(Asset.getEntityAtlas().findRegion(name));
+	    super(GdxGame.getTextureAtlasService().findEntityRegion(name));
 	    this.name = name;
     }
 
@@ -66,20 +66,23 @@ public class Entity extends Sprite {
 
     public void loadAnimation(World world) {
         Array<TextureRegion> regions = new Array<TextureRegion>();
-        if(Asset.getEntityAtlas().findRegion(name) != null)
+        if(GdxGame.getTextureAtlasService().findEntityRegion(name) != null)
             regions.addAll(world.entityAtlas.findRegions(name));
 
         setAnimation(new Animation<TextureRegion>(0.2f, regions, Animation.PlayMode.LOOP_PINGPONG));
     }
 
 	public void draw(Batch batch) {
+        //some have no picture, such as the shield around Bergamot's petals
+        if(hasAnimation() && animation.getAnimationDuration() == 0) return;
+
         try {
             if (hasAnimation())
                 setRegion(animation.getKeyFrame(stateTime));
 
             setFlip(left, false);
 
-            if (!hurt || Asset.RANDOM.nextBoolean())
+            if (!hurt || World.RANDOM.nextBoolean())
                 super.draw(batch);
         } catch (Exception e) {
             System.out.println(name + " cannot be drawn");
@@ -108,6 +111,18 @@ public class Entity extends Sprite {
             hurtTimer.reset();
 		}
 		if(!delete && health <= 0) destroy();
+	}
+
+	/** Called before each step of the game, and when it appears. */
+	public void rememberPosition() {
+		lastX = getX();
+		lastY = getY();
+	}
+
+	/** The way back to where it was before the last step, or nothing if it jumped here. */
+	public Vector2 getLag() {
+		VECTOR2.set(lastX - getX(), lastY - getY());
+		return VECTOR2.len() < World.MAX_BLEND ? VECTOR2 : VECTOR2.setZero();
 	}
 
 	public float getRight() {
@@ -162,27 +177,13 @@ public class Entity extends Sprite {
     }
 
 	boolean onGround() {
-		return World.CURRENT.isBlocked(getX(), getY() - World.CURRENT.getGravity() * Gdx.graphics.getRawDeltaTime())
-				|| World.CURRENT.isBlocked(getCenterX(), getY() - World.CURRENT.getGravity() * Gdx.graphics.getRawDeltaTime())
-				|| World.CURRENT.isBlocked(getRight(), getY() - World.CURRENT.getGravity() * Gdx.graphics.getRawDeltaTime());
+		return World.CURRENT.isBlocked(getX(), getY() - World.CURRENT.getGravity() * GdxGame.STEP)
+				|| World.CURRENT.isBlocked(getCenterX(), getY() - World.CURRENT.getGravity() * GdxGame.STEP)
+				|| World.CURRENT.isBlocked(getRight(), getY() - World.CURRENT.getGravity() * GdxGame.STEP);
     }
     
     public String getName() {
         return name;
-    }
-
-    public static String getSaveString(Entity e) {
-        String str = e.getName().replace("_locked", "") + ","; //the _locked tag is cumbersome for saving
-        str = str.concat(World.CURRENT.name + ",");
-        str = str.concat(e.getX() + "," + e.getY());
-        return str;
-    }
-
-    public static String getSaveString(World world, Entity e) {
-        String str = e.getName().replace("_locked", "") + ","; //the _locked tag is cumbersome for saving
-        str = str.concat(world.name + ",");
-        str = str.concat(e.getX() + "," + e.getY());
-        return str;
     }
 
     protected static class HurtTimer extends Timer implements Pool.Poolable {
