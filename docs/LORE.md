@@ -9,6 +9,7 @@ Midasium is found on every type of world.  It is the gold seen in the ground, an
 ## 0 - Terran Worlds
 Humankind's early beginnings were on a world of this type.
 ### Atmosphere
+Mostly nitrogen, with enough oxygen to breathe.  The oxygen comes from the living things here, and would slowly vanish without them.  Explorers keep their suits sealed, because the air carries germs no human body has met before.
 ### Flora
 ### Fauna
 ### Resources
