@@ -40,7 +40,7 @@ Soft, heat-proof blobs slide between the glass flowers and set them chiming.  Th
 The glass bubbles hold rare gases like helium, neon and xenon.  The glass itself is priceless to shipbuilders.  Ordinary materials crack inside a wormhole, but glass formed under this heat and pressure does not, so every ship that travels between the stars is lined with it.  Some of it may once have been a garden.  Gems lie where pieces of the ring have struck the ground.  Each bubble sealed in a breath of air from the day it formed.  Some of the oldest hold air that something once breathed, from before the moon fell.
 
 ## 3 - Barren Worlds
-These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.  Earth is now one of these worlds, and is probably unrecognizable.
+These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.  Long, dry canals lead from the salt plains into the ruins, dug by people trying to save the last of their water.  Earth is now one of these worlds, and is probably unrecognizable.
 ### Atmosphere
 Thin and dusty, worn away over a very long time, with a pale, faded sky.  Wind still blows through the ruins, but there is hardly anything left for it to move.  Endless white plains of salt lie where the oceans used to be.
 ### Flora
