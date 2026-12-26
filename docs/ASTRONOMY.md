@@ -287,7 +287,7 @@ The Collective promises supplies "until the heat death". [The rough schedule](ht
 
 ## 6. What this could change in the game
 
-Nothing has been changed. These are options, roughly from most to least useful.
+Nothing has been changed. These are options, roughly from most to least useful. Items 1 to 4 now have an [implementation plan](STAR_TINT_PLAN.md).
 
 ![The game's tiles with today's random colours, and with a suggested palette for each planet type](images/astronomy-planet-palettes.png)
 
