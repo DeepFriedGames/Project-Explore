@@ -28,7 +28,7 @@ Worlds whose massive atmosphere and extreme heat has formed a glossy landscape. 
 ### Resources
 
 ## 3 - Gaseous Worlds
-Gas giants for millinia were believed to be unexplorable.  Recent technological advancements allow explorers to now land on the world's core.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
+Gas giants for millinia were believed to be unexplorable.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
 ### Atmosphere
 ### Flora
 ### Fauna
