@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.Timer;
@@ -30,6 +31,8 @@ public class PlanetMenuTable extends PauseMenuTable {
     private final World world;
     private Image[][] mapImages;
     private boolean open = false;
+    private TextButton buttonResume, buttonCheats; //no cheats button unless this is a test build
+    private CheatTable cheats;
 
     public PlanetMenuTable(GameScreen gameScreen) {
         this.gameScreen = gameScreen;
@@ -41,7 +44,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         reset(0, 0, stage.getWidth(), stage.getHeight() - HUDTable.HEIGHT - 1);
         Label header = addHeader("Planet " + world.getName());
 
-        TextButton buttonResume = addCloseButton("Resume");
+        buttonResume = addCloseButton("Resume");
         buttonResume.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -71,6 +74,16 @@ public class PlanetMenuTable extends PauseMenuTable {
 
         addPlayer();
         if(open) fill();
+    }
+
+    /** What a keyboard or gamepad can choose between: the buttons, then the items to switch on or off. */
+    public void addChoices(Array<Actor> choices) {
+        choices.add(buttonResume);
+        if(buttonCheats != null) {
+            choices.add(buttonCheats);
+            if(cheats.hasParent()) choices.addAll(cheats.getChildren());
+        }
+        addItemChoices(choices);
     }
 
     public void open(Stage stage) {
@@ -133,6 +146,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     /** Adds a button below the given one, which opens and closes the panel of cheats. */
     private void addCheats(Actor above) {
         final CheatTable panel = new CheatTable(gameScreen);
+        cheats = panel;
         TextButton button = new TextButton("", GdxGame.getUiService().getSkin()) {
             @Override
             public void act(float delta) {
@@ -148,6 +162,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         });
         button.setBounds(above.getX(), above.getY() - above.getHeight() - 8, above.getWidth(), above.getHeight());
         addActor(button);
+        buttonCheats = button;
         panel.setPosition(Math.round((getWidth() - panel.getWidth()) / 2), Math.round((getHeight() - panel.getHeight()) / 2));
     }
 }

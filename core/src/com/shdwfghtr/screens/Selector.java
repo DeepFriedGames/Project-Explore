@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.ui.ExitGameDialog;
+import com.shdwfghtr.ui.LeavePlanetDialog;
 
 /** Lets a keyboard or gamepad use a menu: the directions choose between things that can be clicked, and jump or
  *  Enter clicks the chosen one. A frame shows which that is. On a slider, left and right move it instead. While a dialog
@@ -35,7 +36,7 @@ class Selector extends Actor {
         void goBack();
     }
 
-    private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2;
+    private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2, LOW = 20;
     private static final float SLIDER_STEP = 0.1f; //the part of a slider that one press moves it
 
     private final Screen screen;
@@ -77,7 +78,9 @@ class Selector extends Actor {
             }
             return false;
         }
+    };
 
+    private final InputListener touches = new InputListener() {
         @Override
         public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
             if(!clicking) shown = false;
@@ -128,6 +131,12 @@ class Selector extends Actor {
     };
 
     Selector(Screen screen) {
+        this(screen, true);
+    }
+
+    /** @param listens whether it reads the keys and the gamepad itself. During play the InputHandler reads them, and
+     *  passes on those that are meant for a menu, so that no press can also move the player. */
+    Selector(Screen screen, boolean listens) {
         this.screen = screen;
         this.stage = GdxGame.getUiService().getStage();
 
@@ -140,12 +149,16 @@ class Selector extends Actor {
         if(ControllerService.isGamepad()) shown = true;
         setTouchable(Touchable.disabled);
         stage.addActor(this);
-        stage.getRoot().addCaptureListener(keys);
-        Controllers.addListener(gamepad);
+        stage.getRoot().addCaptureListener(touches);
+        if(listens) {
+            stage.getRoot().addCaptureListener(keys);
+            Controllers.addListener(gamepad);
+        }
     }
 
     void close() {
         remove();
+        stage.getRoot().removeCaptureListener(touches);
         stage.getRoot().removeCaptureListener(keys);
         Controllers.removeListener(gamepad);
         //the screen can change while this one is still being drawn
@@ -155,6 +168,11 @@ class Selector extends Actor {
                 white.dispose();
             }
         });
+    }
+
+    /** Goes back to choosing the first one. */
+    void reset() {
+        choice = null;
     }
 
     /** Chooses this one in the dialog that was just opened, instead of its first button. */
@@ -197,14 +215,14 @@ class Selector extends Actor {
 
         Actor current = top != null ? dialogChoice : choice;
         if(current == null || !choices.contains(current, true))
-            current = top instanceof ExitGameDialog ? choices.peek() : choices.first();
+            current = top instanceof ExitGameDialog || top instanceof LeavePlanetDialog ? choices.peek() : choices.first();
         //while a page hides the chosen one, it's remembered for when the page closes
         if(top != null) dialogChoice = current;
         else if(choice == null || choices.size > 1) choice = current;
         return current;
     }
 
-    private void move(int step) {
+    void move(int step) {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         if(!shown) {    //the first press only shows where the player is
@@ -226,7 +244,7 @@ class Selector extends Actor {
         } else move(step);
     }
 
-    private void confirm() {
+    void confirm() {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         //nothing is clicked unseen, unless there's only one thing it could be
@@ -237,7 +255,7 @@ class Selector extends Actor {
         click(current);
     }
 
-    private void cancel() {
+    void cancel() {
         if(GdxGame.isLeaving()) return;
         update();
         if(dialog == null) screen.goBack();
@@ -277,12 +295,15 @@ class Selector extends Actor {
         Actor current = update();
         if(current == null) return;
         Vector2 corner = current.localToStageCoordinates(new Vector2());
-        float x = Math.round(corner.x) - GAP - LINE, y = Math.round(corner.y) - GAP - LINE,
-                width = current.getWidth() + 2 * (GAP + LINE), height = current.getHeight() + 2 * (GAP + LINE);
+        //a single line of text, such as an item on the pause page, gets a thin frame that stays off its neighbors
+        boolean low = current.getHeight() < LOW;
+        float gap = low ? 1 : GAP, line = low ? 1 : LINE;
+        float x = Math.round(corner.x) - gap - line, y = Math.round(corner.y) - gap - line,
+                width = current.getWidth() + 2 * (gap + line), height = current.getHeight() + 2 * (gap + line);
         batch.setColor(Color.WHITE);
-        batch.draw(white, x, y, width, LINE);
-        batch.draw(white, x, y + height - LINE, width, LINE);
-        batch.draw(white, x, y, LINE, height);
-        batch.draw(white, x + width - LINE, y, LINE, height);
+        batch.draw(white, x, y, width, line);
+        batch.draw(white, x, y + height - line, width, line);
+        batch.draw(white, x, y, line, height);
+        batch.draw(white, x + width - line, y, line, height);
     }
 }

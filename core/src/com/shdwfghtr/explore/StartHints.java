@@ -15,13 +15,6 @@ public class StartHints {
     private static final int COUNT = 4;
     private static final int WAIT = 60; //steps of quiet before each one
     private int wait = WAIT;
-    private String posted; //the last one
-
-    /** Takes a hint that's still up away with the planet, so it can't turn up on another one or in the next run. */
-    public void close() {
-        if(GdxGame.getUiService().hasMessage() && GdxGame.getUiService().getMessage().equals(posted))
-            GdxGame.getUiService().removeMessage();
-    }
 
     /** Called once a step while playing. */
     public void step(World world) {
@@ -34,8 +27,7 @@ public class StartHints {
         }
         if(--wait > 0) return;
         wait = WAIT;
-        posted = getText(next);
-        GdxGame.getUiService().addMessage(posted);
+        GdxGame.getUiService().addMessage(getText(next));
         DataService.setHintsShown(next + 1);
     }
 
