@@ -77,6 +77,7 @@ These worlds' entire surface are surrounded in a liquid.  The Collective values 
 ### Atmosphere
 There is no air.  The sea is the atmosphere, and explorers walk along the bottom of it.  Near the top, everything is bright blue and shimmering.  The colors disappear one by one on the way down, red first and blue last.  In the deepest places, the only light comes from the explorer, and from whatever is glowing in the dark.
 ### Flora
+Life here makes its own light.  Huge floating mats of seaweed block out the sun near the surface.  Below them stand tall forests of glowing coral, each kind with its own color, like street lamps in the dark.
 ### Fauna
 ### Resources
 
