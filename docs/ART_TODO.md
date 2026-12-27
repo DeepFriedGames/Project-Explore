@@ -61,6 +61,11 @@
    - A lonely giant whose call is heard all through the level, inspired by the "52-hertz whale", which sings at a pitch no other whale is known to use.
    - A siphonophore, a glowing chain of small creatures acting as one, so long that its lights run through the whole level.
    - Something nesting in the skeleton of a giant that sank to the seafloor, as real deep-sea life does with whales.
+4. **The boss hasn't been chosen.** Ideas so far:
+   - **The giant anglerfish.** The richest pile of midasium the player has ever seen turns out to be its lure.
+   - **The lonely giant.** A deep call echoes through the whole level. It's based on a real whale that sings at 52 hertz, a pitch no other known whale uses. When the player finally meets it, it might just be glad that someone came.
+   - **The chain.** Based on siphonophores, long chains of tiny animals that live as one. The pretty lights the player followed all level were part of it.
+   - **The bone garden.** Something lives inside a whale skeleton the size of a cathedral. Real whale skeletons feed whole communities on the seafloor. This could be a home for the bone piles.
 
 ## Names to revisit
 
