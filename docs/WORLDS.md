@@ -4,7 +4,6 @@
 
 ## Open questions
 
-- **How does the generator help on Rocky and Barren worlds?** The owner has another idea, for a separate session. See [the gap to fill](ECONOMY.md#the-collectives-three-items).
 - **What is Filament's final name?** It's a workshop name, and the owner may look for another play on words.
 - **How did anyone leave Earth?** Barren people never discovered midasium, and Earth is a Barren world, but humans did reach the stars. Perhaps it was found after most of Earth was already lost.
 - Smaller choices are marked "To choose" below.
@@ -37,7 +36,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 - **Jumps:** about 3 tiles on HEAVY, 4.5 on STANDARD, and higher on LIGHT.
 - **Aquatic:** LIGHT gravity helps make up for the slow movement under water, so the two together shouldn't feel like a punishment.
-- **Anti-Gravity Field Generator:** its gravity effect only matters on HEAVY worlds, which are Ringed and Gaseous.
+- **Anti-Gravity Field Generator:** its gravity effect only matters on HEAVY worlds, which are Ringed and Gaseous. The other mid worlds, Rocky and Barren, are hard because of [their air](#air-for-each-planet-type).
 - **Gaseous:** some climbs are 4 tiles, which is too high on HEAVY without the generator. Everyone who gets this far will have bought it, as long as the items are sold in order.
 
 **For builders**
@@ -79,9 +78,10 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 **What the Collective's items change**
 
-- **Nautilus** (decided: mid worlds' harsh conditions stop being a risk): no leaks, no dust in the way, and no pressure on Ringed worlds. It also undoes the slow movement in LIQUID.
-- **Gaseous stays CRUSHING even with the Nautilus** (suggested). A storm bigger than Earth should beat a suit built for Venus, and it's the final test.
-- **Anti-Gravity Field Generator:** unchanged. Its use on Rocky and Barren worlds is still [an open question](#open-questions).
+- **Bell Jar (workshopping):** no leaks, no dust in the way, and no pressure, on any world except Aquatic. See [ECONOMY.md](ECONOMY.md#the-collectives-four-items).
+- **Nautilus:** undoes the slow movement in LIQUID. The Bell Jar doesn't help there.
+- **Anti-Gravity Field Generator:** only gravity, never air.
+- **Nothing they sell stops oxygen from running out.** Only armor slows it down.
 
 **Starting numbers, to tune by playing**
 
@@ -104,6 +104,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - **Terran boss:** rename Bergamot to Gorgebloom.
 - **Rocky boss, the Foreman:** the prizes wait in a stockpile room behind the boss, sealed until it's beaten. Not every boss gets a room like this. The owner decides boss by boss, and the Foreman is the only one so far. Today every boss drops its two prizes on the floor where it dies, and the planet layout has no room behind a boss. The generator would need to place one, and never make it the only way to anything else. Check it with `soak-worlds`.
 - **Ringed boss, Ocullet:** rename Glibber to Ocullet. The name joins "ocular", for its eye, and "cullet", broken glass that's melted down and used again. Its body is now molten glass, and the owner is open to changing the fight to suit. For example, new bodies could rise from the floor or drip from the ceiling. Today a yellow-green bubbling effect comes from below, but the body itself appears in mid-air and drops. Rising out of a molten pool in the floor would match the lore best.
+- **Barren dust storms:** the storm hides the view, so the spirits should stay fair in it: a sound or a glow should give them away.
 - **Barren creatures:** no ordinary enemies here, only the lost spirits. They hide from the player's light and attack only when cornered, which is new behaviour.
 - **Living worlds breathe:** the drifting fog should slide slowly one way, pause, then slide back. `World.java:141` draws the `fog` texture and moves it by the running time, always in one direction. On Living worlds, pass a value that rises and falls instead, such as a slow sine wave. Later, a gentle push on the player in the same rhythm would make it a wind they can feel. Test that jumps still work before adding it.
 - **Living boss, the Cor:** an idea for the fight is that it's armoured while it squeezes and open while it relaxes, so the player learns the beat. When it's beaten, the pulsing veins and the breathing fog both stop, and stay stopped on later visits.
@@ -133,7 +134,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 ## Gaseous: the owner's design notes
 
 1. **An item called the Terra Firma lets the player walk on the semi-solid ground.** It glows under their feet. The name is Latin for solid ground.
-   - Landing without it is deadly ([the rule](ECONOMY.md#the-collectives-three-items)), so everyone who explores a Gaseous world has it.
+   - Landing without it is deadly ([the rule](ECONOMY.md#the-collectives-four-items)), so everyone who explores a Gaseous world has it.
    - The glow can be gold, because midasium powers it.
 2. **Lightning strikes in the background layer.** Backgrounds are still pictures today, so this needs an animated bolt drawn between the background and the tiles, at random moments. Thunder can follow a second or two later.
    - Fast flashing can trigger seizures in some people. Keep bolts brief and spaced apart, avoid lighting up the whole screen, and add an option to turn flashes off.

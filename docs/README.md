@@ -8,7 +8,7 @@ Read only what the job needs.
 |---|---|---|
 | Know the story, worlds, creatures and tone | [LORE.md](LORE.md) | 13 minutes |
 | See what to work on next | [ROADMAP.md](ROADMAP.md) | 10 minutes |
-| Build a planet type, a boss, gravity, or signs that lead the player | [WORLDS.md](WORLDS.md) | 13 minutes |
+| Build a planet type, a boss, gravity, air, or signs that lead the player | [WORLDS.md](WORLDS.md) | 13 minutes |
 | Build midasium, shops, travel, prices or the ending | [ECONOMY.md](ECONOMY.md) | 14 minutes |
 | Draw something, or add a sound | [ART_TODO.md](ART_TODO.md) | 6 minutes |
 | Change planet or star colours | [STAR_TINT_PLAN.md](STAR_TINT_PLAN.md) | 10 minutes |
