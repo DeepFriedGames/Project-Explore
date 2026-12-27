@@ -10,12 +10,22 @@ sourceSets.main.resources.srcDirs = ["../android/assets"]
 project.ext.mainClassName = "com.shdwfghtr.explore.desktop.DesktopLauncher"
 project.ext.assetsDir = new File("../android/assets")
 
+// The window icon is the phone icon. To change both, change the pictures in android/res.
+processResources {
+    from("../android/res/drawable-mdpi/ic_launcher.png") { into "icon"; rename { "icon48.png" } }
+    from("../android/res/drawable-xhdpi/ic_launcher.png") { into "icon"; rename { "icon96.png" } }
+}
+
+// macOS only lets the first thread of a program open a window
+def onMac = System.getProperty("os.name").toLowerCase().contains("mac")
+
 task run(dependsOn: classes, type: JavaExec) {
     mainClass = project.mainClassName
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = project.assetsDir
     ignoreExitValue = true
+    if (onMac) jvmArgs "-XstartOnFirstThread"
 }
 
 task debug(dependsOn: classes, type: JavaExec) {
@@ -24,6 +34,7 @@ task debug(dependsOn: classes, type: JavaExec) {
     standardInput = System.in
     workingDir = project.assetsDir
     ignoreExitValue = true
+    if (onMac) jvmArgs "-XstartOnFirstThread"
     debug = true
 }
 
@@ -32,6 +43,8 @@ task dist(type: Jar) {
         attributes 'Main-Class': project.mainClassName
     }
     dependsOn configurations.runtimeClasspath
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE   // the libraries each bring their own list of contents
+    exclude "META-INF/INDEX.LIST"
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }

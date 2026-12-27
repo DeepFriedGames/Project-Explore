@@ -20,7 +20,7 @@ There's no ready-made download yet, so you build it yourself. It takes a few min
 | Windows | `gradlew.bat desktop:run` |
 | Mac or Linux | `./gradlew desktop:run` |
 
-Only Linux has been tested so far. On Linux, the game also needs the `xrandr` program. A Mac with an Apple chip will probably need the Intel version of Java.
+Only Linux has been tested so far. A Mac with an Apple chip needs the Intel (x64) version of Java for now.
 
 ### Make a file you can double-click
 
