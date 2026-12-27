@@ -1,6 +1,6 @@
 # Project-Explore: Roadmap
 
-*December 2026. **Approved by the project owner.** This turns the [development plan](DEVELOPMENT_PLAN.md) into an order of work, from today to a finished game.*
+*December 2026. **Approved by the project owner.** This turns the [development plan](DEVELOPMENT_PLAN.md) into an order of work, from today to a finished game. **Updated 27 December 2026** at the owner's request: a new way to win, and a polish milestone.*
 
 ## At a glance
 
@@ -11,9 +11,10 @@
 | **2. It can be won** | A full run with a victory and a defeat | 20 to 35 hours | 4 to 7 weeks |
 | **3. It's fun** | Release 1, tested by new players | 25 to 40 hours | 5 to 8 weeks |
 | **4. It's bigger** | More planets, bosses and paths | 80 to 150 hours | 4 to 7 months |
-| **5. It's finished** | Version 1.0 on sale or free to download | 30 to 50 hours | 6 to 10 weeks |
+| **5. It shines** | The same game, looking and sounding its best | Not estimated yet | |
+| **6. It's finished** | Version 1.0 on sale or free to download | 30 to 50 hours | 6 to 10 weeks |
 
-**Release 1 is about 3 to 5 months away, and version 1.0 about 9 to 14 months**, at five steady hours a week.
+**Release 1 is about 3 to 5 months away, and version 1.0 about 9 to 14 months**, at five steady hours a week. **Both are now too short.** They were worked out before the midasium economy, the water and lighting work, and the polish milestone were added. Estimate again after milestone 1.
 
 These are rough estimates, not measurements. They count **your** time: deciding, playing, reviewing and approving. Agents do most of the coding, so your review time sets the pace. Contract art and music would add waiting time in milestone 4. After milestone 1, compare the estimate with what it really took and adjust the rest.
 
@@ -64,10 +65,15 @@ Clean up `main` and `refactor` separately, before any merge.
 
 **Goal:** a complete run, from first landing to an ending.
 
+**The run:** explore Terran worlds, collect midasium, buy the Anti-Gravity Field Generator, and beat the boss of a HEAVY Ringed world. It's a small version of the whole game's climb.
+
 | Task | Who |
 |---|---|
 | Use only Terran and Ringed planets, with both in every system (#4) | Builder |
-| Ship parts, victory screen, and saved boss defeats (#25) | Builder; you write the text |
+| Each planet type gets its own gravity: Terran STANDARD, Ringed HEAVY | World engineer |
+| Collect midasium instead of the four small boosts, and save the total | Builder |
+| The Collective's message screen, selling the Anti-Gravity Field Generator (workshop name) | Builder; you write the text |
+| Victory screen after both bosses, and saved boss defeats (#25) | Builder; you write the text |
 | Death screen with cause, time and seed; a reliable permadeath save (#8) | Builder |
 | Remove broken rewards and fix the rest (#9 to #13) | Builder |
 | Limit gravity, and test 1,000 planets for reachable bosses (#24) | Builder |
@@ -87,6 +93,7 @@ Clean up `main` and `refactor` separately, before any merge.
 | Gamepad, volume, screen shake and defaults (#16, #17) | Builder; you test a real gamepad |
 | Door artwork, memory leaks and log errors (#14, #19, #20) | Builder |
 | Controls and oxygen hint | Builder |
+| Signs that lead the player, on Terran and Ringed worlds ([design notes](DESIGN_NOTES.md#leading-the-player)) | World engineer; you check the look |
 | Watch five new players, without helping them | You |
 | Free test release on a site such as itch.io | You publish; Builder prepares |
 
@@ -110,15 +117,17 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 4. One ability that opens a new kind of path.
 5. A short playtest.
 
+Each new planet type also arrives with its own sign for leading the player.
+
 **Written down for this milestone** (27 December 2026, not yet in the time estimates):
 
-- Collecting midasium, and trading it for upgrades at settlements.
-- The Collective's message screen on the ship.
+- Settlements, where midasium is traded for upgrades, including the four small boosts.
+- The Nautilus and the Terra Firma on the Collective's message screen, with prices that climb into the billions.
 - Jumps that cost midasium, with a debt to the Collective when the player can't pay.
 
 Settlements and the Collective should feel like opposites: warm people on one side, a cheerful emblem on the other. See [section 1.8 of the plan](DEVELOPMENT_PLAN.md#18-trade-travel-and-the-collective).
 
-**Aim for three cycles**, giving five planet types and five bosses. All seven is a bonus, not a requirement. Build the teaching planet during the first cycle.
+**Aim for three cycles**, giving five planet types and five bosses. The ending needs four of them: Terran, Ringed, Aquatic and Gaseous. **Suggested order:** Rocky, Aquatic, then Gaseous with Galvani and the ending. The other three are a bonus, not a requirement. Build the teaching planet during the first cycle.
 
 | Role | Work |
 |---|---|
@@ -130,7 +139,24 @@ Settlements and the Collective should feel like opposites: warm people on one si
 
 **Done when:** three cycles are complete, or players say the game has enough variety.
 
-## Milestone 5: It's finished
+## Milestone 5: It shines
+
+**Goal:** make what's already there look, sound and feel its best. No new planets, bosses or items.
+
+| Task | Who |
+|---|---|
+| Contrast in every room: the way on, doors, items and dangers stand out | Room designer drafts; you approve |
+| Room-sized background pieces that lead the eye | Artist; World engineer places them |
+| Late worlds that troll the player now and then, following the [rules](DESIGN_NOTES.md#leading-the-player) | World engineer; you judge whether it's funny |
+| Star-tinted colours ([plan](STAR_TINT_PLAN.md)), if not done earlier | Builder |
+| Lighting, fog, lightning, and small animations | Builder and Artist |
+| Sound for every action, and music that suits each world | Composer |
+| Menus, the message screen and settlements look finished | Builder and Artist |
+| Balance the climb from singles to billions | You; Builder makes it easy to adjust |
+
+**Done when:** new players find their way to an early boss without help, and you'd be proud to show any screenshot.
+
+## Milestone 6: It's finished
 
 **Goal:** version 1.0. No new features.
 

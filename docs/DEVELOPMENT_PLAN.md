@@ -51,9 +51,9 @@ Items 1.1 to 1.4 make up release 1. The rest come later.
 
 - **What's missing:** An ending. You can only die or keep travelling.
 - **Gap it fills:** Purpose. Permadeath needs something to lose *and* something to win.
-- **MVP:** Each boss drops a ship part. Collect both to reach a victory screen. Every star system has at least one planet of each boss type, and defeats are saved (#25).
+- **MVP:** Collect midasium on Terran worlds, buy the Anti-Gravity Field Generator (workshop name) from the Collective, then beat the boss of a HEAVY Ringed world to reach a victory screen. Every star system has at least one planet of each boss type, and defeats are saved (#25). *Changed 27 December 2026: this replaces ship parts.*
 - **Done when:** someone who didn't build the game finishes a run without help.
-- **Ideal:** A 45 to 60 minute run across several systems, a final planet, several endings, and a story told through the places you find.
+- **Ideal:** A 45 to 60 minute run across several systems, a final planet, several endings, and a story told through the places you find. The full climb is three items from the Collective, then Galvani. See [the design notes](DESIGN_NOTES.md#the-ending).
 
 Guaranteeing both planets matters: with random planets, only about 22% of systems would contain both.
 
@@ -102,17 +102,18 @@ Guaranteeing both planets matters: with random planets, only about 22% of system
 - **MVP:** A fixed first planet that teaches move, jump, shoot and oxygen through its layout.
 - **Ideal:** Teaching that needs almost no text, with prompts that match your keyboard, gamepad or touch controls.
 
-### 1.8 Trade, travel and the Collective
+### 1.8 Trade, travel and the Collective *(partly release 1)*
 
 *Added 27 December 2026 at the owner's request. Details are in the [design notes](DESIGN_NOTES.md).*
 
 - **What's missing:** Midasium has no use, and moving to a new star system is free.
 - **Gap it fills:** A reason to explore each planet fully, and a story told through who the player deals with.
 - **Settlements:** Every star system has one. The player trades midasium for upgrades with people who have faces and names.
-- **The Collective's message screen:** Opened from the ship on the star map, anywhere. It sells the Nautilus and the Terra Firma. It only ever shows an emblem and cheerful messages.
+- **The Collective's message screen:** Opened from the ship on the star map, anywhere. It sells the Anti-Gravity Field Generator, the Nautilus and the Terra Firma, in that order, at prices that climb from thousands to billions. It only ever shows an emblem and cheerful messages.
 - **The contrast is the point:** Settlements should feel warm, worn and personal. The Collective should feel clean, polite and faceless. The game never explains why.
 - **Jump debt:** A jump to a new star costs midasium. If the player can't pay, the Collective covers it and the player owes them. Midasium found later pays the debt first, and the player can't buy anything until it's paid. Nobody can ever be stranded.
-- **MVP:** Collect and save midasium, one settlement screen, the message screen, and jumps with debt.
+- **MVP for release 1:** Collect and save midasium, and a message screen that sells the first item.
+- **Later:** Settlements, jumps with debt, and the other two items.
 - **Done when:** a player with no midasium can still leave any star system and recover within a planet or two.
 
 ---

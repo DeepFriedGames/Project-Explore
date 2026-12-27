@@ -6,14 +6,21 @@
 
 | Question | Where it stands |
 |---|---|
-| **How does the game end?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
-| **Should the roadmap get a polish milestone?** | Suggested, waiting for the owner. See "Polish and the roadmap" |
+| **What happens after Galvani?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
-| **New name for the Gravity Suit** | Perhaps Anti-Gravity Suit. See "Names to revisit" |
+| **Final name for the Anti-Gravity Field Generator** | Workshop name for now. It replaces the Gravity Suit. See "Names to revisit" |
+| **How does midasium grow from singles to billions?** | Three ideas, none chosen. See "The climb" |
 | **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
 | **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
 
 ## The ending
+
+**Decided by the owner: there are no ship parts. The way to win is the climb.** The player earns a seemingly impossible amount of midasium, and buys three items from the Collective, one after another. The last one opens Gaseous worlds, where Galvani waits.
+
+1. **Anti-Gravity Field Generator** (workshop name), for HEAVY worlds.
+2. **Nautilus**, for Aquatic worlds.
+3. **Terra Firma**, for Gaseous worlds.
+4. **Beat Galvani,** and the ending plays.
 
 **The owner is leaning towards one of two endings after Galvani is beaten:** the player attacks the Collective, or the player gets promoted.
 
@@ -32,9 +39,8 @@ Ideas to consider, not decided:
 - **Where to show it:** on the planet's details in the star map, for every planet of that type, with a small mark on the planet itself.
 - **Today:** a star system has 3 to 6 planets, and each type is picked at random, so types repeat. The game saves each beaten boss under its own planet's name. It would also need to save the planet type, and lose it when the player dies. `DataService.reset()` already clears everything then.
 - **Watch out:** only Terran and Ringed have bosses in the game today. If beating the boss is what completes a type, the other types can't be completed until theirs are built.
+- **Follows from the climb:** the player can land on completed types again, because the last prices take more planets than there are types. Owning the Terra Firma is enough to land on a Gaseous world.
 - **To choose:**
-  - Can the player still land on a completed type, for more midasium?
-  - Must every other type be completed before Gaseous, or is owning the Terra Firma enough?
   - Should new star systems favour types the player hasn't completed? Otherwise, finding the last one could take a lot of luck.
 
 ## Gravity for each planet type
@@ -65,8 +71,8 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 - **Jumps:** about 3 tiles on HEAVY, 4.5 on STANDARD, and higher on LIGHT.
 - **Aquatic:** LIGHT gravity helps make up for the slow movement under water, so the two together shouldn't feel like a punishment.
-- **Gravity Suit:** it only helps on HEAVY worlds, so it would matter on Ringed and Gaseous. Until Gaseous is built, that's Ringed alone, so it becomes a less useful find.
-- **Gaseous:** some climbs are 4 tiles, which is too high on HEAVY without the Gravity Suit. The owner accepted that for HEAVY planets (#29), but it's worth another look for the final planet.
+- **Anti-Gravity Field Generator:** it only matters on HEAVY worlds, which are Ringed and Gaseous. It replaces the Gravity Suit, and is bought from the Collective instead of found on a planet.
+- **Gaseous:** some climbs are 4 tiles, which is too high on HEAVY without the generator. Everyone who gets this far will have bought it, as long as the items are sold in order.
 
 **For builders**
 
@@ -96,7 +102,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
    - **Today:** the game has no water movement. `Player.java` subtracts gravity every frame, slows walking with `FRICTION`, and sets how long each animation frame lasts.
    - **To choose:** how much slower walking, rising and falling are, and whether shots, creatures and particles slow down too.
    - **Watch out:** slower jumps can change how high the player reaches, which could seal off rooms. Check with `soak-worlds`.
-   - **The Gravity Suit doesn't help here.** It's only for gravity. In Super Metroid, a suit with the same name removes the slowdown under water, so keep the two apart.
+   - **The Anti-Gravity Field Generator doesn't help here.** It's only for gravity. In Super Metroid, a "Gravity Suit" removes the slowdown under water, so keep the two apart.
 2. **An item called the Nautilus lets the player move naturally through water.** It's bought from the Collective with midasium (see "Buying from the Collective" below).
    - The name comes from a sea animal that moves by jet, Captain Nemo's submarine, and the first nuclear submarine.
    - To choose: whether the player swims, or moves like a submarine or a fish.
@@ -157,17 +163,26 @@ The lore already contains most of these. A sign should look like part of the wor
 - **Pay for the laugh.** A false trail can end in a little midasium.
 - **At most once per planet** to begin with, and never on the only way to the boss.
 
-### How early and late could work
+### Early and late worlds
 
-Players choose their own order of planets, so "early" can't depend on the planet type. **Suggestion:** count the planet types completed in this run.
+**Decided by the owner:**
 
-| Completed | Signs |
-|---|---|
-| 0 to 2 | Plain, on the whole route to the key item and then the boss |
-| 3 to 5 | Only at forks |
-| 6 or more | Only at forks, and one may lie |
+| | Early | Late |
+|---|---|---|
+| **Gravity** | LIGHT or STANDARD | HEAVY |
+| **Air** | Accommodating | Harsh |
+| **Items from the Collective** | None needed | Needs one, as Aquatic and Gaseous do |
+| **Signs** | Plain, on the whole route to the key item and then the boss | Only at forks, and now and then one lies |
 
-Save this when the player first lands on a planet, so its signs don't change on a second visit.
+A planet is late if **any** of the late column is true.
+
+**What that means for each type,** using the gravity table and the air described in the lore:
+
+- **Early:** Terran, Living, Artificial.
+- **Late:** Ringed, Aquatic, Gaseous.
+- **Late because of their thin air:** Rocky and Barren. Their gravity is easy, so the owner may want to move one of them.
+
+**For builders:** air is random today, so any planet could count as harsh. Give each type its own range of air first, or the split won't match the lore. Harsh also has to mean too thick as well as too thin. The game only makes thin air dangerous, and thick air makes oxygen last *longer*, so Ringed's crushing air currently helps the player.
 
 ### For builders
 
@@ -181,17 +196,34 @@ Save this when the player first lands on a planet, so its signs don't change on 
 
 **Step 2: simpler early planets.** Shorter routes, fewer forks, and the key item before the boss. The generator puts items and the boss in random free places today, so this changes how planets are built. It belongs with the lock-and-key planning in milestone 4 of the roadmap.
 
-## Polish and the roadmap
+## The climb: from singles to billions
 
-**The roadmap has no polish milestone today.** Milestone 3 tunes how the game feels, and milestone 5 covers bugs, balance and accessibility. Neither has time set aside for looks, sound and small touches.
+**The owner's plan:** prices look impossible at first. Like an incremental game, the player starts by earning midasium in ones, then tens, hundreds and thousands, and finally millions and billions. It will take a lot of balancing.
 
-**Suggestion, not yet in the roadmap:**
+**An example, to show it can work.** Say the first planet gives 50, and every planet gives four times as much as the one before *(calculated, with nothing spent on anything else)*:
 
-- **Milestone 3:** add step 1 of the signs, for Terran and Ringed only. Watching five new players will show whether they get lost.
-- **Milestone 4:** each new planet type arrives with its own sign.
-- **A new milestone between 4 and 5, "It shines":** contrast in every room, lighting, sound, small animations, menus and trolling. No new planets, bosses or items.
+| Item | Example price | Bought after planet |
+|---|---|---|
+| Anti-Gravity Field Generator | 5 thousand | 5 |
+| Nautilus | 2 million | 9 |
+| Terra Firma | 3 billion | 14 |
 
-**The roadmap also needs a wider look.** It was approved before the lore was written. It aims for five planet types, with ship parts as the way to win. The lore now has eight types, a shop, local civilizations, and a different ending. That's much more work than its dates allow for.
+Growing three times per planet instead makes it 17 planets, and five times makes it 12. So the growth matters far more than the prices.
+
+**Where the growth could come from (ideas, none chosen):**
+
+- **Settlements sell better collecting tools,** each one multiplying what a gold block gives. This is the main engine of most incremental games.
+- **A share of every harvest.** Each planet type marked CLEARED FOR HARVEST pays the player a little on every jump. It feels great, and it's the darkest idea here: the player is getting rich from what the Collective does to those worlds.
+- **Richer stars.** Each jump leads somewhere with more midasium than the last.
+
+**Watch out**
+
+- **Run length.** Death wipes everything, so losing a run at planet 13 will hurt. Time a real planet first, then choose how many a full run should take. The plan's ideal run is 45 to 60 minutes.
+- **The four boosts need limits.** With billions to spend, a player could buy enough speed or jump to break the rooms. Give each one a top level.
+- **Big numbers.** Java's `int` stops at about 2.1 billion, so store midasium as a `long`. Show it short on screen, such as 1.2M or 3.4B.
+- **Show all three prices from the start.** Seeing "3,000,000,000" while holding 12 is the joke, and the goal.
+
+**For builders:** the gravity upgrade is a pickup today (`G` rooms, `World.java:424`). It already makes HEAVY planets feel STANDARD (`Player.java:138`), which is just what the generator needs to do. It leaves the planets when the Collective starts selling it. Something else should take its place in the random pick, so other planets don't change.
 
 ## Collecting midasium
 
@@ -213,7 +245,7 @@ Save this when the player first lands on a planet, so its signs don't change on 
 - `Boss.java:122` throws out random boosts while a beaten boss explodes. Those become midasium too. The boss's two real prizes, armor and an oxygen tank, stay.
 - Add a midasium total: saved, shown on screen, and erased on death. Keep it out of the inventory list, but remember which blocks were already emptied, or the player could collect the same one again and again.
 - **Prices:** one `range_up` makes shots last more than four times as long as at the start (0.18 seconds, plus 0.6). The other three are tiny steps. So range needs a much higher price, or a smaller step.
-- Count how much midasium a normal planet holds before setting any price. One good run must be able to earn enough for the Nautilus and the Terra Firma.
+- Count how much midasium a normal planet holds before setting any price. One good run must be able to earn enough for all three of the Collective's items.
 - Rooms are designed for a jump with no upgrades, so removing `jump_up` from the planets shouldn't make any room impossible.
 
 ## Local civilizations
@@ -229,7 +261,7 @@ Save this when the player first lands on a planet, so its signs don't change on 
 - **The dark hint:** they live beside the worlds the player is clearing for harvest. They trade kindly with someone who is quietly signing their home away. The game never says it.
 - **They fit the endings.** If the player attacks the Collective, these are the people who would help. If the player is promoted, theirs are the names on the orders.
 
-**Who sells what (suggested, not decided):** locals sell the everyday upgrades. The Collective keeps the Nautilus and the Terra Firma, because the "we did warn you" joke needs them to be the ones who sold, or didn't sell, the way to survive.
+**Who sells what:** locals sell the everyday upgrades. The Collective sells the Anti-Gravity Field Generator, the Nautilus and the Terra Firma. That suits the Terra Firma best, because the "we did warn you" joke needs them to be the ones who sold, or didn't sell, the way to survive.
 
 **To choose:** whether they ever refuse to trade, and whether the player's choices change how they behave.
 
@@ -245,11 +277,12 @@ Save this when the player first lands on a planet, so its signs don't change on 
 - **Keep it light:** debt only delays shopping. It never takes away items, health or oxygen, and never ends the run.
 - **Show it clearly:** the button shows the price, and says when the trip will be on credit.
 - **Check it:** play from zero midasium, and from deep in debt, and make sure one or two planets are enough to recover. The first trip of a new game should be free.
+- **It has to grow with the player.** Late in a run, players earn millions. A fixed price would soon be nothing, so set it as a share of what the player earns from a planet.
 - **To choose:** the price of a jump, whether debt also stops the player buying from settlements, and whether it has a limit. The suggestion is that it stops all buying, and has no limit, because a limit could strand someone.
 
 ## Buying from the Collective
 
-The Collective sells the Nautilus and the Terra Firma for midasium. This fits LORE.md, where the Collective trades technology for resources.
+The Collective sells the Anti-Gravity Field Generator, the Nautilus and the Terra Firma for midasium, in that order. This fits LORE.md, where the Collective trades technology for resources.
 
 - **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too.
 - **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
@@ -262,7 +295,7 @@ The Collective sells the Nautilus and the Terra Firma for midasium. This fits LO
 - **How buying works:** the player sends midasium through a tiny wormhole, and the item comes back the same way.
 - **The Collective never shows its face.** There's only its emblem and cheerful, polite messages.
 - **One screen can do several jobs:**
-  - the shop, with the Nautilus and the Terra Firma
+  - the shop, with its three items
   - the "CLEARED FOR HARVEST" message when a planet type is completed
   - the warning before a Gaseous landing
   - the debt, if there is one
@@ -289,6 +322,5 @@ The first two rows are the heart of it. The rest are suggestions for whoever dra
 
 ## Names to revisit
 
-- **Gravity Suit:** the owner is thinking of calling it the Anti-Gravity Suit.
-- **Gravity Suit, other ideas:** Pressure Suit, Midasium Suit. The current name is also used by a suit in Super Metroid.
+- **Anti-Gravity Field Generator:** used for now, in place of the Gravity Suit, whose name is also used by a suit in Super Metroid.
 - **Filament:** used for now. The owner may look for another play on words.
