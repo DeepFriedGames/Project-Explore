@@ -7,6 +7,7 @@
 | Question | Where it stands |
 |---|---|
 | **How does the game end?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
+| **Should the roadmap get a polish milestone?** | Suggested, waiting for the owner. See "Polish and the roadmap" |
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
 | **New name for the Gravity Suit** | Perhaps Anti-Gravity Suit. See "Names to revisit" |
 | **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
@@ -122,6 +123,77 @@ That's three LIGHT, three STANDARD and two HEAVY.
    - To choose: how many suits, and whether they fight one at a time or a few together.
    - An idea: if the player died by falling here in an earlier run, one of the suits is theirs. That would be a small record that survives death, but gives no advantage.
    - Metroid Fusion also has an enemy that copies the hero. Ours should stay clearly different: many suits, empty inside, with lightning jumping between them.
+
+## Leading the player
+
+**The owner's plan:** rooms use leading lines and strong contrast to guide the player. Tiles, background textures and world generation all help. Early worlds lead plainly to the key items and the boss. Later worlds can troll the player now and then.
+
+### Every world has its own sign
+
+The lore already contains most of these. A sign should look like part of the world, never like an arrow.
+
+| World | What leads the player | How it can lie, later on |
+|---|---|---|
+| **Terran** | Roots and vines that grow toward the way on | A vine that belongs to Gorgebloom's kind |
+| **Rocky** | Pipes and cables, all running to the Foreman | A lit "exit" lamp over a dead end |
+| **Ringed** | Glowing cracks in the ground, and glass flowers that lean one way | Flowers chiming where nothing is there |
+| **Barren** | Dry canals, and stone faces that look toward the way on | One face looking the wrong way |
+| **Living** | Veins that grow thicker, and pulse harder, near the Cor | A vein that leads to a mouth |
+| **Artificial** | Emergency lights along the floor | Mousir herds the player, as the lore says |
+| **Aquatic** | Filament's soft lights | The anglerfish's gold lure |
+| **Gaseous** | Lightning strikes, and the trees they leave | A bolt that strikes behind the player |
+
+### Rules for contrast
+
+- **Bright means "look here".** Keep the brightest colours for doors, items, dangers and signs. Ordinary walls stay darker and quieter.
+- **Keep the way through clear of clutter,** so its shape reads at a glance.
+- **Gold still only means midasium.** Signs use the world's highlight colour.
+- **Don't rely on colour alone.** Signs also need a shape or movement, for players who can't tell some colours apart.
+- **Quick test:** shrink a screenshot, or make it grey. The way on should still stand out.
+
+### Rules for trolling
+
+- **Teach first, then tease.** A sign only lies after it has told the truth many times.
+- **Always leave a clue.** The player should be able to say "I should have noticed that".
+- **Keep it cheap.** It can cost a little time or oxygen, but never the run. The one deadly joke is the Gaseous landing, which has its own warning.
+- **Pay for the laugh.** A false trail can end in a little midasium.
+- **At most once per planet** to begin with, and never on the only way to the boss.
+
+### How early and late could work
+
+Players choose their own order of planets, so "early" can't depend on the planet type. **Suggestion:** count the planet types completed in this run.
+
+| Completed | Signs |
+|---|---|
+| 0 to 2 | Plain, on the whole route to the key item and then the boss |
+| 3 to 5 | Only at forks |
+| 6 or more | Only at forks, and one may lie |
+
+Save this when the player first lands on a planet, so its signs don't change on a second visit.
+
+### For builders
+
+**Step 1: signs only. The planets stay the same.**
+
+- When a planet is finished (after `connectCutOffRooms` in `WorldLoader`), find the shortest way from the start to the key item, and from there to the boss. Each room on it then knows its way out.
+- Draw signs in a new layer of their own, between the background and the tiles. Don't add them as map characters, or they could clash with the door pieces.
+- Use a separate random generator for signs, started from the planet's seed. Drawing extra numbers from `world.random` would change every planet.
+- Today each planet has one background picture that repeats everywhere and moves with the camera. It can't point at anything, so background signs need pieces that belong to a room.
+- Add a debug view that draws the route on the map, and have `soak-worlds` check that every sign on an early planet points the right way.
+
+**Step 2: simpler early planets.** Shorter routes, fewer forks, and the key item before the boss. The generator puts items and the boss in random free places today, so this changes how planets are built. It belongs with the lock-and-key planning in milestone 4 of the roadmap.
+
+## Polish and the roadmap
+
+**The roadmap has no polish milestone today.** Milestone 3 tunes how the game feels, and milestone 5 covers bugs, balance and accessibility. Neither has time set aside for looks, sound and small touches.
+
+**Suggestion, not yet in the roadmap:**
+
+- **Milestone 3:** add step 1 of the signs, for Terran and Ringed only. Watching five new players will show whether they get lost.
+- **Milestone 4:** each new planet type arrives with its own sign.
+- **A new milestone between 4 and 5, "It shines":** contrast in every room, lighting, sound, small animations, menus and trolling. No new planets, bosses or items.
+
+**The roadmap also needs a wider look.** It was approved before the lore was written. It aims for five planet types, with ship parts as the way to win. The lore now has eight types, a shop, local civilizations, and a different ending. That's much more work than its dates allow for.
 
 ## Collecting midasium
 

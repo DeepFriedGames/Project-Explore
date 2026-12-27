@@ -25,6 +25,9 @@
 
 ## Not tied to one world
 
+- **Signs that lead the player:** each world needs a few pieces that can point any way: straight, corner, fork and end. They're made from the world itself, such as roots, pipes or veins. See "Leading the player" in the design notes.
+- **Background pieces for single rooms:** larger, darker shapes that lead the eye the same way, such as a row of pillars or a long canal.
+- **Contrast:** when drawing any tile, keep the brightest colours for doors, items, dangers and signs.
 - **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen.
 - **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. They are all human.
 - **The Collective's message screen:** its emblem and a clean, official look, with no faces. This depends on the proposal in the design notes.
