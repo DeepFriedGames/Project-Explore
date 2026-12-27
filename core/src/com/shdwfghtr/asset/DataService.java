@@ -62,7 +62,9 @@ public class DataService {
     }
 
     public static void addMidasium(long amount) {
-        data.putLong("midasium", getMidasium() + amount);
+        long total = getMidasium() + amount;
+        if(amount > 0 && total < 0) total = Long.MAX_VALUE; //a full purse, or it would wrap around to a debt
+        data.putLong("midasium", total);
         data.flush();
     }
 
