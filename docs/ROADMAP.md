@@ -161,7 +161,6 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 | Contrast in every room: the way on, doors, items and dangers stand out | Room designer drafts; you approve |
 | Room-sized background pieces that lead the eye | Artist; World engineer places them |
 | Late worlds that troll the player now and then, following the [rules](WORLDS.md#rules-for-trolling) | World engineer; you judge whether it's funny |
-| Star-tinted colours ([plan](STAR_TINT_PLAN.md)), if not done earlier | Builder |
 | Lighting, fog, lightning, and small animations | Builder and Artist |
 | Sound for every action, and music that suits each world | Composer |
 | Menus, the message screen and settlements look finished | Builder and Artist |

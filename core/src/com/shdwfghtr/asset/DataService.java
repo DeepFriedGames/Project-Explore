@@ -249,6 +249,16 @@ public class DataService {
         return planets.isEmpty() ? 0 : planets.split(",").length;
     }
 
+    /** How many of the hints at the start of this run the player has been given. */
+    public static int getHintsShown() {
+        return data.getInteger("run_hints", 0);
+    }
+
+    public static void setHintsShown(int number) {
+        data.putInteger("run_hints", number);
+        data.flush();
+    }
+
     /** Whether a boss of this planet type has been beaten in this run, on any planet. */
     public static boolean isBossTypeBeaten(int type) {
         return (data.getInteger("run_bosses", 0) & 1 << type) != 0;

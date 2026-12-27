@@ -10,8 +10,11 @@ def hasAndroidSdk() {
     return sdk && new File(sdk.toString()).isDirectory()
 }
 
-if (hasAndroidSdk()) {
-    include 'android'
-} else {
+// The Android plugin needs Java 17 or later. Without it, or without the SDK, Android is left out.
+if (!hasAndroidSdk()) {
     println 'Android SDK not found: skipping the Android version. The desktop game is not affected.'
+} else if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
+    println 'The Android version needs Java 17 or later: skipping it. The desktop game is not affected.'
+} else {
+    include 'android'
 }

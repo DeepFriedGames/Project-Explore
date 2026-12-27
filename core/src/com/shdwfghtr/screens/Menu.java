@@ -86,7 +86,7 @@ class Menu implements Screen {
 	}
 
 	/** Adds a button to the top right corner, for players who don't have or know about a back key. */
-	void addBackButton() {
+	TextButton addBackButton() {
 		TextButton buttonBack = new TextButton("Back", GdxGame.getUiService().getSkin());
 		buttonBack.addListener(new ChangeListener() {
 			@Override
@@ -98,6 +98,7 @@ class Menu implements Screen {
 		corner.setFillParent(true);
 		corner.top().right().add(buttonBack).size(96, 48).pad(5);
 		table.addActor(corner);
+		return buttonBack;
 	}
 
 	void goToPreviousScreen() {

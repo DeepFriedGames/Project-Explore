@@ -106,8 +106,14 @@ public class PauseMenuTable extends Table {
             return;
         Actor item = new InventoryItem(key);
         item.setName(id.replace("item", "").replace("_", " ").toUpperCase());
-        item.setSize(getBreak(), GdxGame.getUiService().getBodyFont().getLineHeight());
+        item.setSize(getBreak() - BORDER * 2, GdxGame.getUiService().getBodyFont().getLineHeight());
         items.add(item);
+    }
+
+    /** Adds the items that are on the screen, for choosing with a keyboard or gamepad. */
+    void addItemChoices(Array<Actor> choices) {
+        for(Actor item : items)
+            if(item.hasParent()) choices.add(item);
     }
 
     public void showItems() {

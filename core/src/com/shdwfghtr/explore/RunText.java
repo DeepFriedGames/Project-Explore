@@ -25,6 +25,7 @@ public class RunText {
     public static final String SEED = "System seed";
 
     public static final String CAUSE_OXYGEN = "Ran out of oxygen";
+    public static final String CAUSE_LEAK = "Oxygen leaked from a torn suit";
     public static final String CAUSE_SPIKES = "Ran into spikes";
     public static final String CAUSE_UNKNOWN = "Unexplained. We're looking into it!";
 

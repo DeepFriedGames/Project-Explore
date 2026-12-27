@@ -5,8 +5,10 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
@@ -14,12 +16,11 @@ import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.StartHints;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.input.GamepadHandler;
@@ -36,6 +37,8 @@ public class GameScreen implements Screen {
     private final ShapeRenderer sr = new ShapeRenderer();
     private final PlanetMenuTable menu;
     private HUDTable hud;
+    private final StartHints hints = new StartHints();
+    private Selector selector; //for keyboard and gamepad, in the menus that open during play
     private GameState state;
     public final World world;
     public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
@@ -73,6 +76,18 @@ public class GameScreen implements Screen {
         input.setGameScreen(this);
         input.setPlayer(Player.CURRENT);
         input.toStage(GdxGame.getUiService().getStage());
+        selector = new Selector(new Selector.Screen() {
+            @Override
+            public void addChoices(Array<Actor> choices) {
+                //dialogs have their own, so otherwise this is for the pause page
+                if(getState() == GameState.PAUSE) menu.addChoices(choices);
+            }
+
+            @Override
+            public void goBack() {
+                if(getState() == GameState.PAUSE) setState(GameState.PLAY);
+            }
+        }, false);
         GameCamera.CURRENT.position.set(Player.CURRENT.getCenterX(), Player.CURRENT.getY() + Tile.HEIGHT, 0);
         setState(GameState.PLAY);
 
@@ -105,14 +120,12 @@ public class GameScreen implements Screen {
             Player.CURRENT.checkCollisions();
 
         } else if(getState() == GameState.PLAY) {
-            //Oxygen is running out slowly
-            if(TimeService.getTime() % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
-                if(!Cheats.noDamage) Player.CURRENT.loseHealth(1, RunText.CAUSE_OXYGEN);
-                Player.CURRENT.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
-            }
+            //Oxygen is running out slowly, and the air does what it does
+            world.air.step(player);
 
 
             TimeService.updateTimers();
+            hints.step(world);
 
             GameCamera.CURRENT.update();
             world.update(GdxGame.STEP);
@@ -154,6 +167,20 @@ public class GameScreen implements Screen {
         GdxGame.getUiService().getStage().act(delta);
         GdxGame.getUiService().getStage().draw();
         GdxGame.getUiService().getStage().getBatch().setColor(Color.WHITE);
+    }
+
+    //the InputHandler passes these on while a menu is open
+
+    public void menuMove(int step) {
+        selector.move(step);
+    }
+
+    public void menuConfirm() {
+        selector.confirm();
+    }
+
+    public void menuCancel() {
+        selector.cancel();
     }
 
     public void addItemActor(String key) {
@@ -208,6 +235,9 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         DataService.flush(); //for the time played. After a death there's nothing left to write
+        selector.close();
+        //only planets show messages, so what's still waiting is about this one. It mustn't turn up on another or in the next run
+        GdxGame.getUiService().clearMessages();
         GdxGame.getUiService().getStage().getRoot().clearChildren();
         GdxGame.getUiService().getStage().removeListener(input);
         world.dispose();
@@ -235,10 +265,12 @@ public class GameScreen implements Screen {
             menu.close();
         } else if(gameState == GameState.PAUSE) {
             menu.open(GdxGame.getUiService().getStage());
+            selector.reset(); //it starts on Resume each time
             GdxGame.getAudioService().playSound("select");
             GdxGame.getAudioService().setVolume(0.5f);
             Player.CURRENT.save();
         }
         state = gameState;
+        Player.CURRENT.forgetJump(); //a press from before a pause or another planet is too old
     }
 }

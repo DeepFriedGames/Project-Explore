@@ -39,7 +39,7 @@ A seed gives the same planets again on the same code. `main` and `refactor` use 
 | Command | What it does |
 |---|---|
 | `planets` | List the star map: number, type, gravity |
-| `land N [TYPE]` | Land on planet N, optionally forcing type 0 to 6, with that type's gravity |
+| `land N [TYPE]` | Land on planet N, optionally forcing type 0 to 6, with that type's gravity and colours |
 | `hold KEYS FRAMES` | Hold keys, e.g. `hold Right,Z 30`. 60 frames is one second |
 | `wait FRAMES` | Let the game run |
 | `auto Left\|Right FRAMES` | Simple autopilot; prints each room it enters. Good for passing time, but it gets stuck on hard climbs |

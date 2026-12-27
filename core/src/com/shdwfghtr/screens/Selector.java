@@ -16,14 +16,17 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.ui.ExitGameDialog;
+import com.shdwfghtr.ui.LeavePlanetDialog;
 
 /** Lets a keyboard or gamepad use a menu: the directions choose between things that can be clicked, and jump or
- *  Enter clicks the chosen one. A frame shows which that is. While a dialog is open, it chooses between the dialog's
- *  buttons. It's added to the stage, and has to be closed when the screen is. */
+ *  Enter clicks the chosen one. A frame shows which that is. On a slider, left and right move it instead. While a dialog
+ *  is open, it chooses between the dialog's buttons. It's added to the stage, and has to be closed when the screen is. */
 class Selector extends Actor {
     /** What a screen has to say about itself. */
     interface Screen {
@@ -34,7 +37,8 @@ class Selector extends Actor {
         void goBack();
     }
 
-    private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2;
+    private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2, LOW = 20;
+    private static final float SLIDER_STEP = 0.1f; //the part of a slider that one press moves it
 
     private final Screen screen;
     private final Stage stage;
@@ -45,32 +49,67 @@ class Selector extends Actor {
     //a mouse or touch screen has no use for the frame. This is remembered from one screen to the next
     private static boolean shown;
     private boolean stickX, stickY;
+    private final Actor home; //what had the keyboard when this was made, such as the menu itself
+    private boolean swallow; //the character of a key that was used for clicking
 
     private final InputListener keys = new InputListener() {
         @Override
         public boolean keyDown(InputEvent event, int keycode) {
-            if(isConfirm(keycode)) confirm();
-            else if(keycode == Input.Keys.LEFT || keycode == Input.Keys.UP) move(-1);
-            else if(keycode == Input.Keys.RIGHT || keycode == Input.Keys.DOWN) move(1);
-            else return false;
+            swallow = false;
+            //while a box is being typed in, left and right move its cursor, and jump and Space are just keys
+            if(isTyping() && (keycode == Input.Keys.LEFT || keycode == Input.Keys.RIGHT)) return false;
+            if(isTyping() && isConfirm(keycode)) {
+                if(keycode != Input.Keys.ENTER) return false;
+                stopTyping(); //Enter is done with it, and clicks nothing
+                event.stop();
+                return true;
+            }
+            //arrows come first: with jump on an arrow, that arrow still has to move, and never click
+            if(keycode == Input.Keys.LEFT) side(-1);
+            else if(keycode == Input.Keys.RIGHT) side(1);
+            else if(keycode == Input.Keys.UP) move(-1);
+            else if(keycode == Input.Keys.DOWN) move(1);
+            else if(isConfirm(keycode)) {
+                swallow = true; //or it would be typed into a box that this click opens
+                confirm();
+            } else return false;
             event.stop(); //a dialog has its own keys, which would answer it a second time
             return true;
         }
 
         @Override
+        public boolean keyTyped(InputEvent event, char character) {
+            if(!swallow) return false;
+            event.stop();
+            return true;
+        }
+
+        @Override
         public boolean keyUp(InputEvent event, int keycode) {
+            swallow = false;
             //without a dialog, the screen itself sees to this
             if((keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) && findDialog() != null) {
                 cancel();
                 event.stop();
                 return true;
             }
+            //what was clicked on the way down mustn't also see the key come up: Enter would close the page it opened
+            if(isConfirm(keycode)) {
+                event.stop();
+                return true;
+            }
             return false;
         }
+    };
 
+    private final InputListener touches = new InputListener() {
         @Override
         public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-            if(!clicking) shown = false;
+            if(!clicking) {
+                shown = false;
+                //touching anything else is done with a box
+                if(event.getTarget() != stage.getKeyboardFocus()) stopTyping();
+            }
             return false;
         }
     };
@@ -86,11 +125,13 @@ class Selector extends Actor {
             else if(button == getButton(controller, "back", controller.getMapping().buttonBack)
                     || button == getButton(controller, "shoot", controller.getMapping().buttonB))
                 cancel();
-            else if(button == getButton(controller, "left", controller.getMapping().buttonDpadLeft)
-                    || button == getButton(controller, "up", controller.getMapping().buttonDpadUp))
+            else if(button == getButton(controller, "left", controller.getMapping().buttonDpadLeft))
+                side(-1);
+            else if(button == getButton(controller, "right", controller.getMapping().buttonDpadRight))
+                side(1);
+            else if(button == getButton(controller, "up", controller.getMapping().buttonDpadUp))
                 move(-1);
-            else if(button == getButton(controller, "right", controller.getMapping().buttonDpadRight)
-                    || button == getButton(controller, "down", controller.getMapping().buttonDpadDown))
+            else if(button == getButton(controller, "down", controller.getMapping().buttonDpadDown))
                 move(1);
             else return false;
             return true;
@@ -98,23 +139,33 @@ class Selector extends Actor {
 
         @Override
         public boolean axisMoved(Controller controller, int axis, float value) {
-            if(axis == controller.getMapping().axisLeftX) stickX = push(stickX, value);
-            else if(axis == controller.getMapping().axisLeftY) stickY = push(stickY, value);
+            if(axis == controller.getMapping().axisLeftX) stickX = push(stickX, value, true);
+            else if(axis == controller.getMapping().axisLeftY) stickY = push(stickY, value, false);
             else return false;
             return true;
         }
 
         /** One push of the stick is one step. */
-        private boolean push(boolean pushed, float value) {
+        private boolean push(boolean pushed, float value, boolean sideways) {
             if(Math.abs(value) < STICK_ZONE) return false;
-            if(!pushed) move(value < 0 ? -1 : 1);
+            if(!pushed) {
+                if(sideways) side(value < 0 ? -1 : 1);
+                else move(value < 0 ? -1 : 1);
+            }
             return true;
         }
     };
 
     Selector(Screen screen) {
+        this(screen, true);
+    }
+
+    /** @param listens whether it reads the keys and the gamepad itself. During play the InputHandler reads them, and
+     *  passes on those that are meant for a menu, so that no press can also move the player. */
+    Selector(Screen screen, boolean listens) {
         this.screen = screen;
         this.stage = GdxGame.getUiService().getStage();
+        this.home = stage.getKeyboardFocus();
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.WHITE);
@@ -125,12 +176,17 @@ class Selector extends Actor {
         if(ControllerService.isGamepad()) shown = true;
         setTouchable(Touchable.disabled);
         stage.addActor(this);
-        stage.getRoot().addCaptureListener(keys);
-        Controllers.addListener(gamepad);
+        stage.getRoot().addCaptureListener(touches);
+        if(listens) {
+            stage.getRoot().addCaptureListener(keys);
+            Controllers.addListener(gamepad);
+        }
     }
 
     void close() {
+        stopTyping();
         remove();
+        stage.getRoot().removeCaptureListener(touches);
         stage.getRoot().removeCaptureListener(keys);
         Controllers.removeListener(gamepad);
         //the screen can change while this one is still being drawn
@@ -140,6 +196,22 @@ class Selector extends Actor {
                 white.dispose();
             }
         });
+    }
+
+    private boolean isTyping() {
+        return stage.getKeyboardFocus() instanceof TextField;
+    }
+
+    /** Takes the keyboard away from a box that's being typed in, and puts the one on the screen away. */
+    private void stopTyping() {
+        if(!isTyping()) return;
+        ((TextField) stage.getKeyboardFocus()).getOnscreenKeyboard().show(false);
+        stage.setKeyboardFocus(home);
+    }
+
+    /** Goes back to choosing the first one. */
+    void reset() {
+        choice = null;
     }
 
     /** Chooses this one in the dialog that was just opened, instead of its first button. */
@@ -182,36 +254,47 @@ class Selector extends Actor {
 
         Actor current = top != null ? dialogChoice : choice;
         if(current == null || !choices.contains(current, true))
-            current = top instanceof ExitGameDialog ? choices.peek() : choices.first();
+            current = top instanceof ExitGameDialog || top instanceof LeavePlanetDialog ? choices.peek() : choices.first();
+        //while a page hides the chosen one, it's remembered for when the page closes
         if(top != null) dialogChoice = current;
-        else choice = current;
+        else if(choice == null || choices.size > 1) choice = current;
         return current;
     }
 
-    private void move(int step) {
+    void move(int step) {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
-        if(!shown) {    //the first press only shows where the player is
-            shown = true;
-            return;
+        if(!shown) shown = true; //the first press only shows where the player is
+        else if(choices.size > 1) {
+            current = choices.get((choices.indexOf(current, true) + step + choices.size) % choices.size);
+            if(dialog != null) dialogChoice = current;
+            else choice = current;
         }
-        current = choices.get((choices.indexOf(current, true) + step + choices.size) % choices.size);
-        if(dialog != null) dialogChoice = current;
-        else choice = current;
+        //a box keeps the keyboard only while it's the one that's framed
+        if(current != stage.getKeyboardFocus()) stopTyping();
     }
 
-    private void confirm() {
+    /** Left or right: moves the chosen slider, or else chooses like up or down. */
+    private void side(int step) {
+        Actor current = update();
+        if(shown && current instanceof Slider && !GdxGame.isLeaving()) {
+            Slider slider = (Slider) current;
+            slider.setValue(slider.getValue() + step * SLIDER_STEP * (slider.getMaxValue() - slider.getMinValue()));
+        } else move(step);
+    }
+
+    void confirm() {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         //nothing is clicked unseen, unless there's only one thing it could be
         boolean seen = shown || choices.size == 1;
         shown = true;
-        if(!seen) return;
+        if(!seen || current instanceof Slider) return; //a click would move a slider to its middle
         answered = dialog;
         click(current);
     }
 
-    private void cancel() {
+    void cancel() {
         if(GdxGame.isLeaving()) return;
         update();
         if(dialog == null) screen.goBack();
@@ -251,12 +334,15 @@ class Selector extends Actor {
         Actor current = update();
         if(current == null) return;
         Vector2 corner = current.localToStageCoordinates(new Vector2());
-        float x = Math.round(corner.x) - GAP - LINE, y = Math.round(corner.y) - GAP - LINE,
-                width = current.getWidth() + 2 * (GAP + LINE), height = current.getHeight() + 2 * (GAP + LINE);
+        //a single line of text, such as an item on the pause page, gets a thin frame that stays off its neighbors
+        boolean low = current.getHeight() < LOW;
+        float gap = low ? 1 : GAP, line = low ? 1 : LINE;
+        float x = Math.round(corner.x) - gap - line, y = Math.round(corner.y) - gap - line,
+                width = current.getWidth() + 2 * (gap + line), height = current.getHeight() + 2 * (gap + line);
         batch.setColor(Color.WHITE);
-        batch.draw(white, x, y, width, LINE);
-        batch.draw(white, x, y + height - LINE, width, LINE);
-        batch.draw(white, x, y, LINE, height);
-        batch.draw(white, x + width - LINE, y, LINE, height);
+        batch.draw(white, x, y, width, line);
+        batch.draw(white, x, y + height - line, width, line);
+        batch.draw(white, x, y, line, height);
+        batch.draw(white, x + width - line, y, line, height);
     }
 }
