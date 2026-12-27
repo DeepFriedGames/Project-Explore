@@ -12,14 +12,15 @@ import java.util.HashSet;
 /**
  * The last step in making a planet. Rooms and the door pieces on top of them sometimes leave a climb that's higher than
  * the player can jump. This adds the few ledges that are missing, so that a player without upgrades can get from the
- * start to the boss, and out of nearly every pit on the way. It draws no random
- * numbers, so the rest of the planet, its items and its critters stay the same.
+ * start to the boss, and out of nearly every pit on the way. It also finds out which switches they can shoot. It draws
+ * no random numbers, so the rest of the planet, its items and its critters stay the same.
  *
  * On a HEAVY planet it goes by the jump with the Anti-Gravity Field Generator, which feels like STANDARD (#29).
  */
 class Climbs {
     private static final char LEDGE = '7';
     private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3;
+    private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
     private static final int FAR = Integer.MAX_VALUE;
 
     private final World world;
@@ -194,6 +195,52 @@ class Climbs {
             }
         });
         return places;
+    }
+
+    // ---- switches --------------------------------------------------------
+
+    /** Which tiles that may become a switch can be shot by a player who hasn't opened any locked door yet, and can still
+     *  get back to the start. */
+    HashSet<Integer> findSwitchSpots() {
+        char[][] closed = copy(tiles);
+        ArrayList<int[]> doors = new ArrayList<int[]>();
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++)
+                if(tiles[y][x] == 'D' && world.isLockable(x / Sector.WIDTH, y / Sector.HEIGHT, x % Sector.WIDTH, y % Sector.HEIGHT))
+                    for(int i = 0; i < 6; i++) //a door is 2 tiles wide and 3 high
+                        if(x + i % 2 < columns && y + i / 2 < rows) {
+                            closed[y + i / 2][x + i % 2] = '=';
+                            doors.add(new int[]{y + i / 2, x + i % 2});
+                        }
+        JumpMap locked = new JumpMap(map, closed, doors);
+        ArrayList<JumpMap.Floor> start = getStart(locked), reached = locked.reachFrom(start);
+        HashSet<JumpMap.Floor> fine = leadingTo(locked, reached, new HashSet<JumpMap.Floor>(start));
+        boolean[][] standing = new boolean[rows][columns];
+        for(JumpMap.Floor floor : fine)
+            for(int x = floor.from; x <= floor.to; x++) standing[floor.row][(x + JumpMap.BODY / 2) / JumpMap.PER_TILE] = true;
+
+        HashSet<Integer> spots = new HashSet<Integer>();
+        for(int y = 2; y < rows - 1; y++)
+            for(int x = 0; x < columns; x++)
+                if(closed[y][x] == '+' && canBeShot(closed, standing, x, y)) spots.add(y * columns + x);
+        return spots;
+    }
+
+    private boolean canBeShot(char[][] closed, boolean[][] standing, int x, int y) {
+        if(standing[y + 1][x]) return true; //jump, and shoot down
+        for(int i = 1; i <= SHOT + 1; i++) { //shoot up. The player's head is in the row above their feet
+            if(y - i < 1 || Tile.isSolid(closed[y - i][x])) break;
+            if(standing[y - i][x]) return true;
+        }
+        for(int side = -1; side <= 1; side += 2)
+            for(int i = 1; i <= SHOT; i++) {
+                int from = x + side * i;
+                if(from < 0 || from >= columns || Tile.isSolid(closed[y][from])) break;
+                //standing, or up to 2 tiles higher in a jump straight up
+                for(int feet = y - 1; feet >= Math.max(1, y - 3) && !Tile.isSolid(closed[feet][from]); feet--)
+                    if(standing[feet][from] && !Tile.isSolid(closed[y + 1][from])) return true;
+            }
+        return false;
     }
 
     // ---- the map ---------------------------------------------------------
