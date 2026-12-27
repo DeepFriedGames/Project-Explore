@@ -150,7 +150,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             World world = new World(loader.width, loader.height);
             world.index = World.pickType(RANDOM.nextInt(World.NUM_INDICES), types, num_worlds - i);
             types.add(world.index);
-            world.palette = PaletteService.generatePalette(RANDOM.nextFloat());
+            world.palette = PaletteService.planetPalette(World.getType(world.index), RANDOM.nextFloat(), starType);
             world.gravity = World.getGravity(world.index);
             RANDOM.nextFloat(); //not used any more, but without it the rest of every star system would change
             while(world.atmosphere <= 0)
