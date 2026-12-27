@@ -103,6 +103,7 @@ public class DataService {
     /** Remembers that the boss is beaten, and where its prizes are, so they can still be collected in a later visit. */
     public static void setBossBeaten(World world, float prizeX, float prizeY) {
         data.putString(getBossString(world), prizeX + "," + prizeY);
+        data.putInteger("run_bosses", data.getInteger("run_bosses", 0) | 1 << world.index);
         data.flush();
     }
 
@@ -110,6 +111,48 @@ public class DataService {
     public static float[] getPrizePosition(World world) {
         String[] position = data.getString(getBossString(world)).split(",");
         return new float[]{Float.parseFloat(position[0]), Float.parseFloat(position[1])};
+    }
+
+    //the statistics of this run. They're kept with the rest, so whatever erases the save erases them too
+
+    /** Counts one step of the game that wasn't paused. It's written to disk with the next flush. */
+    public static void addPlayStep() {
+        data.putLong("run_steps", getPlaySteps() + 1);
+    }
+
+    public static long getPlaySteps() {
+        return data.getLong("run_steps", 0);
+    }
+
+    public static void flush() {
+        data.flush();
+    }
+
+    public static void visitPlanet(String name) {
+        String planets = data.getString("run_planets", "");
+        if(("," + planets + ",").contains("," + name + ",")) return;
+        data.putString("run_planets", planets.isEmpty() ? name : planets + "," + name);
+        data.flush();
+    }
+
+    public static int getPlanetsVisited() {
+        String planets = data.getString("run_planets", "");
+        return planets.isEmpty() ? 0 : planets.split(",").length;
+    }
+
+    /** Whether a boss of this planet type has been beaten in this run, on any planet. */
+    public static boolean isBossTypeBeaten(int type) {
+        return (data.getInteger("run_bosses", 0) & 1 << type) != 0;
+    }
+
+    /** Both bosses are beaten, and the player hasn't been told yet. */
+    public static boolean isVictoryOwed() {
+        return isBossTypeBeaten(0) && isBossTypeBeaten(2) && !data.getBoolean("run_victory_shown", false);
+    }
+
+    public static void setVictoryShown() {
+        data.putBoolean("run_victory_shown", true);
+        data.flush();
     }
 
     //The names that things are saved under. Changing them would lose what players have saved.

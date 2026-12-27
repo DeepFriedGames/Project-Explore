@@ -1,56 +1,40 @@
 package com.shdwfghtr.screens;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Screen;
-import com.shdwfghtr.asset.DataService;
-import com.shdwfghtr.asset.InventoryService;
-import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.RunText;
 
-public class GameOverScreen implements Screen {
+/** Says how the run ended. The save is already gone by now, so closing the game here can't bring the player back. */
+public class GameOverScreen extends RunEndScreen {
+    private final Summary summary;
+    private final String cause;
 
-	@Override
-	public void show() {
-        //permadeath!!!
-        DataService.reset();
-        InventoryService.reset();
-        ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new TravelScreen());
+    private GameOverScreen(Summary summary, String cause) {
+        this.summary = summary;
+        this.cause = cause;
+    }
 
-	}
+    /** Permadeath!!! Remembers the statistics for the screen, and erases the save at once. */
+    static GameOverScreen endRun(String cause) {
+        Summary summary = new Summary();
+        eraseRun();
+        return new GameOverScreen(summary, cause == null ? RunText.CAUSE_UNKNOWN : cause);
+    }
 
-	@Override
-	public void render(float delta) {
-		// TODO Auto-generated method stub
+    @Override
+    public void show() {
+        super.show();
+        addHeading(RunText.DEATH_TITLE, RunText.DEATH_MESSAGE);
+        addLine(RunText.CAUSE, cause);
+        addStatistics(summary);
+        addButtons(new String[]{RunText.NEW_RUN}, new Runnable() {
+            @Override
+            public void run() {
+                goToScreen(new TravelScreen());
+            }
+        });
+    }
 
-	}
-
-	@Override
-	public void resize(int width, int height) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public void pause() {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public void resume() {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public void hide() {
-		dispose();
-
-	}
-
-	@Override
-	public void dispose() {
-		GdxGame.getUiService().getStage().clear();
-
-	}
-
+    @Override
+    void goToPreviousScreen() {
+        //there's nothing to go back to
+    }
 }

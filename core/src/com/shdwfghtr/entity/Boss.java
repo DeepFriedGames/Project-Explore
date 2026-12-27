@@ -8,6 +8,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
@@ -99,6 +100,7 @@ public class Boss extends Enemy {
                 Math.min(room.getRight() - Tile.WIDTH - PRIZE_SIZE * 2, getCenterX() - PRIZE_SIZE));
         final float prizeY = getFloor(room, prizeX, prizeX + PRIZE_SIZE * 2);
         DataService.setBossBeaten(world, prizeX, prizeY);
+        if(DataService.isVictoryOwed()) GdxGame.getUiService().addMessage(RunText.VICTORY_HINT);
         int size = 3;
         final Boss boss = this;
         final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];

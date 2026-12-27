@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
@@ -17,6 +18,7 @@ import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
@@ -52,6 +54,7 @@ public class GameScreen implements Screen {
         world.generateTileRegions();
         world.sectorAtlas = GdxGame.getTextureAtlasService().generateSectorAtlas(world);
         world.createEntities();
+        DataService.visitPlanet(world.getName());
 
         GdxGame.getAudioService().setMusic("World" + world.index);
         GdxGame.getAudioService().fadeIn(5);
@@ -104,7 +107,7 @@ public class GameScreen implements Screen {
         } else if(getState() == GameState.PLAY) {
             //Oxygen is running out slowly
             if(TimeService.getTime() % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
-                if(!Cheats.noDamage) Player.CURRENT.health--;
+                if(!Cheats.noDamage) Player.CURRENT.loseHealth(1, RunText.CAUSE_OXYGEN);
                 Player.CURRENT.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
             }
 
@@ -116,8 +119,21 @@ public class GameScreen implements Screen {
             if(OptionsService.areParticlesEnabled()) GdxGame.getParticleService().update(GdxGame.STEP);
         }
 
-        if(player.health > 0) player.pose();
+        if(getState() != GameState.PAUSE) countStep();
+
+        //after everything has moved, so nothing can write to the save once it's erased
+        if(player.hasFallen()) {
+            ((GdxGame) Gdx.app.getApplicationListener()).setScreen(GameOverScreen.endRun(player.getDeathCause()));
+            return;
+        }
+
+        player.pose();
         input.act(GdxGame.STEP);
+    }
+
+    private void countStep() {
+        DataService.addPlayStep();
+        if(DataService.getPlaySteps() % 1800 == 0) DataService.flush(); //every half minute, in case the game is killed
     }
 
     /** Draws the game as it is now, and doesn't change it: at 120 fps this happens twice for each step. */
@@ -178,6 +194,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void pause() {
+        DataService.flush();
     }
 
     @Override
@@ -190,6 +207,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+        DataService.flush(); //for the time played. After a death there's nothing left to write
         GdxGame.getUiService().getStage().getRoot().clearChildren();
         GdxGame.getUiService().getStage().removeListener(input);
         world.dispose();
