@@ -1,6 +1,9 @@
 android {
-    buildToolsVersion "30.0.3"
+    namespace "com.shdwfghtr.explore"
     compileSdkVersion 30
+    buildFeatures {
+        buildConfig true    // AndroidLauncher asks BuildConfig.DEBUG whether cheats are on
+    }
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
