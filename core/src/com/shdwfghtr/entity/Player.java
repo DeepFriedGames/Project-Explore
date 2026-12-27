@@ -32,6 +32,9 @@ public class Player extends Entity {
     public static Player CURRENT;
     private static long soundID = -1;
     private static final float FRICTION = 0.95f; //the part of the speed that is left after a frame of walking
+    //how forgiving jumps are, in steps of the game, of which there are 60 in a second. 0 turns one off
+    private static final int COYOTE_STEPS = 6,      //a jump still counts this long after walking off a ledge
+            JUMP_BUFFER_STEPS = 6;                  //and a press this long before landing counts on landing
 
     public ParticleEffectPool.PooledEffect oxygenEffect;
     private ParticleEffectPool.PooledEffect stepEffect;
@@ -39,6 +42,11 @@ public class Player extends Entity {
     public float charge = 1, jump_speed = 4.55f, bullet_life = 0.18f; //bullet_life is in seconds
     public boolean UP, SPIN, RUN, DOWN, MORPH, MISSILE;
     private boolean doubleJumped; //since the player last jumped from the ground
+    private int airSteps = COYOTE_STEPS + 1; //since walking off the ground. Above COYOTE_STEPS the chance is gone
+    private int bufferSteps; //left for a jump that was pressed too early to still happen
+    private int heldSteps; //how long the button was held for that press
+    private boolean letGo; //of the button, before the jump happened
+    private int hopSteps; //above 0 while a jump from an early press still has to rise, even if the button was let go of
     private Entity ride; //the snail or dropper the player last stood on
     private int rideFrames; //above 0 while standing on it
     private boolean sliding; //on slime
@@ -135,9 +143,10 @@ public class Player extends Entity {
             super.update(delta);
             slideSpeed = d.x;
         }
+        updateJump();
         final Sound razorJumpSound = GdxGame.getAssetService().getResource("audio/razor_jump.wav", Sound.class);
         if(SPIN && itemActive("razor_jump") && soundID < 0)
-            soundID = razorJumpSound.loop(0.7f);
+            soundID = GdxGame.getAudioService().playSound("razor_jump", 0.7f, 1, 0, true);
         else if(!SPIN || !itemActive("razor_jump")) {
             razorJumpSound.stop(soundID);
             soundID = -1;
@@ -155,6 +164,54 @@ public class Player extends Entity {
         if(armor < 0) armor = 0;
         else if(armor > maxArmor) armor = maxArmor;
 
+    }
+
+    /** Keeps count for the forgiving jumps. Called once a step, after the player has moved. */
+    private void updateJump() {
+        if(onGround()) airSteps = 0;
+        else if(d.y > 0) airSteps = COYOTE_STEPS + 1; //thrown into the air, which isn't walking off a ledge
+        else if(airSteps <= COYOTE_STEPS) airSteps++;
+
+        if(hopSteps > 0 && --hopSteps == 0 && letGo && d.y > 0) d.y = 0;
+
+        if(bufferSteps <= 0) return;
+        if(!letGo) heldSteps++;
+        if(onGround() && !MORPH) {
+            jump();
+            hopSteps = Math.max(1, heldSteps); //so a tap goes as high as it would have from the ground
+        } else bufferSteps--;
+    }
+
+    public void jump() {
+        GdxGame.getAudioService().playSound("jump");
+        if(d.x != 0) {
+            SPIN = true;
+            d.y = jump_speed * 0.94f;
+        } else d.y = jump_speed;
+        DOWN = false;
+        //or the player could jump again in mid-air
+        airSteps = COYOTE_STEPS + 1;
+        rideFrames = 0;
+        bufferSteps = 0;
+        hopSteps = 0;
+    }
+
+    /** The jump button was pressed too early to jump. It still counts if the player lands very soon. */
+    public void bufferJump() {
+        bufferSteps = JUMP_BUFFER_STEPS;
+        heldSteps = 0;
+        letGo = false;
+    }
+
+    /** The jump button was let go of, which ends the way up. */
+    public void releaseJump() {
+        letGo = true;
+        if(hopSteps == 0 && d.y > 0) d.y = 0;
+    }
+
+    /** Drops a press that is still waiting for the ground. */
+    public void forgetJump() {
+        bufferSteps = 0;
     }
 
     /** Ends the sound of the razor spin, which would go on by itself after the player is gone. */
@@ -207,7 +264,7 @@ public class Player extends Entity {
 
     /** Asked when the jump button is pressed. Saying yes in mid-air, away from a wall, uses up the double jump. */
     public boolean canJump() {
-        if(onGround()) {
+        if(onGround() || airSteps <= COYOTE_STEPS) {
             doubleJumped = false;
             return true;
         }
@@ -376,6 +433,7 @@ public class Player extends Entity {
                 World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
                 World.VECTOR2.limit(1.8f);
                 d.set(World.VECTOR2);
+                hopSteps = 0; //a short hop doesn't cut this off
             }
         }
     }
