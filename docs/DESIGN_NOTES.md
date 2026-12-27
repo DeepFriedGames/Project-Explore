@@ -9,7 +9,6 @@
 | **What happens after Galvani?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
 | **Final name for the Anti-Gravity Field Generator** | Workshop name for now. It replaces the Gravity Suit. See "Names to revisit" |
-| **Can a player land on a mid world before owning the generator?** | Suggested: yes, at their own risk. See "The climb" |
 | **How does the generator help on Rocky and Barren worlds?** | Suggested: it also holds a bubble of air. See "The climb" |
 | **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
 | **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
@@ -224,7 +223,7 @@ The lore already contains most of these. A sign should look like part of the wor
 **The owner's ideas:**
 
 - **Boosts have tiered prices.** Each level adds the same amount, but costs more than the one before.
-- **Jumps to new stars.** See "Early, mid and late jumps".
+- **Jumps to new stars.** See "Cheap, mid and expensive jumps".
 
 ### An example that works
 
@@ -236,7 +235,7 @@ These are example numbers, run through a small simulation. A real planet has nev
 | **Mid** | 100 thousand | Nautilus, 2 million | 5 |
 | **Late** | 100 million | Terra Firma, 1 billion | 2 |
 
-**That's 12 planets, then Gaseous.** It assumes a boss's payout is part of what a planet pays, every jump costs a tenth of that, and the player buys only collecting tools. Each tool level adds the same 100%. The first costs 150, and each one after costs five times more. Money spent on other boosts makes the run longer.
+**That's 12 planets, then Gaseous, if the right planet is always there.** With real star systems it's closer to 16 in total. See "What the simulations showed". It assumes a boss's payout is part of what a planet pays, every jump costs a tenth of that, and the player buys only collecting tools. Each tool level adds the same 100%. The first costs 150, and each one after costs five times more. Money spent on other boosts makes the run longer.
 
 **What the simulation showed:**
 
@@ -246,8 +245,8 @@ These are example numbers, run through a small simulation. A real planet has nev
 
 ### Watch out
 
-- **Skipping ahead.** One mid planet pays as much as 1,000 early ones, so a brave player could raid one without the generator and buy it straight away. **Suggestion:** allow it. It's a fair gamble in a permadeath game, as long as the mid worlds really are dangerous without the item, and the price of a mid jump slows it down.
-- **Run length.** Death wipes everything, so losing a run at planet 11 will hurt. Time a real planet first, then set the numbers. The plan's ideal run is 45 to 60 minutes, which would be only about 4 minutes per planet here.
+- **Skipping ahead. Decided by the owner: the player may land on any world.** One mid planet pays as much as 1,000 early ones, so a brave player can raid one and buy the generator straight away. That's a fair gamble as long as those worlds are dangerous without the item, and Aquatic worlds hold back most of their gold until the player owns the Nautilus.
+- **Run length.** Death wipes everything, so losing a run at planet 15 will hurt. Time a real planet first, then set the numbers. The plan's ideal run is 45 to 60 minutes, which would be only 3 to 4 minutes per planet here. If planets take longer, lower the prices.
 - **Earning from bosses needs new planets.** A beaten boss stays beaten on its own planet, so the player finds another planet of that type. That's good: it gives jumps a purpose, and stops anyone fighting one boss forever.
 - **Make boss payouts a fixed amount.** Today a dying boss throws out a random number of items, which is too much luck for the biggest payday.
 - **The boosts need limits.** With billions to spend, a player could buy enough speed or jump to break the rooms. Give each one a top level.
@@ -311,21 +310,68 @@ These are example numbers, run through a small simulation. A real planet has nev
 - **Check it:** play from zero midasium, and from deep in debt, and make sure one or two planets are enough to recover. The first trip of a new game should be free.
 - **To choose:** the price of a jump, and whether debt also stops the player buying from settlements. The suggestion is that it does.
 
-### Early, mid and late jumps
+### Cheap, mid and expensive jumps
 
-**The owner's idea, still a "maybe":** the player chooses between a jump to an early, mid or late star system, each with its own price.
+**Decided by the owner:** there are three kinds of star system, each with its own odds, and the player may land on any world at any time.
 
-**Recommended: yes.** It keeps jumps costly as the player gets richer, lets them go back to easy worlds to earn, and means nobody has to hope for the right planet to appear.
+- **Cheap:** early planets are likely, with some mid planets, and rarely a late one.
+- **Mid:** mid planets are likely, with one guaranteed, and some late planets.
+- **Expensive:** late planets are likely, with one guaranteed.
 
-| Jump | Planets there | Price | If the player can't pay |
-|---|---|---|---|
-| **Early** | Terran, Living, Artificial | About a tenth of what an early planet pays | **Always works.** The Collective covers it |
-| **Mid** | Mostly Rocky, Ringed, Barren | About a tenth of what a mid planet pays | Not available yet |
-| **Late** | Mostly Aquatic and Gaseous | About a tenth of what a late planet pays | Not available yet |
+**Recommended odds and prices, from the simulations below.** A system has 3 to 6 planets, as it does today. One is the guaranteed planet, and each of the others is picked with these odds:
 
-- **Still never stranded:** the early jump is always there. Debt only ever comes from early jumps, so it stays small and easy to pay back.
-- **Every late system needs at least one Aquatic world,** or a player saving for the Terra Firma could arrive with nowhere to go.
-- **For builders:** `TravelScreen.createStarSystem()` picks each planet's type at random. Choosing from a shorter list will change the star systems that existing seeds make.
+| Jump | Price | Guaranteed | Early | Mid | Late |
+|---|---|---|---|---|---|
+| **Cheap** | 10, on credit if needed | One early | 70% | 25% | 5% |
+| **Mid** | 500 | One mid | 25% | 55% | 20% |
+| **Expensive** | 1 million | One late | 10% | 25% | 65% |
+
+**What the player will see:**
+
+| Jump | Chance the system has... |
+|---|---|
+| **Cheap** | at least one mid planet: 62%. At least one late planet: 16%, about 1 system in 6 |
+| **Mid** | two or more mid planets: 91%. At least one late planet: 53% |
+| **Expensive** | two or more late planets: 95% |
+
+- **Late planets** are half Aquatic and half Gaseous. The guaranteed one should be the kind the player needs: Aquatic at first, and Gaseous once they own the Terra Firma.
+- **Two additions to the owner's plan:** the guaranteed early planet in cheap systems, because about 1 in 100 would otherwise have none, and the rule about which late planet is guaranteed.
+- **Still never stranded:** the cheap jump always works, even on credit. The other two must be paid for, so debt stays small.
+- **For builders:** `TravelScreen.createStarSystem()` picks every planet's type with even odds. These odds will change the star systems that existing seeds make.
+
+### What the simulations showed
+
+Each result comes from 20,000 pretend runs, using the example prices in "The climb". **The odds of surviving a planet are guesses,** because no real player has been measured. Trust the comparisons more than the exact numbers.
+
+**1. Prices matter more than odds.** An earlier version of these notes priced each jump at a tenth of what its planets pay. That was a mistake: a player who had just bought the generator couldn't afford a mid jump, and got stuck hopping between cheap systems.
+
+| Prices for cheap, mid, expensive | Jumps per win | Systems with nothing useful |
+|---|---|---|
+| A tenth: 10, 10 thousand, 10 million | 7.4 | 22% |
+| **Recommended: 10, 500, 1 million** | **5.4** | **4%** |
+
+A good rule: a jump should cost about what one or two planets of the stage *before* it pay, once the player has a few collecting tools.
+
+**2. Small changes to the odds don't matter much** once the prices are right. So the odds can be chosen for how they feel.
+
+**3. A full win takes about 16 planets,** counting Gaseous, for a careful player who never dies. That's more than the 12 worked out earlier, which assumed the right planet was always there and that everyone could afford to jump.
+
+**4. There's a shortcut that breaks the game.** One Aquatic planet pays more than the generator and the Nautilus cost together. A player can make cheap jumps on credit until one appears, then win in about 3 planets. Making late planets rarer only means more jumping.
+
+**The fix:** without the Nautilus, the pressure keeps the player in the shallows, where they can reach only about a thousandth of the gold. That's still a wonderful find early on, and Aquatic worlds still don't have to be deadly.
+
+| Player | Chance to win | Planets played per win |
+|---|---|---|
+| Careful: only lands where they have the right item | 47% | 24 |
+| Brave: lands on any mid or Aquatic world they find | 36% | 21 |
+| Hunts for an Aquatic world, no fix | 63% | 5 |
+| Hunts for an Aquatic world, with the fix | 39% | 15 |
+
+*Guesses used here: 95% survive a planet they're ready for, and 70% survive one they aren't. An unready player collects a tenth of the gold on a mid world.*
+
+**With the fix, that's a fair gamble:** the careful player wins more often, and the brave one wins faster. The same pattern held for a weaker player (90% and 50%) and a stronger one (98% and 85%).
+
+**Before fixing any of these numbers,** time real players, and count how often they die on each kind of planet.
 
 ## Buying from the Collective
 
@@ -333,7 +379,7 @@ The Collective sells the Anti-Gravity Field Generator, the Nautilus and the Terr
 
 - **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too.
 - **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
-- **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down.
+- **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down. **Suggested:** they also can't reach the deep gold. See "What the simulations showed".
 - **Decided: Gaseous is something like the final planet.**
 - **To choose:** the prices.
 
