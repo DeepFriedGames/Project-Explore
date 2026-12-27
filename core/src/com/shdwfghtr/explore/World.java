@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IntArray;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
@@ -41,6 +42,9 @@ public class World {
     public static final float AVG_AREA = 320f, DENSITY = 0.18f;
     /** Every planet has one of these three gravities. Change the numbers here; 1 is 100%. */
     public static final float HEAVY_GRAVITY = 1.4f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
+    /** The planet types in the game so far, as numbered by getType. Every star system has at least one of each, as
+     *  long as it has enough planets: there are 3 to 6. To bring in another type, add its number here. */
+    public static final int[] TYPES = {0, 2};
     /** Whatever moves further than this in one step has jumped, and isn't drawn on the way. */
     public static final float MAX_BLEND = 2 * Tile.WIDTH;
     /** Pixels per step, on a planet with 100% gravity. */
@@ -494,10 +498,35 @@ public class World {
 
     public float getGravity() { return World.GRAVITY * gravity; }
 
-    /** Turns a random number from 0 to 1 into one of the three gravities, with even odds. */
-    public static float pickGravity(float random) {
-        if(random < 1 / 3f) return LIGHT_GRAVITY;
-        return random < 2 / 3f ? STANDARD_GRAVITY : HEAVY_GRAVITY;
+    /** Every planet type has its own gravity. The reasons are in docs/WORLDS.md. */
+    public static float getGravity(int index) {
+        switch(index) {
+            case 1: //rocky
+            case 4: //living
+            case 6: //aquatic
+                return LIGHT_GRAVITY;
+            case 2: //ringed
+            case 3: //gaseous
+                return HEAVY_GRAVITY;
+            default: //terran, station and barren
+                return STANDARD_GRAVITY;
+        }
+    }
+
+    /** Chooses a planet's type from a number below NUM_INDICES. A type that's in the game is kept.
+     *  @param others the types of the planets before it in the star system
+     *  @param left how many planets still need a type, with this one */
+    public static int pickType(int number, IntArray others, int left) {
+        int firstMissing = -1, missing = 0;
+        boolean known = false;
+        for(int type : TYPES) {
+            if(type == number) known = true;
+            if(others.contains(type)) continue;
+            if(missing++ == 0) firstMissing = type;
+        }
+        int type = known ? number : TYPES[number % TYPES.length];
+        //the last planets make up for what the system doesn't have yet
+        return missing >= left && others.contains(type) ? firstMissing : type;
     }
 
     /** What the player is told about the gravity, instead of a number. */

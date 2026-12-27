@@ -39,7 +39,7 @@ A seed gives the same planets again on the same code. `main` and `refactor` use 
 | Command | What it does |
 |---|---|
 | `planets` | List the star map: number, type, gravity |
-| `land N [TYPE]` | Land on planet N, optionally forcing type 0 to 6 |
+| `land N [TYPE]` | Land on planet N, optionally forcing type 0 to 6, with that type's gravity |
 | `hold KEYS FRAMES` | Hold keys, e.g. `hold Right,Z 30`. 60 frames is one second |
 | `wait FRAMES` | Let the game run |
 | `auto Left\|Right FRAMES` | Simple autopilot; prints each room it enters. Good for passing time, but it gets stuck on hard climbs |
@@ -55,7 +55,7 @@ A seed gives the same planets again on the same code. `main` and `refactor` use 
 | `run CLASS ARGS` | Call your own probe; see below |
 
 Default keys: `Left Right Up Down` move and aim, `Z` jump, `X` shoot, `Enter` pause, `Escape` back.
-Planet types: 0 terran, 1 rocky, 2 ringed, 3 gaseous, 4 living, 5 station, 6 aquatic.
+Planet types: 0 terran, 1 rocky, 2 ringed, 3 gaseous, 4 living, 5 station, 6 aquatic. The star map only has 0 and 2 for now (`World.TYPES`). Rocky, living and aquatic are LIGHT, terran and station STANDARD, ringed and gaseous HEAVY. To try another gravity, use `gravity` after landing.
 In `world`: `P` you, `S` start, `=` hall, `|` shaft, `$` boss, a letter for an item room, `.` empty.
 
 ## Getting a trustworthy answer

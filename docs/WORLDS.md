@@ -1,6 +1,6 @@
 # Project-Explore: Worlds
 
-*How the planets in [LORE.md](LORE.md) should work in the game. Nothing here has been built. Midasium, shops, travel and the ending are in [ECONOMY.md](ECONOMY.md). Art and sound are in [ART_TODO.md](ART_TODO.md).*
+*How the planets in [LORE.md](LORE.md) should work in the game. Only the gravity for each type has been built. Midasium, shops, travel and the ending are in [ECONOMY.md](ECONOMY.md). Art and sound are in [ART_TODO.md](ART_TODO.md).*
 
 ## Open questions
 
@@ -10,7 +10,7 @@
 
 ## Gravity for each planet type
 
-**Decided by the owner: each type has its own gravity, as in this table.** In the game today it's still picked at random with even odds, and has nothing to do with the type. Fixed gravity gives each world its own feel, and players can learn it.
+**Decided by the owner: each type has its own gravity, as in this table.** It's in the game: `getGravity` in `World.java`. Fixed gravity gives each world its own feel, and players can learn it.
 
 | World | Gravity | Why, from astronomy |
 |---|---|---|
@@ -41,8 +41,8 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 **For builders**
 
-- `TravelScreen.java:129` picks the gravity. Look it up from the planet type instead, but still draw the random number, so the rest of each star system stays the same.
-- `Soak.java` copies the random pick, so change it there too, and run `soak-worlds`.
+- `TravelScreen` still draws the random number that used to pick the gravity, so the rest of each star system stays the same.
+- The code numbers some types differently from this table: 3 is Gaseous and 7 is Barren.
 - Saved games will find that some planets' gravity has changed.
 
 ## Air for each planet type

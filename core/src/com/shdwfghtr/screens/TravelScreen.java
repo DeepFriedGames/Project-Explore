@@ -24,6 +24,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IntArray;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
@@ -133,6 +134,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private void createStarSystem() {
         int num_worlds = RANDOM.nextInt(4) + 3;
         loaders = new WorldLoader[num_worlds];
+        IntArray types = new IntArray();
         for(int i = 0; i < num_worlds; i++) {
             final WorldLoader loader = new WorldLoader();
 
@@ -144,9 +146,11 @@ public class TravelScreen extends Menu implements Selector.Screen {
             loader.maxSectors = Math.round(loader.area * World.DENSITY);
 
             World world = new World(loader.width, loader.height);
-            world.index = RANDOM.nextInt(World.NUM_INDICES);
+            world.index = World.pickType(RANDOM.nextInt(World.NUM_INDICES), types, num_worlds - i);
+            types.add(world.index);
             world.palette = PaletteService.generatePalette(RANDOM.nextFloat());
-            world.gravity = World.pickGravity(RANDOM.nextFloat());
+            world.gravity = World.getGravity(world.index);
+            RANDOM.nextFloat(); //not used any more, but without it the rest of every star system would change
             while(world.atmosphere <= 0)
                 world.atmosphere = (float) RANDOM.nextGaussian() * 0.5f + 1.0f;
             loader.world = world;
