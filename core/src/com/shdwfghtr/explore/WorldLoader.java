@@ -47,6 +47,7 @@ public class WorldLoader implements Runnable {
         //a planet type with no map for its boss doesn't get a boss room
         String boss = "boss" + world.index;
         bossRoomMissing = !Gdx.files.internal("map/" + boss + ".txt").exists() && getNumberOfMapVariations(boss) == 0;
+        if(!bossRoomMissing) clearWayPastBoss();
 
         //each sector's identity is procedurally generated.
         for (int y = height - 1; y >= 0; y--)
@@ -86,6 +87,7 @@ public class WorldLoader implements Runnable {
         //connects each sector with doorways, generates the sector's icons for the minimap, and adds entities to each tile
         generateSectors();
         connectCutOffRooms();
+        openWayToBoss();
         progress = 1;
     }
 
@@ -153,6 +155,58 @@ public class WorldLoader implements Runnable {
             readOpen(open, bestX, bestY);
             readOpen(open, bestX + 1, bestY);
         }
+    }
+
+    /** Now and then a room and the door pieces on top of it leave a gap that's too small for the player. If that keeps
+     *  them from the boss, the fewest possible tiles are cleared. Like the above, it's about space, not about how high
+     *  the player can jump, and it draws no random numbers. */
+    private void openWayToBoss() {
+        int columns = width * Sector.WIDTH, boss = -1;
+        boolean[] open = new boolean[columns * height * Sector.HEIGHT];
+        for(int y = 0; y < height; y++)
+            for(int x = 0; x < width; x++)
+                readOpen(open, x, y);
+        for(int i = 0; i < open.length; i++)
+            if(getTile(i) == '$') boss = i;
+        boolean[] feet = reachFromStart(open);
+        if(boss < 0 || isReachedAt(feet, boss % columns, boss / columns)) return;
+
+        //how many tiles must be cleared to get to each place, and from which place to come
+        int[] cleared = new int[open.length], from = new int[open.length];
+        Arrays.fill(cleared, Integer.MAX_VALUE);
+        IntArray todo = new IntArray();
+        for(int i = 0; i < open.length; i++)
+            if(feet[i]) {
+                cleared[i] = 0;
+                todo.add(i);
+            }
+        for(int next = 0; next < todo.size; next++) {
+            int here = todo.get(next), x = here % columns;
+            for(int side = 0; side < 4; side++) {
+                if((side == 0 && x == columns - 1) || (side == 1 && x == 0)) continue;
+                int to = here + (side == 0 ? 1 : side == 1 ? -1 : side == 2 ? columns : -columns);
+                if(to < 0 || to + columns >= open.length) continue;
+                if(getTile(to) == '+' || getTile(to + columns) == '+') continue; //it may become a switch
+                int total = cleared[here] + (open[to] ? 0 : 1) + (open[to + columns] ? 0 : 1);
+                if(total >= cleared[to]) continue;
+                cleared[to] = total;
+                from[to] = here;
+                todo.add(to);
+            }
+        }
+        if(cleared[boss] == Integer.MAX_VALUE) return;
+
+        for(int i = boss; !feet[i]; i = from[i])
+            for(int tile = i; tile <= i + columns; tile += columns)
+                if(!open[tile])
+                    world.getSector(tile % columns / Sector.WIDTH, tile / columns / Sector.HEIGHT)
+                            .setChar(' ', tile % columns % Sector.WIDTH, tile / columns % Sector.HEIGHT);
+    }
+
+    /** The tile at a place counted along the rows of the whole planet. */
+    private char getTile(int i) {
+        int x = i % (width * Sector.WIDTH), y = i / (width * Sector.WIDTH);
+        return world.getSector(x / Sector.WIDTH, y / Sector.HEIGHT).getChar(x % Sector.WIDTH, y % Sector.HEIGHT);
     }
 
     /** Adds the two halves of an ordinary door. Items, critters and switches under it are kept. Returns false if
@@ -462,6 +516,7 @@ public class WorldLoader implements Runnable {
             int minY2 = Math.min(shafts[n - 1][2], shafts[n][2]);
             if(minY2 == maxY1) y1 = minY2;
             else y1 = world.random.nextInt(Math.abs(minY2 - maxY1)) + maxY1;
+            y1 = Math.min(y1, height - 1); //shafts far above each other could be joined beyond the edge of the map
             if(minY2 < maxY1) {
                 createShaft(x1, y1, shafts[n-1][2]);
                 createShaft(x2, y1, shafts[n][2]);
@@ -559,6 +614,72 @@ public class WorldLoader implements Runnable {
                 oflow++;  //every time a search fails oflow is increased by one
         }
     }
+
+    /** A boss room has only one door, but halls that are added later can lead through its place. If that makes it the
+     *  only link between two parts of the planet, it becomes a hall and the boss moves to the end of a way. Any other
+     *  planet is left alone, and no random numbers are drawn for it. */
+    private void clearWayPastBoss() {
+        int bossX = -1, bossY = -1;
+        for(int y = 0; y < height; y++)
+            for(int x = 0; x < width; x++)
+                if(charMap[y][x] == '$') {
+                    bossX = x;
+                    bossY = y;
+                }
+        if(bossX < 0) return;
+
+        int around = countLinkedPlaces();
+        charMap[bossY][bossX] = '=';
+        if(countLinkedPlaces() <= around + 1) { //only its own place is new
+            charMap[bossY][bossX] = '$';
+            return;
+        }
+
+        IntArray places = new IntArray();
+        for(int y = 1; y < height - 1; y++)
+            for(int x = 1; x < width - 1; x++) {
+                if(getChar(x, y) != '%') continue;
+                char left = getChar(x - 1, y), right = getChar(x + 1, y);
+                if((left == '%' && (right == '=' || right == '|')) || (right == '%' && (left == '=' || left == '|')))
+                    places.add(y * width + x);
+            }
+        if(places.size == 0) { //not known to happen
+            charMap[bossY][bossX] = '$';
+            return;
+        }
+        int place = places.get(world.random.nextInt(places.size));
+        charMap[place / width][place % width] = '$';
+    }
+
+    /** How many places on the map can be reached from the start without going through the boss room. */
+    private int countLinkedPlaces() {
+        boolean[] linked = new boolean[width * height];
+        IntArray todo = new IntArray();
+        for(int y = 0; y < height; y++)
+            for(int x = 0; x < width; x++)
+                if(getChar(x, y) == 'S') {
+                    linked[y * width + x] = true;
+                    todo.add(y * width + x);
+                }
+
+        int count = 0;
+        while(todo.size > 0) {
+            int from = todo.pop(), x = from % width, y = from / width;
+            count++;
+            for(int side = 0; side < 4; side++) {
+                int nextX = x + (side == 0 ? 1 : side == 1 ? -1 : 0), nextY = y + (side == 2 ? 1 : side == 3 ? -1 : 0);
+                char here = getChar(x, y), next = getChar(nextX, nextY);
+                if(next == '%' || next == '$' || linked[nextY * width + nextX]) continue;
+                //the start has no door to a shaft, and only shafts lead up and down
+                if(side < 2 && ((here == 'S' && next == '|') || (here == '|' && next == 'S'))) continue;
+                if(side >= 2 && !((here == '|' && (next == '|' || next == '=')) || (here == '=' && next == '|'))) continue;
+                linked[nextY * width + nextX] = true;
+                todo.add(nextY * width + nextX);
+            }
+        }
+        return count;
+    }
+
     private void createHall(int xi, int xt, int y) {
         //Dig the hall out of dead space
         int minX = Math.min(xi, xt);

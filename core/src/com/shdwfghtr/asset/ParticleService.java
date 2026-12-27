@@ -63,6 +63,11 @@ public class ParticleService implements Disposable {
         }
     }
 
+    /** Ends every effect at once, when the planet they belong to closes. */
+    public void clear() {
+        for(ParticleEffectPool.PooledEffect effect : getEffects()) remove(effect);
+    }
+
     public void update(float delta) {
         for(ParticleEffectPool.PooledEffect effect : getEffects()) {
             if(effect.isComplete()) remove(effect);

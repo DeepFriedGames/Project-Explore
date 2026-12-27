@@ -24,6 +24,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IntArray;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
@@ -45,7 +46,7 @@ import java.util.Random;
  * This screen allows the player to move a ship about a galaxy and chose star systems to explore.
  * These star systems will have loaders to explore which will take the player to the game screen.
  */
-public class TravelScreen extends Menu {
+public class TravelScreen extends Menu implements Selector.Screen {
     private static final Random RANDOM = new Random(DataService.getSeed());
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
 
@@ -56,7 +57,9 @@ public class TravelScreen extends Menu {
     private Actor star;
     private Label title;
     private Table buttonBar;
-    private ImageButton buttonNew, buttonSettings, buttonStats;
+    private Selector selector;
+    private Actor menuCloseButton;
+    private ImageButton buttonNew, buttonCollective, buttonSettings, buttonStats;
     private WorldLoader[] loaders;
     private WorldLoader loading;
     private static final int BUTTON_WIDTH = 150, BUTTON_HEIGHT = 48, BAR_HEIGHT = BUTTON_HEIGHT + 8, TITLE_HEIGHT = 40;
@@ -78,8 +81,10 @@ public class TravelScreen extends Menu {
         }
 
         GdxGame.getAudioService().setMusic("Intro");
+        GdxGame.getAudioService().setVolume(1); //a beaten boss may have been fading it out
         //a player who left or quit while a boss was exploding gets the rest of its payment here
         DataService.payBossMidasium(Long.MAX_VALUE);
+        DataService.deliverPurchase(); //in case the game closed while buying
 
         headerText = "";
         super.show();
@@ -91,6 +96,7 @@ public class TravelScreen extends Menu {
 
         createStarSystem();
         createButtons();
+        selector = new Selector(this); //for keyboard and gamepad
         if(DataService.hasSaveNotice()) showSaveNotice();
     }
 
@@ -129,6 +135,7 @@ public class TravelScreen extends Menu {
     private void createStarSystem() {
         int num_worlds = RANDOM.nextInt(4) + 3;
         loaders = new WorldLoader[num_worlds];
+        IntArray types = new IntArray();
         for(int i = 0; i < num_worlds; i++) {
             final WorldLoader loader = new WorldLoader();
 
@@ -140,9 +147,11 @@ public class TravelScreen extends Menu {
             loader.maxSectors = Math.round(loader.area * World.DENSITY);
 
             World world = new World(loader.width, loader.height);
-            world.index = RANDOM.nextInt(World.NUM_INDICES);
+            world.index = World.pickType(RANDOM.nextInt(World.NUM_INDICES), types, num_worlds - i);
+            types.add(world.index);
             world.palette = PaletteService.generatePalette(RANDOM.nextFloat());
-            world.gravity = World.pickGravity(RANDOM.nextFloat());
+            world.gravity = World.getGravity(world.index);
+            RANDOM.nextFloat(); //not used any more, but without it the rest of every star system would change
             //the air used to be a percentage made here. It comes from the planet's type now, but the numbers are
             //still drawn, so that star systems stay the same
             float unused = 0;
@@ -257,6 +266,18 @@ public class TravelScreen extends Menu {
         buttonNew.add("New System").padLeft(6);
         buttonNew.setName("New Button");
 
+        buttonCollective = new ImageButton(GdxGame.getUiService().getSkin());
+        buttonCollective.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                GdxGame.getAudioService().playSound("select");
+                goToScreen(new CollectiveScreen());
+            }
+        });
+        buttonCollective.add(new Image(GdxGame.getTextureAtlasService().getEmblemRegion())).size(16);
+        buttonCollective.add(Messages.COLLECTIVE).padLeft(6);
+        buttonCollective.setName("Collective Button");
+
         buttonSettings = new ImageButton(GdxGame.getUiService().getSkin());
         buttonSettings.addListener(new ChangeListener() {
             @Override
@@ -302,7 +323,7 @@ public class TravelScreen extends Menu {
         });
 
         buttonBar = new Table();
-        for(ImageButton b : new ImageButton[]{buttonNew, buttonSettings, buttonStats})
+        for(ImageButton b : new ImageButton[]{buttonNew, buttonCollective, buttonSettings, buttonStats})
             buttonBar.add(b).size(BUTTON_WIDTH, BUTTON_HEIGHT).expandX();
         table.addActor(buttonBar);
     }
@@ -320,7 +341,28 @@ public class TravelScreen extends Menu {
     }
 
     @Override
+    public void addChoices(Array<Actor> choices) {
+        if(loading != null) return;
+        if(menu.hasParent()) {
+            choices.add(menuCloseButton);
+            return;
+        }
+        for(WorldLoader loader : loaders)
+            choices.add(system.findActor("Planet " + loader.world.getName()));
+        choices.add(buttonNew);
+        choices.add(buttonCollective);
+        choices.add(buttonSettings);
+        choices.add(buttonStats);
+    }
+
+    @Override
+    public void goBack() {
+        if(menu.hasParent()) buttonStats.toggle();
+    }
+
+    @Override
     public void dispose() {
+        selector.close();
         super.dispose();
         for(Texture texture : planetTextures)
             texture.dispose();
@@ -342,7 +384,8 @@ public class TravelScreen extends Menu {
         Label menuHeader = menu.addHeader("System " + ConversionService.toString(DataService.getSeed()));
         menuHeader.setTouchable(Touchable.disabled);
 
-        menu.addCloseButton("Back").addListener(new ChangeListener() {
+        menuCloseButton = menu.addCloseButton("Back");
+        menuCloseButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 buttonStats.toggle();

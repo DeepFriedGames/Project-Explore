@@ -53,7 +53,7 @@ public class Air {
         breath += 1.0 / (Atmosphere.DRAIN_STEPS + Atmosphere.DRAIN_STEPS_PER_ARMOR * Math.max(player.armor, 0));
         if(breath < 1 - 1e-9) return;
         breath -= 1;
-        if(!Cheats.noDamage) player.health--;
+        if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_OXYGEN);
         player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
     }
 
@@ -76,7 +76,7 @@ public class Air {
         leakLeft--;
         if(++leakSteps >= Atmosphere.LEAK_STEPS_PER_UNIT) {
             leakSteps = 0;
-            if(!Cheats.noDamage) player.health--;
+            if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_LEAK);
             player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
             puff(player);
         }

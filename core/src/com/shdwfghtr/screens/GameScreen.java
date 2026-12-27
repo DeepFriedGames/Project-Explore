@@ -8,12 +8,12 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
@@ -52,6 +52,7 @@ public class GameScreen implements Screen {
         world.generateTileRegions();
         world.sectorAtlas = GdxGame.getTextureAtlasService().generateSectorAtlas(world);
         world.createEntities();
+        DataService.visitPlanet(world.getName());
 
         GdxGame.getAudioService().setMusic("World" + world.index);
         GdxGame.getAudioService().fadeIn(5);
@@ -105,6 +106,7 @@ public class GameScreen implements Screen {
             //Oxygen is running out slowly, and the air does what it does
             world.air.step(player);
 
+
             TimeService.updateTimers();
 
             GameCamera.CURRENT.update();
@@ -112,8 +114,21 @@ public class GameScreen implements Screen {
             if(OptionsService.areParticlesEnabled()) GdxGame.getParticleService().update(GdxGame.STEP);
         }
 
-        if(player.health > 0) player.pose();
+        if(getState() != GameState.PAUSE) countStep();
+
+        //after everything has moved, so nothing can write to the save once it's erased
+        if(player.hasFallen()) {
+            ((GdxGame) Gdx.app.getApplicationListener()).setScreen(GameOverScreen.endRun(player.getDeathCause()));
+            return;
+        }
+
+        player.pose();
         input.act(GdxGame.STEP);
+    }
+
+    private void countStep() {
+        DataService.addPlayStep();
+        if(DataService.getPlaySteps() % 1800 == 0) DataService.flush(); //every half minute, in case the game is killed
     }
 
     /** Draws the game as it is now, and doesn't change it: at 120 fps this happens twice for each step. */
@@ -174,6 +189,7 @@ public class GameScreen implements Screen {
 
     @Override
     public void pause() {
+        DataService.flush();
     }
 
     @Override
@@ -186,10 +202,13 @@ public class GameScreen implements Screen {
 
     @Override
     public void dispose() {
+        DataService.flush(); //for the time played. After a death there's nothing left to write
         GdxGame.getUiService().getStage().getRoot().clearChildren();
         GdxGame.getUiService().getStage().removeListener(input);
         world.dispose();
         TimeService.clearTimers();
+        GdxGame.getParticleService().clear();
+        Player.stopSounds();
         //the player can die while this screen is still drawing, so these are freed after the frame
         Gdx.app.postRunnable(new Runnable() {
             @Override

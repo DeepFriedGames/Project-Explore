@@ -21,6 +21,7 @@ public class DataService {
     /** Forgets everything, for a new player. */
     public static void reset() {
         data.clear();
+        newSteps = 0;
         data.putInteger("version", SAVE_VERSION);
         data.flush();
     }
@@ -62,7 +63,9 @@ public class DataService {
     }
 
     public static void addMidasium(long amount) {
-        data.putLong("midasium", getMidasium() + amount);
+        long total = getMidasium() + amount;
+        if(amount > 0 && total < 0) total = Long.MAX_VALUE; //a full purse, or it would wrap around to a debt
+        data.putLong("midasium", total);
         data.flush();
     }
 
@@ -71,6 +74,25 @@ public class DataService {
         if(amount < 0 || amount > getMidasium()) return false;
         addMidasium(-amount);
         return true;
+    }
+
+    /** Sells an item, if the player has enough midasium. The midasium and the items are saved in separate files, so
+     *  what was paid for is noted along with the payment, and handed over by deliverPurchase. */
+    public static boolean buy(String item, long price) {
+        if(InventoryService.has(item) || price > getMidasium()) return false;
+        data.putString("delivery", item);
+        spendMidasium(price); //saves both together
+        deliverPurchase();
+        return true;
+    }
+
+    /** Hands over an item that's paid for. If the game closed before this was done, it happens the next time. */
+    public static void deliverPurchase() {
+        String item = data.getString("delivery", "");
+        if(item.isEmpty()) return;
+        InventoryService.add(item);
+        data.remove("delivery");
+        data.flush();
     }
 
     /** Whether the player already took the midasium from this gold block. */
@@ -185,6 +207,7 @@ public class DataService {
     public static void setBossBeaten(World world, float prizeX, float prizeY, long midasium) {
         if(!isBossBeaten(world)) data.putLong("boss_midasium", getBossMidasium() + midasium);
         data.putString(getBossString(world), prizeX + "," + prizeY);
+        data.putInteger("run_bosses", data.getInteger("run_bosses", 0) | 1 << world.index);
         data.flush();
     }
 
@@ -192,6 +215,53 @@ public class DataService {
     public static float[] getPrizePosition(World world) {
         String[] position = data.getString(getBossString(world)).split(",");
         return new float[]{Float.parseFloat(position[0]), Float.parseFloat(position[1])};
+    }
+
+    //the statistics of this run. They're kept with the rest, so whatever erases the save erases them too
+
+    //Android can't read back what wasn't flushed yet, so the steps are added up here in between
+    private static long newSteps;
+
+    /** Counts one step of the game that wasn't paused. It's saved with the next flush. */
+    public static void addPlayStep() {
+        newSteps++;
+    }
+
+    public static long getPlaySteps() {
+        return data.getLong("run_steps", 0) + newSteps;
+    }
+
+    public static void flush() {
+        if(newSteps > 0) data.putLong("run_steps", getPlaySteps());
+        newSteps = 0;
+        data.flush();
+    }
+
+    public static void visitPlanet(String name) {
+        String planets = data.getString("run_planets", "");
+        if(("," + planets + ",").contains("," + name + ",")) return;
+        data.putString("run_planets", planets.isEmpty() ? name : planets + "," + name);
+        data.flush();
+    }
+
+    public static int getPlanetsVisited() {
+        String planets = data.getString("run_planets", "");
+        return planets.isEmpty() ? 0 : planets.split(",").length;
+    }
+
+    /** Whether a boss of this planet type has been beaten in this run, on any planet. */
+    public static boolean isBossTypeBeaten(int type) {
+        return (data.getInteger("run_bosses", 0) & 1 << type) != 0;
+    }
+
+    /** Both bosses are beaten, and the player hasn't been told yet. */
+    public static boolean isVictoryOwed() {
+        return isBossTypeBeaten(0) && isBossTypeBeaten(2) && !data.getBoolean("run_victory_shown", false);
+    }
+
+    public static void setVictoryShown() {
+        data.putBoolean("run_victory_shown", true);
+        data.flush();
     }
 
     //The names that things are saved under. Changing them would lose what players have saved.

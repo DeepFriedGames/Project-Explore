@@ -136,7 +136,7 @@ public class AudioService {
 
     public void setVolume(float amount) {
         volume = amount * MAX_VOLUME;
-        music.setVolume(volume);
+        if(music != null) music.setVolume(volume);
     }
 
     public void setMaxVolume(float amount) {

@@ -62,9 +62,15 @@ public class GameDriver {
     }
     static String type(int index) { return World.getType(index).replace("planet_", ""); }
 
+    /** Gives a planet the gravity of its type. False on older code, where the two have nothing to do with each other. */
+    static boolean typeGravity(World w) throws Exception {
+        try { field(World.class, "gravity").setFloat(w, (Float) World.class.getMethod("getGravity", int.class).invoke(null, w.index)); return true; }
+        catch (NoSuchMethodException old) { return false; }
+    }
+
     static void land(int i, Integer type) throws Exception {
         WorldLoader l = planets().get(i);
-        if (type != null) l.world.index = type;
+        if (type != null) { l.world.index = type; typeGravity(l.world); }
         World.CURRENT = l.world;
         Field f = field(screen().getClass(), "loading");
         if (f != null) { // older code won't leave the map until its curtain is on the stage
@@ -287,7 +293,8 @@ public class GameDriver {
                         try { return m.invoke(in, a); } catch (InvocationTargetException e) { throw e.getCause(); }
                     });
                 }
-                if (!ready && screenName().equals("TravelScreen")) { ready = true; say("READY"); }
+                //a saved game that's owed its victory starts on that screen instead of the star map
+                if (!ready && (screenName().equals("TravelScreen") || screenName().equals("VictoryScreen"))) { ready = true; say("READY"); }
                 if (ready) try { step(); } catch (Exception e) { say("ERROR " + e); }
                 super.render();
             }
