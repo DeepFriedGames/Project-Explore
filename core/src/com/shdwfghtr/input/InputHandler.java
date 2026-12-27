@@ -221,6 +221,8 @@ public class InputHandler extends InputListener {
 
     /** While a menu is open, the buttons choose and click in it instead of moving the player. */
     private void pressInMenu(int code) {
+        //a touch screen taps the menu itself. Only a finger that was already down can get here, or the hidden stick
+        if(ControllerService.isTouch()) return;
         boolean keyboard = ControllerService.isKeyboard();
         //the arrows come first: with jump on an arrow, that arrow still has to move, and never click
         if(code == ControllerService.getInput("left") || code == ControllerService.getInput("up")
