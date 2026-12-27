@@ -1,10 +1,12 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.utils.IntSet;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
@@ -24,10 +26,11 @@ public class InputHandler extends InputListener {
     GameScreen gameScreen;
     final Stick stick = new Stick();
     private boolean ducking;  //whether holding down keeps the player from walking
+    private final IntSet taken = new IntSet(); //presses that a menu had. Letting go of them does nothing either
 
     public void act(float delta) {
         if(player == null) return;
-        if(gameScreen.getState() == GameState.PLAY) {
+        if(gameScreen.getState() == GameState.PLAY && !isDialogOpen()) {
             if(isInputDown("left")) {
                 if(turn(-1)) walk(-1);
 
@@ -97,6 +100,14 @@ public class InputHandler extends InputListener {
     }
 
     boolean inputUp(InputEvent event, int inputCode) {
+        if(taken.remove(inputCode)) return true;
+        if(gameScreen != null && isDialogOpen()) { //its keys don't pause, or open a second one
+            if(inputCode == ControllerService.getInput("back")) {
+                gameScreen.menuCancel();
+                return true;
+            }
+            if(inputCode == ControllerService.getInput("start")) return true;
+        }
         if(inputCode == ControllerService.getInput("start")) {
             if(gameScreen != null) {
                 if (gameScreen.getState() == GameState.PLAY)
@@ -135,6 +146,11 @@ public class InputHandler extends InputListener {
 
     boolean inputDown(InputEvent event, int inputCode) {
         if(player == null) return false;
+        taken.remove(inputCode); //in case letting go of it was never heard of
+        if(isDialogOpen()) {
+            pressInMenu(inputCode);
+            return true;
+        }
         if (gameScreen.getState() == GameState.PLAY) {
             if (inputCode == ControllerService.getInput("up")) {
                 if (player.MORPH && !gameScreen.world.isBlocked(player.getX(), player.getTop() + 3)
@@ -175,7 +191,7 @@ public class InputHandler extends InputListener {
                     player.MORPH = false;
                     player.DOWN = true;
                     player.charge = 1;
-                } else if (!player.MORPH && !isDialogOpen()) player.bufferJump();
+                } else if (!player.MORPH) player.bufferJump();
             }
             if (inputCode == ControllerService.getInput("shoot")) {
                 if (player.SPIN) {
@@ -198,7 +214,26 @@ public class InputHandler extends InputListener {
             return gameScreen.getState() == GameState.PAUSE || super.keyDown(event, inputCode);
     }
 
-    private static boolean isDialogOpen() {
+    /** While a dialog is open, the buttons choose and answer in it instead of moving the player. */
+    private void pressInMenu(int code) {
+        boolean keyboard = ControllerService.isKeyboard();
+        //the arrows come first: with jump on an arrow, that arrow still has to move, and never click
+        if(code == ControllerService.getInput("left") || code == ControllerService.getInput("up")
+                || keyboard && (code == Input.Keys.LEFT || code == Input.Keys.UP))
+            gameScreen.menuMove(-1);
+        else if(code == ControllerService.getInput("right") || code == ControllerService.getInput("down")
+                || keyboard && (code == Input.Keys.RIGHT || code == Input.Keys.DOWN))
+            gameScreen.menuMove(1);
+        else if(code == ControllerService.getInput("jump") || code == ControllerService.getInput("start")
+                || keyboard && (code == Input.Keys.ENTER || code == Input.Keys.SPACE))
+            gameScreen.menuConfirm();
+        else if(ControllerService.isGamepad() && code == ControllerService.getInput("shoot"))
+            gameScreen.menuCancel();
+        else return; //back cancels when it's let go of
+        taken.add(code);
+    }
+
+    static boolean isDialogOpen() {
         for(Actor actor : GdxGame.getUiService().getStage().getActors())
             if(actor instanceof Dialog) return true;
         return false;

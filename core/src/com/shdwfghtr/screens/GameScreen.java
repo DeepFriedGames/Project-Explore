@@ -5,8 +5,10 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
@@ -38,6 +40,7 @@ public class GameScreen implements Screen {
     private final PlanetMenuTable menu;
     private HUDTable hud;
     private final StartHints hints = new StartHints();
+    private Selector selector; //for keyboard and gamepad, in the menus that open during play
     private GameState state;
     public final World world;
     public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
@@ -75,6 +78,13 @@ public class GameScreen implements Screen {
         input.setGameScreen(this);
         input.setPlayer(Player.CURRENT);
         input.toStage(GdxGame.getUiService().getStage());
+        selector = new Selector(new Selector.Screen() {
+            @Override
+            public void addChoices(Array<Actor> choices) { } //only dialogs have any
+
+            @Override
+            public void goBack() { }
+        }, false);
         GameCamera.CURRENT.position.set(Player.CURRENT.getCenterX(), Player.CURRENT.getY() + Tile.HEIGHT, 0);
         setState(GameState.PLAY);
 
@@ -159,6 +169,20 @@ public class GameScreen implements Screen {
         GdxGame.getUiService().getStage().getBatch().setColor(Color.WHITE);
     }
 
+    //the InputHandler passes these on while a menu is open
+
+    public void menuMove(int step) {
+        selector.move(step);
+    }
+
+    public void menuConfirm() {
+        selector.confirm();
+    }
+
+    public void menuCancel() {
+        selector.cancel();
+    }
+
     public void addItemActor(String key) {
         menu.addItem(key);
     }
@@ -211,6 +235,7 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         DataService.flush(); //for the time played. After a death there's nothing left to write
+        selector.close();
         //only planets show messages, so what's still waiting is about this one. It mustn't turn up on another or in the next run
         GdxGame.getUiService().clearMessages();
         GdxGame.getUiService().getStage().getRoot().clearChildren();

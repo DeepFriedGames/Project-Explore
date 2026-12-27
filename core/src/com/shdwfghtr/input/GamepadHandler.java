@@ -16,6 +16,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
 	private static final float AIM_ZONE = 0.5f;  //a push this far can be for aiming or crouching
 	public static Controller GAMEPAD;
+	private boolean pushedX, pushedY; //the left stick, for menus
 
     @Override
     public boolean isInputDown(String input) {
@@ -35,6 +36,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public void act(float delta) {
+		if(player != null && isDialogOpen()) return; //it's the dialog's turn
 		//a gamepad's y-axis points down
 		if(player != null && gameScreen.getState() == GameState.PLAY && ControllerService.isUsingAxis())
 			moveStick(GAMEPAD.getAxis(ControllerService.getInput("x-axis")), -GAMEPAD.getAxis(ControllerService.getInput("y-axis")), DEAD_ZONE, AIM_ZONE);
@@ -90,9 +92,16 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 		
 	}
 
-	/** The sticks are read in act, because a direction depends on both axes. */
+	/** The sticks are read in act, because a direction depends on both axes. This is only for menus, where one push
+	 *  of the left stick is one step. */
 	@Override
 	public boolean axisMoved(Controller controller, int axisCode, float value) {
+		boolean x = axisCode == controller.getMapping().axisLeftX;
+		if(isClosed() || !x && axisCode != controller.getMapping().axisLeftY) return false;
+		boolean pushed = Math.abs(value) >= AIM_ZONE;
+		if(pushed && !(x ? pushedX : pushedY) && isDialogOpen()) gameScreen.menuMove(value < 0 ? -1 : 1);
+		if(x) pushedX = pushed;
+		else pushedY = pushed;
 		return false;
 	}
 

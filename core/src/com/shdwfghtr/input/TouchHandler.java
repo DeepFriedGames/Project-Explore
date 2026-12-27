@@ -97,7 +97,7 @@ public class TouchHandler extends InputHandler {
     @Override
     public boolean keyUp(InputEvent event, int keycode) {
         if(keycode == Input.Keys.BACK)
-            return inputUp(event, ControllerService.getInput("start"));
+            return inputUp(event, ControllerService.getInput(isDialogOpen() ? "back" : "start"));
         return super.keyUp(event, keycode);
     }
 

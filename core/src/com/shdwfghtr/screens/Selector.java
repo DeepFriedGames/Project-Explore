@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.ui.ExitGameDialog;
+import com.shdwfghtr.ui.LeavePlanetDialog;
 
 /** Lets a keyboard or gamepad use a menu: the directions choose between things that can be clicked, and jump or
  *  Enter clicks the chosen one. A frame shows which that is. On a slider, left and right move it instead. While a dialog
@@ -77,7 +78,9 @@ class Selector extends Actor {
             }
             return false;
         }
+    };
 
+    private final InputListener touches = new InputListener() {
         @Override
         public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
             if(!clicking) shown = false;
@@ -128,6 +131,12 @@ class Selector extends Actor {
     };
 
     Selector(Screen screen) {
+        this(screen, true);
+    }
+
+    /** @param listens whether it reads the keys and the gamepad itself. During play the InputHandler reads them, and
+     *  passes on those that are meant for a menu, so that no press can also move the player. */
+    Selector(Screen screen, boolean listens) {
         this.screen = screen;
         this.stage = GdxGame.getUiService().getStage();
 
@@ -140,12 +149,16 @@ class Selector extends Actor {
         if(ControllerService.isGamepad()) shown = true;
         setTouchable(Touchable.disabled);
         stage.addActor(this);
-        stage.getRoot().addCaptureListener(keys);
-        Controllers.addListener(gamepad);
+        stage.getRoot().addCaptureListener(touches);
+        if(listens) {
+            stage.getRoot().addCaptureListener(keys);
+            Controllers.addListener(gamepad);
+        }
     }
 
     void close() {
         remove();
+        stage.getRoot().removeCaptureListener(touches);
         stage.getRoot().removeCaptureListener(keys);
         Controllers.removeListener(gamepad);
         //the screen can change while this one is still being drawn
@@ -197,14 +210,14 @@ class Selector extends Actor {
 
         Actor current = top != null ? dialogChoice : choice;
         if(current == null || !choices.contains(current, true))
-            current = top instanceof ExitGameDialog ? choices.peek() : choices.first();
+            current = top instanceof ExitGameDialog || top instanceof LeavePlanetDialog ? choices.peek() : choices.first();
         //while a page hides the chosen one, it's remembered for when the page closes
         if(top != null) dialogChoice = current;
         else if(choice == null || choices.size > 1) choice = current;
         return current;
     }
 
-    private void move(int step) {
+    void move(int step) {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         if(!shown) {    //the first press only shows where the player is
@@ -226,7 +239,7 @@ class Selector extends Actor {
         } else move(step);
     }
 
-    private void confirm() {
+    void confirm() {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         //nothing is clicked unseen, unless there's only one thing it could be
@@ -237,7 +250,7 @@ class Selector extends Actor {
         click(current);
     }
 
-    private void cancel() {
+    void cancel() {
         if(GdxGame.isLeaving()) return;
         update();
         if(dialog == null) screen.goBack();
