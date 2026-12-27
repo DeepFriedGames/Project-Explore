@@ -1,0 +1,90 @@
+---
+name: pixel-art
+description: How to draw and animate pixel art for Project-Explore - shading, ice and rock, terrain tile styles, shrinking a large drawing, sub-pixel movement, and the two scripts that turn pictures into sprites. Use this whenever you draw, clean up, shrink or animate any picture for the game.
+---
+
+# Pixel art for Project-Explore
+
+The palette and the owner's rules in `docs/ART_TODO.md` come before anything here. World art has only nine colors, and the game swaps them per planet, so think in **dark, middle and light** more than in particular hues. Check how a piece reads under a planet's own colors.
+
+## Draw it big, then shrink it
+
+Small sprites turn muddy when the design is worked out pixel by pixel. Settle the shape first at a large size (8 or 16 times the sprite), in flat palette colors, then shrink:
+
+```bash
+python3 -I .claude/skills/pixel-art/scripts/shrink.py large.png out.png --size 16x16 --pal android/assets/palette/environment.pal
+```
+
+Each square takes the color that fills most of it. Fine detail vanishes, and that is fine: the eye reads how the colors sit next to each other, not single pixels. Then enlarge the result and fix only what no longer reads.
+
+Thin lines break up when shrunk. Draw the large picture without its outline and add the one-pixel outline to the small result, or check every side of it.
+
+A picture already drawn as pixel art (most Gemini pictures) goes through `from_picture.py` instead.
+
+## Too small for the detail
+
+Don't try to draw everything. Suggest it with light and dark in the right places: three fingers can stand for five, and two light pixels beside a dark one can stand for an eye and brow. Separate parts that touch by value, not by another outline. Big, simple shapes come first.
+
+## Shading, in order
+
+One light, from the upper left.
+
+1. Outline the shape, then fill it with the middle color.
+2. Shade whole faces: tops light, sides facing away dark. Flat planes read better than a smooth fade.
+3. Add a second, smaller step of shading inside the shadows, to break them into facets.
+4. Highlight the edges that catch the light.
+5. A few single bright pixels on the sharpest points, only for shiny things.
+6. Soften the outline on the lit side with a darker shade of the surface. Keep it black where the piece meets a background.
+7. If the palette allows, lean shadows toward blue and lights toward warm or white.
+
+## Ice
+
+Big smooth planes on top, sharp vertical facets below, a cap of the lightest color where snow or light collects, and a short crack or two. Ice also glows from within: a brighter strip low on the shadow side.
+
+- **Creatures and items** (`entity.pal`) have white, pale teal (193 217 217), teals and a bright blue (0 119 255), enough for every step above.
+- **World tiles** (`environment.pal`) have no white or bright blue. Use 140 197 197, 121 130 134, 84 91 95 and black, let the lightest teal be both highlight and glow, and get the "ice" from hard facet edges.
+
+## Rock
+
+Make kinds of rock differ in shape and texture, not only color.
+
+| Kind | Shape | Surface |
+|---|---|---|
+| Granite | Rounded block | Even speckles |
+| Basalt | Chunky, angular | Broad facets, few pits |
+| Obsidian | Sharp, curved breaks | Very dark, with hard bright streaks |
+| Limestone | Soft lump | Gentle steps, a few hollows |
+| Bauxite, breccia | Lumpy cluster | Pebbles of a second color, each shaded |
+| Marble | Smooth boulder | Pale, faint veins |
+| Gneiss | Ridged | Wavy stripes |
+| Slate | Flat slab | Thin layers, long edges |
+
+## Terrain tile styles
+
+Side-view games draw solid ground in a few recognized ways:
+
+- **Modular blocks:** every tile is its own block, lit along the top.
+- **Surface layer:** a lighter skin follows the open edge, over a darker inside.
+- **Flat facade:** one even texture with a lit rim.
+- **Jutting floor:** walkable tops stick out as a ledge.
+- **Deep shadows** or **silhouette:** the inside fades to black, leaving a textured or thin bright edge.
+- **Perspective:** floors and side walls show a second face, drawn truly or faked with slanted lines.
+- **Open space** or **thin walls:** columns, stumps, planks and beams, with background showing through.
+
+Match the tiles already in `Environment.png`, which are mostly self-contained blocks. Changing the style is the owner's call: offer a mockup of one room first.
+
+## Sub-pixel movement
+
+To move something less than a pixel, change colors and leave the outline mostly alone. This suits breathing, idling, wobbles and slow drifting.
+
+- Slide highlights and inner lines by a pixel a frame before the silhouette moves, or after it.
+- At an edge that is "between" two pixels, use a color between the two.
+- Move one part first and let the rest follow, but keep it brief or the object looks bent.
+- Don't invent in-between colors: use steps the palette already has.
+- When a large drawing is being shrunk, `--dx` and `--dy` slide it by a fraction of a sprite pixel and give a new set of pixel colors. Draw each frame from the large picture this way, and check for flicker.
+
+In an approved picture, the first frame stays untouched, and parts are not redrawn or redesigned unless the owner asks.
+
+## Sources
+
+Worked out from tutorials the owner shared: rock types by SLYNYRD, pixel ice by Rappenem, a side-view tile style chart, and a video by Cartoon Cyborg on shrinking and sub-pixel animation. Their pictures are not in this repository.
