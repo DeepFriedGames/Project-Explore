@@ -84,7 +84,7 @@ Not every light can be trusted.  Some belong to gentle creatures drifting by.  O
 Midasium is dissolved in the sea itself, the way real seawater holds tiny traces of gold.  To get it, the Collective's freighters take all of the water.  When they are done, only endless white plains of salt remain, like the ones on Barren worlds.  The game never points this out.
 
 ## 7 - Gaseous Worlds
-Gas giants for millinia were believed to be unexplorable.  Nobody had ever seen what lies beneath the clouds.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  There is no true ground here.  Where the field pushes back, the gas is squeezed into a semi-solid, and explorers walk on striped layers of frozen storm.  If the field ever went out, there would be nothing beneath their feet.  A special item glows under an explorer's feet, and lets them walk where the ground is too soft to hold them.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
+Gas giants for millinia were believed to be unexplorable.  Nobody had ever seen what lies beneath the clouds.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  There is no true ground here.  Where the field pushes back, the gas is squeezed into a semi-solid, and explorers walk on striped layers of frozen storm.  If the field ever went out, there would be nothing beneath their feet.  The Terra Firma glows under an explorer's feet, and lets them walk where the ground is too soft to hold them.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
 ### Atmosphere
 Inside the field is a bubble of calm, quiet enough for explorers to hear their own footsteps.  Outside, a storm bigger than Earth screams past in bands of cream, rust and tan, lit by lightning.  Every so often the field dips.  The lights dim, the storm leans in closer, and then the field holds.
 ### Flora
@@ -98,7 +98,7 @@ These worlds are either completely unable to be explored or have no resources wo
 The player controls a UNFC explorer.  They are well studied in astronomy, aviation, and resourceology.
 
 # The UNFC Collective
-Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.
+Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.  With enough midasium, an explorer can buy the Nautilus, for moving naturally through water, and the Terra Firma, for walking on the frozen storms of Gaseous worlds.
 
 The Collective serves the best interest of mankind.  From a purely human perspective they are good, but their ethics may be questionable in other ways.
 
