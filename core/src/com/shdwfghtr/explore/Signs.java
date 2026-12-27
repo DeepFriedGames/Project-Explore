@@ -103,7 +103,7 @@ public class Signs {
         trails.clear();
         current = 0;
         old = -1;
-        for(int i = 0; i < locks.size; i++) locks.get(i).open = !doors.get(i).isLocked();
+        lookAtDoors();
         planner = createPlanner((char) 0);
         RoutePlanner map = planner, mapAfterItem = planner;
         int before = 0;
@@ -113,10 +113,15 @@ public class Signs {
             mapAfterItem = createPlanner(map.getTile(keyPlace)); //it may open other ways
         }
         if(!bossBeaten) mapAfterItem.plan(start, RoutePlanner.BOSS, bossPlace, null, legs);
+        lookAtDoors(); //planning opened those that the player will have to
 
         Random random = new Random(seed);
         for(int i = 0; i < legs.size; i++)
             trails.add(Trail.plant(i < before ? map : mapAfterItem, legs.get(i), SignStyle.of(world.index), random));
+    }
+
+    private void lookAtDoors() {
+        for(int i = 0; i < locks.size; i++) locks.get(i).open = !doors.get(i).isLocked();
     }
 
     /** With what the player can do now, or with one more item. */
