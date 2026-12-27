@@ -99,49 +99,49 @@ public class InputHandler extends InputListener {
         return false;
     }
 
+    /** Letting go of pause or back does what they're for. Letting go of anything else always reaches the player, even
+     *  behind a menu, or they would be left walking, running or charging. Nothing fires or jumps there. */
     boolean inputUp(InputEvent event, int inputCode) {
-        if(taken.remove(inputCode)) return true;
-        if(gameScreen != null && isDialogOpen()) { //its keys don't pause, or open a second one
-            if(inputCode == ControllerService.getInput("back")) {
-                gameScreen.menuCancel();
-                return true;
-            }
-            if(inputCode == ControllerService.getInput("start")) return true;
-        }
+        boolean forMenu = taken.remove(inputCode); //whether it was pressed for a menu
         if(inputCode == ControllerService.getInput("start")) {
-            if(gameScreen != null) {
-                if (gameScreen.getState() == GameState.PLAY)
-                    gameScreen.setState(GameState.PAUSE);
-                else if (gameScreen.getState() == GameState.PAUSE)
-                    gameScreen.setState(GameState.PLAY);
-            }
-            return true;
-        } else if(inputCode == ControllerService.getInput("back")) {
-            if (gameScreen != null && gameScreen.getState() == GameState.PAUSE) {
+            if(forMenu || gameScreen == null || isDialogOpen()) return true;
+            if (gameScreen.getState() == GameState.PLAY)
+                gameScreen.setState(GameState.PAUSE);
+            else if (gameScreen.getState() == GameState.PAUSE)
                 gameScreen.setState(GameState.PLAY);
-                return true;
-            } else {
+            return true;
+        } else if(inputCode == ControllerService.getInput("back") && !forMenu) {
+            if(gameScreen != null && isDialogOpen()) //no second one
+                gameScreen.menuCancel();
+            else if (gameScreen != null && gameScreen.getState() == GameState.PAUSE)
+                gameScreen.setState(GameState.PLAY);
+            else {
                 player.save();
                 player.forgetJump();
                 Dialog dialog = new LeavePlanetDialog();
                 GdxGame.getUiService().getStage().addActor(dialog);
                 dialog.show(GdxGame.getUiService().getStage());
                 dialog.toFront();
-                return true;
-            }
-        } else if(player != null && gameScreen.getState() == GameState.PLAY) {
-            if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
-                player.d.x = 0;
-            else if (inputCode == ControllerService.getInput("up")) player.UP = false;
-            else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
-            else if(inputCode == ControllerService.getInput("jump")) player.releaseJump();
-            else if(inputCode == ControllerService.getInput("shoot")) {
-                if(player.charge > 1.2f)
-                    player.fire();
-                player.charge = 1;
             }
             return true;
-        } else return super.keyUp(event, inputCode);
+        }
+        if(player == null || gameScreen.getState() == GameState.CUTSCENE) return super.keyUp(event, inputCode);
+
+        boolean menu = isMenuOpen();
+        if(menu && forMenu) return true; //it never had anything to do with the player
+        if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
+            player.d.x = 0;
+        else if (inputCode == ControllerService.getInput("up")) player.UP = false;
+        else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
+        else if(inputCode == ControllerService.getInput("jump")) {
+            if(!forMenu) player.releaseJump(); //a press that clicked something doesn't cut a jump short
+        } else if(inputCode == ControllerService.getInput("shoot")) {
+            //a charged shot that's let go of behind a menu is dropped
+            if(!menu && !forMenu && player.charge > 1.2f)
+                player.fire();
+            player.charge = 1;
+        }
+        return true;
     }
 
     boolean inputDown(InputEvent event, int inputCode) {
