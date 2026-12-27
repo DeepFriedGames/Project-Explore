@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
@@ -40,6 +41,7 @@ public class Splash implements Screen{
 
 	/** Reads what was saved. */
 	private void startGame() {
+		DataService.checkVersion();
 		Player.CURRENT = new Player();
 		Player.load(Player.CURRENT);
 

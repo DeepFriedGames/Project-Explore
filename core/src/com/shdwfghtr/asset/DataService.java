@@ -13,9 +13,45 @@ import com.shdwfghtr.explore.World;
 public class DataService {
     private static final Preferences data = Gdx.app.getPreferences("data");
 
+    /** RAISE THIS NUMBER by one in any release where an older save would no longer fit: items, doors and gold blocks
+     *  are saved by their place on a planet, so that means any change to room files, to how planets or star systems
+     *  are made, or to the names that things are saved under. Players with an older save then start a new run. */
+    public static final int SAVE_VERSION = 1;
+
     /** Forgets everything, for a new player. */
     public static void reset() {
         data.clear();
+        data.putInteger("version", SAVE_VERSION);
+        data.flush();
+    }
+
+    //the version of the save
+
+    /** To be called when the game starts, before anything saved is read. A run saved by another version is forgotten.
+     *  Options and controls are saved elsewhere, and stay. */
+    public static void checkVersion() {
+        if(data.getInteger("version", 0) == SAVE_VERSION) return;
+
+        //a seed alone isn't a run: nothing can be in the wrong place
+        boolean run = !InventoryService.getItems().isEmpty();
+        for(String key : data.get().keySet())
+            if(!key.equals("seed") && !key.equals("version")) run = true;
+        if(run) {
+            reset();
+            InventoryService.reset();
+            data.putBoolean("save_notice", true);
+        }
+        data.putInteger("version", SAVE_VERSION);
+        data.flush();
+    }
+
+    /** Whether the player still has to be told that their old run is gone. */
+    public static boolean hasSaveNotice() {
+        return data.getBoolean("save_notice", false);
+    }
+
+    public static void clearSaveNotice() {
+        data.remove("save_notice");
         data.flush();
     }
 
