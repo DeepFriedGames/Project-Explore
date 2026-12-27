@@ -75,6 +75,7 @@ Refined metals, spare parts, old records, and the seed vault that the runaway cr
 ## 6 - Aquatic Worlds
 These worlds' entire surface are surrounded in a liquid.  The Collective values these planets highly.  Once an explorer is able to designate the world as safe, UNFC freight ships are dispatched to harvest the liquid resource.
 ### Atmosphere
+There is no air.  The sea is the atmosphere, and explorers walk along the bottom of it.  Near the top, everything is bright blue and shimmering.  The colors disappear one by one on the way down, red first and blue last.  In the deepest places, the only light comes from the explorer, and from whatever is glowing in the dark.
 ### Flora
 ### Fauna
 ### Resources
