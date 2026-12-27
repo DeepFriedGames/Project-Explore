@@ -12,7 +12,7 @@ class Trail {
     static final int STRAIGHT = 0, CORNER = 1, FORK = 2, END = 3, FLOWER = 4, KINDS = 5;
     private static final int TURN = 4, IN_THE_OPEN = 3, HIDDEN = 6;
     private static final int FORK_EVERY = 4; //on average, a piece of the line in this many has a side shoot
-    private static final int MID_LENGTH = 10, MAX_FLOWERS = 4, FLOWER_DISTANCE = 5;
+    private static final int MID_LENGTH = 10, SWING = 10, MAX_FLOWERS = 4, FLOWER_DISTANCE = 5;
 
     /** One piece, on one tile. It points from where the line comes from (in) to where it goes (out). */
     static class Sign {
@@ -42,7 +42,15 @@ class Trail {
         IntArray path = leg.path;
         for(int from = 0; from < path.size; ) {
             int room = map.getRoom(path.get(from)), to = from;
-            while(to + 1 < path.size && map.getRoom(path.get(to + 1)) == room) to++;
+            while(true) {
+                while(to + 1 < path.size && map.getRoom(path.get(to + 1)) == room) to++;
+                //a jump that only swings through the next room for a moment isn't worth a sign of its own
+                int back = to + 1;
+                while(back < path.size && back <= to + SWING && map.getRoom(path.get(back)) != room) back++;
+                if(back >= path.size || map.getRoom(path.get(back)) != room
+                        || new Trail(room).findLine(map, path.get(from), path.get(back), -1).size == 0) break;
+                to = back;
+            }
             boolean last = to == path.size - 1;
             if(last && leg.kind == RoutePlanner.BOSS) break; //inside the player has other things to look at
 

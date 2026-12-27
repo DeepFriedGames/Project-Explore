@@ -12,9 +12,11 @@ class SignCheck {
     static final int W = Soak.W, H = Soak.H, BLOCKED = -1;
     static final int[][] DIRS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}}; // as in the game: right, up, left, down
     static int planets, planetsWithSigns, signs, trails, toItem, toBoss, tooFar, twice, turned, caught, lockedOut, walledIn;
+    static final List<Long> UNNOTICED = new ArrayList<>(); // where the way back leads to the goal as well
+    static boolean[] open; // the tiles of this planet that don't stop a player
     static boolean hasSigns, crawl; // crawl: the player has found the compression orb, so one tile is high enough
 
-    static void reset() { planets = planetsWithSigns = signs = trails = toItem = toBoss = tooFar = twice = turned = caught = lockedOut = walledIn = 0; hasSigns = false; }
+    static void reset() { planets = planetsWithSigns = signs = trails = toItem = toBoss = tooFar = twice = turned = caught = lockedOut = walledIn = 0; hasSigns = false; UNNOTICED.clear(); }
 
     /** Called after the planet has its entities. */
     static void check(World w, long seed, Set<String> bad) throws Exception {
@@ -23,7 +25,8 @@ class SignCheck {
         int[][] legs = (int[][]) call(s, "describeLegs"), all = (int[][]) call(s, "describeSigns"); int[] goals = (int[]) call(s, "describeGoals");
         hasSigns = true; planets++;
         char[][] g = Soak.tiles(w); int cols = g[0].length;
-        boolean[] shut = new boolean[g.length * cols];
+        boolean[] shut = new boolean[g.length * cols]; open = new boolean[shut.length];
+        for (int i = 0; i < open.length; i++) open[i] = Soak.passable(g[i / cols][i % cols]);
         for (Entity e : w.getInactiveEntities()) if (e instanceof Door && ((Door) e).isLocked()) cover(e, shut, cols, true);
 
         boolean early = w.index == 0; // plain signs all the way. Mid worlds have them only at forks
@@ -50,7 +53,7 @@ class SignCheck {
             for (int i = 0; i < part.size(); i++) { int[] a = part.get(i), next = i + 1 < part.size() ? part.get(i + 1) : null;
                 turnedSigns.add(new int[]{a[0], a[1], a[2], a[3], next == null ? (part.get(part.size() - 1)[4] + 2) % 4 : direction(a[3], next[3], cols)}); }
             turnedSigns.sort(Comparator.comparingInt(a -> a[1])); // stable, so each trail stays in order
-            turned++; if (!problems(g, shut.clone(), w, legs, turnedSigns.toArray(new int[0][]), early, false).isEmpty()) caught++;
+            turned++; if (!problems(g, shut.clone(), w, legs, turnedSigns.toArray(new int[0][]), early, false).isEmpty()) caught++; else if (UNNOTICED.size() < 5) UNNOTICED.add(seed);
         }
     }
 
@@ -60,6 +63,7 @@ class SignCheck {
             int goal = legs[leg][1], at = legs[leg][3], last = -1; Set<Integer> rooms = new HashSet<>();
             if (!reaches(g, shut, at, goal, null, -1)) wrong.add("signs_to_a_goal_out_of_reach");
             while (i < all.length && all[i][0] == leg) {
+                if (!count && !wrong.isEmpty()) return wrong; // one is enough to notice
                 int number = all[i][1], room = room(all[i][3], cols); int[] exit = null; List<int[]> flowers = new ArrayList<>();
                 if (count) { trails++; if (!rooms.add(room)) twice++; }
                 if (early && !near(all[i][3], at, cols)) wrong.add("signs_have_a_gap"); // the last one led somewhere else
@@ -116,22 +120,30 @@ class SignCheck {
         return forks;
     }
 
-    /** Whether a player at from can get to the goal. If a room is given, not through its side in that direction. */
+    /** Whether a player at from can get to the goal. If a room is given, not back into it by the opening they just came
+     *  through, in that direction. Another opening is fine: some ways go up a shaft and down again behind a wall. */
     static boolean reaches(char[][] g, boolean[] shut, int from, int goal, Integer room, int side) {
-        int cols = g[0].length; boolean boss = g[goal / cols][goal % cols] == '$', item = Character.isUpperCase(g[goal / cols][goal % cols]); boolean[] seen = new boolean[shut.length]; ArrayDeque<Integer> todo = new ArrayDeque<>();
+        int cols = g[0].length; boolean boss = g[goal / cols][goal % cols] == '$', item = Character.isUpperCase(g[goal / cols][goal % cols]); boolean[] seen = new boolean[shut.length]; int[] todo = new int[shut.length]; int size = 0;
         if (!fits(g, shut, from) && from >= cols && fits(g, shut, from - cols)) from -= cols; // the sign was at head height
-        todo.add(from); seen[from] = true;
-        while (!todo.isEmpty()) {
-            int c = todo.poll();
+        if (room != null) for (int d = (side + 1) % 4; d < 4; d += 2) blockOpening(g, shut, from, (side + 2) % 4, d, seen);
+        if (room != null) for (int d = (side + 1) % 4 - 2; d >= 0; d -= 2) blockOpening(g, shut, from, (side + 2) % 4, d, seen);
+        todo[size++] = from; seen[from] = true;
+        for (int i = 0; i < size; i++) {
+            int c = todo[i];
             if (boss ? room(c, cols) == room(goal, cols) : item ? c == goal || c + cols == goal : shoots(g, c, goal)) return true;
             for (int d = 0; d < 4; d++) {
                 int n = step(c, d, cols);
                 if (n < 0 || n >= seen.length || seen[n] || !fits(g, shut, n)) continue;
-                if (room != null && room(n, cols) == room && d == (side + 2) % 4) continue;
-                seen[n] = true; todo.add(n);
+                seen[n] = true; todo[size++] = n;
             }
         }
         return false;
+    }
+
+    /** Marks the tiles just behind an opening, from this place on along the edge of the room. */
+    static void blockOpening(char[][] g, boolean[] shut, int from, int back, int along, boolean[] seen) {
+        int cols = g[0].length;
+        for (int i = from; i >= 0 && fits(g, shut, i) && step(i, back, cols) >= 0 && fits(g, shut, step(i, back, cols)); i = step(i, along, cols)) seen[step(i, back, cols)] = true;
     }
 
     /** Whether a shot from here surely hits a switch: straight up, down or to a side, past at most three open tiles. */
@@ -151,8 +163,8 @@ class SignCheck {
     }
 
     static boolean fits(char[][] g, boolean[] shut, int i) {
-        int cols = g[0].length, x = i % cols, y = i / cols;
-        return y + 1 < g.length && Soak.passable(g[y][x]) && (crawl || Soak.passable(g[y + 1][x])) && (shut == null || (!shut[i] && (crawl || !shut[i + cols])));
+        int cols = g[0].length;
+        return i + cols < open.length && open[i] && (crawl || open[i + cols]) && (shut == null || (!shut[i] && (crawl || !shut[i + cols])));
     }
     static void cover(Entity e, boolean[] tiles, int cols, boolean value) {
         for (float y = e.getY() + 1; y < e.getY() + e.getHeight(); y += 16) for (float x = e.getX() + 1; x < e.getX() + e.getWidth(); x += 16) tiles[(int) (y / 16) * cols + (int) (x / 16)] = value;
@@ -169,6 +181,6 @@ class SignCheck {
         GameDriver.say("SOAK signs: planets_with_signs=" + planetsWithSigns + " of " + planets + " signs=" + signs + " rooms=" + trails + " lead_to_key_item=" + toItem + " lead_to_boss=" + toBoss
                 + " legs_with_a_climb_too_high=" + tooFar + " rooms_crossed_twice=" + twice);
         GameDriver.say("SOAK signs, goals left out because there is no way there: behind_a_door_that_cannot_be_unlocked=" + lockedOut + " walled_in=" + walledIn);
-        GameDriver.say("SOAK signs, testing the check itself: turned round on purpose=" + turned + " noticed=" + caught);
+        GameDriver.say("SOAK signs, testing the check itself: turned round on purpose=" + turned + " noticed=" + caught + (UNNOTICED.isEmpty() ? "" : " not_noticed=" + UNNOTICED));
     }
 }
