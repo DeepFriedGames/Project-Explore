@@ -68,7 +68,7 @@ The same air people were breathing when they left.  It is stale, and still hums 
 ### Flora
 Crops that nobody has picked for centuries have burst out of the farm rooms and spread through the halls, under grow lights that still burn.  Everywhere else, mold is slowly eating into the metal, as it once did on the real space station Mir.
 ### Fauna
-The descendants of everything the crew brought with them: pets, lab animals, and stowaways like rats and cockroaches.  After centuries alone in the dark halls, they have grown bigger, stranger and hungrier.  At the top is a huge, silent predator descended from the ship's cats (workshop name needed).  Explorers only glimpse it: eyes in a vent, a shadow crossing a far hallway, a growl.  Its den is the old cold storage, scattered with gnawed bones.  Among the bones lies a tiny old collar.  An explorer who arrives there may think they tracked it down, but it was herding them there all along.
+The descendants of everything the crew brought with them: pets, lab animals, and stowaways like rats and cockroaches.  After centuries alone in the dark halls, they have grown bigger, stranger and hungrier.  At the top is Mousir, a huge, silent predator descended from the ship's cats.  Explorers only glimpse it: eyes in a vent, a shadow crossing a far hallway, a growl.  Its den is the old cold storage, scattered with gnawed bones.  Among the bones lies a tiny old collar, with its name on the tag.  An explorer who arrives there may think they tracked it down, but it was herding them there all along.
 ### Resources
 
 ## 6 - Aquatic Worlds
