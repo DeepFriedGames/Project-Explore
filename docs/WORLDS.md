@@ -45,7 +45,59 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - `TravelScreen.java:129` picks the gravity. Look it up from the planet type instead, but still draw the random number, so the rest of each star system stays the same.
 - `Soak.java` copies the random pick, so change it there too, and run `soak-worlds`.
 - Saved games will find that some planets' gravity has changed.
-- **Give each type its own range of air too,** or a Terran world could be as harsh as a Barren one. It's random today, and sets how fast oxygen runs out. Only thin air is dangerous in the game, and thick air makes oxygen last *longer*, so Ringed's crushing air currently helps the player.
+
+## Air for each planet type
+
+*Design, 27 December 2026. It replaces the atmosphere percentage. The categories, the effects and the names are a proposal, except where it says decided.*
+
+**Decided by the owner:** air comes in categories, like gravity. Each has one effect of its own. Early worlds have STANDARD air, which does nothing special. How fast oxygen drains depends on armor, not on the planet.
+
+| Air | Worlds | What it does | Real density, kg per m³ |
+|---|---|---|---|
+| **NONE** | 1 Rocky | **Leaks.** A hit tears the suit, and extra oxygen escapes until it seals itself | Close to 0, like the Moon |
+| **THIN** | 3 Barren | **Dust storms.** Every so often, dust hides most of the view for a while | About 0.02, like Mars |
+| **STANDARD** | 0 Terran, 4 Living, 5 Artificial | Nothing. The world to learn on | 1.2, like Earth |
+| **CRUSHING** | 2 Ringed, 7 Gaseous | **Pressure.** Armor slowly gives way, one point at a time. Armor refills bring it back | About 65, like Venus |
+| **LIQUID** | 6 Aquatic | **Slow movement.** The owner's rule for [walking under water](#aquatic-the-owners-design-notes) | About 1,000, water |
+
+**Why these five:** they're steps on one real scale. Mars, Venus and Earth sit about 50 times apart: Earth's air is roughly 60 times denser than Mars's, and Venus's is roughly 50 times denser than Earth's. Water is about 15 times denser again. So the player crosses the whole range that real worlds have.
+
+**The science behind each effect**
+
+- **NONE:** a suit holds its air at [about 4.3 psi](https://nasa.gov/wp-content/uploads/2023/03/gernhardt-eva-ops-chp-5.4-2013.pdf). With nothing outside to push back, any hole lets it out. Real suits carry spare oxygen to feed a small leak for at least 30 minutes.
+- **THIN:** there's just enough air on Mars to lift dust, and too little to breathe. In 2018 a storm there [blotted out the sunlight](https://www.jpl.nasa.gov/news/opportunity-hunkers-down-during-dust-storm/) that kept the Opportunity rover running. With no air at all, dust drops straight back down.
+- **CRUSHING:** Venus's air presses with [92 times Earth's pressure](https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html). The Venera 13 lander was built to last [32 minutes there, and was still working after 127](https://en.wikipedia.org/wiki/Venera_13).
+
+**Where the science is loose:** Mars's air is so thin that a torn suit would leak there almost as fast as on the Moon. The leak belongs only to NONE so that each kind of air stays easy to recognise. The Mars density is given as 0.016 to 0.020, depending on the source.
+
+**Oxygen, the same everywhere**
+
+- One unit is used every **1.5 seconds, plus half a second for each point of armor** the player has at that moment. A plate on the screen is two points.
+- This is today's rule on a planet at 100%, with the planet taken out of it. Today an odd point of armor is ignored; now every point counts.
+- With no armor, a full tank of 99 lasts about two and a half minutes. With two plates, it's nearly six.
+- **It fits CRUSHING air:** pressure never hurts the player directly. It takes armor, and with less armor, oxygen runs out sooner.
+
+**What the Collective's items change**
+
+- **Nautilus** (decided: mid worlds' harsh conditions stop being a risk): no leaks, no dust in the way, and no pressure on Ringed worlds. It also undoes the slow movement in LIQUID.
+- **Gaseous stays CRUSHING even with the Nautilus** (suggested). A storm bigger than Earth should beat a suit built for Venus, and it's the final test.
+- **Anti-Gravity Field Generator:** unchanged. Its use on Rocky and Barren worlds is still [an open question](#open-questions).
+
+**Starting numbers, to tune by playing**
+
+| Number | Start with |
+|---|---|
+| Leak after a hit | 1 extra oxygen every half second, for 3 seconds (6 in all). A new hit starts the 3 seconds again |
+| Dust storm | 12 seconds in every 60. It fades in and out, and the player can always see what's right beside them |
+| Pressure | 1 point of armor every 30 seconds |
+
+**For builders**
+
+- Look the air up from the planet type, like the gravity, so it can never disagree with the planet. Keep drawing the random numbers that made the percentage in `TravelScreen.createStarSystem`, or every star system would change.
+- Count game steps for the drain. Today's `getTime() % interval` can skip or double a unit whenever the armor changes.
+- The fog layer's strength (`World.draw`) came from the percentage. Give each category its own: none for NONE, faint for THIN, today's for STANDARD, thick for CRUSHING.
+- **Artificial worlds leak in places** (lore): later, single rooms can count as NONE. That needs no new rule.
+- Only STANDARD and CRUSHING can be met until more planet types are added.
 
 ## World by world: notes for builders
 
@@ -55,7 +107,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - **Barren creatures:** no ordinary enemies here, only the lost spirits. They hide from the player's light and attack only when cornered, which is new behaviour.
 - **Living worlds breathe:** the drifting fog should slide slowly one way, pause, then slide back. `World.java:141` draws the `fog` texture and moves it by the running time, always in one direction. On Living worlds, pass a value that rises and falls instead, such as a slow sine wave. Later, a gentle push on the player in the same rhythm would make it a wind they can feel. Test that jumps still work before adding it.
 - **Living boss, the Cor:** an idea for the fight is that it's armoured while it squeezes and open while it relaxes, so the player learns the beat. When it's beaten, the pulsing veins and the breathing fog both stop, and stay stopped on later visits.
-- **Artificial worlds leak:** in rooms with no air, the player's oxygen drains faster. Today the whole planet has one atmosphere value, so this would need one per room.
+- **Artificial worlds leak:** in rooms with no air, a hit tears the suit and oxygen escapes. That's [NONE air](#air-for-each-planet-type) in single rooms. Today the whole planet has one value, so this would need one per room.
 - **Gaseous field:** every so often the field dips: the lights dim, the storm leans in, and then it recovers. It's only for show unless the owner decides otherwise.
 - **Artificial boss, Mousir:** the predator is glimpsed all over the level, but never fights outside its own boss room, so it follows the same rule as the other bosses. The glimpses are only for show. If possible, let them lead the player toward the den.
 - **Darkness and light, for Aquatic and Barren:** the game has no lighting yet. Aquatic needs to get darker with depth, with light around the player and glowing creatures. Barren's lost spirits need a player's light to hide from. The simplest way is a "light map": draw the darkness as one dark picture with soft bright circles in it, then lay it over the finished scene. That needs a `FrameBuffer`, but no custom shader. A shader could come later, for losing red first under water. Keep the boss, dangers and midasium readable in the dark, and test the speed on Android.

@@ -224,8 +224,7 @@ It's a real organisation's name. LORE.md's own expansion ("universal system for.
 ### Gravity and air already mean something
 
 - **Gravity:** a rocky planet with HEAVY gravity (1.4) would have about twice Earth's mass. LIGHT (0.6) would have about a third *(calculated)*. All three are realistic.
-- **Atmosphere:** if 100% means Earth's pressure, then about 14% of planets have less than half that, and 2% have more than double *(calculated)*.
-- **Oxygen:** it drains *more slowly* where the atmosphere is thicker (`GameScreen.java:106`). A ready-made explanation: the suit collects oxygen from the air around it.
+- **Atmosphere:** five categories, from no air to water, based on real densities. See [WORLDS.md](WORLDS.md#air-for-each-planet-type).
 
 ### Until the heat death of the universe
 

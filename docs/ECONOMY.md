@@ -44,7 +44,7 @@
 **A gap to fill:** Rocky is LIGHT and Barren is STANDARD, so cancelling gravity does nothing there. Their problem is thin air.
 
 - **Suggestion:** the generator also holds a bubble of air around the player. This is good science, because gravity is what holds a planet's air in place.
-- **The Nautilus finishes the job.** A real nautilus lives in a shell of sealed chambers, so the suit could be sealed too, and oxygen would stop running out on mid worlds.
+- **The Nautilus finishes the job.** A real nautilus lives in a shell of sealed chambers, so the suit could be sealed too. What it protects against is in [WORLDS.md](WORLDS.md#air-for-each-planet-type).
 
 ### The message screen
 
