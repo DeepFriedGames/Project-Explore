@@ -137,7 +137,7 @@ public class Player extends Entity {
         }
         final Sound razorJumpSound = GdxGame.getAssetService().getResource("audio/razor_jump.wav", Sound.class);
         if(SPIN && itemActive("razor_jump") && soundID < 0)
-            soundID = razorJumpSound.loop(0.7f);
+            soundID = GdxGame.getAudioService().playSound("razor_jump", 0.7f, 1, 0, true);
         else if(!SPIN || !itemActive("razor_jump")) {
             razorJumpSound.stop(soundID);
             soundID = -1;

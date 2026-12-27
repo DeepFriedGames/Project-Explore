@@ -6,6 +6,8 @@ import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerAdapter;
 import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -78,17 +80,37 @@ public class OptionsMenu extends Menu {
             }
         });
 
-        //creates a slider for volume control
-        Slider sliderVolume = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin()) {
+        //creates sliders for the volume of the music and of the sound effects
+        final Slider sliderMusic = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin());
+        sliderMusic.setValue(GdxGame.getAudioService().getMaxVolume());
+        sliderMusic.addListener(new ChangeListener() {
             @Override
-            public void act(float delta) {
-                if(isDragging())
-                    GdxGame.getAudioService().setMaxVolume(getValue());
-                super.act(delta);
+            public void changed(ChangeEvent event, Actor actor) {
+                GdxGame.getAudioService().setMaxVolume(sliderMusic.getValue());
             }
-        };
-        sliderVolume.setValue(GdxGame.getAudioService().getMaxVolume());
-        
+        });
+        final Slider sliderEffects = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin());
+        sliderEffects.setValue(GdxGame.getAudioService().getSfxVolume());
+        sliderEffects.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                GdxGame.getAudioService().setSfxVolume(sliderEffects.getValue());
+                if(!sliderEffects.isDragging()) GdxGame.getAudioService().playSound("select");
+            }
+        });
+        //a sound when the slider is let go, to hear how loud the effects are now
+        sliderEffects.addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                return true;
+            }
+
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                GdxGame.getAudioService().playSound("select");
+            }
+        });
+
         //creates an input box to type a seed. It has letters, digits and maybe a minus sign in front
         final long oldSeed = DataService.getSeed();
         final TextField fieldSeed = new TextField(
@@ -141,8 +163,10 @@ public class OptionsMenu extends Menu {
         });
         table.add("Seed: ").right().pad(10);
         table.add(fieldSeed).pad(10).row();
-        table.add("Volume: ").right().pad(10);
-        table.add(sliderVolume).pad(10).row();
+        table.add("Music: ").right().pad(10);
+        table.add(sliderMusic).pad(10).row();
+        table.add("Effects: ").right().pad(10);
+        table.add(sliderEffects).pad(10).row();
         if(Gdx.app.getType() == Application.ApplicationType.Desktop)
             table.add(checkFullscreen).pad(10).colspan(2).row();
         table.add(checkParticles).pad(10).colspan(2).row();
