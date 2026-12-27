@@ -91,4 +91,5 @@ The Collective sells the Nautilus and the Terra Firma for midasium. This fits LO
 ## Names to revisit
 
 - **Gravity Suit:** the owner is thinking of calling it the Anti-Gravity Suit.
+- **The final boss:** Galvani, or a wordplay on it, after the scientist who made dead frogs' legs kick with electricity. Ideas: Galvanima, Galvanitas, Galvanity.
 - **Filament:** used for now. The owner may look for another play on words.
