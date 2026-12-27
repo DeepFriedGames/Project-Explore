@@ -80,12 +80,15 @@
 - **Signs that lead the player:** each world needs a few pieces that can point any way: straight, corner, fork and end. They're made from the world itself, such as roots, pipes or veins. See [leading the player](WORLDS.md#leading-the-player).
 - **Background pieces for single rooms:** larger, darker shapes that lead the eye the same way, such as a row of pillars or a long canal.
 - **Contrast:** when drawing any tile, keep the brightest colours for doors, items, dangers and signs.
-- **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen.
+- **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen. Until it's drawn, the game makes a plain gold nugget in code (`TextureAtlasService.getMidasiumRegion`), and picking it up plays the `item` sound.
+- **What the air does:** gas escaping from a torn suit (Rocky), a wall of blowing dust (Barren), and armor creaking and cracking under pressure (Ringed, Gaseous). See [the kinds of air](WORLDS.md#air-for-each-planet-type).
+- **The Collective's four items:** a picture of each for the shop, including the Bell Jar (workshopping): a clear dome around the explorer, faint enough to see through.
 - **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. They are all human.
 - **The Collective's message screen:** its emblem and a clean, official look, with no faces. It should feel like the opposite of a settlement's trading screen, which is warm, worn and full of people. See [the contrast](ECONOMY.md#the-contrast-with-the-collective).
 
 ## For sound
 
-- **Rocky:** softer footsteps and sparse music, because the thin air barely carries sound.
-- **Ringed:** glass flowers chime softly when the player or a creature brushes past, so creatures can be heard before they're seen.
+- **Rocky:** softer footsteps and sparse music, because there's hardly any air to carry sound. A hiss while the suit leaks.
+- **Barren:** wind that rises before a dust storm arrives, as a warning.
+- **Ringed:** armor groans when the pressure takes a point of it. Glass flowers chime softly when the player or a creature brushes past, so creatures can be heard before they're seen.
 - **Artificial:** work the hum of the old vents into the music. An idea to go with it: the hum fades out in rooms with no air, which warns the player.

@@ -4,7 +4,6 @@
 
 ## Open questions
 
-- **How does the generator help on Rocky and Barren worlds?** The owner has another idea, for a separate session. See [the gap to fill](ECONOMY.md#the-collectives-three-items).
 - **What is Filament's final name?** It's a workshop name, and the owner may look for another play on words.
 - **How did anyone leave Earth?** Barren people never discovered midasium, and Earth is a Barren world, but humans did reach the stars. Perhaps it was found after most of Earth was already lost.
 - Smaller choices are marked "To choose" below.
@@ -37,7 +36,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 - **Jumps:** about 3 tiles on HEAVY, 4.5 on STANDARD, and higher on LIGHT.
 - **Aquatic:** LIGHT gravity helps make up for the slow movement under water, so the two together shouldn't feel like a punishment.
-- **Anti-Gravity Field Generator:** its gravity effect only matters on HEAVY worlds, which are Ringed and Gaseous.
+- **Anti-Gravity Field Generator:** its gravity effect only matters on HEAVY worlds, which are Ringed and Gaseous. The other mid worlds, Rocky and Barren, are hard because of [their air](#air-for-each-planet-type).
 - **Gaseous:** some climbs are 4 tiles, which is too high on HEAVY without the generator. Everyone who gets this far will have bought it, as long as the items are sold in order.
 
 **For builders**
@@ -45,17 +44,71 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - `TravelScreen.java:129` picks the gravity. Look it up from the planet type instead, but still draw the random number, so the rest of each star system stays the same.
 - `Soak.java` copies the random pick, so change it there too, and run `soak-worlds`.
 - Saved games will find that some planets' gravity has changed.
-- **Give each type its own range of air too,** or a Terran world could be as harsh as a Barren one. It's random today, and sets how fast oxygen runs out. Only thin air is dangerous in the game, and thick air makes oxygen last *longer*, so Ringed's crushing air currently helps the player.
+
+## Air for each planet type
+
+*Design, 27 December 2026. It replaces the atmosphere percentage. The categories, the effects and the names are a proposal, except where it says decided.*
+
+**Decided by the owner:** air comes in categories, like gravity. Each has one effect of its own. Early worlds have STANDARD air, which does nothing special. How fast oxygen drains depends on armor, not on the planet.
+
+| Air | Worlds | What it does | Real density, kg per m³ |
+|---|---|---|---|
+| **NONE** | 1 Rocky | **Leaks.** A hit tears the suit, and extra oxygen escapes until it seals itself | Close to 0, like the Moon |
+| **THIN** | 3 Barren | **Dust storms.** Every so often, dust hides most of the view for a while | About 0.02, like Mars |
+| **STANDARD** | 0 Terran, 4 Living, 5 Artificial | Nothing. The world to learn on | 1.2, like Earth |
+| **CRUSHING** | 2 Ringed, 7 Gaseous | **Pressure.** Armor slowly gives way, one point at a time. Armor refills bring it back | About 65, like Venus |
+| **LIQUID** | 6 Aquatic | **Slow movement.** The owner's rule for [walking under water](#aquatic-the-owners-design-notes) | About 1,000, water |
+
+**Why these five:** they're steps on one real scale. Mars, Venus and Earth sit about 50 times apart: Earth's air is roughly 60 times denser than Mars's, and Venus's is roughly 50 times denser than Earth's. Water is about 15 times denser again. So the player crosses the whole range that real worlds have.
+
+**The science behind each effect**
+
+- **NONE:** a suit holds its air at [about 4.3 psi](https://nasa.gov/wp-content/uploads/2023/03/gernhardt-eva-ops-chp-5.4-2013.pdf). With nothing outside to push back, any hole lets it out. Real suits carry spare oxygen to feed a small leak for at least 30 minutes.
+- **THIN:** there's just enough air on Mars to lift dust, and too little to breathe. In 2018 a storm there [blotted out the sunlight](https://www.jpl.nasa.gov/news/opportunity-hunkers-down-during-dust-storm/) that kept the Opportunity rover running. With no air at all, dust drops straight back down.
+- **CRUSHING:** Venus's air presses with [92 times Earth's pressure](https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html). The Venera 13 lander was built to last [32 minutes there, and was still working after 127](https://en.wikipedia.org/wiki/Venera_13).
+
+**Where the science is loose:** Mars's air is so thin that a torn suit would leak there almost as fast as on the Moon. The leak belongs only to NONE so that each kind of air stays easy to recognise. The Mars density is given as 0.016 to 0.020, depending on the source.
+
+**Oxygen, the same everywhere**
+
+- One unit is used every **1.5 seconds, plus half a second for each point of armor** the player has at that moment. A plate on the screen is two points.
+- This is today's rule on a planet at 100%, with the planet taken out of it. Today an odd point of armor is ignored; now every point counts.
+- With no armor, a full tank of 99 lasts about two and a half minutes. With two plates, it's nearly six.
+- **It fits CRUSHING air:** pressure never hurts the player directly. It takes armor, and with less armor, oxygen runs out sooner.
+
+**What the Collective's items change**
+
+- **Bell Jar (workshopping):** no leaks, no dust in the way, and no pressure, on any world except Aquatic. See [ECONOMY.md](ECONOMY.md#the-collectives-four-items).
+- **Nautilus:** undoes the slow movement in LIQUID. The Bell Jar doesn't help there.
+- **Anti-Gravity Field Generator:** only gravity, never air.
+- **Nothing they sell stops oxygen from running out.** Only armor slows it down.
+
+**Starting numbers, to tune by playing**
+
+| Number | Start with |
+|---|---|
+| Leak after a hit | 1 extra oxygen every half second, for 3 seconds (6 in all). A new hit starts the 3 seconds again |
+| Dust storm | 12 seconds in every 60. It fades in and out, and the player can always see what's right beside them |
+| Pressure | 1 point of armor every 30 seconds |
+
+**For builders**
+
+- Look the air up from the planet type, like the gravity, so it can never disagree with the planet. Keep drawing the random numbers that made the percentage in `TravelScreen.createStarSystem`, or every star system would change.
+- Count game steps for the drain. Today's `getTime() % interval` can skip or double a unit whenever the armor changes.
+- The fog layer's strength (`World.draw`) came from the percentage. Give each category its own: none for NONE, faint for THIN, today's for STANDARD, thick for CRUSHING.
+- **Artificial worlds leak in places** (lore): later, single rooms can count as NONE. That needs no new rule.
+- Only STANDARD and CRUSHING can be met until more planet types are added.
 
 ## World by world: notes for builders
 
 - **Terran boss:** rename Bergamot to Gorgebloom.
 - **Rocky boss, the Foreman:** the prizes wait in a stockpile room behind the boss, sealed until it's beaten. Not every boss gets a room like this. The owner decides boss by boss, and the Foreman is the only one so far. Today every boss drops its two prizes on the floor where it dies, and the planet layout has no room behind a boss. The generator would need to place one, and never make it the only way to anything else. Check it with `soak-worlds`.
 - **Ringed boss, Ocullet:** rename Glibber to Ocullet. The name joins "ocular", for its eye, and "cullet", broken glass that's melted down and used again. Its body is now molten glass, and the owner is open to changing the fight to suit. For example, new bodies could rise from the floor or drip from the ceiling. Today a yellow-green bubbling effect comes from below, but the body itself appears in mid-air and drops. Rising out of a molten pool in the floor would match the lore best.
+- **Barren dust storms:** the storm hides the view, so the spirits should stay fair in it: a sound or a glow should give them away.
 - **Barren creatures:** no ordinary enemies here, only the lost spirits. They hide from the player's light and attack only when cornered, which is new behaviour.
 - **Living worlds breathe:** the drifting fog should slide slowly one way, pause, then slide back. `World.java:141` draws the `fog` texture and moves it by the running time, always in one direction. On Living worlds, pass a value that rises and falls instead, such as a slow sine wave. Later, a gentle push on the player in the same rhythm would make it a wind they can feel. Test that jumps still work before adding it.
 - **Living boss, the Cor:** an idea for the fight is that it's armoured while it squeezes and open while it relaxes, so the player learns the beat. When it's beaten, the pulsing veins and the breathing fog both stop, and stay stopped on later visits.
-- **Artificial worlds leak:** in rooms with no air, the player's oxygen drains faster. Today the whole planet has one atmosphere value, so this would need one per room.
+- **Artificial worlds leak:** in rooms with no air, a hit tears the suit and oxygen escapes. That's [NONE air](#air-for-each-planet-type) in single rooms. Today the whole planet has one value, so this would need one per room.
 - **Gaseous field:** every so often the field dips: the lights dim, the storm leans in, and then it recovers. It's only for show unless the owner decides otherwise.
 - **Artificial boss, Mousir:** the predator is glimpsed all over the level, but never fights outside its own boss room, so it follows the same rule as the other bosses. The glimpses are only for show. If possible, let them lead the player toward the den.
 - **Darkness and light, for Aquatic and Barren:** the game has no lighting yet. Aquatic needs to get darker with depth, with light around the player and glowing creatures. Barren's lost spirits need a player's light to hide from. The simplest way is a "light map": draw the darkness as one dark picture with soft bright circles in it, then lay it over the finished scene. That needs a `FrameBuffer`, but no custom shader. A shader could come later, for losing red first under water. Keep the boss, dangers and midasium readable in the dark, and test the speed on Android.
@@ -81,7 +134,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 ## Gaseous: the owner's design notes
 
 1. **An item called the Terra Firma lets the player walk on the semi-solid ground.** It glows under their feet. The name is Latin for solid ground.
-   - Landing without it is deadly ([the rule](ECONOMY.md#the-collectives-three-items)), so everyone who explores a Gaseous world has it.
+   - Landing without it is deadly ([the rule](ECONOMY.md#the-collectives-four-items)), so everyone who explores a Gaseous world has it.
    - The glow can be gold, because midasium powers it.
 2. **Lightning strikes in the background layer.** Backgrounds are still pictures today, so this needs an animated bolt drawn between the background and the tiles, at random moments. Thunder can follow a second or two later.
    - Fast flashing can trigger seizures in some people. Keep bolts brief and spaced apart, avoid lighting up the whole screen, and add an option to turn flashes off.

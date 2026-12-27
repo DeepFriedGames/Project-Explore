@@ -92,7 +92,7 @@ Today the colours are swapped one after another on the same picture. If a new co
 
 **Where:** `World.draw`.
 
-The fog is always white. Giving it the star's light would show the atmosphere better. The prototype didn't include this, so try it and take screenshots first.
+The fog is always white. How thick it is comes from [the kind of air](WORLDS.md#air-for-each-planet-type), and Rocky worlds have none. Giving it the star's light would show the atmosphere better. The prototype didn't include this, so try it and take screenshots first.
 
 ## Palettes
 

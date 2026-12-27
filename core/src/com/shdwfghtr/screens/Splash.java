@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
@@ -25,7 +26,7 @@ public class Splash implements Screen{
             numDots++;
 
 			//Changes the screen to be the main menu
-            ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new TravelScreen());
+            ((GdxGame) Gdx.app.getApplicationListener()).setScreen(VictoryScreen.orStarMap());
 		}
 
 		UserInterfaceService.GLYPH.setText(font, "Loading");
@@ -40,6 +41,7 @@ public class Splash implements Screen{
 
 	/** Reads what was saved. */
 	private void startGame() {
+		DataService.checkVersion();
 		Player.CURRENT = new Player();
 		Player.load(Player.CURRENT);
 

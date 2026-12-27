@@ -13,10 +13,90 @@ import com.shdwfghtr.explore.World;
 public class DataService {
     private static final Preferences data = Gdx.app.getPreferences("data");
 
+    /** RAISE THIS NUMBER by one in any release where an older save would no longer fit: items, doors and gold blocks
+     *  are saved by their place on a planet, so that means any change to room files, to how planets or star systems
+     *  are made, or to the names that things are saved under. Players with an older save then start a new run. */
+    public static final int SAVE_VERSION = 1;
+
     /** Forgets everything, for a new player. */
     public static void reset() {
         data.clear();
+        data.putInteger("version", SAVE_VERSION);
         data.flush();
+    }
+
+    //the version of the save
+
+    /** To be called when the game starts, before anything saved is read. A run saved by another version is forgotten.
+     *  Options and controls are saved elsewhere, and stay. */
+    public static void checkVersion() {
+        if(data.getInteger("version", 0) == SAVE_VERSION) return;
+
+        //a seed alone isn't a run: nothing can be in the wrong place
+        boolean run = !InventoryService.getItems().isEmpty();
+        for(String key : data.get().keySet())
+            if(!key.equals("seed") && !key.equals("version")) run = true;
+        if(run) {
+            reset();
+            InventoryService.reset();
+            data.putBoolean("save_notice", true);
+        }
+        data.putInteger("version", SAVE_VERSION);
+        data.flush();
+    }
+
+    /** Whether the player still has to be told that their old run is gone. */
+    public static boolean hasSaveNotice() {
+        return data.getBoolean("save_notice", false);
+    }
+
+    public static void clearSaveNotice() {
+        data.remove("save_notice");
+        data.flush();
+    }
+
+    //midasium
+
+    public static long getMidasium() {
+        return data.getLong("midasium", 0);
+    }
+
+    public static void addMidasium(long amount) {
+        data.putLong("midasium", getMidasium() + amount);
+        data.flush();
+    }
+
+    /** Pays, if the player has enough. Otherwise nothing changes and this returns false. */
+    public static boolean spendMidasium(long amount) {
+        if(amount < 0 || amount > getMidasium()) return false;
+        addMidasium(-amount);
+        return true;
+    }
+
+    /** Whether the player already took the midasium from this gold block. */
+    public static boolean isEmptied(World world, Entity gold) {
+        return data.contains(getSaveString(world, gold));
+    }
+
+    /** Takes the midasium from a gold block, which stays empty from then on. */
+    public static void emptyBlock(World world, Entity gold, long value) {
+        if(isEmptied(world, gold)) return;
+        data.putBoolean(getSaveString(world, gold), true);
+        addMidasium(value); //saves both together
+    }
+
+    /** What beaten bosses have still to pay. */
+    public static long getBossMidasium() {
+        return data.getLong("boss_midasium", 0);
+    }
+
+    /** Pays up to this much of what beaten bosses still owe. Returns how much that was. */
+    public static long payBossMidasium(long amount) {
+        long paid = Math.min(amount, getBossMidasium());
+        if(paid <= 0) return 0;
+        data.putLong("boss_midasium", getBossMidasium() - paid);
+        addMidasium(paid); //saves both together
+        return paid;
     }
 
     //the star system
@@ -100,9 +180,12 @@ public class DataService {
         return data.contains(getBossString(world));
     }
 
-    /** Remembers that the boss is beaten, and where its prizes are, so they can still be collected in a later visit. */
-    public static void setBossBeaten(World world, float prizeX, float prizeY) {
+    /** Remembers that the boss is beaten, and where its prizes are, so they can still be collected in a later visit.
+     *  Its midasium is owed from this moment, so closing the game can't lose it. */
+    public static void setBossBeaten(World world, float prizeX, float prizeY, long midasium) {
+        if(!isBossBeaten(world)) data.putLong("boss_midasium", getBossMidasium() + midasium);
         data.putString(getBossString(world), prizeX + "," + prizeY);
+        data.putInteger("run_bosses", data.getInteger("run_bosses", 0) | 1 << world.index);
         data.flush();
     }
 
@@ -110,6 +193,48 @@ public class DataService {
     public static float[] getPrizePosition(World world) {
         String[] position = data.getString(getBossString(world)).split(",");
         return new float[]{Float.parseFloat(position[0]), Float.parseFloat(position[1])};
+    }
+
+    //the statistics of this run. They're kept with the rest, so whatever erases the save erases them too
+
+    /** Counts one step of the game that wasn't paused. It's written to disk with the next flush. */
+    public static void addPlayStep() {
+        data.putLong("run_steps", getPlaySteps() + 1);
+    }
+
+    public static long getPlaySteps() {
+        return data.getLong("run_steps", 0);
+    }
+
+    public static void flush() {
+        data.flush();
+    }
+
+    public static void visitPlanet(String name) {
+        String planets = data.getString("run_planets", "");
+        if(("," + planets + ",").contains("," + name + ",")) return;
+        data.putString("run_planets", planets.isEmpty() ? name : planets + "," + name);
+        data.flush();
+    }
+
+    public static int getPlanetsVisited() {
+        String planets = data.getString("run_planets", "");
+        return planets.isEmpty() ? 0 : planets.split(",").length;
+    }
+
+    /** Whether a boss of this planet type has been beaten in this run, on any planet. */
+    public static boolean isBossTypeBeaten(int type) {
+        return (data.getInteger("run_bosses", 0) & 1 << type) != 0;
+    }
+
+    /** Both bosses are beaten, and the player hasn't been told yet. */
+    public static boolean isVictoryOwed() {
+        return isBossTypeBeaten(0) && isBossTypeBeaten(2) && !data.getBoolean("run_victory_shown", false);
+    }
+
+    public static void setVictoryShown() {
+        data.putBoolean("run_victory_shown", true);
+        data.flush();
     }
 
     //The names that things are saved under. Changing them would lose what players have saved.

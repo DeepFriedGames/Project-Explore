@@ -14,10 +14,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.ShortNumber;
 
 /** What the menus on a planet and on the star map have in common: the player, with statistics and items, on the
  *  left, and a title and a button to close the menu on the right. */
@@ -85,7 +88,7 @@ public class PauseMenuTable extends Table {
             }
         };
         inventory.setName("Inventory Label");
-        inventory.setPosition(BORDER, statistics.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 5);
+        inventory.setPosition(BORDER, statistics.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 6);
         inventory.setTouchable(Touchable.disabled);
         addActor(inventory);
 
@@ -130,7 +133,8 @@ public class PauseMenuTable extends Table {
                     "Power: " + power + " k",
                     "Range: " + Player.calculateBulletRange(Player.CURRENT.bullet_life) + " m",
                     "Speed: " + Player.calculateSpeed(Player.CURRENT.speed) + " m/s",
-                    "Jump:  " + Player.calculateJumpHeight(Player.CURRENT.jump_speed) + " m"
+                    "Jump:  " + Player.calculateJumpHeight(Player.CURRENT.jump_speed) + " m",
+                    Messages.MIDASIUM + ": " + ShortNumber.format(DataService.getMidasium())
             };
             for(int i=0; i<lines.length; i++)
                 font.draw(batch, lines[i], getX() + BORDER, getY() - font.getLineHeight() * (i + 1));

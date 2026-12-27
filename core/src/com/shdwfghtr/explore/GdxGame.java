@@ -190,6 +190,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	public void dispose() {
 		super.dispose();
 		shade.dispose();
+		if(textureAtlasService != null) textureAtlasService.dispose();
 		assetService.dispose();
 		uiService.dispose();
 		particleService.dispose();
