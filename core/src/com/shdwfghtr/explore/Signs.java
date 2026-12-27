@@ -169,6 +169,7 @@ public class Signs {
 
     /** The pieces are drawn in the colors of palette/environment.pal, like the tiles, and get the planet's own. */
     public void loadArt() {
+        if(SignStyle.of(world.index) == null) return;
         atlas = new TextureAtlas("atlas/Signs.atlas");
         PaletteService.recolorAtlasByRegion(PaletteService.getPalette("environment"), world.palette, atlas, "signSheet");
         for(int i = 0; i < PIECES.length; i++) pieces[i] = atlas.findRegion(PIECES[i], world.index);

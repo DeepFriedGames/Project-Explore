@@ -18,6 +18,15 @@ class RoutePlanner {
     private static final int LOCKED = 10000000; //for a locked door, which is more than any way around it
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
 
+    //asking Tile about each of the 80,000 tiles of a planet takes too long
+    private static final boolean[] SOLID = new boolean[128], FRAGILE = new boolean[128];
+    static {
+        for(char c = 0; c < SOLID.length; c++) {
+            SOLID[c] = Tile.isSolid(c);
+            FRAGILE[c] = Tile.isBreakable(c) || Tile.isDisruptable(c);
+        }
+    }
+
     /** A door that opens when its switch is shot. */
     static class Lock {
         final int[] door; //its tiles
@@ -53,7 +62,7 @@ class RoutePlanner {
     private final int[] numbers; //every place with enough space for the player has one, the others have -1
     private final int[] places; //and back
     private final int[] neighbours, costs; //of each number: the four numbers around it, or -1, and the price of being there
-    private final boolean[] solid, ground, wall; //ground and wall are for each number
+    private final boolean[] solid, fragile, ground, wall; //ground and wall are for each number
     private final boolean canCrawl;
     private int jump = 4, drift = 3; //in tiles: up, and sideways without going up or down
     private boolean canWallJump;
@@ -68,7 +77,13 @@ class RoutePlanner {
         numbers = new int[rows * columns];
         Arrays.fill(numbers, -1);
         solid = new boolean[numbers.length];
-        for(int i = 0; i < solid.length; i++) solid[i] = Tile.isSolid(getTile(i));
+        fragile = new boolean[numbers.length];
+        for(int i = 0; i < solid.length; i++) {
+            char c = getTile(i);
+            if(c >= SOLID.length) continue;
+            solid[i] = SOLID[c];
+            fragile[i] = FRAGILE[c];
+        }
         IntArray found = new IntArray();
         for(int i = 0; i < numbers.length; i++)
             if(isPassable(i) && (canCrawl || isPassable(i + columns))) {
@@ -114,7 +129,7 @@ class RoutePlanner {
     }
 
     boolean isFragile(int i) {
-        return Tile.isBreakable(getTile(i)) || Tile.isDisruptable(getTile(i));
+        return i >= 0 && i < fragile.length && fragile[i];
     }
 
     /** Whether the player's feet can be here. */
@@ -228,6 +243,11 @@ class RoutePlanner {
         int wide = drift + 1, states = (jump + 1) * wide;
         int[] cost = new int[places.length * states], before = new int[cost.length];
         Arrays.fill(cost, Integer.MAX_VALUE);
+        //for each place, a bit for every state that's no better than one the player was in there earlier
+        long[] worse = new long[places.length], covers = new long[states];
+        for(int a = 0; a < states; a++)
+            for(int b = 0; b < states; b++)
+                if(b / wide <= a / wide && b % wide <= a % wide) covers[a] |= 1L << b;
         Heap todo = new Heap();
         int start = numbers[from] * states + states - 1;
         cost[start] = 0;
@@ -238,6 +258,8 @@ class RoutePlanner {
             int state = (int) top, total = (int) (top >>> 32);
             if(total > cost[state]) continue;
             int number = state / states, up = state % states / wide, side = state % wide;
+            if((worse[number] >> state % states & 1) != 0) continue;
+            worse[number] |= covers[state % states];
             if(goals[number]) return new Leg(kind, goal, lock, getPath(state, before, states), total / TOO_FAR);
 
             for(int direction = 0; direction < 4; direction++) {
@@ -262,7 +284,7 @@ class RoutePlanner {
                     newSide = drift;
                 }
                 int newState = to * states + newUp * wide + newSide;
-                if(newCost >= cost[newState]) continue;
+                if(newCost >= cost[newState] || (worse[to] >> newState % states & 1) != 0) continue;
                 cost[newState] = newCost;
                 before[newState] = state;
                 todo.add(newCost, newState);

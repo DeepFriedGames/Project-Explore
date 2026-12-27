@@ -33,9 +33,12 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `generator_crash`, `hang` | Planet can't be built, or took over 5 seconds |
 | `room_cut_off`, `no_boss_room`, `start_rooms` | The planet's layout itself is wrong |
 | `same_seed_differs` | The same seed made two different planets, so saves and shared seeds break. Checked on every fifth planet only. One cause is that the generator keeps leftover numbers from the previous planet. The soak clears them, so its own seeds do repeat |
+| `signs_...`, `flowers_...`, `fork_without_a_sign` | A sign that leads the player ([the plan](../../../docs/WORLDS.md#leading-the-player)) points the wrong way, has a gap, or is missing. No planet should ever show one of these |
 | `checker_error` | A fault in this tool or its limits, not proof of a game bug |
 
 Item letters are listed in the `room-format` skill.
+
+The lines starting with `SOAK signs` count the signs. `SignCheck.java` follows them from room to room and finds out for itself, from the tiles, whether they tell the truth. On each planet it then turns the signs of one room round, and counts how often it notices, so `turned round on purpose` and `noticed` should be the same. `goals left out` are planets where nobody could get to the key item or the boss, so there are no signs to it. `legs_with_a_climb_too_high` is a guess at how many of the ways need a higher jump than the player has.
 
 ## What it can't tell you
 
