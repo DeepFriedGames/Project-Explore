@@ -90,8 +90,10 @@ public class ControlsMenu extends Menu {
 		}
 		if(touchSliders.size > 0) {
 			Slider[] sliders = touchSliders.toArray(Slider.class);
-			for(Slider slider : sliders)
+			for(Slider slider : sliders) {
 				slider.setVisible(ControllerService.isTouch());
+				((Label) slider.getUserObject()).setVisible(ControllerService.isTouch());
+			}
 		}
 		if(checkBox != null)
 			if(ControllerService.isGamepad()
@@ -282,7 +284,7 @@ public class ControlsMenu extends Menu {
 
 		Slider[] sliders = touchSliders.toArray(Slider.class);
 		for(Slider slider : sliders) {
-			selectionTable.add(slider.getName().replace(" Slider", ": "));
+			slider.setUserObject(selectionTable.add(slider.getName().replace(" Slider", ": ")).getActor());
 			selectionTable.add(slider).pad(pad).row();
 		}
 
