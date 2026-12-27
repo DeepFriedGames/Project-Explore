@@ -49,9 +49,10 @@ class Selector extends Actor {
     private final InputListener keys = new InputListener() {
         @Override
         public boolean keyDown(InputEvent event, int keycode) {
-            if(isConfirm(keycode)) confirm();
-            else if(keycode == Input.Keys.LEFT || keycode == Input.Keys.UP) move(-1);
+            //arrows come first: with jump on an arrow, that arrow still has to move, and never click
+            if(keycode == Input.Keys.LEFT || keycode == Input.Keys.UP) move(-1);
             else if(keycode == Input.Keys.RIGHT || keycode == Input.Keys.DOWN) move(1);
+            else if(isConfirm(keycode)) confirm();
             else return false;
             event.stop(); //a dialog has its own keys, which would answer it a second time
             return true;
@@ -62,6 +63,11 @@ class Selector extends Actor {
             //without a dialog, the screen itself sees to this
             if((keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) && findDialog() != null) {
                 cancel();
+                event.stop();
+                return true;
+            }
+            //what was clicked on the way down mustn't also see the key come up: Enter would close the page it opened
+            if(isConfirm(keycode)) {
                 event.stop();
                 return true;
             }
@@ -183,8 +189,9 @@ class Selector extends Actor {
         Actor current = top != null ? dialogChoice : choice;
         if(current == null || !choices.contains(current, true))
             current = top instanceof ExitGameDialog ? choices.peek() : choices.first();
+        //while a page hides the chosen one, it's remembered for when the page closes
         if(top != null) dialogChoice = current;
-        else choice = current;
+        else if(choice == null || choices.size > 1) choice = current;
         return current;
     }
 
@@ -195,6 +202,7 @@ class Selector extends Actor {
             shown = true;
             return;
         }
+        if(choices.size < 2) return;
         current = choices.get((choices.indexOf(current, true) + step + choices.size) % choices.size);
         if(dialog != null) dialogChoice = current;
         else choice = current;
