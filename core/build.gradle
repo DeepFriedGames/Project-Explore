@@ -4,3 +4,20 @@ sourceCompatibility = 1.8
 sourceSets.main.java.srcDirs = [ "src/" ]
 
 eclipse.project.name = appName + "-core"
+
+// Tests that need no window: ./gradlew check
+sourceSets.test.java.srcDirs = [ "test/" ]
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+    // for reading the game's pictures without a screen
+    testRuntimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+}
+
+test {
+    systemProperty "assets", new File(rootDir, "android/assets").absolutePath
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+    }
+}
