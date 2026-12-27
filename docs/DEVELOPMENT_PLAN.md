@@ -111,6 +111,7 @@ Guaranteeing both planets matters: with random planets, only about 22% of system
 - **Settlements:** Every star system has one. The player trades midasium for upgrades with people who have faces and names.
 - **The Collective's message screen:** Opened from the ship on the star map, anywhere. It sells the Anti-Gravity Field Generator, the Nautilus and the Terra Firma, in that order, at prices that climb from thousands to billions. It only ever shows an emblem and cheerful messages.
 - **The contrast is the point:** Settlements should feel warm, worn and personal. The Collective should feel clean, polite and faceless. The game never explains why.
+- **Three stages:** Early worlds (Terran, Living, Artificial) need nothing. The generator opens mid worlds (Rocky, Ringed, Barren). The Nautilus and then the Terra Firma open late worlds (Aquatic, Gaseous). Each stage pays far more than the last. See [the climb](DESIGN_NOTES.md#the-climb-from-singles-to-billions).
 - **Jump debt:** A jump to a new star costs midasium. If the player can't pay, the Collective covers it and the player owes them. Midasium found later pays the debt first, and the player can't buy anything until it's paid. Nobody can ever be stranded.
 - **MVP for release 1:** Collect and save midasium, and a message screen that sells the first item.
 - **Later:** Settlements, jumps with debt, and the other two items.
