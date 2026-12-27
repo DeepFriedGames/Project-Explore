@@ -29,3 +29,12 @@ __pycache__/
 # Build output and caches, remade by Gradle and VS Code
 /.gradle/
 /desktop/bin/
+
+# Names this computer's Android folder
+local.properties
+
+# Output of ./gradlew
+/build/
+/core/build/
+/desktop/build/
+/mapgeneration/build/
