@@ -1,0 +1,37 @@
+# Builds the desktop game, so a change that breaks the build shows up before it is merged.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Also checks that the Gradle wrapper file is the one Gradle published
+      - uses: gradle/actions/setup-gradle@v5
+
+      # "check" runs the tests of every part, including ones added later
+      - name: Build and check
+        run: ./gradlew :desktop:dist check
+
+      - name: Keep the game
+        uses: actions/upload-artifact@v6
+        with:
+          name: project-explore-desktop
+          path: desktop/build/libs/desktop-*.jar
+          if-no-files-found: error
