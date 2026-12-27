@@ -1,0 +1,140 @@
+# Project-Explore: Design Notes
+
+*Started 27 December 2026. How the ideas in [LORE.md](LORE.md) should work in the game, and what's still undecided. Nothing here has been built. Art and sound are in [ART_TODO.md](ART_TODO.md).*
+
+## Open questions
+
+| Question | Where it stands |
+|---|---|
+| **How does the game end?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
+| **Final name for Filament** | Workshop name for now. See "Names to revisit" |
+| **New name for the Gravity Suit** | Perhaps Anti-Gravity Suit. See "Names to revisit" |
+| **Gravity for each planet type** | Proposal below, waiting for the owner's answer |
+| **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
+
+## The ending
+
+**The owner is leaning towards one of two endings after Galvani is beaten:** the player attacks the Collective, or the player gets promoted.
+
+Ideas to consider, not decided:
+
+- **Offer both as a choice.** The Collective calls to congratulate the player. They can accept the promotion, or turn their ship around.
+- **The promotion is the darker one.** The player gets a desk, and signs the orders that send the next explorer out. That next explorer is the next run, so the ending loops back to the start.
+- **Attacking could be a last fight or only a last scene.** A fight needs a whole new place, so a scene is much less work. Either way, what the player noticed along the way should make them want to do it.
+- **Stay with the tone.** The endings can show what the Collective did, but shouldn't explain it.
+
+## Marking a planet type as complete
+
+**The owner's idea:** every completed planet type is marked as safe for harvesting, so the player knows they don't need to do another of that type.
+
+- **Suggested wording:** `UNFC 111 - CLEARED FOR HARVEST`. In the real UNFC system, 111 is the best score a resource can get (see ASTRONOMY.md, section 5). It sounds like good news, and gets darker the more the player understands. Shorter choices: `SAFE FOR HARVEST`, `HARVEST APPROVED`.
+- **Where to show it:** on the planet's details in the star map, for every planet of that type, with a small mark on the planet itself.
+- **Today:** a star system has 3 to 6 planets, and each type is picked at random, so types repeat. The game saves each beaten boss under its own planet's name. It would also need to save the planet type, and lose it when the player dies. `DataService.reset()` already clears everything then.
+- **Watch out:** only Terran and Ringed have bosses in the game today. If beating the boss is what completes a type, the other types can't be completed until theirs are built.
+- **To choose:**
+  - Can the player still land on a completed type, for more midasium?
+  - Must every other type be completed before Gaseous, or is owning the Terra Firma enough?
+  - Should new star systems favour types the player hasn't completed? Otherwise, finding the last one could take a lot of luck.
+
+## Proposal: gravity for each planet type
+
+**Recommendation: yes, give each type its own gravity.** Today it's picked at random with even odds, and has nothing to do with the type. Fixed gravity gives each world its own feel, and players can learn it.
+
+| World | Gravity | Why, from astronomy |
+|---|---|---|
+| **0 Terran** | STANDARD | The right size to keep air and oceans without crushing anyone. Humans came from a world like this |
+| **1 Rocky** | LIGHT | Small worlds lose their heat and air. Mercury and Mars both have about 38% of Earth's gravity, and very little air |
+| **2 Ringed** | HEAVY | Heavier worlds [hold on to thick air better](https://arxiv.org/html/2504.19872v2). A stronger pull also suits a world that tore its own moon apart |
+| **3 Barren** | STANDARD | **A hidden clue.** Losing its air and seas barely changes a planet's gravity, so Earth would still feel like Earth |
+| **4 Living** | LIGHT | Flesh weighs about a fifth as much as Earth's rock and iron. Even at three times Earth's width, a world of flesh would pull with only about 60% *(calculated)* |
+| **5 Artificial** | STANDARD | Gravity here comes from spin, and people chose the speed. They'd choose what feels like home |
+| **6 Aquatic** | LIGHT | Water is light too. A planet with Earth's mass that is half water would have about 65% of Earth's gravity *(calculated)* |
+| **7 Gaseous** | HEAVY | Gas giants are enormous. Jupiter's pull is [about 2.5 times Earth's](https://www.universetoday.com/articles/gravity-on-other-planets) at its cloud tops. It also makes the final planet harder |
+
+That's three LIGHT, three STANDARD and two HEAVY.
+
+**Where the science is loose**
+
+- **Ringed:** Venus has crushing air with only 91% of Earth's gravity, so thick air doesn't *need* a heavy world. HEAVY is likely, not certain.
+- **Aquatic:** this fits a small ocean world. Large ones, around ten times Earth's mass, would be HEAVY.
+- **Gaseous:** gas giants vary. Uranus pulls less than Earth does.
+- **Exact numbers:** Mars is really 38%, but LIGHT is 60% in the game. The three levels are kept as they are.
+
+**What it does to play**
+
+- **Jumps:** about 3 tiles on HEAVY, 4.5 on STANDARD, and higher on LIGHT.
+- **Aquatic:** LIGHT gravity helps make up for the slow movement under water, so the two together shouldn't feel like a punishment.
+- **Gravity Suit:** it only helps on HEAVY worlds, so it would matter on Ringed and Gaseous. Until Gaseous is built, that's Ringed alone, so it becomes a less useful find.
+- **Gaseous:** some climbs are 4 tiles, which is too high on HEAVY without the Gravity Suit. The owner accepted that for HEAVY planets (#29), but it's worth another look for the final planet.
+
+**For builders**
+
+- `TravelScreen.java:129` picks the gravity. Look it up from the planet type instead, but still draw the random number, so the rest of each star system stays the same.
+- `Soak.java` copies the random pick, so change it there too, and run `soak-worlds`.
+- Saved games will find that some planets' gravity has changed.
+- Air could be tied to planet types in the same way. It's random today too, and it sets how fast oxygen runs out.
+
+## World by world: notes for builders
+
+- **Rocky:** the lore says there's almost no air, but the game picks every planet's atmosphere at random, so a Rocky world can have thick air today.
+- **Terran boss:** rename Bergamot to Gorgebloom.
+- **Rocky boss, the Foreman:** the prizes wait in a stockpile room behind the boss, sealed until it's beaten. Not every boss gets a room like this. The owner decides boss by boss, and the Foreman is the only one so far. Today every boss drops its two prizes on the floor where it dies, and the planet layout has no room behind a boss. The generator would need to place one, and never make it the only way to anything else. Check it with `soak-worlds`.
+- **Ringed boss, Ocullet:** rename Glibber to Ocullet. The name joins "ocular", for its eye, and "cullet", broken glass that's melted down and used again. Its body is now molten glass, and the owner is open to changing the fight to suit. For example, new bodies could rise from the floor or drip from the ceiling. Today a yellow-green bubbling effect comes from below, but the body itself appears in mid-air and drops. Rising out of a molten pool in the floor would match the lore best.
+- **Barren creatures:** no ordinary enemies here, only the lost spirits. They hide from the player's light and attack only when cornered, which is new behaviour.
+- **Living worlds breathe:** the drifting fog should slide slowly one way, pause, then slide back. `World.java:141` draws the `fog` texture and moves it by the running time, always in one direction. On Living worlds, pass a value that rises and falls instead, such as a slow sine wave. Later, a gentle push on the player in the same rhythm would make it a wind they can feel. Test that jumps still work before adding it.
+- **Living boss, the Cor:** an idea for the fight is that it's armoured while it squeezes and open while it relaxes, so the player learns the beat. When it's beaten, the pulsing veins and the breathing fog both stop, and stay stopped on later visits.
+- **Artificial worlds leak:** in rooms with no air, the player's oxygen drains faster. Today the whole planet has one atmosphere value, so this would need one per room.
+- **Gaseous field:** every so often the field dips: the lights dim, the storm leans in, and then it recovers. It's only for show unless the owner decides otherwise.
+- **Artificial boss, Mousir:** the predator is glimpsed all over the level, but never fights outside its own boss room, so it follows the same rule as the other bosses. The glimpses are only for show. If possible, let them lead the player toward the den.
+- **Darkness and light, for Aquatic and Barren:** the game has no lighting yet. Aquatic needs to get darker with depth, with light around the player and glowing creatures. Barren's lost spirits need a player's light to hide from. The simplest way is a "light map": draw the darkness as one dark picture with soft bright circles in it, then lay it over the finished scene. That needs a `FrameBuffer`, but no custom shader. A shader could come later, for losing red first under water. Keep the boss, dangers and midasium readable in the dark, and test the speed on Android.
+
+## Aquatic: the owner's design notes
+
+1. **The whole planet is covered in water, so the player moves very differently.** It's more than a change of gravity.
+   - **Decided:** the player doesn't swim. They walk, run and jump, but everything is slowed down, and so are the animations.
+   - **Today:** the game has no water movement. `Player.java` subtracts gravity every frame, slows walking with `FRICTION`, and sets how long each animation frame lasts.
+   - **To choose:** how much slower walking, rising and falling are, and whether shots, creatures and particles slow down too.
+   - **Watch out:** slower jumps can change how high the player reaches, which could seal off rooms. Check with `soak-worlds`.
+   - **The Gravity Suit doesn't help here.** It's only for gravity. In Super Metroid, a suit with the same name removes the slowdown under water, so keep the two apart.
+2. **An item called the Nautilus lets the player move naturally through water.** It's bought from the Collective with midasium (see "Buying upgrades" below).
+   - The name comes from a sea animal that moves by jet, Captain Nemo's submarine, and the first nuclear submarine.
+   - To choose: whether the player swims, or moves like a submarine or a fish.
+3. **Bioluminescence everywhere.** Plants and creatures make their own light. This depends on the lighting work above.
+4. **The boss is the chain, Filament (workshop name).** A filament is a thin thread, and the glowing wire in a light bulb. The word "lament" is hidden inside it, which could suit the boss's music. It's based on siphonophores, long chains of tiny animals that live as one.
+   - The pretty lights the player follows through the level are part of it.
+   - **The fight:** every shot that hits removes one creature from the chain, so it gets shorter and dimmer. The chain is its own health bar.
+   - To choose: whether a shot in the middle splits it in two, how it attacks (real ones sting), and what the last creature does when it's alone.
+   - **Not chosen, but kept as ideas:** a giant anglerfish whose lure looks like a huge pile of midasium, a lonely giant based on the real "52-hertz whale", and something living in a giant whale skeleton.
+
+## Gaseous: the owner's design notes
+
+1. **An item called the Terra Firma lets the player walk on the semi-solid ground.** It glows under their feet. The name is Latin for solid ground. It's also bought from the Collective with midasium.
+   - Landing without it is deadly (see "Buying upgrades" below), so everyone who explores a Gaseous world has it.
+   - The glow can be gold, because midasium powers it.
+2. **Lightning strikes in the background layer.** Backgrounds are still pictures today, so this needs an animated bolt drawn between the background and the tiles, at random moments. Thunder can follow a second or two later.
+   - Fast flashing can trigger seizures in some people. Keep bolts brief and spaced apart, avoid lighting up the whole screen, and add an option to turn flashes off.
+   - An idea: a bolt could show where a new lightning tree is about to appear.
+3. **The final boss is Galvani, living lightning that animates empty explorer suits.** It's a hive mind, and the suits are its neurons. It's named after Luigi Galvani, the scientist who made dead frogs' legs kick with electricity.
+   - **The fight:** a battle against yourself. It may have all the skills the player has, and several lives, in the form of several suits. When one suit falls, the lightning jumps to the next.
+   - It could copy the player's own list of upgrades. The fight would then grow with the player, and nobody would face skills they don't have themselves.
+   - To choose: how many suits, and whether they fight one at a time or a few together.
+   - An idea: if the player died by falling here in an earlier run, one of the suits is theirs. That would be a small record that survives death, but gives no advantage.
+   - Metroid Fusion also has an enemy that copies the hero. Ours should stay clearly different: many suits, empty inside, with lightning jumping between them.
+
+## Buying upgrades
+
+The Collective sells the Nautilus and the Terra Firma for midasium. This fits LORE.md, where the Collective trades technology for resources.
+
+- **Today:** the game has no money and no shop. Midasium is only seen in tiles and effects, and isn't counted.
+- **Needed:** midasium the player can collect, a running total that is saved, prices, and a place to buy.
+- **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too. One good run must be able to earn enough to buy both.
+- **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
+- **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down.
+- **Decided: Gaseous is something like the final planet.**
+- **To choose:** where the shop is, and the prices.
+
+## Names to revisit
+
+- **Gravity Suit:** the owner is thinking of calling it the Anti-Gravity Suit.
+- **Gravity Suit, other ideas:** Pressure Suit, Midasium Suit. The current name is also used by a suit in Super Metroid.
+- **Filament:** used for now. The owner may look for another play on words.

@@ -1,6 +1,6 @@
 # Project-Explore: Art To-Do List
 
-*Started 26 December 2026. A running list, filled in as each world in [LORE.md](LORE.md) is written. Nothing here has been drawn yet.*
+*Started 26 December 2026. A running list, filled in as each world in [LORE.md](LORE.md) is written. Nothing here has been drawn yet. For how things should work, see [DESIGN_NOTES.md](DESIGN_NOTES.md).*
 
 ## Rules for new art
 
@@ -28,67 +28,3 @@
 - **Rocky:** softer footsteps and sparse music, because the thin air barely carries sound.
 - **Ringed:** glass flowers chime softly when the player or a creature brushes past, so creatures can be heard before they're seen.
 - **Artificial:** work the hum of the old vents into the music. An idea to go with it: the hum fades out in rooms with no air, which warns the player.
-
-## For builders
-
-- **Rocky:** the lore says there's almost no air, but the game picks every planet's atmosphere at random, so a Rocky world can have thick air today.
-- **Terran boss:** rename Bergamot to Gorgebloom.
-- **Rocky boss, the Foreman:** the prizes wait in a stockpile room behind the boss, sealed until it's beaten. Not every boss gets a room like this. The owner decides boss by boss, and the Foreman is the only one so far. Today every boss drops its two prizes on the floor where it dies, and the planet layout has no room behind a boss. The generator would need to place one, and never make it the only way to anything else. Check it with `soak-worlds`.
-- **Ringed boss, Ocullet:** rename Glibber to Ocullet. The name joins "ocular", for its eye, and "cullet", broken glass that's melted down and used again. Its body is now molten glass, and the owner is open to changing the fight to suit. For example, new bodies could rise from the floor or drip from the ceiling. Today a yellow-green bubbling effect comes from below, but the body itself appears in mid-air and drops. Rising out of a molten pool in the floor would match the lore best.
-- **Barren creatures:** no ordinary enemies here, only the lost spirits. They hide from the player's light and attack only when cornered, which is new behaviour.
-- **Living worlds breathe:** the drifting fog should slide slowly one way, pause, then slide back. `World.java:141` draws the `fog` texture and moves it by the running time, always in one direction. On Living worlds, pass a value that rises and falls instead, such as a slow sine wave. Later, a gentle push on the player in the same rhythm would make it a wind they can feel. Test that jumps still work before adding it.
-- **Living boss, the Cor:** an idea for the fight is that it's armoured while it squeezes and open while it relaxes, so the player learns the beat. When it's beaten, the pulsing veins and the breathing fog both stop, and stay stopped on later visits.
-- **Artificial worlds leak:** in rooms with no air, the player's oxygen drains faster. Today the whole planet has one atmosphere value, so this would need one per room.
-- **Gaseous field:** every so often the field dips: the lights dim, the storm leans in, and then it recovers. It's only for show unless the owner decides otherwise.
-- **Artificial boss, Mousir:** the predator is glimpsed all over the level, but never fights outside its own boss room, so it follows the same rule as the other bosses. The glimpses are only for show. If possible, let them lead the player toward the den.
-- **Darkness and light, for Aquatic and Barren:** the game has no lighting yet. Aquatic needs to get darker with depth, with light around the player and glowing creatures. Barren's lost spirits need a player's light to hide from. The simplest way is a "light map": draw the darkness as one dark picture with soft bright circles in it, then lay it over the finished scene. That needs a `FrameBuffer`, but no custom shader. A shader could come later, for losing red first under water. Keep the boss, dangers and midasium readable in the dark, and test the speed on Android.
-
-## Aquatic: the owner's design notes
-
-1. **The whole planet is covered in water, so the player moves very differently.** It's more than a change of gravity.
-   - **Decided:** the player doesn't swim. They walk, run and jump, but everything is slowed down, and so are the animations.
-   - **Today:** the game has no water movement. `Player.java` subtracts gravity every frame, slows walking with `FRICTION`, and sets how long each animation frame lasts.
-   - **To choose:** how much slower walking, rising and falling are, and whether shots, creatures and particles slow down too.
-   - **Watch out:** slower jumps can change how high the player reaches, which could seal off rooms. Check with `soak-worlds`.
-   - **The Gravity Suit doesn't help here.** It's only for gravity. In Super Metroid, a suit with the same name removes the slowdown under water, so keep the two apart.
-2. **An item called the Nautilus lets the player move naturally through water.** It's bought from the Collective with midasium (see "Buying upgrades" below).
-   - The name comes from a sea animal that moves by jet, Captain Nemo's submarine, and the first nuclear submarine.
-   - To choose: whether the player swims, or moves like a submarine or a fish.
-3. **Bioluminescence everywhere.** Plants and creatures make their own light. This depends on the lighting work above.
-4. **The boss is the chain, Filament (workshop name).** A filament is a thin thread, and the glowing wire in a light bulb. The word "lament" is hidden inside it, which could suit the boss's music. It's based on siphonophores, long chains of tiny animals that live as one.
-   - The pretty lights the player follows through the level are part of it.
-   - **The fight:** every shot that hits removes one creature from the chain, so it gets shorter and dimmer. The chain is its own health bar.
-   - To choose: whether a shot in the middle splits it in two, how it attacks (real ones sting), and what the last creature does when it's alone.
-   - **Not chosen, but kept as ideas:** a giant anglerfish whose lure looks like a huge pile of midasium, a lonely giant based on the real "52-hertz whale", and something living in a giant whale skeleton.
-
-## Gaseous: the owner's design notes
-
-1. **An item called the Terra Firma lets the player walk on the semi-solid ground.** It glows under their feet. The name is Latin for solid ground. It's also bought from the Collective with midasium.
-   - Landing without it is deadly (see "Buying upgrades" below), so everyone who explores a Gaseous world has it.
-   - The glow can be gold, because midasium powers it.
-2. **Lightning strikes in the background layer.** Backgrounds are still pictures today, so this needs an animated bolt drawn between the background and the tiles, at random moments. Thunder can follow a second or two later.
-   - Fast flashing can trigger seizures in some people. Keep bolts brief and spaced apart, avoid lighting up the whole screen, and add an option to turn flashes off.
-   - An idea: a bolt could show where a new lightning tree is about to appear.
-3. **The final boss is Galvani, living lightning that animates empty explorer suits.** It's a hive mind, and the suits are its neurons. It's named after Luigi Galvani, the scientist who made dead frogs' legs kick with electricity.
-   - **The fight:** a battle against yourself. It may have all the skills the player has, and several lives, in the form of several suits. When one suit falls, the lightning jumps to the next.
-   - It could copy the player's own list of upgrades. The fight would then grow with the player, and nobody would face skills they don't have themselves.
-   - To choose: how many suits, and whether they fight one at a time or a few together.
-   - An idea: if the player died by falling here in an earlier run, one of the suits is theirs. That would be a small record that survives death, but gives no advantage.
-   - Metroid Fusion also has an enemy that copies the hero. Ours should stay clearly different: many suits, empty inside, with lightning jumping between them.
-
-## Buying upgrades
-
-The Collective sells the Nautilus and the Terra Firma for midasium. This fits LORE.md, where the Collective trades technology for resources.
-
-- **Today:** the game has no money and no shop. Midasium is only seen in tiles and effects, and isn't counted.
-- **Needed:** midasium the player can collect, a running total that is saved, prices, and a place to buy.
-- **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too. One good run must be able to earn enough to buy both.
-- **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
-- **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down.
-- **Decided: Gaseous is something like the final planet.**
-- **To choose:** where the shop is, the prices, and what happens after the final planet.
-
-## Names to revisit
-
-- **Gravity Suit:** the owner is thinking of calling it the Anti-Gravity Suit.
-- **Filament:** used for now. The owner may look for another play on words.
