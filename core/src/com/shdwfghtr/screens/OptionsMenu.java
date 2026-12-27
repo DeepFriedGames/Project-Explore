@@ -2,9 +2,6 @@ package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.controllers.Controller;
-import com.badlogic.gdx.controllers.ControllerAdapter;
-import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -13,7 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.shdwfghtr.asset.ControllerService;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
@@ -23,6 +20,7 @@ import com.shdwfghtr.explore.GdxGame;
 
 public class OptionsMenu extends Menu {
     private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
+    private Selector selector;
 
     OptionsMenu() {
         super("Options");
@@ -31,19 +29,7 @@ public class OptionsMenu extends Menu {
     @Override
 	public void show() {
 		super.show();
-		addBackButton();
-        //the star map's buttons can be used with a gamepad, so this needs a way back for one
-        Controllers.addListener(new ControllerAdapter() {
-            @Override
-            public boolean buttonDown(Controller controller, int button) {
-                boolean own = ControllerService.isGamepad();
-                if(button != (own ? ControllerService.getInput("back") : controller.getMapping().buttonBack)
-                        && button != (own ? ControllerService.getInput("shoot") : controller.getMapping().buttonB))
-                    return false;
-                backButtonPressed = true;
-                return true;
-            }
-        }); //dispose clears it
+		final TextButton buttonBack = addBackButton();
 
         //creates a checkbox to turn particle effects on and off
         final CheckBox checkParticles = new CheckBox(" Particles", GdxGame.getUiService().getSkin());
@@ -185,6 +171,28 @@ public class OptionsMenu extends Menu {
         table.add(buttonControls).fill().pad(10).colspan(2).left().row();
         table.add(buttonReset).fill().pad(10).colspan(2).left().row();
         table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left();
+
+        //for a keyboard or gamepad. In the order they're chosen
+        final Actor[] choices = {fieldSeed, sliderMusic, sliderEffects, checkFullscreen, checkParticles, checkShake,
+                checkHints, buttonControls, buttonReset, buttonExit, buttonBack};
+        selector = new Selector(new Selector.Screen() {
+            @Override
+            public void addChoices(Array<Actor> list) {
+                for(Actor actor : choices)
+                    if(actor.getStage() != null) list.add(actor); //fullscreen is only on the desktop
+            }
+
+            @Override
+            public void goBack() {
+                backButtonPressed = true;
+            }
+        });
+    }
+
+    @Override
+    public void dispose() {
+        selector.close();
+        super.dispose();
     }
 	
 	@Override

@@ -115,6 +115,19 @@ public class ControlsMenu extends Menu {
 		super.show();
 		addBackButton();
 		int pad = 5;
+		//a gamepad can get here from the options, so it needs a way back
+		Controllers.addListener(new ControllerAdapter() {
+			@Override
+			public boolean buttonDown(Controller controller, int button) {
+				if(inputKey != null) return false; //it's the new button for an action
+				boolean own = ControllerService.isGamepad();
+				if(button != (own ? ControllerService.getInput("back") : controller.getMapping().buttonBack)
+						&& button != (own ? ControllerService.getInput("shoot") : controller.getMapping().buttonB))
+					return false;
+				backButtonPressed = true;
+				return true;
+			}
+		}); //dispose clears it
 
 		//creates a table with a list of possible inputs to choose from, button names, and current values
 		//values can be customized by clicking buttons.

@@ -16,14 +16,15 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.ui.ExitGameDialog;
 
 /** Lets a keyboard or gamepad use a menu: the directions choose between things that can be clicked, and jump or
- *  Enter clicks the chosen one. A frame shows which that is. While a dialog is open, it chooses between the dialog's
- *  buttons. It's added to the stage, and has to be closed when the screen is. */
+ *  Enter clicks the chosen one. A frame shows which that is. On a slider, left and right move it instead. While a dialog
+ *  is open, it chooses between the dialog's buttons. It's added to the stage, and has to be closed when the screen is. */
 class Selector extends Actor {
     /** What a screen has to say about itself. */
     interface Screen {
@@ -35,6 +36,7 @@ class Selector extends Actor {
     }
 
     private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2;
+    private static final float SLIDER_STEP = 0.1f; //the part of a slider that one press moves it
 
     private final Screen screen;
     private final Stage stage;
@@ -50,8 +52,10 @@ class Selector extends Actor {
         @Override
         public boolean keyDown(InputEvent event, int keycode) {
             if(isConfirm(keycode)) confirm();
-            else if(keycode == Input.Keys.LEFT || keycode == Input.Keys.UP) move(-1);
-            else if(keycode == Input.Keys.RIGHT || keycode == Input.Keys.DOWN) move(1);
+            else if(keycode == Input.Keys.LEFT) side(-1);
+            else if(keycode == Input.Keys.RIGHT) side(1);
+            else if(keycode == Input.Keys.UP) move(-1);
+            else if(keycode == Input.Keys.DOWN) move(1);
             else return false;
             event.stop(); //a dialog has its own keys, which would answer it a second time
             return true;
@@ -86,11 +90,13 @@ class Selector extends Actor {
             else if(button == getButton(controller, "back", controller.getMapping().buttonBack)
                     || button == getButton(controller, "shoot", controller.getMapping().buttonB))
                 cancel();
-            else if(button == getButton(controller, "left", controller.getMapping().buttonDpadLeft)
-                    || button == getButton(controller, "up", controller.getMapping().buttonDpadUp))
+            else if(button == getButton(controller, "left", controller.getMapping().buttonDpadLeft))
+                side(-1);
+            else if(button == getButton(controller, "right", controller.getMapping().buttonDpadRight))
+                side(1);
+            else if(button == getButton(controller, "up", controller.getMapping().buttonDpadUp))
                 move(-1);
-            else if(button == getButton(controller, "right", controller.getMapping().buttonDpadRight)
-                    || button == getButton(controller, "down", controller.getMapping().buttonDpadDown))
+            else if(button == getButton(controller, "down", controller.getMapping().buttonDpadDown))
                 move(1);
             else return false;
             return true;
@@ -98,16 +104,19 @@ class Selector extends Actor {
 
         @Override
         public boolean axisMoved(Controller controller, int axis, float value) {
-            if(axis == controller.getMapping().axisLeftX) stickX = push(stickX, value);
-            else if(axis == controller.getMapping().axisLeftY) stickY = push(stickY, value);
+            if(axis == controller.getMapping().axisLeftX) stickX = push(stickX, value, true);
+            else if(axis == controller.getMapping().axisLeftY) stickY = push(stickY, value, false);
             else return false;
             return true;
         }
 
         /** One push of the stick is one step. */
-        private boolean push(boolean pushed, float value) {
+        private boolean push(boolean pushed, float value, boolean sideways) {
             if(Math.abs(value) < STICK_ZONE) return false;
-            if(!pushed) move(value < 0 ? -1 : 1);
+            if(!pushed) {
+                if(sideways) side(value < 0 ? -1 : 1);
+                else move(value < 0 ? -1 : 1);
+            }
             return true;
         }
     };
@@ -200,13 +209,22 @@ class Selector extends Actor {
         else choice = current;
     }
 
+    /** Left or right: moves the chosen slider, or else chooses like up or down. */
+    private void side(int step) {
+        Actor current = update();
+        if(shown && current instanceof Slider && !GdxGame.isLeaving()) {
+            Slider slider = (Slider) current;
+            slider.setValue(slider.getValue() + step * SLIDER_STEP * (slider.getMaxValue() - slider.getMinValue()));
+        } else move(step);
+    }
+
     private void confirm() {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         //nothing is clicked unseen, unless there's only one thing it could be
         boolean seen = shown || choices.size == 1;
         shown = true;
-        if(!seen) return;
+        if(!seen || current instanceof Slider) return; //a click would move a slider to its middle
         answered = dialog;
         click(current);
     }
