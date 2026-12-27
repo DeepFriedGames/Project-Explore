@@ -108,7 +108,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ☐ | Enemy and oxygen balance | Builder makes options; you choose |
 | ☐ | Separate music and effects volume. There is only one setting today | Builder |
 | ☐ | Controls and oxygen hint at the start | Builder |
-| ☐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds | World engineer; you check the look |
+| ◐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds: built, with simple pieces waiting for your check and your art | World engineer; you check the look |
 | ☐ | Watch five new players, without helping them | You |
 | ☐ | Free test release on a site such as itch.io | You publish; Release engineer prepares |
 

@@ -149,7 +149,7 @@ public class Glibber extends Boss {
 
             if(body.isDead()) {
                 tr = GdxGame.getTextureAtlasService().findEntityRegion("boss_glibber_regroup");
-                float p = (TimeService.getTime() - spawnTimer.start) / spawnTimer.duration;
+                float p = (TimeService.getPlanetTime() - spawnTimer.start) / spawnTimer.duration;
                 if(p > 1) p = 0;
                 batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,
                         p*tr.getRegionWidth(), p*tr.getRegionHeight());

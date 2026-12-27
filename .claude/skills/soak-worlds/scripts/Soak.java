@@ -217,7 +217,7 @@ public class Soak {
         int count = Integer.parseInt(a[0]); long first = a.length > 1 ? Long.parseLong(a[1]) : 1000;
         World world = World.CURRENT; Player player = Player.CURRENT; PrintStream out = System.out, err = System.err;
         PrintStream quiet = new PrintStream(new OutputStream() { public void write(int b) { } });
-        Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); long slowest = 0, total = 0;
+        Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); SignCheck.reset(); long slowest = 0, total = 0;
         ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, Runtime.getRuntime().availableProcessors() - 1)); List<Future<Set<String>>> climbs = new ArrayList<>(); List<Set<String>> found = new ArrayList<>(); List<Integer> types = new ArrayList<>(); Arrays.fill(heavy, 0);
         for (int i = 0; i < count; i++) {
             if (i % 25 == 24) { System.gc(); Thread.sleep(50); } // the game leaves room files open; this lets Java close them
@@ -232,6 +232,7 @@ public class Soak {
                     if (i % 5 == 0) { repeats++; WorldLoader again = loader(seed); World.CURRENT = again.world;
                         if (generate(again, false) != null || !Arrays.deepEquals(tiles(l.world), tiles(again.world))) bad.add("same_seed_differs"); dispose(again); World.CURRENT = l.world; }
                     entities(l, bad); climb = pool.submit(new Climb(l)::check);
+                    SignCheck.check(l.world, seed, bad);
                 }
             } catch (Throwable t) { bad.add("checker_error " + t); }
             finally { System.setOut(out); System.setErr(err); if (l != null) dispose(l); }
@@ -257,6 +258,7 @@ public class Soak {
         for (Map.Entry<Integer, int[]> t : byType.entrySet()) { int[] c = t.getValue();
             GameDriver.say("SOAK type=" + t.getKey() + " planets=" + c[0] + " boss reached by jumping: at least " + c[1] + " (easy jumps), at most " + c[2] + " (perfect jumps). Boss locked in: " + c[3] + ". With a pit nobody gets out of: " + c[4]); }
         if (heavy[0] > 0) GameDriver.say("SOAK of " + heavy[0] + " HEAVY planets, " + heavy[1] + " bosses can be reached without the generator, by easy jumps");
+        SignCheck.report();
         if (!suspects.isEmpty()) { List<Map.Entry<String, Integer>> top = new ArrayList<>(suspects.entrySet()); top.sort((x, y) -> y.getValue() - x.getValue());
             StringBuilder b = new StringBuilder("SOAK rooms most often where a sealed area ends:"); for (int i = 0; i < Math.min(6, top.size()); i++) b.append(" ").append(top.get(i).getKey()).append("=").append(top.get(i).getValue()); GameDriver.say(b.toString()); }
     }

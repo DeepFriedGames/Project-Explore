@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Array;
@@ -51,11 +52,13 @@ class Selector extends Actor {
     private boolean stickX, stickY;
     private final Actor home; //what had the keyboard when this was made, such as the menu itself
     private boolean swallow; //the character of a key that was used for clicking
+    boolean paused; //while the screen is waiting for any key or button at all
 
     private final InputListener keys = new InputListener() {
         @Override
         public boolean keyDown(InputEvent event, int keycode) {
             swallow = false;
+            if(paused) return false;
             //while a box is being typed in, left and right move its cursor, and jump and Space are just keys
             if(isTyping() && (keycode == Input.Keys.LEFT || keycode == Input.Keys.RIGHT)) return false;
             if(isTyping() && isConfirm(keycode)) {
@@ -87,6 +90,7 @@ class Selector extends Actor {
         @Override
         public boolean keyUp(InputEvent event, int keycode) {
             swallow = false;
+            if(paused) return false;
             //without a dialog, the screen itself sees to this
             if((keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) && findDialog() != null) {
                 cancel();
@@ -119,6 +123,7 @@ class Selector extends Actor {
     private final ControllerAdapter gamepad = new ControllerAdapter() {
         @Override
         public boolean buttonDown(Controller controller, int button) {
+            if(paused) return false;
             if(button == getButton(controller, "jump", controller.getMapping().buttonA)
                     || button == getButton(controller, "start", controller.getMapping().buttonStart))
                 confirm();
@@ -139,6 +144,7 @@ class Selector extends Actor {
 
         @Override
         public boolean axisMoved(Controller controller, int axis, float value) {
+            if(paused) return false;
             if(axis == controller.getMapping().axisLeftX) stickX = push(stickX, value, true);
             else if(axis == controller.getMapping().axisLeftY) stickY = push(stickY, value, false);
             else return false;
@@ -291,7 +297,11 @@ class Selector extends Actor {
         shown = true;
         if(!seen || current instanceof Slider) return; //a click would move a slider to its middle
         answered = dialog;
-        click(current);
+        //a list to pick from would open where these keys can't reach, so each press takes the next one
+        if(current instanceof SelectBox) {
+            SelectBox<?> box = (SelectBox<?>) current;
+            box.setSelectedIndex((box.getSelectedIndex() + 1) % box.getItems().size);
+        } else click(current);
     }
 
     void cancel() {

@@ -51,7 +51,7 @@ public class Slick extends Entity implements Poolable {
 
     @Override
     public void draw(Batch batch) {
-        setAlpha(Math.max(0, Math.min(1, (lifeTimer.start + LIFETIME - TimeService.getTime()) / FADE_TIME)));
+        setAlpha(Math.max(0, Math.min(1, (lifeTimer.start + LIFETIME - TimeService.getPlanetTime()) / FADE_TIME)));
         super.draw(batch);
     }
 
