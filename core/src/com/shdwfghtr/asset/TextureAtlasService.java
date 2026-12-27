@@ -45,6 +45,9 @@ public class TextureAtlasService {
                     " oggggggddo ",
                     " oogggddddo ",
                     "   ooooooo  "};
+            //the same golds as the gold blocks, on every planet
+            int gold = Color.rgba8888(PaletteService.getPalette("environment")[7]),
+                    darkGold = Color.rgba8888(PaletteService.getPalette("environment")[8]);
             midasiumPixels = new Pixmap(16, 16, Pixmap.Format.RGBA8888);
             midasiumPixels.setBlending(Pixmap.Blending.None);
             for(int y = 0; y < rows.length; y++)
@@ -52,7 +55,7 @@ public class TextureAtlasService {
                     int i = "ogld".indexOf(rows[y].charAt(x));
                     if(i < 0) continue;
                     midasiumPixels.drawPixel(x + 2, y + 4,
-                            new int[]{0x5a3a00ff, 0xffc61aff, 0xfff3a0ff, 0xc98a00ff}[i]);
+                            new int[]{0x5a3a00ff, gold, 0xfff3a0ff, darkGold}[i]);
                 }
             //managed, so that it comes back after Android has been in the background
             midasium = new TextureRegion(new Texture(

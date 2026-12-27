@@ -5,7 +5,7 @@
 ## Rules for new art
 
 - Tiles are 16 by 16 pixels, in `android/assets/atlas/Environment.png`. Each planet type has one row. Backgrounds are in `BG.png`.
-- **Use only the nine colours in `palette/environment.pal`.** The game swaps them for each planet's own colours. Any other colour stays the same on every planet.
+- **Use only the nine colours in `palette/environment.pal`.** The game swaps the first seven for each planet's own colours, from `palette/planet/`. The two golds, and any other colour, stay the same on every planet.
 - Gold means midasium, and nothing else. The one exception is the anglerfish on Aquatic worlds, whose lure is meant to fool the player.
 - Hint at the dark side of the story. Never spell it out.
 - Draw everything from scratch. Take ideas from other games, never pictures.

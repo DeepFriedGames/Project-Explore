@@ -33,6 +33,7 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.StarType;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 import com.shdwfghtr.ui.ExitGameDialog;
@@ -132,6 +133,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     }
 
     private void createStarSystem() {
+        final StarType starType = StarType.of(DataService.getSeed());
         int num_worlds = RANDOM.nextInt(4) + 3;
         loaders = new WorldLoader[num_worlds];
         IntArray types = new IntArray();
@@ -148,7 +150,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             World world = new World(loader.width, loader.height);
             world.index = World.pickType(RANDOM.nextInt(World.NUM_INDICES), types, num_worlds - i);
             types.add(world.index);
-            world.palette = PaletteService.generatePalette(RANDOM.nextFloat());
+            world.palette = PaletteService.planetPalette(World.getType(world.index), RANDOM.nextFloat(), starType);
             world.gravity = World.getGravity(world.index);
             RANDOM.nextFloat(); //not used any more, but without it the rest of every star system would change
             while(world.atmosphere <= 0)
@@ -224,16 +226,12 @@ public class TravelScreen extends Menu implements Selector.Screen {
             system.addActor(planet);
         }
 
-        //a paler shade of the first planet's sky, so that the planets stand out
-        float[] hsv = loaders[0].world.palette[7].toHsv(new float[3]);
-        hsv[1] = 0.2f;
-        final Color color = new Color(1, 1, 1, 1).fromHsv(hsv);
         star = new Actor() {
             final Animation<TextureRegion> animation = getStarAnimation();
 
             @Override
             public void draw(Batch batch, float parentAlpha) {
-                batch.setColor(color);
+                batch.setColor(starType.picture);
                 batch.draw(animation.getKeyFrame(TimeService.getTime()), getX(), getY(), getWidth(), getHeight());
                 batch.setColor(Color.WHITE);
             }
@@ -243,7 +241,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         star.setName("Star");
         system.addActor(star);
 
-        GdxGame.fadeColor = loaders[0].world.palette[7];
+        GdxGame.fadeColor = starType.picture;
     }
 
     private void createButtons() {
