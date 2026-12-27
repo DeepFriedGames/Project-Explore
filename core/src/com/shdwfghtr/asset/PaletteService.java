@@ -108,22 +108,23 @@ public class PaletteService {
         if(!texData.isPrepared()) texData.prepare();
         Pixmap pixmap = texData.consumePixmap();
 
-        for(int i=0; i < length; i++)
-            recolorPixmap(pixmap, region, oldPalette[i], newPalette[i]);
+        recolorPixmap(pixmap, region, oldPalette, newPalette, length);
         region.setTexture(new Texture(pixmap));
         pixmap.dispose();
     }
 
-    private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color oldColor, Color newColor) {
-        //changes all instances of Color1 in the given Pixmap to Color2
-        pixmap.setColor(newColor);
-
+    private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color[] oldPalette, Color[] newPalette, int length) {
+        //each pixel changes once, so a new color that happens to be another old color isn't changed again
         int y1 = region.getRegionY() - 1, x1 = region.getRegionX() - 1;
         int y2 = y1 + region.getRegionHeight() + 2, x2 = x1 + region.getRegionWidth() + 2;
         for (int y = y1; y < y2; y++) {
             for (int x = x1; x < x2; x++) {
-                if (pixmap.getPixel(x, y) == Color.rgba8888(oldColor))
-                    pixmap.drawPixel(x, y);
+                int pixel = pixmap.getPixel(x, y);
+                for(int i = 0; i < length; i++)
+                    if(pixel == Color.rgba8888(oldPalette[i])) {
+                        pixmap.drawPixel(x, y, Color.rgba8888(newPalette[i]));
+                        break;
+                    }
             }
         }
     }
