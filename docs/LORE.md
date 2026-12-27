@@ -81,6 +81,7 @@ Life here makes its own light.  Huge floating mats of seaweed block out the sun 
 ### Fauna
 Not every light can be trusted.  Some belong to gentle creatures drifting by.  Others are bait.  One hunter, like an anglerfish, dangles a lure that glows the exact gold of midasium.  Giant isopods lie still on the seafloor like rocks.  They can go years without a meal, and curl into an armored ball when they are attacked.  The soft lights that lead explorers down into the deep all belong to one creature, Filament (workshop name).  It is a chain of countless tiny animals living as one.
 ### Resources
+Midasium is dissolved in the sea itself, the way real seawater holds tiny traces of gold.  To get it, the Collective's freighters take all of the water.  When they are done, only endless white plains of salt remain, like the ones on Barren worlds.  The game never points this out.
 
 ## 7 - Gaseous Worlds
 Gas giants for millinia were believed to be unexplorable.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
