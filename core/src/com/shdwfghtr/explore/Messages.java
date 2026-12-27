@@ -13,4 +13,13 @@ public class Messages {
             + "old save no longer fits it.\n"
             + "A new run has started. Your\n"
             + "options and controls are kept.";
+
+    //air. One line for the planet screens about what each kind does, which has to fit a narrow column
+    public static final String AIR_NONE = "Hits make your suit leak";
+    public static final String AIR_THIN = "Dust storms blind you";
+    public static final String AIR_CRUSHING = "Pressure crushes armor";
+    public static final String AIR_LIQUID = "The whole world is water";
+    /** Shown the first time it happens on a visit, at the top of the screen. */
+    public static final String SUIT_LEAK = "SUIT LEAK!";
+    public static final String PRESSURE = "PRESSURE! ARMOR -1";
 }

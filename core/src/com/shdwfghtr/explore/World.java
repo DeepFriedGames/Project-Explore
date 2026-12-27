@@ -75,7 +75,9 @@ public class World {
     private TextureAtlas tileAtlas;
     public String name;
     public int index = 0;
-    public float gravity, atmosphere;
+    public float gravity;
+    /** What the planet's air does to the player, and their oxygen. */
+    public final Air air = new Air(this);
 
     public World(int width, int height) {
         this.sectorMap = new Sector[height][width];
@@ -138,7 +140,18 @@ public class World {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
         drawEntities(batch, blend);
         drawTiles(batch);
-        drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, atmosphere / 4), 1.0f, TimeService.getTime());
+        drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, getAtmosphere().fog), 1.0f, TimeService.getTime());
+        float storm = air.getStorm();
+        if(storm > 0) drawStorm(batch, storm, blend);
+    }
+
+    /** Dust in the color of the ground: a haze that leaves the player's surroundings clear, and streaks of it
+     *  racing past. */
+    private void drawStorm(Batch batch, float storm, float blend) {
+        air.drawHaze(batch, palette[2], storm, blend);
+        Color color = new Color(palette[2]).lerp(Color.WHITE, 0.4f);
+        color.a = Atmosphere.STORM_STREAKS * storm;
+        drawBackgroundTexture(batch, "fog", color, 1.0f, TimeService.getTime() * 180);
     }
 
     private void drawTiles(Batch batch) {
@@ -492,6 +505,8 @@ public class World {
 
     public float getGravity() { return World.GRAVITY * gravity; }
 
+    public Atmosphere getAtmosphere() { return Atmosphere.of(index); }
+
     /** Turns a random number from 0 to 1 into one of the three gravities, with even odds. */
     public static float pickGravity(float random) {
         if(random < 1 / 3f) return LIGHT_GRAVITY;
@@ -536,6 +551,7 @@ public class World {
         entityAtlas.dispose();
         sectorAtlas.dispose();
         tileAtlas.dispose();
+        air.dispose();
     }
 
     public static String getType(int index) {

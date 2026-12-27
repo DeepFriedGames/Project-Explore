@@ -102,12 +102,8 @@ public class GameScreen implements Screen {
             Player.CURRENT.checkCollisions();
 
         } else if(getState() == GameState.PLAY) {
-            //Oxygen is running out slowly
-            if(TimeService.getTime() % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
-                if(!Cheats.noDamage) Player.CURRENT.health--;
-                Player.CURRENT.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
-            }
-
+            //Oxygen is running out slowly, and the air does what it does
+            world.air.step(player);
 
             TimeService.updateTimers();
 

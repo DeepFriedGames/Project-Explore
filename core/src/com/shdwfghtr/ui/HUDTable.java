@@ -107,7 +107,7 @@ public class HUDTable extends Table {
                     image.setScale(1.0f);
                 if(image.getScaleX() != 0.75f && Player.CURRENT.armor - i * 2 == 1)
                     image.setScale(0.75f);
-                if(image.getScaleX() != 0.0f && Player.CURRENT.armor < (i + 1) * 2)
+                if(image.getScaleX() != 0.0f && Player.CURRENT.armor <= i * 2)
                     image.setScale(0.0f);
             }
         }
