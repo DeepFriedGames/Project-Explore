@@ -79,7 +79,7 @@ There is no air.  The sea is the atmosphere, and explorers walk along the bottom
 ### Flora
 Life here makes its own light.  Huge floating mats of seaweed block out the sun near the surface.  Below them stand tall forests of glowing coral, each kind with its own color, like street lamps in the dark.
 ### Fauna
-Not every light can be trusted.  Some belong to gentle creatures drifting by.  Others are bait.  One hunter, like an anglerfish, dangles a lure that glows the exact gold of midasium.  Giant isopods lie still on the seafloor like rocks.  They can go years without a meal, and curl into an armored ball when they are attacked.  The soft lights that lead explorers down into the deep all belong to one creature (workshop name needed).  It is a chain of countless tiny animals living as one.
+Not every light can be trusted.  Some belong to gentle creatures drifting by.  Others are bait.  One hunter, like an anglerfish, dangles a lure that glows the exact gold of midasium.  Giant isopods lie still on the seafloor like rocks.  They can go years without a meal, and curl into an armored ball when they are attacked.  The soft lights that lead explorers down into the deep all belong to one creature, Filament (workshop name).  It is a chain of countless tiny animals living as one.
 ### Resources
 
 ## 7 - Gaseous Worlds
