@@ -40,7 +40,7 @@ Soft, heat-proof blobs slide between the glass flowers and set them chiming.  Th
 The glass bubbles hold rare gases like helium, neon and xenon.  The glass itself is priceless to shipbuilders.  Ordinary materials crack inside a wormhole, but glass formed under this heat and pressure does not, so every ship that travels between the stars is lined with it.  Some of it may once have been a garden.  Gems lie where pieces of the ring have struck the ground.  Each bubble sealed in a breath of air from the day it formed.  Some of the oldest hold air that something once breathed, from before the moon fell.
 
 ## 3 - Barren Worlds
-These worlds may have once been inhabited, but the resources here have long since been depleted.  The former inhabitents have likely abandoned this world or suffered a worse fate.  Long, dry canals lead from the salt plains into the ruins, dug by people trying to save the last of their water.  Earth is now one of these worlds, and is probably unrecognizable.
+These worlds were once inhabited, but the resources that people here knew how to use have long since been depleted.  The former inhabitants never discovered midasium, so they never had a chance to escape their star.  Long, dry canals lead from the salt plains into the ruins, dug by people trying to save the last of their water.  Earth is now one of these worlds, and is probably unrecognizable.
 ### Atmosphere
 Thin and dusty, worn away over a very long time, with a pale, faded sky.  Wind still blows through the ruins, but there is hardly anything left for it to move.  Endless white plains of salt lie where the oceans used to be.
 ### Flora
@@ -48,10 +48,10 @@ Nothing is growing.  Petrified forests still stand, with their stone roots reach
 ### Fauna
 There are no animals left.  Pale, nearly blind figures wander the deepest ruins like lost spirits, where a little water remains.  They hide from the light, and only attack when they are cornered.  They may be what is left of the people who built this place.  The game never says so.  Carved stone faces cover the ruins, and the largest fills a whole wall.  When an explorer reaches it, the Visage appears, a ghostly figure with the same face.  The stone itself never moves.  The spirit once protected the people here, and still thinks it can.
 ### Resources
-Only what people left behind: scrap metal from the ruins, old records, and the sleeping seeds.  A few thin veins of midasium remain, too deep for anyone to have reached.  Deep in the oldest mines, a worn symbol is stamped on the walls.  It is an early version of the Collective's own emblem.  They emptied these worlds long ago, and their orders to explorers never mention it.
+What people left behind: scrap metal from the ruins, old records, and the sleeping seeds.  Far below the ruins lie rich veins of midasium, untouched.  The people here never knew that their way out was under their feet.  Deep in the oldest mines, a worn symbol is stamped on the walls.  It is an early version of the Collective's own emblem.  They took everything else long ago, and their orders to explorers never mention it.
 
 ## 4 - Living Worlds
-Strange worlds that have evolved over millions of years into a single organism.  Explorers should exercise extreme caution not to be eaten by the landscape.
+Strange worlds that have evolved over billions of years into a single organism.  Explorers should exercise extreme caution not to be eaten by the landscape.
 ### Atmosphere
 The air is the world's breath, warm, damp and a little sour.  Every so often the whole place slowly breathes in, and then out.  A gentle wind pulls one way through the caves, and then pushes back the other way.
 ### Flora

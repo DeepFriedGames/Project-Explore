@@ -6,12 +6,12 @@
 
 | Question | Where it stands |
 |---|---|
-| **What happens after Galvani?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
-| **Final name for Filament** | Workshop name for now. See "Names to revisit" |
-| **Final name for the Anti-Gravity Field Generator** | Workshop name for now. It replaces the Gravity Suit. See "Names to revisit" |
-| **How does the generator help on Rocky and Barren worlds?** | Suggested: it also holds a bubble of air. See "The climb: from singles to billions" |
+| **How does the final choice work?** | Decided: the player chooses to attack the Collective or be promoted. How each one plays out is open. See "The ending" |
+| **Final name for Filament** | Workshop name. Saved for a later session. See "Names to revisit" |
+| **Final name for the Anti-Gravity Field Generator** | Workshop name. Saved for a later session. It replaces the Gravity Suit. See "Names to revisit" |
+| **How does the generator help on Rocky and Barren worlds?** | The owner has another idea, for a separate session. Until then, a bubble of air is only a suggestion. See "The climb: from singles to billions" |
 | **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
-| **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
+| **How did anyone leave Earth?** | Barren people never discovered midasium, and Earth is a Barren world, but humans did reach the stars. Perhaps it was found after most of Earth was already lost |
 
 ## The ending
 
@@ -22,11 +22,11 @@
 3. **Terra Firma**, for Gaseous worlds.
 4. **Beat Galvani,** and the ending plays.
 
-**The owner is leaning towards one of two endings after Galvani is beaten:** the player attacks the Collective, or the player gets promoted.
+**Decided by the owner: after Galvani is beaten, the player chooses.** They can attack the Collective, or accept a promotion.
 
 Ideas to consider, not decided:
 
-- **Offer both as a choice.** The Collective calls to congratulate the player. They can accept the promotion, or turn their ship around.
+- **How the choice could look:** the Collective calls to congratulate the player. They can accept the promotion, or turn their ship around.
 - **The promotion is the darker one.** The player gets a desk, and signs the orders that send the next explorer out. That next explorer is the next run, so the ending loops back to the start.
 - **Attacking could be a last fight or only a last scene.** A fight needs a whole new place, so a scene is much less work. Either way, what the player noticed along the way should make them want to do it.
 - **Stay with the tone.** The endings can show what the Collective did, but shouldn't explain it.
@@ -257,7 +257,6 @@ These are example numbers, run through a small simulation. A real planet has nev
 - **Earning from bosses needs new planets.** A beaten boss stays beaten on its own planet, so the player finds another planet of that type. That's good: it gives jumps a purpose, and stops anyone fighting one boss forever.
 - **Make boss payouts a fixed amount.** Today a dying boss throws out a random number of items, which is too much luck for the biggest payday.
 - **The boosts need limits.** With billions to spend, a player could buy enough speed or jump to break the rooms. Give each one a top level.
-- **Barren's lore says only "a few thin veins of midasium remain".** As a mid world it must still pay well. Perhaps what's left is the deepest and purest.
 - **Big numbers.** Java's `int` stops at about 2.1 billion, so store midasium as a `long`. Show it short on screen, such as 1.2M or 3.4B.
 - **Show all three prices from the start.** Seeing "1,000,000,000" while holding 12 is the joke, and the goal.
 
