@@ -5,7 +5,7 @@ repositories { mavenCentral() }
 java { sourceCompatibility = 8; targetCompatibility = 8 }
 sourceSets { main { java { srcDirs = ['core/src', 'driver'] } } }
 dependencies {
-    def gdx = '1.10.0' // keep in step with gdxVersion in the root build.gradle
+    def gdx = '1.11.0' // keep in step with gdxVersion in the root build.gradle
     implementation "com.badlogicgames.gdx:gdx:$gdx"
     implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdx"
     implementation "com.badlogicgames.gdx:gdx-platform:$gdx:natives-desktop"
