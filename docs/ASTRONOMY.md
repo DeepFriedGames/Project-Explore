@@ -183,7 +183,7 @@ Three more rules for fauna:
 
 ### World by world
 
-Each sheet uses LORE.md's own headings, plus the best story hook I found.
+These were the starting ideas. **[LORE.md](LORE.md) now has the finished version of every world, and it wins wherever the two differ.** Each sheet uses LORE.md's own headings, plus the best story hook I found.
 
 #### 0. Terran
 - **Atmosphere:** nitrogen with around 20% oxygen. The oxygen is made by life, and would vanish within a few million years without it.
@@ -324,5 +324,4 @@ They're good for the overall idea, with a few cautions:
 
 **Still open**
 
-1. What should Gaseous worlds look like?
-2. Living worlds: is "millions of years" deliberate?
+1. Living worlds: is "millions of years" deliberate?
