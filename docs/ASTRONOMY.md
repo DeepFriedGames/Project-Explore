@@ -322,6 +322,6 @@ They're good for the overall idea, with a few cautions:
 - The plant boss is now called Gorgebloom. The game still calls it Bergamot.
 - The Ringed boss is now called Ocullet, and its body is molten glass. The game still calls it Glibber.
 
-**Still open**
+**Still open** (the full list is in [DESIGN_NOTES.md](DESIGN_NOTES.md))
 
-1. Living worlds: is "millions of years" deliberate?
+- Living worlds: is "millions of years" deliberate?
