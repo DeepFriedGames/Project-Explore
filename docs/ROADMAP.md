@@ -1,29 +1,39 @@
 # Project-Explore: Roadmap
 
-*December 2026. **Approved by the project owner.** This turns the [development plan](DEVELOPMENT_PLAN.md) into an order of work, from today to a finished game. **Updated 27 December 2026** at the owner's request: a new way to win, and a polish milestone.*
+*December 2026. **Approved by the project owner.** The order of work, from today to a finished game. On 27 December 2026 it took in what was still current from the [development plan](archive/DEVELOPMENT_PLAN.md), now archived. Progress was marked the same day from GitHub and the code. GitHub always has the latest [open issues](https://github.com/DeepFriedGames/Project-Explore/issues).*
+
+**The strategy:** make a small game that can be won, then make it bigger.
 
 ## At a glance
 
-| Milestone | You'll have | Your time | At 5 hours a week |
+| Milestone | You'll have | Your time | State |
 |---|---|---|---|
-| **0. It builds** | A clean project anyone can build | 5 to 10 hours | 1 to 2 weeks |
-| **1. It plays** | One solid branch, no known crashes | 15 to 25 hours | 3 to 5 weeks |
-| **2. It can be won** | A full run with a victory and a defeat | 20 to 35 hours | 4 to 7 weeks |
-| **3. It's fun** | Release 1, tested by new players | 25 to 40 hours | 5 to 8 weeks |
-| **4. It's bigger** | More planets, bosses and paths | 80 to 150 hours | 4 to 7 months |
-| **5. It shines** | The same game, looking and sounding its best | Not estimated yet | |
-| **6. It's finished** | Version 1.0 on sale or free to download | 30 to 50 hours | 6 to 10 weeks |
+| **[0. It builds](#milestone-0-it-builds)** | A clean project anyone can build | 5 to 10 hours | Partly done |
+| **[1. It plays](#milestone-1-it-plays)** | One solid branch, no known crashes | 15 to 25 hours | Nearly done |
+| **[2. It can be won](#milestone-2-it-can-be-won)** | A full run with a victory and a defeat | 20 to 35 hours | Bug fixes done, new features not started |
+| **[3. It's fun](#milestone-3-its-fun-release-1)** | Release 1, tested by new players | 25 to 40 hours | Some fixes done early |
+| **[4. It's bigger](#milestone-4-its-bigger)** | More planets, bosses and paths | 80 to 150 hours | |
+| **[5. It shines](#milestone-5-it-shines)** | The same game, looking and sounding its best | Not estimated yet | |
+| **[6. It's finished](#milestone-6-its-finished)** | Version 1.0 on sale or free to download | 30 to 50 hours | |
 
-**Release 1 is about 3 to 5 months away, and version 1.0 about 9 to 14 months**, at five steady hours a week. **Both are now too short.** They were worked out before the midasium economy, the water and lighting work, and the polish milestone were added. Estimate again after milestone 1.
+The first estimate, at five steady hours a week, was 3 to 5 months to release 1 and 9 to 14 months to version 1.0. **Both are too short now.** They came before the midasium economy, the water and lighting work, and the polish milestone. Estimate again after milestone 1.
 
-These are rough estimates, not measurements. They count **your** time: deciding, playing, reviewing and approving. Agents do most of the coding, so your review time sets the pace. Contract art and music would add waiting time in milestone 4. After milestone 1, compare the estimate with what it really took and adjust the rest.
+These count **your** time: deciding, playing, reviewing and approving. Agents do most of the coding, so your review time sets the pace.
+
+**Release 1** is a desktop game with two planet types, two bosses and the existing rooms, where you can win, lose, understand why, and start again. It leaves out Android, new rooms, a tutorial planet and new bosses.
+
+## Next steps
+
+1. Check that the game builds on your own computer, then close [#23](https://github.com/DeepFriedGames/Project-Explore/issues/23).
+2. Approve removing the 1,150 generated files that Git still tracks.
+3. Add a README and an automatic build.
 
 ## How each week works
 
 1. **You** pick one to three issues from the current milestone.
-2. **Builder agent** fixes one issue per branch and shows proof: a test, or a recorded play check.
-3. **Reviewer agent** checks it and lists problems.
-4. **You** play it, then approve or send it back.
+2. **Builder agent** fixes one issue per branch and shows proof: a failing test first, or a scripted play check where the code can't be tested alone.
+3. **Reviewer agent** checks it and lists problems. The agent that wrote the code never reviews it.
+4. **You** play it, then approve or send it back. Changes to game feel are always played by a person.
 5. Finish with a build that runs, even if little changed.
 
 Keep at most two pull requests open. If you've been away for a month, start by playing the latest build, then pick the smallest open issue.
@@ -34,70 +44,74 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 
 **Goal:** a fresh download builds and starts on any computer.
 
-| Task | Who |
-|---|---|
-| Fix the build wrapper and remove computer-specific settings (#23) | Builder |
-| Remove generated files from Git, and update `.gitignore` | Builder; you approve the list first |
-| Add a README and an automatic build on GitHub | Builder |
-| Create the `run-game` and `soak-worlds` skills | Builder |
-| Confirm the build works on your own computer | You |
+| | Task | Who |
+|---|---|---|
+| ✅ | Fix the build wrapper and remove the computer-specific Java folder (#34) | Builder |
+| ✅ | Create the `run-game` and `soak-worlds` skills | Builder |
+| ◐ | Ignore generated files (#112). 1,150 are still tracked | Builder; you approve the list first |
+| ☐ | Remove `local.properties`, which names one computer's Android folder | Builder |
+| ☐ | Add a README and an automatic build on GitHub | Builder |
+| ☐ | Confirm the build works on your own computer (#23) | You |
 
-Clean up `main` and `refactor` separately, before any merge.
-
-**Done when:** GitHub builds both branches automatically, and you can start the game from a fresh download.
+**Done when:** GitHub builds `main` automatically, and you can start the game from a fresh download.
 
 ## Milestone 1: It plays
 
 **Goal:** choose one branch and remove every known crash.
 
-| Task | Who |
-|---|---|
-| Repair `refactor`: doors (#22), landing (#3), HUD (#6), oxygen (#7) | Builder |
-| Fix both bosses (#1, #2) | Builder |
-| Same speed at every frame rate (#5) | Builder; you check the feel |
-| Run the four-part branch test in the plan | Reviewer, then you |
+**Decided: `main` is the branch to build on.** The best of `refactor` and `waveFunction` has moved over ([how](archive/BRANCH_PLAN.md)). New work starts from `main` only.
 
-**Update, 25 December:** the suggestion is now to build on `main` and move the best of `refactor` over in steps. See the [branch plan](BRANCH_PLAN.md).
+| | Task | Who |
+|---|---|---|
+| ✅ | Choose the branch, and move the best parts over | Builder |
+| ✅ | Fix both boss crashes (#1, #2) | Builder |
+| ✅ | Same speed at every frame rate (#5) | Builder |
+| ☐ | A scripted 10-minute session without a crash | Reviewer |
+| ☐ | Decide whether the 20 [generated rooms](images/generated-rooms.png) are fun. They're off by default | You |
 
-**Done when:** the chosen branch passes the test, becomes `main`, and a scripted 10-minute session runs without a crash.
+**Done when:** the 10-minute session runs without a crash.
 
 ## Milestone 2: It can be won
 
 **Goal:** a complete run, from first landing to an ending.
 
-**The run:** explore Terran worlds, collect midasium, buy the Anti-Gravity Field Generator, and beat the boss of a HEAVY Ringed world. It's a small version of the whole game's climb.
+**The run:** explore Terran worlds, collect midasium, buy the Anti-Gravity Field Generator, and beat the boss of a HEAVY Ringed world. It's a small version of the whole game's [climb](ECONOMY.md#the-climb-from-singles-to-billions).
 
-| Task | Who |
-|---|---|
-| Use only Terran and Ringed planets, with both in every system (#4) | Builder |
-| Each planet type gets its own gravity: Terran STANDARD, Ringed HEAVY | World engineer |
-| Collect midasium instead of the four small boosts, and save the total | Builder |
-| The Collective's message screen, selling the Anti-Gravity Field Generator (workshop name) | Builder; you write the text |
-| Victory screen after both bosses, and saved boss defeats (#25) | Builder; you write the text |
-| Death screen with cause, time and seed; a reliable permadeath save (#8) | Builder |
-| Remove broken rewards and fix the rest (#9 to #13) | Builder |
-| Limit gravity, and test 1,000 planets for reachable bosses (#24) | Builder |
-| Working seeds (#15) and a save version number | Builder |
-| Move to LWJGL 3 and current libGDX, one step at a time | Builder |
-| Decide the licence, and list where all art and audio came from | You |
+| | Task | Who |
+|---|---|---|
+| ✅ | Limit gravity to three levels (#24) | Builder |
+| ✅ | Save boss defeats (#25), and a reliable permadeath save (#8) | Builder |
+| ✅ | Fix or remove broken rewards (#9, #11 to #13), and working seeds (#15) | Builder |
+| ☐ | Use only Terran and Ringed planets, with both in every system (#4) | Builder |
+| ☐ | Give each planet type [its own gravity](WORLDS.md#gravity-for-each-planet-type) | World engineer |
+| ☐ | Collect midasium instead of the four small boosts, and save the total | Builder |
+| ☐ | The Collective's message screen, selling the generator | Builder; you write the text |
+| ☐ | Victory screen after both bosses | Builder; you write the text |
+| ☐ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
+| ☐ | Test 1,000 planets for reachable bosses | World engineer |
+| ☐ | Save version number: start fresh when it changes, because items are saved by position | Builder |
+| ☐ | Move to newer libraries, [one step at a time](#library-upgrades) | Release engineer |
+| ☐ | Decide the licence, and list where all art and audio came from | You |
 
-**Done when:** someone who didn't build the game wins a run without help, and the 1,000-planet test passes.
+**Done when:** someone who didn't build the game wins a run without help, both bosses can be beaten ten times in a row without a crash, and the 1,000-planet test passes.
 
 ## Milestone 3: It's fun (release 1)
 
 **Goal:** find out whether strangers want to play again.
 
-| Task | Who |
-|---|---|
-| Forgiving jumps, enemy balance, oxygen balance | Builder makes options; you choose |
-| Gamepad, volume, screen shake and defaults (#16, #17) | Builder; you test a real gamepad |
-| Door artwork, memory leaks and log errors (#14, #19, #20) | Builder |
-| Controls and oxygen hint | Builder |
-| Signs that lead the player, on Terran and Ringed worlds ([design notes](DESIGN_NOTES.md#leading-the-player)) | World engineer; you check the look |
-| Watch five new players, without helping them | You |
-| Free test release on a site such as itch.io | You publish; Builder prepares |
+| | Task | Who |
+|---|---|---|
+| ✅ | Default volume (#16), door artwork (#14), memory leaks (#19), log errors (#20) | Builder |
+| ◐ | Gamepad (#17) and screen shake (#54): fixed, waiting for you to try them | You |
+| ☐ | Forgiving jumps: just after leaving a ledge, or just before landing | Builder makes options; you choose |
+| ☐ | Enemy and oxygen balance | Builder makes options; you choose |
+| ☐ | Separate music and effects volume. There is only one setting today | Builder |
+| ☐ | Controls and oxygen hint at the start | Builder |
+| ☐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds | World engineer; you check the look |
+| ☐ | Watch five new players, without helping them | You |
+| ☐ | Free test release on a site such as itch.io | You publish; Release engineer prepares |
 
-**Done when:** at least three of five new players choose to start a second run.
+**Done when:** at least three of five new players choose to start a second run, and they can say why they died.
 
 **Decision for you:**
 
@@ -111,33 +125,29 @@ Clean up `main` and `refactor` separately, before any merge.
 
 Repeat this cycle, which should take about 25 to 45 hours of your time:
 
-1. One new planet type with one special rule.
+1. One new planet type with one special rule, and its own sign for leading the player.
 2. Eight new rooms that pass the room checker.
 3. One new boss, with its own music.
 4. One ability that opens a new kind of path.
 5. A short playtest.
 
-Each new planet type also arrives with its own sign for leading the player.
+**Aim for three cycles**, giving five planet types and five bosses. The ending needs four of them: Terran (early), Ringed (mid), Aquatic and Gaseous (late). **Suggested order:** Rocky, Aquatic, then Gaseous with Galvani and the ending. The other three are a bonus, not a requirement. During the first cycle, also build a fixed first planet that teaches move, jump, shoot and oxygen through its layout.
 
-**Written down for this milestone** (27 December 2026, not yet in the time estimates):
+**Also in this milestone,** from [ECONOMY.md](ECONOMY.md), and not yet in the time estimates:
 
 - Settlements, where midasium is traded for upgrades, including the four small boosts.
-- The Nautilus and the Terra Firma on the Collective's message screen, with prices that climb into the billions.
+- The Nautilus and the Terra Firma, with prices that climb into the billions.
 - Early, mid and late worlds, each paying far more than the last, and large payouts from bosses.
 - Collecting tools and boosts with tiered prices.
 - Jumps that cost midasium, with a debt to the Collective when the player can't pay.
-
-Settlements and the Collective should feel like opposites: warm people on one side, a cheerful emblem on the other. See [section 1.8 of the plan](DEVELOPMENT_PLAN.md#18-trade-travel-and-the-collective-partly-release-1).
-
-**Aim for three cycles**, giving five planet types and five bosses. The ending needs four of them: Terran (early), Ringed (mid), Aquatic and Gaseous (late). **Suggested order:** Rocky, Aquatic, then Gaseous with Galvani and the ending. The other three are a bonus, not a requirement. Build the teaching planet during the first cycle.
 
 | Role | Work |
 |---|---|
 | You | Theme, rules, final say on rooms and difficulty |
 | Artist and composer | Planet looks, bosses, music, within the budget you set |
 | Builder and Reviewer | Code, tests, tools |
-| World engineer (new) | Lock-and-key planning in the generator |
-| Room designer (new) | Room drafts for you to approve |
+| World engineer | Lock-and-key planning: decide locks and keys first, then build rooms around them |
+| Room designer | Room drafts for you to approve |
 
 **Done when:** three cycles are complete, or players say the game has enough variety.
 
@@ -149,7 +159,7 @@ Settlements and the Collective should feel like opposites: warm people on one si
 |---|---|
 | Contrast in every room: the way on, doors, items and dangers stand out | Room designer drafts; you approve |
 | Room-sized background pieces that lead the eye | Artist; World engineer places them |
-| Late worlds that troll the player now and then, following the [rules](DESIGN_NOTES.md#leading-the-player) | World engineer; you judge whether it's funny |
+| Late worlds that troll the player now and then, following the [rules](WORLDS.md#rules-for-trolling) | World engineer; you judge whether it's funny |
 | Star-tinted colours ([plan](STAR_TINT_PLAN.md)), if not done earlier | Builder |
 | Lighting, fog, lightning, and small animations | Builder and Artist |
 | Sound for every action, and music that suits each world | Composer |
@@ -180,18 +190,40 @@ Settlements and the Collective should feel like opposites: warm people on one si
 
 ---
 
-## What could go wrong
+## Decisions and risks for you
 
-| Warning sign | What to do |
-|---|---|
-| No progress for a month | Do one small issue. Don't start something new |
-| Pull requests are piling up | Pause the agents until you've caught up |
-| A milestone takes twice as long as planned | Cut scope; don't extend it |
-| You want to add something new | Write it down for milestone 4 |
-| Fixing one thing keeps breaking another | Stop and add tests for that area first |
+| Topic | What to know | Suggested default |
+|---|---|---|
+| **Licence** | The repo is GPLv3, so anyone who gets the game may share and sell it under the same terms | Decide before release 1, and get legal advice if you plan to sell it |
+| **Art and audio** | There's no credits file saying where assets came from | List every source; replace anything you can't confirm |
+| **Budget** | Contract art and music have no limit set | Spend nothing until release 1 is tested |
+| **Lost momentum** | The biggest risk: earlier work came in bursts, months or years apart | Small milestones. After a month without progress, do one small issue |
+| **Scope growth** | Eight worlds and bosses is a lot for one person | Write new ideas down for milestone 4. If a milestone takes twice as long as planned, cut scope |
+| **Agent mistakes** | Agents can produce code faster than you can check it | At most two open pull requests. Pause the agents until you've caught up |
+| **Fixes that break other things** | A sign that an area has too few tests | Stop and add tests there first |
 
-## Start here
+## For builders
 
-1. Decide whether you agree with **release 1**: desktop, two planet types, two bosses.
-2. Ask an agent to fix **#23**, so the project builds.
-3. Check that it starts on your computer.
+### Library upgrades
+
+| Now | Move to | Why | When |
+|---|---|---|---|
+| No tests or automatic checks | JUnit plus GitHub Actions | Nothing catches a broken build | First |
+| LWJGL 2 desktop | LWJGL 3 | libGDX's default since 1.11 | Release 1 |
+| Java 7 language level | Java 8 for `core`, JDK 17 to build | LWJGL 3 backend needs Java 8 or later | Release 1 |
+| libGDX 1.10.0 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
+| Gradle 7.3.1, Android plugin 7.0.4 | Versions that support Android 16 | Needed for the next row | With Android |
+| Android target 30, minimum 16 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21 | With Android |
+
+**Not recommended:** switching engine, or rewriting everything as an entity-component system. Neither fixes a problem players have.
+
+### Code to improve as you go
+
+- **Global state.** 31 files reach into `Player.CURRENT` or `World.CURRENT`, so little can be tested alone. Pass in what a class needs, starting with the generator.
+- **Hidden errors.** `Entity.draw` catches every exception and carries on. Fail loudly in development.
+- **Names as plain text.** Several crashes came from asset names that don't match a file. Check at startup that every name exists.
+- **Rules inside big methods.** Move item, enemy and planet values into data files, one area at a time.
+
+### Agents
+
+The five [agents](../.claude/agents) each have a fixed model. If one of the cheaper ones reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus. For a change of a few lines, skip the builder and have only the reviewer check it.

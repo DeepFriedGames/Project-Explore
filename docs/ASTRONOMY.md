@@ -9,7 +9,7 @@
 1. **What would the Collective want?** Not iron or water, which are everywhere. The valuable things need rare conditions to exist: fusion fuel, elements forged in colliding neutron stars, the products of life, and things people made. ([Section 1](#1-what-is-worth-crossing-a-galaxy-for))
 2. **What colours a star?** Only its temperature. Stars run from orange through white to pale blue, and never look green or purple. **What colours a planet?** What its surface, clouds and gases do to that starlight. ([Section 2](#2-colour-from-space))
 3. **What colours the ground?** Four things multiplied together: the star's light, the air it passes through, the material it lands on, and the player's eyes. ([Section 3](#3-colour-on-the-surface))
-4. **What fills in the lore's bullet points?** Six facts about a planet decide nearly everything: its star, distance, mass, age, ingredients, and whether it's alive. ([Section 4](#4-filling-in-loremd))
+4. **What makes a world what it is?** Six facts about a planet decide nearly everything: its star, distance, mass, age, ingredients, and whether it's alive. ([Section 4](#4-what-makes-a-world))
 5. **What else is useful?** The real UNFC has a three-digit code that fits this game very well, and the art already contains a mystery mineral. ([Section 5](#5-other-useful-finds))
 
 ---
@@ -162,7 +162,7 @@ Eyes adapt. After an hour under an orange star, a white suit looks white again. 
 
 ---
 
-## 4. Filling in LORE.md
+## 4. What makes a world
 
 ### Six facts that decide the rest
 
@@ -181,74 +181,20 @@ Three more rules for fauna:
 - **Dense air and low gravity make flying easy.** Thin air makes it nearly impossible.
 - **Something has to be at the bottom of the food chain.** Without sunlight, that's chemistry: vents, minerals, or wreckage.
 
-### World by world
+### The real science behind the lore
 
-These were the starting ideas. **[LORE.md](LORE.md) now has the finished version of every world, and it wins wherever the two differ.** Each sheet uses LORE.md's own headings, plus the best story hook I found.
+[LORE.md](LORE.md) has the worlds themselves. These are the facts that support them.
 
-#### 0. Terran
-- **Atmosphere:** nitrogen with around 20% oxygen. The oxygen is made by life, and would vanish within a few million years without it.
-- **Flora:** layered forests, coloured by the star. Vines, roots and fungi suit the existing tiles.
-- **Fauna:** the widest variety. Oxygen can support large, fast animals. Gorgebloom, the plant boss, belongs here.
-- **Resources:** living things matter more than minerals: soil, seeds, phosphorus, genes, medicine.
-- **Hook:** Earth's own metals are ordinary. Terran worlds are prized because people can *breathe* on them, so is the Collective really surveying for resources, or for homes?
+- **Terran:** the oxygen is made by life, and would vanish within a few million years without it.
+- **Ringed, the rings and the glass:** rings form when a moon strays too close and is torn apart. The pieces rain down for millions of years, melting rock and splashing out glass. Moon soil contains impact glass beads that [hold water](https://www.nature.com/articles/s41561-023-01159-6), and Earth [may have had a ring](https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago) 466 million years ago. On a world this hot, the ring must be rock, because ice would boil away.
+- **Ringed, the bubbles:** gas boiling up through magma blows them, and the heavy air squeezes them until they set. Lava in Hawaii makes [thin bubbles of brownish-green glass](https://webarchive.library.unt.edu/eot2008/20090826115031/http:/volcanoes.usgs.gov/about/pglossary/limu.php). The lava itself becomes the glass, because it's too cool to melt pure sand.
+- **Living:** single organisms get huge even on Earth. One seagrass plant in Australia [spans 180 km](https://www.uwa.edu.au/news/Article/2022/June/Largest-known-plant-on-earth-discovered-at-Shark-Bay-and-its-4500-years-old), and is about 4,500 years old.
+- **Artificial, the mold:** the real Mir station grew [26 species of microbes and fungi](https://link.springer.com/article/10.1007/s10438-005-0065-x), and some corroded metal.
+- **Artificial, the gravity:** it comes from spin, so it fades towards the middle. A station 4 km in radius turns once every two minutes to feel like Earth *(calculated)*.
+- **Aquatic:** real ocean worlds could be [10 to 1,000 km deep](https://arxiv.org/pdf/2402.12330), with a floor of [hot, high-pressure ice](https://www.universetoday.com/articles/if-hycean-worlds-really-exist-what-are-their-oceans-like). The liquid could be water, water with ammonia (which stays liquid far below freezing), or methane, as on Titan.
+- **Gaseous:** Jupiter's centre is around [22,000 K](https://ebsco.com/research-starters/astronomy-and-astrophysics/jupiters-interior), under tens of millions of atmospheres, and its core is [blurred into the gas around it](https://authors.library.caltech.edu/records/sa0ey-17g31) rather than a solid ball. That's why explorers need the midasium field to land.
 
-#### 1. Rocky
-- **Atmosphere:** thin carbon dioxide, or none. Black sky, frost in the shadows.
-- **Flora:** none on the surface. Crusts and mats underground, living on minerals.
-- **Fauna:** burrowers that eat rock-dwelling microbes, or that gather around the warmth of old machines.
-- **Resources:** iron, nickel, platinum group, uranium, and ice in craters that never see sunlight.
-- **Hook:** the tiles already show gears, bolts and beams, which match the lore's early mining. Who left in such a hurry that they abandoned the equipment?
-
-#### 2. Ringed
-- **Atmosphere:** crushing carbon dioxide and sulphur gases, with an orange sky. The ring makes a bright arch overhead, and a band of shadow below.
-- **Flora:** glassy or mineral growths that look like plants. Heat-loving microbe films.
-- **Fauna:** soft, slimy and heat-proof. Ocullet, the boss, fits.
-- **Resources:** noble gases in bubbles, pure glass, gems, and the ring itself, which can be mined without landing.
-- **Bubbles:** gas boiling up through magma blows them, and the heavy air squeezes them until they set. Real lava does this in Hawaii, making [thin bubbles of brownish-green glass](https://webarchive.library.unt.edu/eot2008/20090826115031/http:/volcanoes.usgs.gov/about/pglossary/limu.php). The lava itself becomes the glass, because it's too cool to melt pure sand.
-- **Hook: the rings can explain the glass.** Rings form when a moon strays too close and is torn apart. The pieces rain down for millions of years, melting rock and splashing out glass. This has real support: Moon soil contains impact glass beads that [hold water](https://www.nature.com/articles/s41561-023-01159-6), and Earth [may have had a ring](https://www.monash.edu/science/news-events/news/2024/earth-may-have-had-a-ring-system-466-million-years-ago) 466 million years ago. **Each bubble would hold a breath of air from the day it formed.** On a world this hot, the ring must be rock, because ice would boil away.
-
-#### 3. Barren
-- **Atmosphere:** almost none. It leaked away, or the star stripped it. Black sky, salt flats where the seas were.
-- **Flora:** fossils, petrified trunks, dormant spores.
-- **Fauna:** very little moves. That makes the one thing that does frightening.
-- **Resources:** waste heaps an earlier age thought worthless, helium-3 soaked into bare soil, ruins, records.
-- **Art:** the tiles and background with brick walls, pillars and carved faces, which Gaseous uses in the game today.
-- **Hook:** was it nature, or a previous Collective? The lore says the resources "have long since been depleted", which raises the question of who depleted them.
-
-#### 4. Living
-- **Atmosphere:** the creature's breath. Gases that shouldn't exist together, such as oxygen and methane, and pressure that rises and falls.
-- **Flora:** there isn't any. What looks like plants is hair, skin and gut lining.
-- **Fauna:** its immune system. **To this planet, the player is an infection.**
-- **Resources:** enzymes, medicines, and phosphorus gathered from a whole world.
-- **Hook:** single organisms get huge even on Earth. One seagrass plant in Australia [spans 180 km](https://www.uwa.edu.au/news/Article/2022/June/Largest-known-plant-on-earth-discovered-at-Shark-Bay-and-its-4500-years-old), and is about 4,500 years old. But Earth needed *billions* of years to get that far, and the lore says *millions*. If *millions* is deliberate, it could be a clue: something planted this.
-
-#### 5. Artificial
-- **Atmosphere:** human air gone stale. Slow leaks, failing scrubbers, sealed sections with none at all.
-- **Flora:** escaped crops and a lot of mould. The real Mir station grew [26 species of microbes and fungi](https://link.springer.com/article/10.1007/s10438-005-0065-x), and some corroded metal.
-- **Fauna:** ship's vermin after many generations, and machines that never got the order to stop. The turrets fit here.
-- **Resources:** alloys, electronics, fuel, archives, seed banks.
-- **Hook:** gravity here comes from spin, so it fades towards the middle. A station 4 km in radius turns once every two minutes to feel like Earth *(calculated)*.
-
-#### 6. Aquatic
-- **Atmosphere:** steam and nitrogen, or a sealed ice roof with no sky at all.
-- **Flora:** floating mats near the surface. Nothing rooted, because the bottom is too deep and dark.
-- **Fauna:** glowing, soft-bodied, slow. Life crowds around vents, with near-desert between them.
-- **Resources:** water, deuterium, lithium, salts.
-- **Hook: which liquid?** Water, water with ammonia (stays liquid far below freezing), or methane (Titan). Each means different life and a different reason to harvest. Real ocean worlds could be [10 to 1,000 km deep](https://arxiv.org/pdf/2402.12330), with a floor of [hot, high-pressure ice](https://www.universetoday.com/articles/if-hycean-worlds-really-exist-what-are-their-oceans-like).
-- **Moral question:** the freighters come once the planet is "safe". What happens to whatever lives in the water?
-
-#### 7. Gaseous
-- **Atmosphere:** hydrogen and helium, with coloured cloud layers from the table in section 2.
-- **Flora:** none rooted. Drifting plankton high in the clouds is a serious, if speculative, idea.
-- **Fauna:** gas-bag floaters above. Below, scavengers that live on whatever rains down.
-- **Resources:** helium-3, deuterium, helium, diamond, and perhaps metallic hydrogen.
-- **Art:** new tiles and a background are needed. The brick ruins it uses today become Barren's.
-- **How explorers land** *(decided: option 3, a midasium field)*: Jupiter's centre is around [22,000 K](https://ebsco.com/research-starters/astronomy-and-astrophysics/jupiters-interior), under tens of millions of atmospheres, and its core is [blurred into the gas around it](https://authors.library.caltech.edu/records/sa0ey-17g31) rather than a solid ball. The three options were:
-  1. **A stripped giant.** Its gas mostly blew away, leaving a core you can stand on. TOI-849b [may be a real one](https://www.nature.com/articles/s41586-020-2421-7), with the density of Earth. *Most scientific.*
-  2. **A small, old gas planet**, with a cool rocky core under a deep sky. *Closest to the lore as written.*
-  3. **Collective technology**, such as a field that holds back the pressure. *Simplest, and the field can fail.*
-
-#### Unexplorable worlds
+### Unexplorable worlds
 Real candidates, and good names for the star map:
 
 - **Pulsar worlds**, swept by radiation from a dead star. The [first confirmed planets beyond the Sun](https://exoplanetarchive.ipac.caltech.edu/overview/lich) were these. They're nicknamed Draugr, Poltergeist and Phobetor.
@@ -298,30 +244,3 @@ Nothing has been changed. These are options, roughly from most to least useful. 
 3. **Give stars real colours.** The star now borrows its hue from the first planet (`TravelScreen.java:204`), so it can be green or pink. Picking a star type first, then planets that suit it, would make each system hang together.
 4. **Tint the fog.** It's always white (`World.java:141`). Using the sky colour would show the atmosphere at no extra cost.
 5. **Update the planet order to match LORE.md.** Barren becomes number 3 and takes over the brick ruins already there. Gaseous becomes number 7 and needs new tiles and a background. The game only picks types 0 to 6 (`NUM_INDICES = 7`), so changing the two names in `World.getType` would bring Barren into play now, and keep Gaseous out until its art is ready. Artificial and Aquatic have tiles but no background.
-
-## 7. About the three star charts
-
-They're good for the overall idea, with a few cautions:
-
-- **The colours are exaggerated.** That suits a game. Use "Star, stylised" above for bold, and "true colour" for realistic.
-- **Two of them disagree about Rigel**: 25,000 K on one, about 9,000 K on another. It's [about 12,100 K](https://Wikipedia.com/wiki/Rigel).
-- **One uses °C and two use kelvins.** The difference is only 273 degrees, so it hardly matters for stars.
-- **Rights:** this repository is public, and the charts belong to other people. One is marked sciencenotes.org, and another credits Creative Commons artists. Replacing them with links, or with the chart in section 2, would be safer before release.
-
-## 8. Decisions and open questions
-
-**Decided by the project owner**
-
-- LORE.md leads, and the game is updated to match it.
-- Midasium is the gold in the tiles, and powers faster-than-light travel. It bends space: burning it opens a short-lived wormhole between stars.
-- The Collective serves mankind's best interest. It's good from a human point of view, with questionable ethics otherwise.
-- Explorers study *astronomy*. "Astrology" was a typo.
-- Explorers land on Gaseous worlds inside a midasium-powered field that holds back the pressure and heat.
-- Barren becomes the fourth world (number 3) and uses the brick ruins. Gaseous moves to number 7 and gets new art. The other worlds stay where they are, and Ringed keeps the glass bubbles.
-- Palette swapping or shaders stay, with colours close to reality.
-- The plant boss is now called Gorgebloom. The game still calls it Bergamot.
-- The Ringed boss is now called Ocullet, and its body is molten glass. The game still calls it Glibber.
-
-**Still open** (the full list is in [DESIGN_NOTES.md](DESIGN_NOTES.md))
-
-- Living worlds: is "millions of years" deliberate?
