@@ -49,4 +49,13 @@
    - **Today:** the game has no water movement. `Player.java` subtracts gravity every frame, slows walking with `FRICTION`, and sets how long each animation frame lasts.
    - **To choose:** how much slower walking, rising and falling are, and whether shots, creatures and particles slow down too.
    - **Watch out:** slower jumps can change how high the player reaches, which could seal off rooms. Check with `soak-worlds`.
-   - **Keep it our own:** slow movement under water is common in games. In Super Metroid, though, an item called the Gravity Suit removes it. Ours has the same name, so either rename it or don't give it that job.
+   - **The Gravity Suit doesn't help here.** It's only for gravity. In Super Metroid, a suit with the same name removes the slowdown under water, so keep the two apart.
+2. **A new item lets the player move naturally through water.** What it is hasn't been decided. Ideas so far:
+   - Something that lets the player swim, such as fins.
+   - Something that moves them like a submarine or a fish, such as a water jet.
+   - A name to consider: **Nautilus**. It's a sea animal that moves by jet, Captain Nemo's submarine, and the first nuclear submarine.
+   - To choose: where the player finds it, and whether some rooms can only be reached with it. The planet must always be possible to finish without getting stuck.
+
+## Names to revisit
+
+- **Gravity Suit:** the owner is thinking of calling it the Anti-Gravity Suit.
