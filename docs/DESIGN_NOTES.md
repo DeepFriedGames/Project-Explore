@@ -365,16 +365,16 @@ A good rule: a jump should cost about what one or two planets of the stage *befo
 
 **4. There's a shortcut that breaks the game.** One Aquatic planet pays more than the generator and the Nautilus cost together. A player can make cheap jumps on credit until one appears, then win in about 3 planets. Making late planets rarer only means more jumping.
 
-**The fix, agreed by the owner:** without the Nautilus, the pressure keeps the player in the shallows, where they can reach only about a thousandth of the gold. That's still a wonderful find early on.
+**The fix, agreed by the owner:** without the Nautilus, the pressure keeps the player in the shallows, where they can reach only about a hundredth of the gold. That's still a wonderful find early on.
 
 **5. Danger makes patience pay.** These runs treat mid and late worlds as dangerous even with the right item:
 
 | Player | Chance to win | Planets played per run | Planets played per win |
 |---|---|---|---|
 | Careful: only lands where they have the right item | 33% | 11 | 35 |
-| Brave: lands on any mid or Aquatic world they find | 18% | 6 | 35 |
+| Brave: lands on any mid or Aquatic world they find | 22% | 6 | 27 |
 | Hunts for an Aquatic world, no fix | 34% | 2 | 7 |
-| Hunts for an Aquatic world, with the fix | 16% | 4 | 24 |
+| Hunts for an Aquatic world, with the fix | 20% | 4 | 18 |
 
 | Guessed chance to survive a planet | Early | Mid | Aquatic | Gaseous |
 |---|---|---|---|---|
@@ -383,8 +383,8 @@ A good rule: a jump should cost about what one or two planets of the stage *befo
 
 *An unready player is assumed to collect a tenth of the gold on a mid world.*
 
-- **Careful players win about twice as often,** and brave ones have much shorter runs.
-- **Being brave may pay too little.** If the shallows held a hundredth of the gold instead, brave players would win 22% of runs, with 27 planets per win. The shortcut would still be closed: hunters would win 20%.
+- **Careful players win more often,** and brave ones have much shorter runs and need fewer planets for each win. That's a fair gamble.
+- **Why a hundredth:** with only a thousandth of the gold in the shallows, brave players won 18% of runs and needed 35 planets per win, the same as careful ones. All that risk bought them nothing.
 - **Weaker and stronger players** follow the same pattern. Careful play wins 10% of runs for the weaker group and 62% for the stronger one.
 
 **Before fixing any of these numbers,** time real players, and count how often they die on each kind of planet.
