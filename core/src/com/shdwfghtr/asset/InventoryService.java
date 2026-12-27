@@ -13,6 +13,8 @@ import java.util.Set;
  *  with whether it's switched on. That's also how a planet knows which items to leave out. */
 public class InventoryService {
     private static final Preferences inventory = Gdx.app.getPreferences("inventory");
+    /** What the Collective sells has no place on a planet, so these names say where it came from instead. */
+    public static final String ANTI_GRAVITY = "item_anti_gravity,collective", BELL_JAR = "item_bell_jar,collective";
 
     public static void initialize() {
         fillOptionalItems();
@@ -53,6 +55,11 @@ public class InventoryService {
             if(key.contains(itemName) && inventory.getBoolean(key))
                 return true;
         return false;
+    }
+
+    /** Whether the player has this one item, by its saved name, switched on or off. */
+    public static boolean has(String key) {
+        return inventory.contains(key);
     }
 
     /** Whether this one item, by its saved name, is switched on. */

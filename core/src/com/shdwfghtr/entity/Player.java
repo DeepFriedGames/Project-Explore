@@ -164,10 +164,10 @@ public class Player extends Entity {
         soundID = -1;
     }
 
-    /** The gravity suit makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
+    /** The Anti-Gravity Field Generator makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
     private float getGravity() {
         float gravity = World.CURRENT.getGravity();
-        if(itemActive("gravity_suit")) return Math.min(gravity, World.GRAVITY * World.STANDARD_GRAVITY);
+        if(itemActive("anti_gravity")) return Math.min(gravity, World.GRAVITY * World.STANDARD_GRAVITY);
         return gravity;
     }
 

@@ -2,12 +2,16 @@ package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.controllers.Controller;
+import com.badlogic.gdx.controllers.ControllerAdapter;
+import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
@@ -26,6 +30,18 @@ public class OptionsMenu extends Menu {
 	public void show() {
 		super.show();
 		addBackButton();
+        //the star map's buttons can be used with a gamepad, so this needs a way back for one
+        Controllers.addListener(new ControllerAdapter() {
+            @Override
+            public boolean buttonDown(Controller controller, int button) {
+                boolean own = ControllerService.isGamepad();
+                if(button != (own ? ControllerService.getInput("back") : controller.getMapping().buttonBack)
+                        && button != (own ? ControllerService.getInput("shoot") : controller.getMapping().buttonB))
+                    return false;
+                backButtonPressed = true;
+                return true;
+            }
+        }); //dispose clears it
 
         //creates a checkbox to turn particle effects on and off
         final CheckBox checkParticles = new CheckBox(" Particles", GdxGame.getUiService().getSkin());

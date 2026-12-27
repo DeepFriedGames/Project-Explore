@@ -76,6 +76,25 @@ public class DataService {
         return true;
     }
 
+    /** Sells an item, if the player has enough midasium. The midasium and the items are saved in separate files, so
+     *  what was paid for is noted along with the payment, and handed over by deliverPurchase. */
+    public static boolean buy(String item, long price) {
+        if(InventoryService.has(item) || price > getMidasium()) return false;
+        data.putString("delivery", item);
+        spendMidasium(price); //saves both together
+        deliverPurchase();
+        return true;
+    }
+
+    /** Hands over an item that's paid for. If the game closed before this was done, it happens the next time. */
+    public static void deliverPurchase() {
+        String item = data.getString("delivery", "");
+        if(item.isEmpty()) return;
+        InventoryService.add(item);
+        data.remove("delivery");
+        data.flush();
+    }
+
     /** Whether the player already took the midasium from this gold block. */
     public static boolean isEmptied(World world, Entity gold) {
         return data.contains(getSaveString(world, gold));

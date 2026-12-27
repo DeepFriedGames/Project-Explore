@@ -19,6 +19,8 @@ public class TextureAtlasService {
     private final TextureAtlas uiAtlas, entityAtlas, environmentAtlas, bgAtlas, explosionAtlas;
     private TextureRegion midasium; //made when first needed
     private Pixmap midasiumPixels;
+    private TextureRegion emblem; //made when first needed
+    private Pixmap emblemPixels;
 
     /** @param assets has to be done loading */
     public TextureAtlasService(AssetManagerService assets) {
@@ -59,10 +61,32 @@ public class TextureAtlasService {
         return midasium;
     }
 
+    /** The Collective's emblem, until it's drawn: a clean white ring around a small planet. */
+    public TextureRegion getEmblemRegion() {
+        if(emblem == null) {
+            emblemPixels = new Pixmap(32, 32, Pixmap.Format.RGBA8888);
+            emblemPixels.setBlending(Pixmap.Blending.None);
+            for(int y = 0; y < 32; y++)
+                for(int x = 0; x < 32; x++) {
+                    double dx = x - 15.5, dy = y - 15.5, r = Math.sqrt(dx*dx + dy*dy);
+                    boolean ring = r >= 12.5 && r <= 15.5 && Math.abs(dx) > 1.5 && Math.abs(dy) > 1.5;
+                    if(ring || r <= 6) emblemPixels.drawPixel(x, y, 0xe8f6ffff);
+                }
+            //managed, so that it comes back after Android has been in the background
+            emblem = new TextureRegion(new Texture(new PixmapTextureData(emblemPixels, null, false, false, true)));
+        }
+        return emblem;
+    }
+
     public void dispose() {
-        if(midasium == null) return;
-        midasium.getTexture().dispose();
-        midasiumPixels.dispose();
+        if(midasium != null) {
+            midasium.getTexture().dispose();
+            midasiumPixels.dispose();
+        }
+        if(emblem != null) {
+            emblem.getTexture().dispose();
+            emblemPixels.dispose();
+        }
     }
 
     public AtlasRegion findUIRegion(String name) {

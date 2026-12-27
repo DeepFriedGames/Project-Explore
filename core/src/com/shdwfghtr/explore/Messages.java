@@ -13,4 +13,31 @@ public class Messages {
             + "old save no longer fits it.\n"
             + "A new run has started. Your\n"
             + "options and controls are kept.";
+
+    //the Collective's message screen. It's cheerful, polite and the same to everyone
+    public static final String COLLECTIVE = "Collective";
+    public static final String COLLECTIVE_TITLE = "The Collective";
+    public static final String COLLECTIVE_GREETING = "Hello, Explorer! It's wonderful to hear from you.\n"
+            + "Send us your midasium, and we'll send something lovely back.";
+    public static final String COLLECTIVE_THANKS = "Thank you, Explorer! Your parcel has arrived.\n"
+            + "We hope you enjoy it. We know we enjoyed the midasium!";
+    public static final String GENERATOR = "Anti-Gravity Field Generator";
+    public static final String GENERATOR_TEXT = "Heavy worlds will feel just like home.";
+    public static final String BELL_JAR = "Bell Jar";
+    public static final String BELL_JAR_TEXT = "No more bad air: no leaks, dust or pressure.";
+    public static final String NAUTILUS = "Nautilus";
+    public static final String NAUTILUS_TEXT = "Stroll through the deepest seas.";
+    public static final String TERRA_FIRMA = "Terra Firma";
+    public static final String TERRA_FIRMA_TEXT = "Firm footing on the finest storms.";
+    public static final String BUY = "Buy";
+    public static final String NOT_NOW = "Not now";
+    public static final String OWNED = "Owned";
+    public static final String NOT_AVAILABLE = "Not available yet";
+    /** Followed by the amount that's missing. */
+    public static final String SHORT_BY = "You need ";
+    public static final String SHORT_BY_END = " more";
+    /** Followed by the price and the item. */
+    public static final String CONFIRM_BUY = "Send ";
+    public static final String CONFIRM_BUY_END = "?\nAll sales are wonderfully final!";
+    public static final String BACK = "Back";
 }

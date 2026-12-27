@@ -31,6 +31,8 @@
 
 **Decided by the owner:** they're sold for midasium, in this order.
 
+The game sells the first two so far. The Bell Jar costs 1,500 there (`Economy.java`), because planets don't yet pay the mid and late amounts below: an early one pays about 100 and a Ringed one about 300.
+
 | Item | Opens | Also | Example price |
 |---|---|---|---|
 | **Anti-Gravity Field Generator** (workshopping) | Ringed: jump as if gravity were STANDARD | Does the same on Gaseous | 500 |
@@ -82,7 +84,7 @@
 - Add a midasium total: saved, shown on screen, and erased on death. Keep it out of the inventory list, but remember which blocks were already emptied, or the player could collect the same one again and again.
 - Store it as a `long`, because Java's `int` stops at about 2.1 billion. Show it short on screen, such as 1.2M or 3.4B.
 - Rooms are designed for a jump with no upgrades, so removing `jump_up` from the planets shouldn't make any room impossible.
-- The gravity upgrade is a pickup today (`G` rooms, `World.java:424`). It already makes HEAVY planets feel STANDARD (`Player.java:138`), which is the gravity half of the generator. When the Collective starts selling it, put something else in its place in the random pick, so other planets don't change.
+- The gravity upgrade used to be a pickup (`G` rooms). It's now the generator that the Collective sells (`Player.getGravity`), and `G` rooms hold midasium worth a boss payout instead, so other planets don't change.
 
 ## The climb: from singles to billions
 
