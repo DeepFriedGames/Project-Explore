@@ -167,13 +167,20 @@ The lore already contains most of these. A sign should look like part of the wor
 
 **Decided by the owner:**
 
-| Stage | Worlds | What opens it | Signs (suggested) |
+| Stage | Worlds | The item that helps | Signs (suggested) |
 |---|---|---|---|
-| **Early** | Terran, Living, Artificial | Nothing. The player starts here | Plain, on the whole route to the key item and then the boss |
+| **Early** | Terran, Living, Artificial | None needed. The player starts here | Plain, on the whole route to the key item and then the boss |
 | **Mid** | Rocky, Ringed, Barren | The Anti-Gravity Field Generator | Only at forks, and always true |
 | **Late** | Aquatic, Gaseous | The Nautilus, then the Terra Firma | Only at forks, and now and then one lies |
 
-**Gaseous is the final test.** Every other world can be made safe with something the player buys.
+**Decided by the owner: mid and late worlds are dangerous in themselves, not just locked behind items.** The player can land anywhere, and the items make a world fairer, not harmless.
+
+- **The items deal with the place:** gravity, air, water and storms.
+- **The player still has to deal with what lives there:** tougher creatures, harder bosses, trickier rooms and fewer refills at each stage.
+- **The one hard lock is Gaseous.** Without the Terra Firma there's nothing to stand on.
+- **For builders:** creatures are the same on every planet today, apart from their colours, so each stage needs its own strengths and mix.
+
+**Gaseous is the final test.**
 
 **A use for the lies on early and mid worlds:** once the player owns the Nautilus, planets they've never visited can troll them too. By then they know the signs well, and it keeps a familiar world fresh when they come back to earn.
 
@@ -197,10 +204,10 @@ The lore already contains most of these. A sign should look like part of the wor
 
 ### What each item does
 
-| Item | Opens | Also |
+| Item | Prepares the player for | Also |
 |---|---|---|
 | **Anti-Gravity Field Generator** | Rocky, Ringed, Barren | |
-| **Nautilus** | Aquatic | Mid worlds become easy: their harsh conditions stop being a risk |
+| **Nautilus** | Aquatic | The harsh conditions on mid worlds stop being a risk. Their creatures don't |
 | **Terra Firma** | Gaseous | |
 
 **A gap to fill:** Rocky is LIGHT and Barren is STANDARD, so cancelling gravity does nothing there. Their problem is thin air.
@@ -318,7 +325,7 @@ These are example numbers, run through a small simulation. A real planet has nev
 - **Mid:** mid planets are likely, with one guaranteed, and some late planets.
 - **Expensive:** late planets are likely, with one guaranteed.
 
-**Recommended odds and prices, from the simulations below.** A system has 3 to 6 planets, as it does today. One is the guaranteed planet, and each of the others is picked with these odds:
+**Odds and prices, agreed by the owner** and chosen from the simulations below. They'll need tuning with real players. A system has 3 to 6 planets, as it does today. One is the guaranteed planet, and each of the others is picked with these odds:
 
 | Jump | Price | Guaranteed | Early | Mid | Late |
 |---|---|---|---|---|---|
@@ -334,8 +341,8 @@ These are example numbers, run through a small simulation. A real planet has nev
 | **Mid** | two or more mid planets: 91%. At least one late planet: 53% |
 | **Expensive** | two or more late planets: 95% |
 
-- **Late planets** are half Aquatic and half Gaseous. The guaranteed one should be the kind the player needs: Aquatic at first, and Gaseous once they own the Terra Firma.
-- **Two additions to the owner's plan:** the guaranteed early planet in cheap systems, because about 1 in 100 would otherwise have none, and the rule about which late planet is guaranteed.
+- **Late planets** are Aquatic or Gaseous with even odds, and that includes the guaranteed one. It doesn't depend on what the player owns. About 1 expensive system in 7 has no Aquatic world, and 1 in 7 has no Gaseous one.
+- **Cheap systems always have an early planet,** because about 1 in 100 would otherwise have none.
 - **Still never stranded:** the cheap jump always works, even on credit. The other two must be paid for, so debt stays small.
 - **For builders:** `TravelScreen.createStarSystem()` picks every planet's type with even odds. These odds will change the star systems that existing seeds make.
 
@@ -347,8 +354,8 @@ Each result comes from 20,000 pretend runs, using the example prices in "The cli
 
 | Prices for cheap, mid, expensive | Jumps per win | Systems with nothing useful |
 |---|---|---|
-| A tenth: 10, 10 thousand, 10 million | 7.4 | 22% |
-| **Recommended: 10, 500, 1 million** | **5.4** | **4%** |
+| A tenth: 10, 10 thousand, 10 million | 7.6 | 24% |
+| **Chosen: 10, 500, 1 million** | **5.8** | **6%** |
 
 A good rule: a jump should cost about what one or two planets of the stage *before* it pay, once the player has a few collecting tools.
 
@@ -358,18 +365,27 @@ A good rule: a jump should cost about what one or two planets of the stage *befo
 
 **4. There's a shortcut that breaks the game.** One Aquatic planet pays more than the generator and the Nautilus cost together. A player can make cheap jumps on credit until one appears, then win in about 3 planets. Making late planets rarer only means more jumping.
 
-**The fix:** without the Nautilus, the pressure keeps the player in the shallows, where they can reach only about a thousandth of the gold. That's still a wonderful find early on, and Aquatic worlds still don't have to be deadly.
+**The fix, agreed by the owner:** without the Nautilus, the pressure keeps the player in the shallows, where they can reach only about a thousandth of the gold. That's still a wonderful find early on.
 
-| Player | Chance to win | Planets played per win |
-|---|---|---|
-| Careful: only lands where they have the right item | 47% | 24 |
-| Brave: lands on any mid or Aquatic world they find | 36% | 21 |
-| Hunts for an Aquatic world, no fix | 63% | 5 |
-| Hunts for an Aquatic world, with the fix | 39% | 15 |
+**5. Danger makes patience pay.** These runs treat mid and late worlds as dangerous even with the right item:
 
-*Guesses used here: 95% survive a planet they're ready for, and 70% survive one they aren't. An unready player collects a tenth of the gold on a mid world.*
+| Player | Chance to win | Planets played per run | Planets played per win |
+|---|---|---|---|
+| Careful: only lands where they have the right item | 33% | 11 | 35 |
+| Brave: lands on any mid or Aquatic world they find | 18% | 6 | 35 |
+| Hunts for an Aquatic world, no fix | 34% | 2 | 7 |
+| Hunts for an Aquatic world, with the fix | 16% | 4 | 24 |
 
-**With the fix, that's a fair gamble:** the careful player wins more often, and the brave one wins faster. The same pattern held for a weaker player (90% and 50%) and a stronger one (98% and 85%).
+| Guessed chance to survive a planet | Early | Mid | Aquatic | Gaseous |
+|---|---|---|---|---|
+| With the right item | 97% | 93% | 90% | 85% |
+| Without it | | 60% | 50% | None |
+
+*An unready player is assumed to collect a tenth of the gold on a mid world.*
+
+- **Careful players win about twice as often,** and brave ones have much shorter runs.
+- **Being brave may pay too little.** If the shallows held a hundredth of the gold instead, brave players would win 22% of runs, with 27 planets per win. The shortcut would still be closed: hunters would win 20%.
+- **Weaker and stronger players** follow the same pattern. Careful play wins 10% of runs for the weaker group and 62% for the stronger one.
 
 **Before fixing any of these numbers,** time real players, and count how often they die on each kind of planet.
 
@@ -379,7 +395,7 @@ The Collective sells the Anti-Gravity Field Generator, the Nautilus and the Terr
 
 - **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too.
 - **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
-- **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down. **Suggested:** they also can't reach the deep gold. See "What the simulations showed".
+- **Decided: the water itself never kills.** Without the Nautilus, the player is slowed down and kept in the shallows, away from the deep gold. The creatures there are still dangerous.
 - **Decided: Gaseous is something like the final planet.**
 - **To choose:** the prices.
 
