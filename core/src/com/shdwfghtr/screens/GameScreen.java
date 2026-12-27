@@ -57,6 +57,7 @@ public class GameScreen implements Screen {
         world.generateTileRegions();
         world.sectorAtlas = GdxGame.getTextureAtlasService().generateSectorAtlas(world);
         world.createEntities();
+        world.signs.loadArt();
         DataService.visitPlanet(world.getName());
 
         GdxGame.getAudioService().setMusic("World" + world.index);

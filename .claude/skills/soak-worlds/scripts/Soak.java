@@ -164,7 +164,7 @@ public class Soak {
         int count = Integer.parseInt(a[0]); long first = a.length > 1 ? Long.parseLong(a[1]) : 1000;
         World world = World.CURRENT; Player player = Player.CURRENT; PrintStream out = System.out, err = System.err;
         PrintStream quiet = new PrintStream(new OutputStream() { public void write(int b) { } });
-        Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); long slowest = 0, total = 0;
+        Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); SignCheck.reset(); long slowest = 0, total = 0;
         for (int i = 0; i < count; i++) {
             if (i % 25 == 24) { System.gc(); Thread.sleep(50); } // the game leaves room files open; this lets Java close them
             long seed = first + i; Set<String> bad = new TreeSet<>(); WorldLoader l = null;
@@ -178,6 +178,7 @@ public class Soak {
                     if (i % 5 == 0) { repeats++; WorldLoader again = loader(seed); World.CURRENT = again.world;
                         if (generate(again, false) != null || !Arrays.deepEquals(tiles(l.world), tiles(again.world))) bad.add("same_seed_differs"); dispose(again); World.CURRENT = l.world; }
                     entities(l, bad);
+                    SignCheck.check(l.world, seed, bad);
                 }
             } catch (Throwable t) { bad.add("checker_error " + t); }
             finally { System.setOut(out); System.setErr(err); if (l != null) dispose(l); }
@@ -191,6 +192,7 @@ public class Soak {
         GameDriver.say("SOAK planets=" + count + " clean=" + clean + " seeds=" + first + ".." + (first + count - 1) + " average_ms=" + total / Math.max(1, count) + " slowest_ms=" + slowest);
         for (Map.Entry<String, List<Long>> p : problems.entrySet())
             GameDriver.say("SOAK problem " + p.getKey() + " planets=" + p.getValue().size() + (p.getKey().equals("same_seed_differs") ? " of " + repeats + " checked" : "") + " example_seeds=" + p.getValue().subList(0, Math.min(3, p.getValue().size())));
+        SignCheck.report();
         if (!suspects.isEmpty()) { List<Map.Entry<String, Integer>> top = new ArrayList<>(suspects.entrySet()); top.sort((x, y) -> y.getValue() - x.getValue());
             StringBuilder b = new StringBuilder("SOAK rooms most often where a sealed area ends:"); for (int i = 0; i < Math.min(6, top.size()); i++) b.append(" ").append(top.get(i).getKey()).append("=").append(top.get(i).getValue()); GameDriver.say(b.toString()); }
     }

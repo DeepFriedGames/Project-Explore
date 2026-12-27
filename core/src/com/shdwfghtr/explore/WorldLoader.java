@@ -41,6 +41,7 @@ public class WorldLoader implements Runnable {
     @Override
     public void run() {
         world.random.setSeed(seed);
+        world.signs.setSeed(seed);
 
         generateCharacterMap();
 
