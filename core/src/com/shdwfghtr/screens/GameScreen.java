@@ -18,6 +18,7 @@ import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.StartHints;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.input.GamepadHandler;
@@ -34,6 +35,7 @@ public class GameScreen implements Screen {
     private final ShapeRenderer sr = new ShapeRenderer();
     private final PlanetMenuTable menu;
     private HUDTable hud;
+    private final StartHints hints = new StartHints();
     private GameState state;
     public final World world;
     public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
@@ -108,6 +110,7 @@ public class GameScreen implements Screen {
 
 
             TimeService.updateTimers();
+            hints.step(world);
 
             GameCamera.CURRENT.update();
             world.update(GdxGame.STEP);
@@ -203,6 +206,7 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         DataService.flush(); //for the time played. After a death there's nothing left to write
+        hints.close();
         GdxGame.getUiService().getStage().getRoot().clearChildren();
         GdxGame.getUiService().getStage().removeListener(input);
         world.dispose();
@@ -235,5 +239,6 @@ public class GameScreen implements Screen {
             Player.CURRENT.save();
         }
         state = gameState;
+        Player.CURRENT.forgetJump(); //a press from before a pause or another planet is too old
     }
 }

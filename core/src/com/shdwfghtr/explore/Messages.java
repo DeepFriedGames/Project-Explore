@@ -23,6 +23,29 @@ public class Messages {
     public static final String SUIT_LEAK = "SUIT LEAK!";
     public static final String PRESSURE = "PRESSURE! ARMOR -1";
 
+    //the hints at the start of a run. The message box holds two lines of about 30 letters
+    public static final String HINT_MOVE = "MOVE: ";
+    public static final String HINT_AIM = "AIM: ";
+    public static final String HINT_JUMP = "JUMP: ";
+    public static final String HINT_JUMP_HIGHER = "HOLD IT TO JUMP HIGHER";
+    public static final String HINT_SHOOT = "SHOOT: ";
+    public static final String HINT_OXYGEN = "YOUR OXYGEN IS RUNNING OUT\nARMOR MAKES IT LAST LONGER";
+    //what the things are called that the player presses
+    public static final String HINT_ARROW_KEYS = "ARROW KEYS";
+    public static final String HINT_ARROWS = "THE ARROWS";
+    public static final String HINT_ARROWS_AIM = "UP / DOWN ARROWS";
+    public static final String HINT_STICK = "THE STICK";
+    public static final String HINT_STICK_AIM = "STICK UP / DOWN";
+    public static final String HINT_DPAD = "D-PAD";
+    public static final String HINT_DPAD_AIM = "D-PAD UP / DOWN";
+    /** Followed by the number, for a button or key without a name. */
+    public static final String HINT_BUTTON = "BUTTON ";
+    /** In the order of TouchHandler.BUTTONS. */
+    public static final String[] HINT_TOUCH_BUTTONS = {"UP ARROW", "DOWN ARROW", "LEFT ARROW", "RIGHT ARROW",
+            "Y BUTTON", "A BUTTON", "X BUTTON", "B BUTTON", "PAUSE BAR", "BACK BAR"};
+    public static final String[] HINT_PAD_BUTTONS = {"A BUTTON", "B BUTTON", "X BUTTON", "Y BUTTON",
+            "LEFT BUMPER", "RIGHT BUMPER", "START", "BACK", "D-PAD UP", "D-PAD DOWN", "D-PAD LEFT", "D-PAD RIGHT"};
+
     //the Collective's message screen. It's cheerful, polite and the same to everyone
     public static final String COLLECTIVE = "Collective";
     public static final String COLLECTIVE_TITLE = "The Collective";

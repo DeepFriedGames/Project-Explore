@@ -1,5 +1,6 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -110,6 +111,7 @@ public class InputHandler extends InputListener {
                 return true;
             } else {
                 player.save();
+                player.forgetJump();
                 Dialog dialog = new LeavePlanetDialog();
                 GdxGame.getUiService().getStage().addActor(dialog);
                 dialog.show(GdxGame.getUiService().getStage());
@@ -121,10 +123,8 @@ public class InputHandler extends InputListener {
                 player.d.x = 0;
             else if (inputCode == ControllerService.getInput("up")) player.UP = false;
             else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
-            else if(inputCode == ControllerService.getInput("jump")) {
-                if(player.d.y > 0)
-                    player.d.y = 0;
-            } else if(inputCode == ControllerService.getInput("shoot")) {
+            else if(inputCode == ControllerService.getInput("jump")) player.releaseJump();
+            else if(inputCode == ControllerService.getInput("shoot")) {
                 if(player.charge > 1.2f)
                     player.fire();
                 player.charge = 1;
@@ -169,18 +169,13 @@ public class InputHandler extends InputListener {
             }
             if (inputCode == ControllerService.getInput("jump")) {
                 if (player.canJump() && !player.MORPH) {
-                    GdxGame.getAudioService().playSound("jump");
-                    if (player.d.x != 0) {
-                        player.SPIN = true;
-                        player.d.y = player.jump_speed * 0.94f;
-                    } else player.d.y = player.jump_speed;
-                    player.DOWN = false;
+                    player.jump();
                 } else if (player.MORPH && !gameScreen.world.isBlocked(player.getX(), player.getTop() + 3)
                         && !gameScreen.world.isBlocked(player.getRight(), player.getTop() + 3)) {
                     player.MORPH = false;
                     player.DOWN = true;
                     player.charge = 1;
-                }
+                } else if (!player.MORPH && !isDialogOpen()) player.bufferJump();
             }
             if (inputCode == ControllerService.getInput("shoot")) {
                 if (player.SPIN) {
@@ -201,6 +196,12 @@ public class InputHandler extends InputListener {
             return true;
         } else
             return gameScreen.getState() == GameState.PAUSE || super.keyDown(event, inputCode);
+    }
+
+    private static boolean isDialogOpen() {
+        for(Actor actor : GdxGame.getUiService().getStage().getActors())
+            if(actor instanceof Dialog) return true;
+        return false;
     }
 
     public void setPlayer(Player player) {
