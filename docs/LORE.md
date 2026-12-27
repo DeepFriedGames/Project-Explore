@@ -92,6 +92,7 @@ Nothing can put down roots here.  When lightning strikes sand, it leaves branchi
 ### Fauna
 The astronomer Carl Sagan once imagined what could live in the clouds of a gas giant, and he was right.  Floaters, living balloons the size of cities, drift past in huge herds.  Hunters, fast gliders that chase them, slip through the field and attack explorers.  Sinkers, tiny and always falling, rain down like snow.  In the heart of the storm lives Galvani, a hive mind of living lightning.  It animates the empty suits of explorers who fell, and the suits are its neurons.  To face it is to face yourself, or other explorers just like you.  The game never says whose suits they are.
 ### Resources
+Helium-3, a clean fuel, is harvested from the clouds.  Diamonds rain down in the deep.  Midasium is scattered all through the frozen storm, but it did not come from the planet.  It came from the ships and suits of every explorer who fell.  The Collective warns them, lets them go anyway, and collects what is left.  The game never says so.
 
 ## Unexplorable Worlds (workshop name)
 These worlds are either completely unable to be explored or have no resources worth exploring.
