@@ -107,8 +107,9 @@ public class GameScreen implements Screen {
     /** Moves the game on by GdxGame.STEP seconds. Everything in the game that moves, does so here. */
     public void step() {
         Player player = Player.CURRENT;
-        //first, so what's due happens before anything moves
-        if(getState() != GameState.PAUSE) TimeService.updatePlanet(GdxGame.STEP);
+        //the planet stands still on the pause page, behind a dialog, and while fading out to leave it
+        boolean stopped = getState() == GameState.PAUSE || InputHandler.isDialogOpen() || GdxGame.isLeaving();
+        if(!stopped) TimeService.updatePlanet(GdxGame.STEP); //first, so what's due happens before anything moves
         GameCamera.CURRENT.rememberPosition();
         world.rememberPositions();
 
@@ -121,7 +122,7 @@ public class GameScreen implements Screen {
             Player.CURRENT.getBox().setPosition(Player.CURRENT.getBox().getPosition(World.VECTOR2).add(Player.CURRENT.d));
             Player.CURRENT.checkCollisions();
 
-        } else if(getState() == GameState.PLAY) {
+        } else if(getState() == GameState.PLAY && !stopped) {
             //Oxygen is running out slowly, and the air does what it does
             world.air.step(player);
 
@@ -131,9 +132,11 @@ public class GameScreen implements Screen {
             GameCamera.CURRENT.update();
             world.update(GdxGame.STEP);
             if(OptionsService.areParticlesEnabled()) GdxGame.getParticleService().update(GdxGame.STEP);
+        } else if(getState() == GameState.PLAY) {
+            GameCamera.CURRENT.update(); //behind a dialog, a shaking view still settles
         }
 
-        if(getState() != GameState.PAUSE) countStep();
+        if(!stopped && getState() != GameState.PAUSE) countStep();
 
         //after everything has moved, so nothing can write to the save once it's erased
         if(player.hasFallen()) {
@@ -141,7 +144,8 @@ public class GameScreen implements Screen {
             return;
         }
 
-        player.pose();
+        //behind a dialog the player keeps their picture, and can't kick up more dust. The pause page has its own
+        if(!stopped || getState() == GameState.PAUSE) player.pose();
         input.act(GdxGame.STEP);
     }
 

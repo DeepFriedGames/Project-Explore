@@ -242,7 +242,7 @@ public class InputHandler extends InputListener {
         taken.add(code);
     }
 
-    static boolean isDialogOpen() {
+    public static boolean isDialogOpen() {
         for(Actor actor : GdxGame.getUiService().getStage().getActors())
             if(actor instanceof Dialog) return true;
         return false;
