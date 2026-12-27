@@ -129,6 +129,11 @@ public class ControlsMenu extends Menu {
 			@Override
 			public boolean buttonDown(Controller controller, int button) {
 				if(!listening) return false;
+				//waiting for a key or a touch, the pad can still get out. It may be the only thing in the player's hands
+				if(!ControllerService.isGamepad()) {
+					if(button != controller.getMapping().buttonBack && button != controller.getMapping().buttonB) return false;
+					return backButtonPressed = true;
+				}
 				//the pad's own Back button is its way out, as Escape is on a keyboard
 				if(button == controller.getMapping().buttonBack && !inputKey.equals("back"))
 					return backButtonPressed = true;
@@ -138,7 +143,7 @@ public class ControlsMenu extends Menu {
 			@Override
 			public boolean axisMoved (Controller controller, int axisCode, float value) {
 				//a stick never rests at exactly 0, and it can't be one of the buttons
-				return listening && inputKey.endsWith("axis") && Math.abs(value) > 0.5f && replaceInput(axisCode);
+				return listening && ControllerService.isGamepad() && inputKey.endsWith("axis") && Math.abs(value) > 0.5f && replaceInput(axisCode);
 			}
 		};
 
@@ -331,6 +336,7 @@ public class ControlsMenu extends Menu {
 						inputDialog.text((onlyFree ? "Press a key that nothing uses \n" : "Press the desired input \n")
 								+ "for " + key.toUpperCase() + " now.");
 						table.addActor(inputDialog);
+						Controllers.addListener(adapter); //for every device, so that a pad can always cancel
 
 						if(ControllerService.isKeyboard()) {
 							inputDialog.addListener(new InputListener() {
@@ -348,9 +354,7 @@ public class ControlsMenu extends Menu {
 								}
 							});
 							GdxGame.getUiService().getStage().setKeyboardFocus(inputDialog);
-						} else if(ControllerService.isGamepad())
-							Controllers.addListener(adapter);
-						else if(ControllerService.isTouch()) {
+						} else if(ControllerService.isTouch()) {
 							inputDialog.add(touchTable).expandX();
 							TouchHandler.setBarsVisible(false);
 						}
