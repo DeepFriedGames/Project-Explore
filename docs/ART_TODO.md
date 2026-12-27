@@ -21,7 +21,7 @@
 | **4 Living** | Teeth, flesh and bone | Add rippling cilia, finger-like villi on the walls, and pulsing veins. Hair only near the surface. **Tint this world violet, not red,** because its blood carries oxidized midasium. Only pure midasium, where it can be harvested, shines gold. Redraw the midasium tile with the gold set in violet flesh. Today it sits in pale bone, where it stands out less. The bone piles may belong in a different tile set, possibly Barren or the predator's den on Artificial worlds. The owner will revisit this. Design creatures that remind players of red blood cells, white blood cells and antibodies, without being exact copies of them. Design the boss, the Cor (Latin for heart, and it sounds like "core"): it must not look like a human heart. Heavily imply it instead, with the steady beat and with every vein in the room leading into it. The game never calls it a heart. The deeper the player goes, the more it should look like the inside of a body. *Tiles not reviewed yet* |
 | **5 Artificial** | Metal panels and machines | Needs a background. Add runaway crops spilling through the halls, old grow lights, and mold on the metal. Design creatures descended from pets, lab animals, rats and cockroaches. Design the boss, Mousir (a "mouser" is a ship's cat, and the ending is a nod to the space station Mir): a huge predator descended from the ship's cats, its den in the old cold storage with gnawed bones and a tiny old collar whose tag looks like it says "MIR", with the other letters of "MOUSIR" faintly scratched in between (it could be around the predator's wrist instead), and the glimpses of it: eyes in a vent and a passing shadow |
 | **6 Aquatic** | Starfish, shells and coral | Needs a background. Add floating seaweed mats and glowing coral, each kind in its own color. Bioluminescence is the look of this world, for plants and creatures alike. Design an anglerfish-like hunter whose lure is the exact gold of midasium. Design giant isopods from photos of the real animal, a deep-sea relative of the pill bug, and not from Super Metroid's version. Design the boss, Filament: a long, glowing chain of tiny creatures, drawn as separate links |
-| **7 Gaseous** | Nothing, once Barren takes its tiles | Needs a full set of tiles and a background. The background is the storm beyond the field, in cream, rust and tan (not gold), with lightning. The ground isn't decided |
+| **7 Gaseous** | Nothing, once Barren takes its tiles | Needs a full set of tiles and a background. The background is the storm beyond the field, in cream, rust and tan (not gold), with lightning. The ground is frozen storm: gas squeezed semi-solid, in bands like Jupiter's |
 
 ## For sound
 
@@ -62,6 +62,14 @@
    - **The fight:** every shot that hits removes one creature from the chain, so it gets shorter and dimmer. The chain is its own health bar.
    - To choose: whether a shot in the middle splits it in two, how it attacks (real ones sting), and what the last creature does when it's alone.
    - **Not chosen, but kept as ideas:** a giant anglerfish whose lure looks like a huge pile of midasium, a lonely giant based on the real "52-hertz whale", and something living in a giant whale skeleton.
+
+## Gaseous: the owner's design notes
+
+1. **An item lets the player walk on the semi-solid ground.** It glows under their feet. It's the Gaseous partner to the water item on Aquatic worlds.
+   - An idea for how it works: some ground is firm and holds anyone. Other ground is soft, and the player sinks through it until they have the item. That lets them explore part of the planet first, and find the item there.
+   - It must never be possible to get stuck, so the item can't be somewhere that needs it. Check with `soak-worlds`.
+   - A name to consider: **Terra Firma**, Latin for solid ground.
+   - The glow can be gold, because midasium powers it.
 
 ## Names to revisit
 
