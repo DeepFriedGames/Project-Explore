@@ -64,7 +64,7 @@
 ## Gaseous: the owner's design notes
 
 1. **An item called the Terra Firma lets the player walk on the semi-solid ground.** It glows under their feet. The name is Latin for solid ground. It's also bought from the Collective with midasium.
-   - An idea for the ground: some of it is firm and holds anyone, and the rest is soft, so the player sinks through until they own the item. If players can only land after buying it, this isn't needed.
+   - Landing without it is deadly (see "Buying upgrades" below), so everyone who explores a Gaseous world has it.
    - The glow can be gold, because midasium powers it.
 
 ## Buying upgrades
@@ -73,9 +73,11 @@ The Collective sells the Nautilus and the Terra Firma for midasium. This fits LO
 
 - **Today:** the game has no money and no shop. Midasium is only seen in tiles and effects, and isn't counted.
 - **Needed:** midasium the player can collect, a running total that is saved, prices, and a place to buy.
-- **"We did warn you":** landing on an Aquatic world without the Nautilus shows a clear warning that the player will die. If they land anyway, they die, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
-- **To settle:** on Aquatic worlds, the player was going to be slowed down until they had the Nautilus. If landing without it is deadly, nobody would ever see the slow movement. One way out is to use the deadly landing on Gaseous worlds, where there's no ground to land on, and keep the slow movement on Aquatic worlds.
-- **To choose:** where the shop is, whether purchases and midasium survive the player's death, and whether Aquatic and Gaseous worlds can be visited without the items.
+- **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too. One good run must be able to earn enough to buy both.
+- **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
+- **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down.
+- **Decided: Gaseous is something like the final planet.**
+- **To choose:** where the shop is, the prices, and what happens after the final planet.
 
 ## Names to revisit
 
