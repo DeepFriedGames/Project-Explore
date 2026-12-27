@@ -62,9 +62,15 @@ public class GameDriver {
     }
     static String type(int index) { return World.getType(index).replace("planet_", ""); }
 
+    /** Gives a planet the gravity of its type. False on older code, where the two have nothing to do with each other. */
+    static boolean typeGravity(World w) throws Exception {
+        try { field(World.class, "gravity").setFloat(w, (Float) World.class.getMethod("getGravity", int.class).invoke(null, w.index)); return true; }
+        catch (NoSuchMethodException old) { return false; }
+    }
+
     static void land(int i, Integer type) throws Exception {
         WorldLoader l = planets().get(i);
-        if (type != null) l.world.index = type;
+        if (type != null) { l.world.index = type; typeGravity(l.world); }
         World.CURRENT = l.world;
         Field f = field(screen().getClass(), "loading");
         if (f != null) { // older code won't leave the map until its curtain is on the stage

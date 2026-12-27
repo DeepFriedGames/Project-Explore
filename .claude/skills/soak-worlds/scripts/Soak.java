@@ -1,4 +1,5 @@
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.utils.IntArray;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.*;
 import java.io.*;
@@ -17,8 +18,8 @@ public class Soak {
     /** Java's Random gives nearly the same first numbers for neighbouring seeds, which would make every planet alike. */
     static long mix(long seed) { return new SplittableRandom(seed).nextLong() >>> 16; }
 
-    static WorldLoader loader(long number) throws Exception {
-        long seed = mix(number);
+    static WorldLoader loader(long planet) throws Exception {
+        long seed = mix(planet);
         try { return WorldLoader.class.getConstructor(long.class).newInstance(seed); } // refactor
         catch (NoSuchMethodException old) { // main: the star map fills these fields in by hand
             WorldLoader l = WorldLoader.class.getConstructor().newInstance();
@@ -30,15 +31,23 @@ public class Soak {
             l.charMap = new char[l.height][l.width];
             l.maxSectors = Math.round(l.area * World.DENSITY);
             World w = new World(l.width, l.height);
-            w.index = r.nextInt(World.NUM_INDICES);
-            w.setName("soak" + number);
+            int number = r.nextInt(World.NUM_INDICES);
+            w.index = type(number);
+            w.setName("soak" + planet);
             Class<?> colors = World.class; try { colors = Class.forName("com.shdwfghtr.asset.PaletteService"); } catch (ClassNotFoundException older) { }
             World.class.getField("palette").set(w, colors.getMethod("generatePalette", float.class).invoke(null, 0.1f));
             World.class.getField("atmosphere").setFloat(w, 1f);
-            float g = r.nextFloat(); GameDriver.field(World.class, "gravity").setFloat(w, g < 1 / 3f ? 0.6f : g < 2 / 3f ? 1f : 1.4f); // LIGHT, STANDARD or HEAVY, like World.java
+            float g = r.nextFloat(); // code without gravity per planet type picks LIGHT, STANDARD or HEAVY at random
+            if (!GameDriver.typeGravity(w)) GameDriver.field(World.class, "gravity").setFloat(w, g < 1 / 3f ? 0.6f : g < 2 / 3f ? 1f : 1.4f);
             l.world = w;
             return l;
         }
+    }
+
+    /** The game's own choice of planet type. Each soak planet stands alone, so no type is still missing from its star system. */
+    static int type(int number) throws Exception {
+        try { return (Integer) World.class.getMethod("pickType", int.class, IntArray.class, int.class).invoke(null, number, new IntArray(), Integer.MAX_VALUE); }
+        catch (NoSuchMethodException old) { return number; }
     }
 
     /** null when it worked, otherwise what went wrong */

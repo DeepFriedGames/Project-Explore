@@ -28,7 +28,7 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `sealed_in_a_quarter_of_the_map` | Walled into less than a quarter of the rooms |
 | `walled_in_boss`, `walled_in_item_X` | No way in, even through one-tile gaps |
 | `behind_one_tile_gap_...` | Needs the compression orb. Fine if the orb is found first; a boss here isn't |
-| `boss_file_missing` | The boss door leads to nothing (#4) |
+| `boss_file_missing` | The planet type has no boss room (#4). No type in `World.TYPES` should ever show this |
 | `landing_crash ...` | Landing there crashes; shows the file and line |
 | `generator_crash`, `hang` | Planet can't be built, or took over 5 seconds |
 | `room_cut_off`, `no_boss_room`, `start_rooms` | The planet's layout itself is wrong |
@@ -41,7 +41,9 @@ Item letters are listed in the `room-format` skill.
 
 **`clean` means "there's a wide enough path", not "a player can climb it".** Apart from the first ledge, it doesn't model jumping, so real numbers are worse. It also ignores locked switch doors, enemies and oxygen. For those, play the planet.
 
-The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java`. It also draws gravity itself, copying the three levels in `World.java` (LIGHT 60%, STANDARD 100%, HEAVY 140%), so change both together.
+The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java`. Planet types and their gravity come from the game itself (`TYPES`, `pickType` and `getGravity` in `World.java`), so the soak follows when those change. Only on older code does it pick gravity at random.
+
+Today it makes Terran (STANDARD) and Ringed (HEAVY) planets, the only two types in the game so far. Each planet stands alone, so it doesn't check that every star system has both.
 
 ## Working with it
 
