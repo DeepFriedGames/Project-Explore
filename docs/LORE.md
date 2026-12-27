@@ -88,6 +88,7 @@ Gas giants for millinia were believed to be unexplorable.  Nobody had ever seen 
 ### Atmosphere
 Inside the field is a bubble of calm, quiet enough for explorers to hear their own footsteps.  Outside, a storm bigger than Earth screams past in bands of cream, rust and tan, lit by lightning.  Every so often the field dips.  The lights dim, the storm leans in closer, and then the field holds.
 ### Flora
+Nothing can put down roots here.  When lightning strikes sand, it leaves branching tubes of glass, known as petrified lightning.  Here it strikes the frozen storm, and leaves whole forests of it, still flickering inside.  A new tree grows with every strike.
 ### Fauna
 ### Resources
 
