@@ -82,6 +82,8 @@ public class World {
     public float gravity;
     /** What the planet's air does to the player, and their oxygen. */
     public final Air air = new Air(this);
+    /** What leads the player to the key item and the boss. */
+    public final Signs signs = new Signs(this);
 
     public World(int width, int height) {
         this.sectorMap = new Sector[height][width];
@@ -103,6 +105,7 @@ public class World {
 
         entityThread.delta = delta;
         entityThread.run();
+        signs.step();
     }
 
     public char getChar(float x, float y) {
@@ -142,6 +145,7 @@ public class World {
     /** Blend is the part of the last step that has passed, from 0 to 1. */
     public void draw(Batch batch, float blend) {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
+        signs.draw(batch);
         drawEntities(batch, blend);
         drawTiles(batch);
         drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, getAtmosphere().fog), 1.0f, TimeService.getTime());
@@ -496,11 +500,13 @@ public class World {
                 if(!door.isLocked())
                     s.name = s.name.replace("_locked", "");
                 addEntity(s);
+                signs.addLock(door, s);
                 doorsWithoutSwitch.remove(door);
             }
         //older saves can hold a boss door that was locked by a fight, with no switch to open it
         for(Door door : doorsWithoutSwitch)
             if(door.isLocked()) door.setLocked(false);
+        signs.plan();
     }
 
     public void setName(String name) {
@@ -583,6 +589,7 @@ public class World {
         sectorAtlas.dispose();
         tileAtlas.dispose();
         air.dispose();
+        signs.dispose();
     }
 
     public static String getType(int index) {

@@ -89,7 +89,14 @@ class CheatTable extends Table {
                 GdxGame.getUiService().addMessage(room == null ? "No new rooms here" : room);
             }
         });
-        add(buttonRoom);
+        add(buttonRoom).row();
+        add(new CheatButton("Show route") {
+            @Override
+            boolean isOn() { return Cheats.showRoute; }
+
+            @Override
+            void switchCheat() { Cheats.showRoute = !Cheats.showRoute; }
+        });
         pack();
     }
 
