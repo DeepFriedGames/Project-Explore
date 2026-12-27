@@ -101,10 +101,12 @@ These worlds are either completely unable to be explored or have no resources wo
 The player controls a UNFC explorer.  They are well studied in astronomy, aviation, and resourceology.
 
 # Local Civilizations
-Every star system is home to a local civilization.  They are all human.  They trade upgrades to explorers in exchange for midasium.
+Every star system is home to a local civilization.  They are all human.  They trade upgrades to explorers in exchange for midasium.  An explorer meets them face to face, and learns their names.
 
 # The UNFC Collective
 Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.  With enough midasium, an explorer can buy the Nautilus, for moving naturally through water, and the Terra Firma, for walking on the frozen storms of Gaseous worlds.
+
+Explorers never meet anyone from the Collective.  They only see an emblem and polite, cheerful messages on a screen in their ship.  A jump to a new star costs midasium.  When an explorer cannot pay, the Collective is happy to cover it, and keeps count of what they owe.
 
 The Collective serves the best interest of mankind.  From a purely human perspective they are good, but their ethics may be questionable in other ways.
 

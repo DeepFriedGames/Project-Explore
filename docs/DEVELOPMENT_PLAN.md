@@ -102,6 +102,19 @@ Guaranteeing both planets matters: with random planets, only about 22% of system
 - **MVP:** A fixed first planet that teaches move, jump, shoot and oxygen through its layout.
 - **Ideal:** Teaching that needs almost no text, with prompts that match your keyboard, gamepad or touch controls.
 
+### 1.8 Trade, travel and the Collective
+
+*Added 27 December 2026 at the owner's request. Details are in the [design notes](DESIGN_NOTES.md).*
+
+- **What's missing:** Midasium has no use, and moving to a new star system is free.
+- **Gap it fills:** A reason to explore each planet fully, and a story told through who the player deals with.
+- **Settlements:** Every star system has one. The player trades midasium for upgrades with people who have faces and names.
+- **The Collective's message screen:** Opened from the ship on the star map, anywhere. It sells the Nautilus and the Terra Firma. It only ever shows an emblem and cheerful messages.
+- **The contrast is the point:** Settlements should feel warm, worn and personal. The Collective should feel clean, polite and faceless. The game never explains why.
+- **Jump debt:** A jump to a new star costs midasium. If the player can't pay, the Collective covers it and the player owes them. Midasium found later pays the debt first, and the player can't buy anything until it's paid. Nobody can ever be stranded.
+- **MVP:** Collect and save midasium, one settlement screen, the message screen, and jumps with debt.
+- **Done when:** a player with no midasium can still leave any star system and recover within a planet or two.
+
 ---
 
 ## 2. TODO
