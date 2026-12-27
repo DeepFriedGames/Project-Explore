@@ -82,16 +82,16 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Limit gravity to three levels (#24) | Builder |
 | ✅ | Save boss defeats (#25), and a reliable permadeath save (#8) | Builder |
 | ✅ | Fix or remove broken rewards (#9, #11 to #13), and working seeds (#15) | Builder |
-| ☐ | Use only Terran and Ringed planets, with both in every system (#4) | Builder |
-| ☐ | Give each planet type [its own gravity](WORLDS.md#gravity-for-each-planet-type) | World engineer |
-| ☐ | Give each planet type [its own air](WORLDS.md#air-for-each-planet-type), and drain oxygen by armor alone | Builder |
-| ☐ | Collect midasium instead of the four small boosts, and save the total | Builder |
-| ☐ | The Collective's message screen, selling the generator and the [Bell Jar](ECONOMY.md#the-collectives-four-items) (workshopping) | Builder; you write the text |
-| ☐ | Victory screen after both bosses | Builder; you write the text |
-| ☐ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
+| ✅ | Use only Terran and Ringed planets, with both in every system (#4) | Builder |
+| ✅ | Give each planet type [its own gravity](WORLDS.md#gravity-for-each-planet-type) | World engineer |
+| ✅ | Give each planet type [its own air](WORLDS.md#air-for-each-planet-type), and drain oxygen by armor alone | Builder |
+| ✅ | Collect midasium instead of the four small boosts, and save the total | Builder |
+| ◐ | The Collective's message screen, selling the generator and the [Bell Jar](ECONOMY.md#the-collectives-four-items) (workshopping): built, with draft text | You write the text |
+| ◐ | Victory screen after both bosses: built, with draft text | You write the text |
+| ✅ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
 | ☐ | Test 1,000 planets for reachable bosses | World engineer |
-| ☐ | Save version number: start fresh when it changes, because items are saved by position | Builder |
-| ☐ | Move to newer libraries, [one step at a time](#library-upgrades) | Release engineer |
+| ✅ | Save version number: start fresh when it changes, because items are saved by position | Builder |
+| ◐ | Move to newer libraries, [one step at a time](#library-upgrades): up to libGDX 1.11.0 is built, waiting for you to try it (#122) | You |
 | ☐ | Decide the licence, and list where all art and audio came from | You |
 
 **Done when:** someone who didn't build the game wins a run without help, both bosses can be beaten ten times in a row without a crash, and the 1,000-planet test passes.
@@ -104,10 +104,10 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 |---|---|---|
 | ✅ | Default volume (#16), door artwork (#14), memory leaks (#19), log errors (#20) | Builder |
 | ◐ | Gamepad (#17) and screen shake (#54): fixed, waiting for you to try them | You |
-| ☐ | Forgiving jumps: just after leaving a ledge, or just before landing | Builder makes options; you choose |
+| ◐ | Forgiving jumps: just after leaving a ledge, or just before landing: built, waiting for you to choose the timing | You |
 | ☐ | Enemy and oxygen balance | Builder makes options; you choose |
-| ☐ | Separate music and effects volume. There is only one setting today | Builder |
-| ☐ | Controls and oxygen hint at the start | Builder |
+| ✅ | Separate music and effects volume | Builder |
+| ✅ | Controls and oxygen hint at the start | Builder |
 | ◐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds: built, with simple pieces waiting for your check and your art | World engineer; you check the look |
 | ☐ | Watch five new players, without helping them | You |
 | ☐ | Free test release on a site such as itch.io | You publish; Release engineer prepares |
