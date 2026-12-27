@@ -45,6 +45,8 @@ public class TouchHandler extends InputHandler {
 
     @Override
     public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+        //the menu covers the buttons for playing, and they mustn't answer from under it. It has buttons of its own
+        if(isMenuOpen()) return false;
         String name = event.getTarget().getName();
         if(name != null && ControllerService.hasInput(name)) {
             pointers.put(pointer, name);
