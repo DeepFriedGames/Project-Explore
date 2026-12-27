@@ -110,6 +110,7 @@ abstract class RunEndScreen extends Menu {
     public void show() {
         super.show();
         GdxGame.getAudioService().setMusic("Intro");
+        GdxGame.getAudioService().setVolume(1); //a beaten boss may have been fading it out
         table.add(content);
         table.addListener(new InputListener() {
             @Override

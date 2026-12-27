@@ -212,6 +212,8 @@ public class GameScreen implements Screen {
         GdxGame.getUiService().getStage().removeListener(input);
         world.dispose();
         TimeService.clearTimers();
+        GdxGame.getParticleService().clear();
+        Player.stopSounds();
         //the player can die while this screen is still drawing, so these are freed after the frame
         Gdx.app.postRunnable(new Runnable() {
             @Override

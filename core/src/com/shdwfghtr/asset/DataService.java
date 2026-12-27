@@ -21,6 +21,7 @@ public class DataService {
     /** Forgets everything, for a new player. */
     public static void reset() {
         data.clear();
+        newSteps = 0;
         data.putInteger("version", SAVE_VERSION);
         data.flush();
     }
@@ -199,16 +200,21 @@ public class DataService {
 
     //the statistics of this run. They're kept with the rest, so whatever erases the save erases them too
 
-    /** Counts one step of the game that wasn't paused. It's written to disk with the next flush. */
+    //Android can't read back what wasn't flushed yet, so the steps are added up here in between
+    private static long newSteps;
+
+    /** Counts one step of the game that wasn't paused. It's saved with the next flush. */
     public static void addPlayStep() {
-        data.putLong("run_steps", getPlaySteps() + 1);
+        newSteps++;
     }
 
     public static long getPlaySteps() {
-        return data.getLong("run_steps", 0);
+        return data.getLong("run_steps", 0) + newSteps;
     }
 
     public static void flush() {
+        if(newSteps > 0) data.putLong("run_steps", getPlaySteps());
+        newSteps = 0;
         data.flush();
     }
 

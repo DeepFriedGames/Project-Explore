@@ -157,6 +157,13 @@ public class Player extends Entity {
 
     }
 
+    /** Ends the sound of the razor spin, which would go on by itself after the player is gone. */
+    public static void stopSounds() {
+        if(soundID < 0) return;
+        GdxGame.getAssetService().getResource("audio/razor_jump.wav", Sound.class).stop(soundID);
+        soundID = -1;
+    }
+
     /** The gravity suit makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
     private float getGravity() {
         float gravity = World.CURRENT.getGravity();
