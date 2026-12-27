@@ -9,7 +9,8 @@
 | **What happens after Galvani?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
 | **Final name for the Anti-Gravity Field Generator** | Workshop name for now. It replaces the Gravity Suit. See "Names to revisit" |
-| **How does midasium grow from singles to billions?** | Three ideas, none chosen. See "The climb" |
+| **Can a player land on a mid world before owning the generator?** | Suggested: yes, at their own risk. See "The climb" |
+| **How does the generator help on Rocky and Barren worlds?** | Suggested: it also holds a bubble of air. See "The climb" |
 | **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
 | **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
 
@@ -17,8 +18,8 @@
 
 **Decided by the owner: there are no ship parts. The way to win is the climb.** The player earns a seemingly impossible amount of midasium, and buys three items from the Collective, one after another. The last one opens Gaseous worlds, where Galvani waits.
 
-1. **Anti-Gravity Field Generator** (workshop name), for HEAVY worlds.
-2. **Nautilus**, for Aquatic worlds.
+1. **Anti-Gravity Field Generator** (workshop name), which opens up the mid worlds: Rocky, Ringed and Barren.
+2. **Nautilus**, for Aquatic worlds. It also makes the mid worlds' harsh conditions trivial.
 3. **Terra Firma**, for Gaseous worlds.
 4. **Beat Galvani,** and the ending plays.
 
@@ -39,7 +40,7 @@ Ideas to consider, not decided:
 - **Where to show it:** on the planet's details in the star map, for every planet of that type, with a small mark on the planet itself.
 - **Today:** a star system has 3 to 6 planets, and each type is picked at random, so types repeat. The game saves each beaten boss under its own planet's name. It would also need to save the planet type, and lose it when the player dies. `DataService.reset()` already clears everything then.
 - **Watch out:** only Terran and Ringed have bosses in the game today. If beating the boss is what completes a type, the other types can't be completed until theirs are built.
-- **Follows from the climb:** the player can land on completed types again, because the last prices take more planets than there are types. Owning the Terra Firma is enough to land on a Gaseous world.
+- **Follows from the climb:** the player can land on completed types again. Going back to worlds they've mastered is part of how they earn, so the mark means "you've finished this", not "keep out". Owning the Terra Firma is enough to land on a Gaseous world.
 - **To choose:**
   - Should new star systems favour types the player hasn't completed? Otherwise, finding the last one could take a lot of luck.
 
@@ -71,7 +72,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 - **Jumps:** about 3 tiles on HEAVY, 4.5 on STANDARD, and higher on LIGHT.
 - **Aquatic:** LIGHT gravity helps make up for the slow movement under water, so the two together shouldn't feel like a punishment.
-- **Anti-Gravity Field Generator:** it only matters on HEAVY worlds, which are Ringed and Gaseous. It replaces the Gravity Suit, and is bought from the Collective instead of found on a planet.
+- **Anti-Gravity Field Generator:** its gravity effect only matters on HEAVY worlds, which are Ringed and Gaseous. It replaces the Gravity Suit, and is bought from the Collective instead of found on a planet.
 - **Gaseous:** some climbs are 4 tiles, which is too high on HEAVY without the generator. Everyone who gets this far will have bought it, as long as the items are sold in order.
 
 **For builders**
@@ -163,26 +164,21 @@ The lore already contains most of these. A sign should look like part of the wor
 - **Pay for the laugh.** A false trail can end in a little midasium.
 - **At most once per planet** to begin with, and never on the only way to the boss.
 
-### Early and late worlds
+### Early, mid and late worlds
 
 **Decided by the owner:**
 
-| | Early | Late |
-|---|---|---|
-| **Gravity** | LIGHT or STANDARD | HEAVY |
-| **Air** | Accommodating | Harsh |
-| **Items from the Collective** | None needed | Needs one, as Aquatic and Gaseous do |
-| **Signs** | Plain, on the whole route to the key item and then the boss | Only at forks, and now and then one lies |
+| Stage | Worlds | What opens it | Signs (suggested) |
+|---|---|---|---|
+| **Early** | Terran, Living, Artificial | Nothing. The player starts here | Plain, on the whole route to the key item and then the boss |
+| **Mid** | Rocky, Ringed, Barren | The Anti-Gravity Field Generator | Only at forks, and always true |
+| **Late** | Aquatic, Gaseous | The Nautilus, then the Terra Firma | Only at forks, and now and then one lies |
 
-A planet is late if **any** of the late column is true.
+**Gaseous is the final test.** Every other world can be made safe with something the player buys.
 
-**What that means for each type,** using the gravity table and the air described in the lore:
+**A use for the lies on early and mid worlds:** once the player owns the Nautilus, planets they've never visited can troll them too. By then they know the signs well, and it keeps a familiar world fresh when they come back to earn.
 
-- **Early:** Terran, Living, Artificial.
-- **Late:** Ringed, Aquatic, Gaseous.
-- **Late because of their thin air:** Rocky and Barren. Their gravity is easy, so the owner may want to move one of them.
-
-**For builders:** air is random today, so any planet could count as harsh. Give each type its own range of air first, or the split won't match the lore. Harsh also has to mean too thick as well as too thin. The game only makes thin air dangerous, and thick air makes oxygen last *longer*, so Ringed's crushing air currently helps the player.
+**For builders:** air is random today. Give each type its own range of air, or a Terran world could be as harsh as a Barren one. Harsh also has to mean too thick as well as too thin. The game only makes thin air dangerous, and thick air makes oxygen last *longer*, so Ringed's crushing air currently helps the player.
 
 ### For builders
 
@@ -200,30 +196,66 @@ A planet is late if **any** of the late column is true.
 
 **The owner's plan:** prices look impossible at first. Like an incremental game, the player starts by earning midasium in ones, then tens, hundreds and thousands, and finally millions and billions. It will take a lot of balancing.
 
-**An example, to show it can work.** Say the first planet gives 50, and every planet gives four times as much as the one before *(calculated, with nothing spent on anything else)*:
+### What each item does
 
-| Item | Example price | Bought after planet |
+| Item | Opens | Also |
 |---|---|---|
-| Anti-Gravity Field Generator | 5 thousand | 5 |
-| Nautilus | 2 million | 9 |
-| Terra Firma | 3 billion | 14 |
+| **Anti-Gravity Field Generator** | Rocky, Ringed, Barren | |
+| **Nautilus** | Aquatic | Mid worlds become easy: their harsh conditions stop being a risk |
+| **Terra Firma** | Gaseous | |
 
-Growing three times per planet instead makes it 17 planets, and five times makes it 12. So the growth matters far more than the prices.
+**A gap to fill:** Rocky is LIGHT and Barren is STANDARD, so cancelling gravity does nothing there. Their problem is thin air.
 
-**Where the growth could come from (ideas, none chosen):**
+- **Suggestion:** the generator also holds a bubble of air around the player. This is good science, because gravity is what holds a planet's air in place. It then helps on all three mid worlds.
+- **The Nautilus finishes the job.** A real nautilus lives in a shell of sealed chambers, so the suit could be sealed too: oxygen stops running out on mid worlds. Creatures and spikes still hurt.
 
-- **Settlements sell better collecting tools,** each one multiplying what a gold block gives. This is the main engine of most incremental games.
-- **A share of every harvest.** Each planet type marked CLEARED FOR HARVEST pays the player a little on every jump. It feels great, and it's the darkest idea here: the player is getting rich from what the Collective does to those worlds.
-- **Richer stars.** Each jump leads somewhere with more midasium than the last.
+### What the player earns
 
-**Watch out**
+**Decided by the owner:**
 
-- **Run length.** Death wipes everything, so losing a run at planet 13 will hurt. Time a real planet first, then choose how many a full run should take. The plan's ideal run is 45 to 60 minutes.
-- **The four boosts need limits.** With billions to spend, a player could buy enough speed or jump to break the rooms. Give each one a top level.
+- **Better collecting tools,** bought like the power, range and speed boosts.
+- **Each stage pays far more than the last.** Mid and late worlds are exponential steps up.
+- **Boss rooms are a large payout.** Getting good at a fight, and going back to worlds that have become easy, is a real way to earn.
+
+**Kept as an idea, not chosen:** a small share from every world type marked CLEARED FOR HARVEST, paid on each jump. It's the darkest version, because the player gets rich from what the Collective does to those worlds.
+
+### What the player spends
+
+**The owner's ideas:**
+
+- **Boosts have tiered prices.** Each level adds the same amount, but costs more than the one before.
+- **Jumps to new stars.** See "Early, mid and late jumps".
+
+### An example that works
+
+These are example numbers, run through a small simulation. A real planet has never been timed.
+
+| Stage | A planet pays | To save for | Planets needed |
+|---|---|---|---|
+| **Early** | 100 | Generator, 500 | 5 |
+| **Mid** | 100 thousand | Nautilus, 2 million | 5 |
+| **Late** | 100 million | Terra Firma, 1 billion | 2 |
+
+**That's 12 planets, then Gaseous.** It assumes a boss's payout is part of what a planet pays, every jump costs a tenth of that, and the player buys only collecting tools. Each tool level adds the same 100%. The first costs 150, and each one after costs five times more. Money spent on other boosts makes the run longer.
+
+**What the simulation showed:**
+
+- **The steps between stages matter most.** With steps of 100 times instead of 1,000, the same prices take 167 planets.
+- **Tools matter a lot too.** Without them, the run takes 41 planets instead of 12.
+- **Keep the late stage short.** Aquatic is the only world that pays late money before the Terra Firma, so a long wait there means the same kind of world again and again.
+
+### Watch out
+
+- **Skipping ahead.** One mid planet pays as much as 1,000 early ones, so a brave player could raid one without the generator and buy it straight away. **Suggestion:** allow it. It's a fair gamble in a permadeath game, as long as the mid worlds really are dangerous without the item, and the price of a mid jump slows it down.
+- **Run length.** Death wipes everything, so losing a run at planet 11 will hurt. Time a real planet first, then set the numbers. The plan's ideal run is 45 to 60 minutes, which would be only about 4 minutes per planet here.
+- **Earning from bosses needs new planets.** A beaten boss stays beaten on its own planet, so the player finds another planet of that type. That's good: it gives jumps a purpose, and stops anyone fighting one boss forever.
+- **Make boss payouts a fixed amount.** Today a dying boss throws out a random number of items, which is too much luck for the biggest payday.
+- **The boosts need limits.** With billions to spend, a player could buy enough speed or jump to break the rooms. Give each one a top level.
+- **Barren's lore says only "a few thin veins of midasium remain".** As a mid world it must still pay well. Perhaps what's left is the deepest and purest.
 - **Big numbers.** Java's `int` stops at about 2.1 billion, so store midasium as a `long`. Show it short on screen, such as 1.2M or 3.4B.
-- **Show all three prices from the start.** Seeing "3,000,000,000" while holding 12 is the joke, and the goal.
+- **Show all three prices from the start.** Seeing "1,000,000,000" while holding 12 is the joke, and the goal.
 
-**For builders:** the gravity upgrade is a pickup today (`G` rooms, `World.java:424`). It already makes HEAVY planets feel STANDARD (`Player.java:138`), which is just what the generator needs to do. It leaves the planets when the Collective starts selling it. Something else should take its place in the random pick, so other planets don't change.
+**For builders:** the gravity upgrade is a pickup today (`G` rooms, `World.java:424`). It already makes HEAVY planets feel STANDARD (`Player.java:138`), which covers the gravity half of what the generator does. It leaves the planets when the Collective starts selling it. Something else should take its place in the random pick, so other planets don't change.
 
 ## Collecting midasium
 
@@ -277,8 +309,23 @@ Growing three times per planet instead makes it 17 planets, and five times makes
 - **Keep it light:** debt only delays shopping. It never takes away items, health or oxygen, and never ends the run.
 - **Show it clearly:** the button shows the price, and says when the trip will be on credit.
 - **Check it:** play from zero midasium, and from deep in debt, and make sure one or two planets are enough to recover. The first trip of a new game should be free.
-- **It has to grow with the player.** Late in a run, players earn millions. A fixed price would soon be nothing, so set it as a share of what the player earns from a planet.
-- **To choose:** the price of a jump, whether debt also stops the player buying from settlements, and whether it has a limit. The suggestion is that it stops all buying, and has no limit, because a limit could strand someone.
+- **To choose:** the price of a jump, and whether debt also stops the player buying from settlements. The suggestion is that it does.
+
+### Early, mid and late jumps
+
+**The owner's idea, still a "maybe":** the player chooses between a jump to an early, mid or late star system, each with its own price.
+
+**Recommended: yes.** It keeps jumps costly as the player gets richer, lets them go back to easy worlds to earn, and means nobody has to hope for the right planet to appear.
+
+| Jump | Planets there | Price | If the player can't pay |
+|---|---|---|---|
+| **Early** | Terran, Living, Artificial | About a tenth of what an early planet pays | **Always works.** The Collective covers it |
+| **Mid** | Mostly Rocky, Ringed, Barren | About a tenth of what a mid planet pays | Not available yet |
+| **Late** | Mostly Aquatic and Gaseous | About a tenth of what a late planet pays | Not available yet |
+
+- **Still never stranded:** the early jump is always there. Debt only ever comes from early jumps, so it stays small and easy to pay back.
+- **Every late system needs at least one Aquatic world,** or a player saving for the Terra Firma could arrive with nowhere to go.
+- **For builders:** `TravelScreen.createStarSystem()` picks each planet's type at random. Choosing from a shorter list will change the star systems that existing seeds make.
 
 ## Buying from the Collective
 
