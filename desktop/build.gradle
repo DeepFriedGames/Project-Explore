@@ -1,4 +1,9 @@
-sourceCompatibility = 1.8
+// Java 8, and only what Java 8 has, however new the Java that builds it
+java.sourceCompatibility = JavaVersion.VERSION_1_8
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.compilerArgs << "-Xlint:-options"   // newer Java warns that 8 is old
+}
 sourceSets.main.java.srcDirs = [ "src/" ]
 sourceSets.main.resources.srcDirs = ["../android/assets"]
 

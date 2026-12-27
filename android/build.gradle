@@ -19,6 +19,11 @@ android {
     packagingOptions {
         exclude 'META-INF/robovm/ios/robovm.xml'
     }
+    // lambdas and other Java 8 syntax are rewritten for old phones by the build
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
     defaultConfig {
         applicationId "com.shdwfghtr.explore"
         minSdkVersion 16
