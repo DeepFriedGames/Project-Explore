@@ -65,6 +65,16 @@ public class OptionsMenu extends Menu {
             }
         });
 
+        //creates a checkbox to turn the hints at the start of a run on and off
+        final CheckBox checkHints = new CheckBox(" Hints", GdxGame.getUiService().getSkin());
+        checkHints.setChecked(OptionsService.areHintsEnabled());
+        checkHints.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                OptionsService.setHintsEnabled(checkHints.isChecked());
+            }
+        });
+
         //creates a checkbox to turn fullscreen on and off
         final CheckBox checkFullscreen = new CheckBox(" Fullscreen", GdxGame.getUiService().getSkin());
         checkFullscreen.setChecked(OptionsService.isFullscreen());
@@ -171,6 +181,7 @@ public class OptionsMenu extends Menu {
             table.add(checkFullscreen).pad(10).colspan(2).row();
         table.add(checkParticles).pad(10).colspan(2).row();
         table.add(checkShake).pad(10).colspan(2).row();
+        table.add(checkHints).pad(10).colspan(2).row();
         table.add(buttonControls).fill().pad(10).colspan(2).left().row();
         table.add(buttonReset).fill().pad(10).colspan(2).left().row();
         table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left();

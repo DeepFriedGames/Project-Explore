@@ -56,6 +56,15 @@ public class OptionsService {
         controls.flush();
     }
 
+    public static boolean areHintsEnabled() {
+        return controls.getBoolean("hints", true);
+    }
+
+    public static void setHintsEnabled(boolean enabled) {
+        controls.putBoolean("hints", enabled);
+        controls.flush();
+    }
+
     public static boolean isShakeEnabled() {
         return controls.getBoolean("shake", true);
     }
