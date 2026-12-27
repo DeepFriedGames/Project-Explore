@@ -23,6 +23,11 @@
 | **6 Aquatic** | Starfish, shells and coral | Needs a background. Add floating seaweed mats and glowing coral, each kind in its own color. Bioluminescence is the look of this world, for plants and creatures alike. Design an anglerfish-like hunter whose lure is the exact gold of midasium. Design giant isopods from photos of the real animal, a deep-sea relative of the pill bug, and not from Super Metroid's version. Design the boss, Filament: a long, glowing chain of tiny creatures, drawn as separate links |
 | **7 Gaseous** | Nothing, once Barren takes its tiles | Needs a full set of tiles and a background. The background is the storm beyond the field, in cream, rust and tan (not gold), with lightning. The ground is frozen storm: gas squeezed semi-solid, in bands like Jupiter's. Add trees of petrified lightning that flicker inside, in blue-white, not gold. Design Carl Sagan's three creatures: giant floaters for the background, gliding hunters that attack, and tiny sinkers that fall like snow. Draw them from his description, not from pictures in his books or shows. Design the final boss, Galvani: empty explorer suits moved by living lightning |
 
+## Not tied to one world
+
+- **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen.
+- **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. Who they are isn't decided yet.
+
 ## For sound
 
 - **Rocky:** softer footsteps and sparse music, because the thin air barely carries sound.

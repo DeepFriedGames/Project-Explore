@@ -9,7 +9,7 @@
 | **How does the game end?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
 | **New name for the Gravity Suit** | Perhaps Anti-Gravity Suit. See "Names to revisit" |
-| **Gravity for each planet type** | Proposal below, waiting for the owner's answer |
+| **Who are the local civilizations?** | Every star system has one, and they trade upgrades for midasium. The rest is open. See "Local civilizations" |
 | **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
 
 ## The ending
@@ -36,9 +36,9 @@ Ideas to consider, not decided:
   - Must every other type be completed before Gaseous, or is owning the Terra Firma enough?
   - Should new star systems favour types the player hasn't completed? Otherwise, finding the last one could take a lot of luck.
 
-## Proposal: gravity for each planet type
+## Gravity for each planet type
 
-**Recommendation: yes, give each type its own gravity.** Today it's picked at random with even odds, and has nothing to do with the type. Fixed gravity gives each world its own feel, and players can learn it.
+**Decided by the owner: each type has its own gravity, as in this table.** In the game today it's still picked at random with even odds, and has nothing to do with the type. Fixed gravity gives each world its own feel, and players can learn it.
 
 | World | Gravity | Why, from astronomy |
 |---|---|---|
@@ -96,7 +96,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
    - **To choose:** how much slower walking, rising and falling are, and whether shots, creatures and particles slow down too.
    - **Watch out:** slower jumps can change how high the player reaches, which could seal off rooms. Check with `soak-worlds`.
    - **The Gravity Suit doesn't help here.** It's only for gravity. In Super Metroid, a suit with the same name removes the slowdown under water, so keep the two apart.
-2. **An item called the Nautilus lets the player move naturally through water.** It's bought from the Collective with midasium (see "Buying upgrades" below).
+2. **An item called the Nautilus lets the player move naturally through water.** It's bought from the Collective with midasium (see "Buying from the Collective" below).
    - The name comes from a sea animal that moves by jet, Captain Nemo's submarine, and the first nuclear submarine.
    - To choose: whether the player swims, or moves like a submarine or a fish.
 3. **Bioluminescence everywhere.** Plants and creatures make their own light. This depends on the lighting work above.
@@ -109,7 +109,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 ## Gaseous: the owner's design notes
 
 1. **An item called the Terra Firma lets the player walk on the semi-solid ground.** It glows under their feet. The name is Latin for solid ground. It's also bought from the Collective with midasium.
-   - Landing without it is deadly (see "Buying upgrades" below), so everyone who explores a Gaseous world has it.
+   - Landing without it is deadly (see "Buying from the Collective" below), so everyone who explores a Gaseous world has it.
    - The glow can be gold, because midasium powers it.
 2. **Lightning strikes in the background layer.** Backgrounds are still pictures today, so this needs an animated bolt drawn between the background and the tiles, at random moments. Thunder can follow a second or two later.
    - Fast flashing can trigger seizures in some people. Keep bolts brief and spaced apart, avoid lighting up the whole screen, and add an option to turn flashes off.
@@ -121,17 +121,56 @@ That's three LIGHT, three STANDARD and two HEAVY.
    - An idea: if the player died by falling here in an earlier run, one of the suits is theirs. That would be a small record that survives death, but gives no advantage.
    - Metroid Fusion also has an enemy that copies the hero. Ours should stay clearly different: many suits, empty inside, with lightning jumping between them.
 
-## Buying upgrades
+## Collecting midasium
+
+**Decided by the owner: the many small upgrades scattered around the planets are replaced by midasium.** The player collects it, then trades it for upgrades.
+
+| What the player finds today | What happens to it |
+|---|---|
+| `power_up`, `jump_up`, `speed_up`, `range_up` | **Replaced by midasium.** The four boosts are bought instead |
+| Inventory upgrades, such as the bombs, wall jump, double jump and charge shot | Stay on the planets |
+| Armor and oxygen tanks | Stay on the planets |
+| Missile tanks (`M` rooms) | Assumed to stay, because they work like oxygen tanks. The owner hasn't said |
+| Oxygen, missile and armor refills dropped by enemies | Stay |
+
+**A lucky fit:** the four boosts are already hidden in the gold-flecked blocks (`@`), which are midasium in the lore. So the block that looks like midasium would finally hold midasium.
+
+**For builders**
+
+- `World.java:355` fills each `@` block with a random boost from `Item.GENERIC_ITEMS`. Give midasium instead, but still draw the same random numbers, so the rest of each planet stays the same.
+- `Boss.java:122` throws out random boosts while a beaten boss explodes. Those become midasium too. The boss's two real prizes, armor and an oxygen tank, stay.
+- Add a midasium total: saved, shown on screen, and erased on death. Keep it out of the inventory list, but remember which blocks were already emptied, or the player could collect the same one again and again.
+- **Prices:** one `range_up` makes shots last more than four times as long as at the start (0.18 seconds, plus 0.6). The other three are tiny steps. So range needs a much higher price, or a smaller step.
+- Count how much midasium a normal planet holds before setting any price. One good run must be able to earn enough for the Nautilus and the Terra Firma.
+- Rooms are designed for a jump with no upgrades, so removing `jump_up` from the planets shouldn't make any room impossible.
+
+## Local civilizations
+
+**Decided by the owner: every star system has a local civilization, where the player trades midasium for upgrades.** How it works is still open.
+
+**Suggested first version:** a trading post that orbits with the planets on the star map. Choosing it opens a trading screen, not a place to walk around, so it needs a menu and one picture instead of a new kind of level. A town to explore could come later.
+
+- **Each one is different, but always the same when the player comes back.** The star system's seed can pick its name, look, greeting, stock and prices.
+- **The star can shape them.** People of a dim red star might have huge, dark eyes. People of a harsh blue star might live only inside ships, because planets there don't last long enough for life.
+- **What they sell:** the four boosts, and perhaps one rarer item each.
+- **The dark hint:** they live beside the worlds the player is clearing for harvest. They trade kindly with someone who is quietly signing their home away. The game never says it.
+- **They fit the endings.** If the player attacks the Collective, these are the people who would help. If the player is promoted, theirs are the names on the orders.
+
+**Who sells what (suggested, not decided):** locals sell the everyday upgrades. The Collective keeps the Nautilus and the Terra Firma, because the "we did warn you" joke needs them to be the ones who sold, or didn't sell, the way to survive.
+
+**Watch out:** the "New System" button is free, so a player could keep pressing it until a good shop appears. Travelling to a new star could cost midasium, which is what powers the ships in the lore. The player must never be stranded without enough to leave.
+
+**To choose:** whether they're human, alien or both, whether they ever refuse to trade, and whether the player's choices change how they behave.
+
+## Buying from the Collective
 
 The Collective sells the Nautilus and the Terra Firma for midasium. This fits LORE.md, where the Collective trades technology for resources.
 
-- **Today:** the game has no money and no shop. Midasium is only seen in tiles and effects, and isn't counted.
-- **Needed:** midasium the player can collect, a running total that is saved, prices, and a place to buy.
-- **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too. One good run must be able to earn enough to buy both.
+- **Decided: death means starting from scratch.** This is a permadeath roguelike, not a "roguelite", so midasium and bought upgrades are lost too.
 - **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
 - **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down.
 - **Decided: Gaseous is something like the final planet.**
-- **To choose:** where the shop is, and the prices.
+- **To choose:** where the player buys from the Collective, and the prices.
 
 ## Names to revisit
 
