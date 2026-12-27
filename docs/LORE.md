@@ -90,7 +90,7 @@ Inside the field is a bubble of calm, quiet enough for explorers to hear their o
 ### Flora
 Nothing can put down roots here.  When lightning strikes sand, it leaves branching tubes of glass, known as petrified lightning.  Here it strikes the frozen storm, and leaves whole forests of it, still flickering inside.  A new tree grows with every strike.
 ### Fauna
-The astronomer Carl Sagan once imagined what could live in the clouds of a gas giant, and he was right.  Floaters, living balloons the size of cities, drift past in huge herds.  Hunters, fast gliders that chase them, slip through the field and attack explorers.  Sinkers, tiny and always falling, rain down like snow.  In the heart of the storm lives a hive mind of living lightning (workshop name needed).  It animates the empty suits of explorers who fell, and the suits are its neurons.  To face it is to face yourself, or other explorers just like you.  The game never says whose suits they are.
+The astronomer Carl Sagan once imagined what could live in the clouds of a gas giant, and he was right.  Floaters, living balloons the size of cities, drift past in huge herds.  Hunters, fast gliders that chase them, slip through the field and attack explorers.  Sinkers, tiny and always falling, rain down like snow.  In the heart of the storm lives Galvani, a hive mind of living lightning.  It animates the empty suits of explorers who fell, and the suits are its neurons.  To face it is to face yourself, or other explorers just like you.  The game never says whose suits they are.
 ### Resources
 
 ## Unexplorable Worlds (workshop name)
