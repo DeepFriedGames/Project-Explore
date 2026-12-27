@@ -38,7 +38,7 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 
 Item letters are listed in the `room-format` skill.
 
-The lines starting with `SOAK signs` count the signs. `SignCheck.java` follows them from room to room and finds out for itself, from the tiles, whether they tell the truth. On each planet it then turns the signs of one room round, and counts how often it notices, so `turned round on purpose` and `noticed` should be the same. `goals left out` are planets where nobody could get to the key item or the boss, so there are no signs to it. `legs_with_a_climb_too_high` is a guess at how many of the ways need a higher jump than the player has.
+The lines starting with `SOAK signs` count the signs. `SignCheck.java` follows them from room to room and finds out for itself, from the tiles, whether they tell the truth. On each planet it then turns the signs of one room round, and counts how often it notices, so `turned round on purpose` and `noticed` should be nearly the same. The few it doesn't notice, listed after them, are on planets with a loop, where the other way round leads to the goal as well. `goals left out` are planets where nobody could get to the key item or the boss, so there are no signs to it. `legs_with_a_climb_too_high` is a guess at how many of the ways need a higher jump than the player has.
 
 ## What it can't tell you
 

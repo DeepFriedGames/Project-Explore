@@ -82,8 +82,11 @@ class SignCheck {
                 if (arrived) at = goal;
                 else if (to < 0 || room(to, cols) == room) wrong.add("signs_end_in_the_middle_of_a_room");
                 else {
-                    // from the next room, the goal has to be within reach without this doorway
-                    if (!reaches(g, shut, to, goal, room, exit[4])) wrong.add("signs_point_the_wrong_way");
+                    // from the next room, the goal has to be within reach without this doorway. Now and then the only
+                    // ledge to jump from is in the next room, and the signs lead there and back. On an early world every
+                    // step of that is followed here, so it's fine if they do come back
+                    boolean back = false; for (int k = i; early && k < all.length && all[k][0] == leg; k++) back |= room(all[k][3], cols) == room;
+                    if (!back && !reaches(g, shut, to, goal, room, exit[4])) wrong.add("signs_point_the_wrong_way");
                     at = to;
                 }
                 for (int[] f : flowers) {
