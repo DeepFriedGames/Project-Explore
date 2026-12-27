@@ -8,8 +8,9 @@ public class AudioService {
     private final AssetManagerService assets;
     private Music music;
     private float fadeTime = 3;
-    private float MAX_VOLUME = OptionsService.getVolume();
+    private float MAX_VOLUME = OptionsService.getMusicVolume(); //of the music
     private float volume = MAX_VOLUME;
+    private float sfxVolume = OptionsService.getSfxVolume(); //every sound has to be scaled by this
     private MusicState currentState, previousState;
 
     public AudioService(AssetManagerService assets) {
@@ -43,28 +44,28 @@ public class AudioService {
     public void playSound(String name) {
         if(assets.isLoaded("audio/" + name + ".wav", Sound.class)) {
             Sound s = assets.getResource("audio/" + name + ".wav", Sound.class);
-            s.play(MAX_VOLUME);
+            s.play(sfxVolume);
         } else System.out.println("audio/" + name + ".wav not loaded!");
     }
 
     public void playSound(String name, float vol) {
         if(assets.isLoaded("audio/" + name + ".wav", Sound.class)) {
             Sound s = assets.getResource("audio/" + name + ".wav", Sound.class);
-            s.play(vol * MAX_VOLUME);
+            s.play(vol * sfxVolume);
         } else System.out.println("audio/" + name + ".wav not loaded!");
     }
 
     public void playSound(String name, float vol, float pitch, float pan) {
         if(assets.isLoaded("audio/" + name + ".wav", Sound.class)) {
             Sound s = assets.getResource("audio/" + name + ".wav", Sound.class);
-            s.play(vol * MAX_VOLUME, pitch, pan);
+            s.play(vol * sfxVolume, pitch, pan);
         } else System.out.println("audio/" + name + ".wav not loaded!");
     }
 
     public long playSound(String name, float vol, float pitch, float pan, boolean loop) {
         if(assets.isLoaded("audio/" + name + ".wav", Sound.class)) {
             Sound s = assets.getResource("audio/" + name + ".wav", Sound.class);
-            long id = s.play(vol * MAX_VOLUME, pitch, pan);
+            long id = s.play(vol * sfxVolume, pitch, pan);
             s.setLooping(id, loop);
             return id;
         } else System.out.println("audio/" + name + ".wav not loaded!");
@@ -136,17 +137,24 @@ public class AudioService {
 
     public void setVolume(float amount) {
         volume = amount * MAX_VOLUME;
-        music.setVolume(volume);
+        if(music != null) music.setVolume(volume);
     }
 
     public void setMaxVolume(float amount) {
         MAX_VOLUME = amount;
         volume = MAX_VOLUME;
-        music.setVolume(MAX_VOLUME);
-        OptionsService.setVolume(MAX_VOLUME);
+        if(music != null) music.setVolume(MAX_VOLUME);
+        OptionsService.setMusicVolume(MAX_VOLUME);
     }
 
     public float getMaxVolume() { return MAX_VOLUME; }
+
+    public void setSfxVolume(float amount) {
+        sfxVolume = amount;
+        OptionsService.setSfxVolume(amount);
+    }
+
+    public float getSfxVolume() { return sfxVolume; }
 
     public enum MusicState {
         EJECTED, PAUSED, FADEIN, FADEOUT, PLAYING, STOPPED, LOOPING

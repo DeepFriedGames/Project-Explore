@@ -3,20 +3,25 @@ package com.shdwfghtr.screens;
 import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
-import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.RunText;
 
 public class OptionsMenu extends Menu {
     private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
+    private Selector selector;
 
     OptionsMenu() {
         super("Options");
@@ -25,7 +30,7 @@ public class OptionsMenu extends Menu {
     @Override
 	public void show() {
 		super.show();
-		addBackButton();
+		final TextButton buttonBack = addBackButton();
 
         //creates a checkbox to turn particle effects on and off
         final CheckBox checkParticles = new CheckBox(" Particles", GdxGame.getUiService().getSkin());
@@ -47,6 +52,16 @@ public class OptionsMenu extends Menu {
             }
         });
 
+        //creates a checkbox to turn the hints at the start of a run on and off
+        final CheckBox checkHints = new CheckBox(" Hints", GdxGame.getUiService().getSkin());
+        checkHints.setChecked(OptionsService.areHintsEnabled());
+        checkHints.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                OptionsService.setHintsEnabled(checkHints.isChecked());
+            }
+        });
+
         //creates a checkbox to turn fullscreen on and off
         final CheckBox checkFullscreen = new CheckBox(" Fullscreen", GdxGame.getUiService().getSkin());
         checkFullscreen.setChecked(OptionsService.isFullscreen());
@@ -62,17 +77,37 @@ public class OptionsMenu extends Menu {
             }
         });
 
-        //creates a slider for volume control
-        Slider sliderVolume = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin()) {
+        //creates sliders for the volume of the music and of the sound effects
+        final Slider sliderMusic = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin());
+        sliderMusic.setValue(GdxGame.getAudioService().getMaxVolume());
+        sliderMusic.addListener(new ChangeListener() {
             @Override
-            public void act(float delta) {
-                if(isDragging())
-                    GdxGame.getAudioService().setMaxVolume(getValue());
-                super.act(delta);
+            public void changed(ChangeEvent event, Actor actor) {
+                GdxGame.getAudioService().setMaxVolume(sliderMusic.getValue());
             }
-        };
-        sliderVolume.setValue(GdxGame.getAudioService().getMaxVolume());
-        
+        });
+        final Slider sliderEffects = new Slider(0, 1.0f, 0.01f, false, GdxGame.getUiService().getSkin());
+        sliderEffects.setValue(GdxGame.getAudioService().getSfxVolume());
+        sliderEffects.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                GdxGame.getAudioService().setSfxVolume(sliderEffects.getValue());
+                if(!sliderEffects.isDragging()) GdxGame.getAudioService().playSound("select");
+            }
+        });
+        //a sound when the slider is let go, to hear how loud the effects are now
+        sliderEffects.addListener(new InputListener() {
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                return true;
+            }
+
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                GdxGame.getAudioService().playSound("select");
+            }
+        });
+
         //creates an input box to type a seed. It has letters, digits and maybe a minus sign in front
         final long oldSeed = DataService.getSeed();
         final TextField fieldSeed = new TextField(
@@ -109,10 +144,7 @@ public class OptionsMenu extends Menu {
         buttonReset.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                DataService.reset();
-                InventoryService.reset();
-                backButtonPressed = true;
-
+                confirmReset();
             }
         });
         buttonExit = new TextButton("Exit Game", GdxGame.getUiService().getSkin());
@@ -125,15 +157,61 @@ public class OptionsMenu extends Menu {
         });
         table.add("Seed: ").right().pad(10);
         table.add(fieldSeed).pad(10).row();
-        table.add("Volume: ").right().pad(10);
-        table.add(sliderVolume).pad(10).row();
+        table.add("Music: ").right().pad(10);
+        table.add(sliderMusic).pad(10).row();
+        table.add("Effects: ").right().pad(10);
+        table.add(sliderEffects).pad(10).row();
         if(Gdx.app.getType() == Application.ApplicationType.Desktop)
             table.add(checkFullscreen).pad(10).colspan(2).row();
         table.add(checkParticles).pad(10).colspan(2).row();
         table.add(checkShake).pad(10).colspan(2).row();
+        table.add(checkHints).pad(10).colspan(2).row();
         table.add(buttonControls).fill().pad(10).colspan(2).left().row();
         table.add(buttonReset).fill().pad(10).colspan(2).left().row();
         table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left();
+
+        //for a keyboard or gamepad. In the order they're chosen
+        final Actor[] choices = {fieldSeed, sliderMusic, sliderEffects, checkFullscreen, checkParticles, checkShake,
+                checkHints, buttonControls, buttonReset, buttonExit, buttonBack};
+        selector = new Selector(new Selector.Screen() {
+            @Override
+            public void addChoices(Array<Actor> list) {
+                for(Actor actor : choices)
+                    if(actor.getStage() != null) list.add(actor); //fullscreen is only on the desktop
+            }
+
+            @Override
+            public void goBack() {
+                backButtonPressed = true;
+            }
+        });
+    }
+
+    /** A new player erases the run, so the game asks first, in the same words as the victory screen. */
+    private void confirmReset() {
+        Dialog dialog = new Dialog(RunText.CONFIRM_TITLE, GdxGame.getUiService().getSkin()) {
+            @Override
+            protected void result(Object object) {
+                if(!object.equals(0)) return;
+                RunEndScreen.eraseRun();
+                backButtonPressed = true;
+            }
+        };
+        dialog.text(RunText.CONFIRM_MESSAGE);
+        dialog.getContentTable().pad(16);
+        TextButton erase = new TextButton(RunText.ERASE, GdxGame.getUiService().getSkin()),
+                cancel = new TextButton(RunText.CANCEL, GdxGame.getUiService().getSkin());
+        dialog.button(erase, 0).button(cancel, 1); //the last one is also what Escape and a gamepad's B press
+        dialog.getButtonTable().getCell(erase).size(150, 44).pad(8);
+        dialog.getButtonTable().getCell(cancel).size(150, 44).pad(8);
+        dialog.show(GdxGame.getUiService().getStage());
+        selector.chooseInDialog(cancel);
+    }
+
+    @Override
+    public void dispose() {
+        selector.close();
+        super.dispose();
     }
 	
 	@Override

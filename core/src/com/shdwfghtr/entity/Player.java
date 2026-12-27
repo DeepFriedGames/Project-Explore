@@ -18,9 +18,9 @@ import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
-import com.shdwfghtr.screens.GameOverScreen;
 import com.shdwfghtr.screens.GameScreen;
 
 import java.util.HashMap;
@@ -32,6 +32,9 @@ public class Player extends Entity {
     public static Player CURRENT;
     private static long soundID = -1;
     private static final float FRICTION = 0.95f; //the part of the speed that is left after a frame of walking
+    //how forgiving jumps are, in steps of the game, of which there are 60 in a second. 0 turns one off
+    private static final int COYOTE_STEPS = 6,      //a jump still counts this long after walking off a ledge
+            JUMP_BUFFER_STEPS = 6;                  //and a press this long before landing counts on landing
 
     public ParticleEffectPool.PooledEffect oxygenEffect;
     private ParticleEffectPool.PooledEffect stepEffect;
@@ -39,9 +42,16 @@ public class Player extends Entity {
     public float charge = 1, jump_speed = 4.55f, bullet_life = 0.18f; //bullet_life is in seconds
     public boolean UP, SPIN, RUN, DOWN, MORPH, MISSILE;
     private boolean doubleJumped; //since the player last jumped from the ground
+    private int airSteps = COYOTE_STEPS + 1; //since walking off the ground. Above COYOTE_STEPS the chance is gone
+    private int bufferSteps; //left for a jump that was pressed too early to still happen
+    private int heldSteps; //how long the button was held for that press
+    private boolean letGo; //of the button, before the jump happened
+    private int hopSteps; //above 0 while a jump from an early press still has to rise, even if the button was let go of
     private Entity ride; //the snail or dropper the player last stood on
     private int rideFrames; //above 0 while standing on it
     private boolean sliding; //on slime
+    private boolean fallen; //out of oxygen. There's no way back from this
+    private String deathCause; //what took the last of the oxygen
     private float slideSpeed; //the real speed while sliding. d.x is the speed that the player is trying to reach
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
 
@@ -89,20 +99,43 @@ public class Player extends Entity {
 
     @Override
     void takeDamage(float amount) {
+        takeDamage(amount, null);
+    }
+
+    /** @param cause what did it, in words for the death screen */
+    private void takeDamage(float amount, String cause) {
         if(Cheats.noDamage) return;
         if(!hurt) {
             GdxGame.getAudioService().playSound("player_damage");
-            if(amount > 0) armor--;
+            if(amount > 0) {
+                if(armor > 0) armor--; //below 0 it would add to the damage
+                World.CURRENT.air.hit(this);
+            }
             amount -= armor;
             if(amount <= 0) amount = 0;
             hurt = true;
-            health -= amount;
+            loseHealth(amount, cause);
             Entity.HurtTimer hurtTimer = HURT_TIMER_POOL.obtain();
             hurtTimer.entity = this;
             hurtTimer.duration = 0.8f;
             hurtTimer.reset();
             GameCamera.CURRENT.addTrauma(amount * TRAUMA_RATIO);
         }
+    }
+
+    /** All oxygen is lost through here, so that the death screen can say what took the last of it. */
+    public void loseHealth(float amount, String cause) {
+        if(health > 0 && health - amount <= 0) deathCause = cause;
+        health -= amount;
+    }
+
+    public boolean hasFallen() {
+        return fallen || health <= 0;
+    }
+
+    /** May be null, if nothing said what it was. */
+    public String getDeathCause() {
+        return deathCause;
     }
 
     @Override
@@ -113,9 +146,10 @@ public class Player extends Entity {
             super.update(delta);
             slideSpeed = d.x;
         }
+        updateJump();
         final Sound razorJumpSound = GdxGame.getAssetService().getResource("audio/razor_jump.wav", Sound.class);
         if(SPIN && itemActive("razor_jump") && soundID < 0)
-            soundID = razorJumpSound.loop(0.7f);
+            soundID = GdxGame.getAudioService().playSound("razor_jump", 0.7f, 1, 0, true);
         else if(!SPIN || !itemActive("razor_jump")) {
             razorJumpSound.stop(soundID);
             soundID = -1;
@@ -128,17 +162,72 @@ public class Player extends Entity {
             MISSILE = false;
         } else if(missiles > maxMissiles) missiles = maxMissiles;
         if(Cheats.endlessMissiles) missiles = 99;
-        if(health <= 0) ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen());
+        if(health <= 0) fallen = true; //the game screen ends the run when this step is over
         else if(health > maxHealth) health = maxHealth;
         if(armor < 0) armor = 0;
         else if(armor > maxArmor) armor = maxArmor;
 
     }
 
-    /** The gravity suit makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
+    /** Keeps count for the forgiving jumps. Called once a step, after the player has moved. */
+    private void updateJump() {
+        if(onGround()) airSteps = 0;
+        else if(d.y > 0) airSteps = COYOTE_STEPS + 1; //thrown into the air, which isn't walking off a ledge
+        else if(airSteps <= COYOTE_STEPS) airSteps++;
+
+        if(hopSteps > 0 && --hopSteps == 0 && letGo && d.y > 0) d.y = 0;
+
+        if(bufferSteps <= 0) return;
+        if(!letGo) heldSteps++;
+        if(onGround() && !MORPH) {
+            jump();
+            hopSteps = Math.max(1, heldSteps); //so a tap goes as high as it would have from the ground
+        } else bufferSteps--;
+    }
+
+    public void jump() {
+        GdxGame.getAudioService().playSound("jump");
+        if(d.x != 0) {
+            SPIN = true;
+            d.y = jump_speed * 0.94f;
+        } else d.y = jump_speed;
+        DOWN = false;
+        //or the player could jump again in mid-air
+        airSteps = COYOTE_STEPS + 1;
+        rideFrames = 0;
+        bufferSteps = 0;
+        hopSteps = 0;
+    }
+
+    /** The jump button was pressed too early to jump. It still counts if the player lands very soon. */
+    public void bufferJump() {
+        bufferSteps = JUMP_BUFFER_STEPS;
+        heldSteps = 0;
+        letGo = false;
+    }
+
+    /** The jump button was let go of, which ends the way up. */
+    public void releaseJump() {
+        letGo = true;
+        if(hopSteps == 0 && d.y > 0) d.y = 0;
+    }
+
+    /** Drops a press that is still waiting for the ground. */
+    public void forgetJump() {
+        bufferSteps = 0;
+    }
+
+    /** Ends the sound of the razor spin, which would go on by itself after the player is gone. */
+    public static void stopSounds() {
+        if(soundID < 0) return;
+        GdxGame.getAssetService().getResource("audio/razor_jump.wav", Sound.class).stop(soundID);
+        soundID = -1;
+    }
+
+    /** The Anti-Gravity Field Generator makes HEAVY planets feel STANDARD. LIGHT planets stay light. */
     private float getGravity() {
         float gravity = World.CURRENT.getGravity();
-        if(itemActive("gravity_suit")) return Math.min(gravity, World.GRAVITY * World.STANDARD_GRAVITY);
+        if(itemActive("anti_gravity")) return Math.min(gravity, World.GRAVITY * World.STANDARD_GRAVITY);
         return gravity;
     }
 
@@ -178,7 +267,7 @@ public class Player extends Entity {
 
     /** Asked when the jump button is pressed. Saying yes in mid-air, away from a wall, uses up the double jump. */
     public boolean canJump() {
-        if(onGround()) {
+        if(onGround() || airSteps <= COYOTE_STEPS) {
             doubleJumped = false;
             return true;
         }
@@ -270,6 +359,12 @@ public class Player extends Entity {
 
     @Override
     public void collideWith(Entity e) {
+        if(fallen) return; //nothing that's picked up now may bring the player back
+        if(e instanceof Midasium) {
+            if(health > 0 && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY()))
+                ((Midasium) e).collect(World.CURRENT);
+            return;
+        }
         if(e instanceof Item && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY())) {
             Item item = (Item) e;
             String itemName = item.getName();
@@ -337,10 +432,11 @@ public class Player extends Entity {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
             else if(!Cheats.noDamage) {
-                takeDamage(e.power);
+                takeDamage(e.power, RunText.cause(e.getName()));
                 World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
                 World.VECTOR2.limit(1.8f);
                 d.set(World.VECTOR2);
+                hopSteps = 0; //a short hop doesn't cut this off
             }
         }
     }
@@ -359,7 +455,7 @@ public class Player extends Entity {
                 else if(d.x < 0) x += getX();
                 Rectangle box = World.getTileBox(x, y);
                 char c = World.CURRENT.getChar(x, y);
-                if(c == '^') takeDamage(2);
+                if(c == '^') takeDamage(2, RunText.CAUSE_SPIKES);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if((itemActive("razor_jump") && SPIN && Tile.isBreakable(c)) ||
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
@@ -405,7 +501,7 @@ public class Player extends Entity {
             if(d.y > 0) {
                 y = getTop() + d.y;
                 box.set(World.getTileBox(x, y));
-                if(c == '^') takeDamage(2);
+                if(c == '^') takeDamage(2, RunText.CAUSE_SPIKES);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if(itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);

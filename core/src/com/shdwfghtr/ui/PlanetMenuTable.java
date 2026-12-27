@@ -10,10 +10,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
@@ -29,6 +31,8 @@ public class PlanetMenuTable extends PauseMenuTable {
     private final World world;
     private Image[][] mapImages;
     private boolean open = false;
+    private TextButton buttonResume, buttonCheats; //no cheats button unless this is a test build
+    private CheatTable cheats;
 
     public PlanetMenuTable(GameScreen gameScreen) {
         this.gameScreen = gameScreen;
@@ -40,7 +44,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         reset(0, 0, stage.getWidth(), stage.getHeight() - HUDTable.HEIGHT - 1);
         Label header = addHeader("Planet " + world.getName());
 
-        TextButton buttonResume = addCloseButton("Resume");
+        buttonResume = addCloseButton("Resume");
         buttonResume.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -49,11 +53,13 @@ public class PlanetMenuTable extends PauseMenuTable {
         });
         if(Cheats.available) addCheats(buttonResume);
 
-        Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
+        Atmosphere air = world.getAtmosphere();
+        Label label = new Label("  Type: " + World.getType(world.index).replace("planet_", "").toUpperCase() + '\n' +
                 "  Gravity: " + world.getGravityLabel() + '\n' +
-                "  Atmosphere: " + Math.round(world.atmosphere * 100) + '%',
+                "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
-        label.setPosition(header.getX(), header.getY() - GdxGame.getUiService().getBodyFont().getLineHeight()*4);
+        //at the bottom, because a tall planet's map reaches up to where there's room for only three lines
+        label.setPosition(header.getX(), getY() + BORDER);
         addActor(label);
 
         //adds an image representation of each sector
@@ -68,6 +74,16 @@ public class PlanetMenuTable extends PauseMenuTable {
 
         addPlayer();
         if(open) fill();
+    }
+
+    /** What a keyboard or gamepad can choose between: the buttons, then the items to switch on or off. */
+    public void addChoices(Array<Actor> choices) {
+        choices.add(buttonResume);
+        if(buttonCheats != null) {
+            choices.add(buttonCheats);
+            if(cheats.hasParent()) choices.addAll(cheats.getChildren());
+        }
+        addItemChoices(choices);
     }
 
     public void open(Stage stage) {
@@ -130,6 +146,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     /** Adds a button below the given one, which opens and closes the panel of cheats. */
     private void addCheats(Actor above) {
         final CheatTable panel = new CheatTable(gameScreen);
+        cheats = panel;
         TextButton button = new TextButton("", GdxGame.getUiService().getSkin()) {
             @Override
             public void act(float delta) {
@@ -145,6 +162,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         });
         button.setBounds(above.getX(), above.getY() - above.getHeight() - 8, above.getWidth(), above.getHeight());
         addActor(button);
+        buttonCheats = button;
         panel.setPosition(Math.round((getWidth() - panel.getWidth()) / 2), Math.round((getHeight() - panel.getHeight()) / 2));
     }
 }

@@ -224,8 +224,7 @@ It's a real organisation's name. LORE.md's own expansion ("universal system for.
 ### Gravity and air already mean something
 
 - **Gravity:** a rocky planet with HEAVY gravity (1.4) would have about twice Earth's mass. LIGHT (0.6) would have about a third *(calculated)*. All three are realistic.
-- **Atmosphere:** if 100% means Earth's pressure, then about 14% of planets have less than half that, and 2% have more than double *(calculated)*.
-- **Oxygen:** it drains *more slowly* where the atmosphere is thicker (`GameScreen.java:106`). A ready-made explanation: the suit collects oxygen from the air around it.
+- **Atmosphere:** five categories, from no air to water, based on real densities. See [WORLDS.md](WORLDS.md#air-for-each-planet-type).
 
 ### Until the heat death of the universe
 
@@ -235,12 +234,12 @@ The Collective promises supplies "until the heat death". [The rough schedule](ht
 
 ## 6. What this could change in the game
 
-Nothing has been changed. These are options, roughly from most to least useful. Items 1 to 4 now have an [implementation plan](STAR_TINT_PLAN.md).
+These are options, roughly from most to least useful. Items 1 to 3 are built, and item 4 (the fog) is not. See the [archived plan](archive/STAR_TINT_PLAN.md).
 
 ![The game's tiles with today's random colours, and with a suggested palette for each planet type](images/astronomy-planet-palettes.png)
 
 1. **Keep palette swapping, but choose from realistic colours.** Today one random hue turn is applied to every colour at once, metal and gold included (`PaletteService.java:62`). Instead, each planet type could have a short list of real materials to pick from, such as rust, basalt or sulphur, followed by a light tint from its star. Worlds would still vary, and stay recognisable at a glance. Keeping gold the same everywhere would teach players that gold means treasure.
 2. **Fix the dark highlights ([#109](https://github.com/DeepFriedGames/Project-Explore/issues/109)).** The cause shows up in the numbers. Turning a colour's hue keeps its *mathematical* lightness but not how bright it *looks*. The red highlight has 3.0:1 contrast against black. Turned to blue, it drops to 1.7:1. About a quarter of all planets land below 3:1, a common minimum for graphics *(calculated)*. All the suggested highlight colours above are at least 5:1.
 3. **Give stars real colours.** The star now borrows its hue from the first planet (`TravelScreen.java:204`), so it can be green or pink. Picking a star type first, then planets that suit it, would make each system hang together.
-4. **Tint the fog.** It's always white (`World.java:141`). Using the sky colour would show the atmosphere at no extra cost.
+4. **Tint the fog.** It's always white (`World.java:141`). Using the sky colour would show the atmosphere at no extra cost. Rocky worlds have no air, so no fog.
 5. **Update the planet order to match LORE.md.** Barren becomes number 3 and takes over the brick ruins already there. Gaseous becomes number 7 and needs new tiles and a background. The game only picks types 0 to 6 (`NUM_INDICES = 7`), so changing the two names in `World.getType` would bring Barren into play now, and keep Gaseous out until its art is ready. Artificial and Aquatic have tiles but no background.

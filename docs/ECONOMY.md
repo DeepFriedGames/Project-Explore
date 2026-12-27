@@ -2,13 +2,14 @@
 
 *How the player earns, spends and wins. Nothing here has been built. The planets themselves are in [WORLDS.md](WORLDS.md), and the story is in [LORE.md](LORE.md).*
 
-**In one breath:** the player collects midasium, starting in ones and ending in billions. It buys three impossible-looking items from the Collective. The last one opens Gaseous worlds, where Galvani waits.
+**In one breath:** the player collects midasium, starting in ones and ending in billions. It buys four impossible-looking items from the Collective. The last one opens Gaseous worlds, where Galvani waits.
 
 ## Open questions
 
 - **How do the two endings play out?** The choice itself is decided. See [the ending](#the-ending).
 - **How do the settlements work?** They're human and trade upgrades for midasium. The rest is only a suggestion. See [settlements](#settlements).
 - **What is the Anti-Gravity Field Generator's final name?** It's a workshop name. It replaces the Gravity Suit, a name that Super Metroid also uses.
+- **What is the Bell Jar's final name?** It's a workshop name too.
 - **What are the final prices?** All the numbers here are examples, until real players have been timed.
 
 ## Early, mid and late worlds
@@ -18,7 +19,7 @@
 | Stage | Worlds | The item that helps |
 |---|---|---|
 | **Early** | Terran, Living, Artificial | None needed. The player starts here |
-| **Mid** | Rocky, Ringed, Barren | Anti-Gravity Field Generator |
+| **Mid** | Rocky, Ringed, Barren | Anti-Gravity Field Generator for Ringed, then the Bell Jar (workshopping) for all three |
 | **Late** | Aquatic, Gaseous | Nautilus, then Terra Firma |
 
 - **The player may land on any world at any time.** The one hard lock is Gaseous: without the Terra Firma there's nothing to stand on.
@@ -26,14 +27,17 @@
 - **Gaseous is the final test.**
 - **For builders:** creatures are the same on every planet today, apart from their colours, so each stage needs its own strengths and mix.
 
-## The Collective's three items
+## The Collective's four items
 
 **Decided by the owner:** they're sold for midasium, in this order.
 
+The game sells the first two so far. The Bell Jar costs 1,500 there (`Economy.java`), because planets don't yet pay the mid and late amounts below: an early one pays about 100 and a Ringed one about 300.
+
 | Item | Opens | Also | Example price |
 |---|---|---|---|
-| **Anti-Gravity Field Generator** | Rocky, Ringed, Barren | | 500 |
-| **Nautilus** | Aquatic: move naturally through water | Mid worlds' harsh conditions stop being a risk. Their creatures don't | 2 million |
+| **Anti-Gravity Field Generator** (workshopping) | Ringed: jump as if gravity were STANDARD | Does the same on Gaseous | 500 |
+| **Bell Jar** (workshopping) | Rocky and Barren: the air stops being a risk | Does the same on Ringed and Gaseous | 50 thousand |
+| **Nautilus** | Aquatic: move naturally through water | Reaches the deep, where most of the gold is | 2 million |
 | **Terra Firma** | Gaseous: walk on the frozen storm | | 1 billion |
 
 **Landing without the right item** (decided):
@@ -41,10 +45,14 @@
 - **Gaseous: "We did warn you".** The player gets a clear warning that they will die. If they land anyway, they fall forever, and permadeath counts. It's a dark joke, so the warning must be impossible to miss and must ask the player to confirm.
 - **Aquatic: the water itself never kills.** The player is slowed down and kept in the shallows by the pressure, where they can reach only about a hundredth of the gold. The creatures there are still dangerous.
 
-**A gap to fill:** Rocky is LIGHT and Barren is STANDARD, so cancelling gravity does nothing there. Their problem is thin air.
+**The Bell Jar (workshopping)**
 
-- **Suggestion:** the generator also holds a bubble of air around the player. This is good science, because gravity is what holds a planet's air in place.
-- **The Nautilus finishes the job.** A real nautilus lives in a shell of sealed chambers, so the suit could be sealed too, and oxygen would stop running out on mid worlds.
+**Decided by the owner:** one item cancels what the air does, and it's separate from the generator. One deals with gravity, the other with air. The name, price and place in the order are suggestions.
+
+- **What it cancels:** the leaks on Rocky worlds, the dust storms on Barren ones, and the pressure on Ringed and Gaseous ones. The effects are in [WORLDS.md](WORLDS.md#air-for-each-planet-type).
+- **What it doesn't cancel:** water. LIQUID belongs to the Nautilus, and so does the pressure that keeps explorers in the shallows. Oxygen also still runs out at the normal rate.
+- **It fills an old gap.** Rocky is LIGHT and Barren is STANDARD, so the generator does nothing there. Their problem was always the air.
+- **The name:** a bell jar is a glass dome that keeps the air inside apart from the air outside. Scientists use them to make a vacuum, and to put things on display. The Collective would only mention the first use.
 
 ### The message screen
 
@@ -76,7 +84,7 @@
 - Add a midasium total: saved, shown on screen, and erased on death. Keep it out of the inventory list, but remember which blocks were already emptied, or the player could collect the same one again and again.
 - Store it as a `long`, because Java's `int` stops at about 2.1 billion. Show it short on screen, such as 1.2M or 3.4B.
 - Rooms are designed for a jump with no upgrades, so removing `jump_up` from the planets shouldn't make any room impossible.
-- The gravity upgrade is a pickup today (`G` rooms, `World.java:424`). It already makes HEAVY planets feel STANDARD (`Player.java:138`), which is the gravity half of the generator. When the Collective starts selling it, put something else in its place in the random pick, so other planets don't change.
+- The gravity upgrade used to be a pickup (`G` rooms). It's now the generator that the Collective sells (`Player.getGravity`), and `G` rooms hold midasium worth a boss payout instead, so other planets don't change.
 
 ## The climb: from singles to billions
 
@@ -103,6 +111,8 @@
 
 With these and the prices above, **a careful player who never dies needs about 16 planets to win**, counting Gaseous. In the example, each level of collecting tools adds 100%. The first costs 150, and each one after costs five times more.
 
+**The Bell Jar isn't in these numbers yet.** At 50 thousand it costs about half of what one mid planet pays, so it should add less than one planet to a run.
+
 What the [simulations](archive/SIMULATIONS.md) showed:
 
 - **The steps between stages matter most.** With steps of 100 times instead of 1,000, a run takes many times longer.
@@ -120,7 +130,7 @@ What the [simulations](archive/SIMULATIONS.md) showed:
 - **Make boss payouts a fixed amount.** Today a dying boss throws out a random number of items, which is too much luck for the biggest payday.
 - **The boosts need limits.** With billions to spend, a player could buy enough speed or jump to break the rooms. Give each one a top level.
 - **Range needs a much higher price, or a smaller step.** One `range_up` makes shots last more than four times as long as at the start (0.18 seconds, plus 0.6). The other three are tiny steps.
-- **Show all three prices from the start.** Seeing "1,000,000,000" while holding 12 is the joke, and the goal.
+- **Show all four prices from the start.** Seeing "1,000,000,000" while holding 12 is the joke, and the goal.
 
 ## Travelling to a new star
 
@@ -156,7 +166,7 @@ What the [simulations](archive/SIMULATIONS.md) showed:
 - **Each one is different, but always the same when the player comes back.** The star system's seed can pick its name, look, greeting, stock and prices.
 - **The star can shape how they live.** People of a dim red star might wear pale clothes and live by lamplight. People of a harsh blue star might live only inside ships, behind thick shielding.
 - **Some may have forgotten Earth,** or tell stories about it that don't quite agree. None of them know it's a Barren world.
-- **What they sell:** the four boosts, and perhaps one rarer item each. Only the Collective sells the three big items.
+- **What they sell:** the four boosts, and perhaps one rarer item each. Only the Collective sells the four big items.
 - **The dark hint:** they trade kindly with someone who is quietly signing away the worlds beside their home. The game never says it.
 - **To choose:** whether they ever refuse to trade, and whether the player's choices change how they behave.
 

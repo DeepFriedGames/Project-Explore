@@ -1,9 +1,12 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.utils.IntSet;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
@@ -23,10 +26,11 @@ public class InputHandler extends InputListener {
     GameScreen gameScreen;
     final Stick stick = new Stick();
     private boolean ducking;  //whether holding down keeps the player from walking
+    private final IntSet taken = new IntSet(); //presses that a menu had. Letting go of them does nothing either
 
     public void act(float delta) {
         if(player == null) return;
-        if(gameScreen.getState() == GameState.PLAY) {
+        if(gameScreen.getState() == GameState.PLAY && !isDialogOpen()) {
             if(isInputDown("left")) {
                 if(turn(-1)) walk(-1);
 
@@ -95,46 +99,58 @@ public class InputHandler extends InputListener {
         return false;
     }
 
+    /** Letting go of pause or back does what they're for. Letting go of anything else always reaches the player, even
+     *  behind a menu, or they would be left walking, running or charging. Nothing fires or jumps there. */
     boolean inputUp(InputEvent event, int inputCode) {
+        boolean forMenu = taken.remove(inputCode); //whether it was pressed for a menu
         if(inputCode == ControllerService.getInput("start")) {
-            if(gameScreen != null) {
-                if (gameScreen.getState() == GameState.PLAY)
-                    gameScreen.setState(GameState.PAUSE);
-                else if (gameScreen.getState() == GameState.PAUSE)
-                    gameScreen.setState(GameState.PLAY);
-            }
-            return true;
-        } else if(inputCode == ControllerService.getInput("back")) {
-            if (gameScreen != null && gameScreen.getState() == GameState.PAUSE) {
+            if(forMenu || gameScreen == null || isDialogOpen()) return true;
+            if (gameScreen.getState() == GameState.PLAY)
+                gameScreen.setState(GameState.PAUSE);
+            else if (gameScreen.getState() == GameState.PAUSE)
                 gameScreen.setState(GameState.PLAY);
-                return true;
-            } else {
+            return true;
+        } else if(inputCode == ControllerService.getInput("back") && !forMenu) {
+            if(gameScreen != null && isDialogOpen()) //no second one
+                gameScreen.menuCancel();
+            else if (gameScreen != null && gameScreen.getState() == GameState.PAUSE)
+                gameScreen.setState(GameState.PLAY);
+            else {
                 player.save();
+                player.forgetJump();
                 Dialog dialog = new LeavePlanetDialog();
                 GdxGame.getUiService().getStage().addActor(dialog);
                 dialog.show(GdxGame.getUiService().getStage());
                 dialog.toFront();
-                return true;
-            }
-        } else if(player != null && gameScreen.getState() == GameState.PLAY) {
-            if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
-                player.d.x = 0;
-            else if (inputCode == ControllerService.getInput("up")) player.UP = false;
-            else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
-            else if(inputCode == ControllerService.getInput("jump")) {
-                if(player.d.y > 0)
-                    player.d.y = 0;
-            } else if(inputCode == ControllerService.getInput("shoot")) {
-                if(player.charge > 1.2f)
-                    player.fire();
-                player.charge = 1;
             }
             return true;
-        } else return super.keyUp(event, inputCode);
+        }
+        if(player == null || gameScreen.getState() == GameState.CUTSCENE) return super.keyUp(event, inputCode);
+
+        boolean menu = isMenuOpen();
+        if(menu && forMenu) return true; //it never had anything to do with the player
+        if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
+            player.d.x = 0;
+        else if (inputCode == ControllerService.getInput("up")) player.UP = false;
+        else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
+        else if(inputCode == ControllerService.getInput("jump")) {
+            if(!forMenu) player.releaseJump(); //a press that clicked something doesn't cut a jump short
+        } else if(inputCode == ControllerService.getInput("shoot")) {
+            //a charged shot that's let go of behind a menu is dropped
+            if(!menu && !forMenu && player.charge > 1.2f)
+                player.fire();
+            player.charge = 1;
+        }
+        return true;
     }
 
     boolean inputDown(InputEvent event, int inputCode) {
         if(player == null) return false;
+        taken.remove(inputCode); //in case letting go of it was never heard of
+        if(isMenuOpen()) {
+            pressInMenu(inputCode);
+            return true;
+        }
         if (gameScreen.getState() == GameState.PLAY) {
             if (inputCode == ControllerService.getInput("up")) {
                 if (player.MORPH && !gameScreen.world.isBlocked(player.getX(), player.getTop() + 3)
@@ -169,18 +185,13 @@ public class InputHandler extends InputListener {
             }
             if (inputCode == ControllerService.getInput("jump")) {
                 if (player.canJump() && !player.MORPH) {
-                    GdxGame.getAudioService().playSound("jump");
-                    if (player.d.x != 0) {
-                        player.SPIN = true;
-                        player.d.y = player.jump_speed * 0.94f;
-                    } else player.d.y = player.jump_speed;
-                    player.DOWN = false;
+                    player.jump();
                 } else if (player.MORPH && !gameScreen.world.isBlocked(player.getX(), player.getTop() + 3)
                         && !gameScreen.world.isBlocked(player.getRight(), player.getTop() + 3)) {
                     player.MORPH = false;
                     player.DOWN = true;
                     player.charge = 1;
-                }
+                } else if (!player.MORPH) player.bufferJump();
             }
             if (inputCode == ControllerService.getInput("shoot")) {
                 if (player.SPIN) {
@@ -200,7 +211,41 @@ public class InputHandler extends InputListener {
             }
             return true;
         } else
-            return gameScreen.getState() == GameState.PAUSE || super.keyDown(event, inputCode);
+            return super.keyDown(event, inputCode);
+    }
+
+    /** A dialog, or the pause page. */
+    boolean isMenuOpen() {
+        return isDialogOpen() || gameScreen.getState() == GameState.PAUSE;
+    }
+
+    /** While a menu is open, the buttons choose and click in it instead of moving the player. */
+    private void pressInMenu(int code) {
+        //a touch screen taps the menu itself. Only a finger that was already down can get here, or the hidden stick
+        if(ControllerService.isTouch()) return;
+        boolean keyboard = ControllerService.isKeyboard();
+        //the arrows come first: with jump on an arrow, that arrow still has to move, and never click
+        if(code == ControllerService.getInput("left") || code == ControllerService.getInput("up")
+                || keyboard && (code == Input.Keys.LEFT || code == Input.Keys.UP))
+            gameScreen.menuMove(-1);
+        else if(code == ControllerService.getInput("right") || code == ControllerService.getInput("down")
+                || keyboard && (code == Input.Keys.RIGHT || code == Input.Keys.DOWN))
+            gameScreen.menuMove(1);
+        else if(code == ControllerService.getInput("start") && !isDialogOpen())
+            return; //on the pause page it resumes, when it's let go of
+        else if(code == ControllerService.getInput("jump") || code == ControllerService.getInput("start")
+                || keyboard && (code == Input.Keys.ENTER || code == Input.Keys.SPACE))
+            gameScreen.menuConfirm();
+        else if(ControllerService.isGamepad() && code == ControllerService.getInput("shoot"))
+            gameScreen.menuCancel();
+        else return; //back cancels when it's let go of
+        taken.add(code);
+    }
+
+    static boolean isDialogOpen() {
+        for(Actor actor : GdxGame.getUiService().getStage().getActors())
+            if(actor instanceof Dialog) return true;
+        return false;
     }
 
     public void setPlayer(Player player) {

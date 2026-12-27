@@ -1,6 +1,8 @@
 # Project-Explore: Star-Tinted Palettes, Implementation Plan
 
-*26 December 2026. **Saved for later: nothing here is built yet.** For whoever picks it up, person or agent. The science behind it is in the [astronomy notes](ASTRONOMY.md).*
+> **Archived 27 December 2026. Don't follow this as instructions.** Steps 1 to 3 are built (#123). Step 4, coloured fog, is optional and not built. The palettes now live in `android/assets/palette/planet/`, and the code is the record of how they're used.
+
+*26 December 2026. The science behind it is in the [astronomy notes](../ASTRONOMY.md).*
 
 ## At a glance
 
@@ -11,7 +13,7 @@
 - **It probably fixes [#109](https://github.com/DeepFriedGames/Project-Explore/issues/109)**, the highlights that vanish against black.
 - **Four small pull requests.** A throwaway prototype of steps 1 to 3 ran, so the code below compiles and works.
 
-![The same two systems before and after](images/star-tint-before-after.png)
+![The same two systems before and after](../images/star-tint-before-after.png)
 
 *The same planets and rooms, today and in the prototype. Top: a red star. Bottom: an orange star.*
 
@@ -92,11 +94,11 @@ Today the colours are swapped one after another on the same picture. If a new co
 
 **Where:** `World.draw`.
 
-The fog is always white. Giving it the star's light would show the atmosphere better. The prototype didn't include this, so try it and take screenshots first.
+The fog is always white. How thick it is comes from [the kind of air](../WORLDS.md#air-for-each-planet-type), and Rocky worlds have none. Giving it the star's light would show the atmosphere better. The prototype didn't include this, so try it and take screenshots first.
 
 ## Palettes
 
-![Every palette, untinted and under each star](images/star-tint-palettes.png)
+![Every palette, untinted and under each star](../images/star-tint-palettes.png)
 
 *Tinted at 50%. Made before Barren took over the brick ruins, which are shown here in Gaseous colours. Gaseous will get new tiles. White and yellow stars look almost alike, as they should: sunlight is nearly white.*
 
@@ -233,7 +235,7 @@ public enum StarType {
 - **Saved games will change colour** the first time they're opened. Nothing else about them should change.
 - **`land N TYPE` in the `run-game` skill shows the wrong colours.** It forces the type after the palette was chosen. Use `planets` to find a seed that really has the type you want.
 - **Small seeds in a row give a pattern of stars** (white, red, orange, yellow, white...). That comes from how Java starts its random numbers. Real games use large random seeds, and don't show it.
-- **"Artificial" worlds are called `station` in the code.** If that's renamed to match [LORE.md](LORE.md), rename the palette files too.
+- **"Artificial" worlds are called `station` in the code.** If that's renamed to match [LORE.md](../LORE.md), rename the palette files too.
 
 ## How to check it
 

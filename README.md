@@ -1,0 +1,75 @@
+# Project-Explore
+
+A side-view exploring game in the style of Metroid. You're sent to beautiful worlds to find what they're worth. Fly between the planets of a star system, land, explore the caves, watch your oxygen, and try to stay alive: death is permanent.
+
+Beat both bosses to win. It's still being made, so expect rough edges.
+
+![The explorer in a cave, with oxygen at the top left and a small map at the top right](docs/images/main-gameplay.png)
+
+## Play it
+
+There's no ready-made download yet, so you build it yourself. It takes a few minutes the first time, and needs the internet then.
+
+1. Install Java. You need the **JDK** (not just the "JRE"), version 17 or 21, for example from [Adoptium](https://adoptium.net). Versions 11 to 25 should also work.
+2. Download the game: on the GitHub page, press **Code**, then **Download ZIP**, and unzip it.
+3. Open a terminal in the unzipped folder (the one that holds `gradlew`). On Windows, open the folder, type `cmd` in the address bar and press Enter.
+4. Start the game.
+
+| Your computer | Command |
+|---|---|
+| Windows | `gradlew.bat desktop:run` |
+| Mac or Linux | `./gradlew desktop:run` |
+
+Only Linux has been tested so far. On Linux, the game also needs the `xrandr` program. A Mac with an Apple chip will probably need the Intel version of Java.
+
+### Make a file you can double-click
+
+```
+gradlew.bat desktop:dist      (Windows)
+./gradlew desktop:dist        (Mac or Linux)
+```
+
+This makes `desktop/build/libs/desktop-1.0.jar`. A computer with Java opens it with a double-click, or with `java -jar desktop-1.0.jar`.
+
+## Play it on an Android phone
+
+The easiest way is with [Android Studio](https://developer.android.com/studio), which brings its own Java and the Android tools.
+
+1. In Android Studio, choose **Open** and pick the game's folder. Wait while it downloads what it needs, and accept the licences if it asks.
+2. On the phone, turn on **Developer options**, then **USB debugging**, and connect it with a cable.
+3. Choose your phone at the top of Android Studio, and press the green **Run** button.
+
+To make a file you can copy to the phone instead, run this in the Terminal inside Android Studio:
+
+```
+gradlew.bat :android:assembleDebug      (Windows)
+./gradlew :android:assembleDebug        (Mac or Linux)
+```
+
+The file is `android/build/outputs/apk/debug/android-debug.apk`. The command needs Java 17 or later, and works once Android Studio has opened the folder.
+
+**To update the game already on your phone, build it on the same computer as before.** Android only accepts an update signed with the same key, and each computer has its own. Uninstalling the old game first erases its save.
+
+## Controls
+
+Use the mouse in menus and on the star map. These are the usual keys and gamepad buttons, and you can change them in the game's options.
+
+| To do this | Keyboard | Gamepad |
+|---|---|---|
+| Move and aim | Arrow keys | Left stick or D-pad |
+| Jump | Z | A |
+| Shoot | X | B |
+| Dash (once you've found the boots) | Left Ctrl | X |
+| Switch to missiles (once you have some) | Left Alt | Y |
+| Pause | Enter | Start |
+| Leave the planet | Escape | Back |
+
+## Documents
+
+- [Where to find what](docs/README.md)
+- [Roadmap](docs/ROADMAP.md): what's being worked on next
+- [Lore](docs/LORE.md): the story and the worlds
+
+## Licence
+
+[GNU General Public License, version 3](LICENSE).

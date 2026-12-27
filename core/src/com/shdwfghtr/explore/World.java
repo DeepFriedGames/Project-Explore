@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IntArray;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
@@ -41,6 +42,9 @@ public class World {
     public static final float AVG_AREA = 320f, DENSITY = 0.18f;
     /** Every planet has one of these three gravities. Change the numbers here; 1 is 100%. */
     public static final float HEAVY_GRAVITY = 1.4f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
+    /** The planet types in the game so far, as numbered by getType. Every star system has at least one of each, as
+     *  long as it has enough planets: there are 3 to 6. To bring in another type, add its number here. */
+    public static final int[] TYPES = {0, 2};
     /** Whatever moves further than this in one step has jumped, and isn't drawn on the way. */
     public static final float MAX_BLEND = 2 * Tile.WIDTH;
     /** Pixels per step, on a planet with 100% gravity. */
@@ -75,7 +79,9 @@ public class World {
     private TextureAtlas tileAtlas;
     public String name;
     public int index = 0;
-    public float gravity, atmosphere;
+    public float gravity;
+    /** What the planet's air does to the player, and their oxygen. */
+    public final Air air = new Air(this);
 
     public World(int width, int height) {
         this.sectorMap = new Sector[height][width];
@@ -138,7 +144,18 @@ public class World {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
         drawEntities(batch, blend);
         drawTiles(batch);
-        drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, atmosphere / 4), 1.0f, TimeService.getTime());
+        drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, getAtmosphere().fog), 1.0f, TimeService.getTime());
+        float storm = air.getStorm();
+        if(storm > 0) drawStorm(batch, storm, blend);
+    }
+
+    /** Dust in the color of the ground: a haze that leaves the player's surroundings clear, and streaks of it
+     *  racing past. */
+    private void drawStorm(Batch batch, float storm, float blend) {
+        air.drawHaze(batch, palette[2], storm, blend);
+        Color color = new Color(palette[2]).lerp(Color.WHITE, 0.4f);
+        color.a = Atmosphere.STORM_STREAKS * storm;
+        drawBackgroundTexture(batch, "fog", color, 1.0f, TimeService.getTime() * 180);
     }
 
     private void drawTiles(Batch batch) {
@@ -353,14 +370,17 @@ public class World {
                                 addEntity(new Glibber(this, worldX - 8, worldY));
                         } else if (id == '@') {
                             if (random.nextFloat() < Item.PROB_GENERIC_ITEM) {
-                                String itemName = Item.GENERIC_ITEMS.get(random.nextInt(Item.GENERIC_ITEMS.size()));
-                                addEntity(new Item("item_" + itemName, worldX - 1, worldY - 1) {
+                                //gold blocks held one of these items. The number is still drawn, so the rest of the
+                                //planet stays the same
+                                random.nextInt(Item.GENERIC_ITEMS.size());
+                                Midasium gold = new Midasium(Economy.getBlockValue(this), false, worldX - 1, worldY - 1) {
                                     @Override
                                     public void draw(Batch batch) {
                                         if (!Tile.isSolid(sector.getChar(getCenterX(), getCenterY())))
                                             super.draw(batch);
                                     }
-                                });
+                                };
+                                if(!DataService.isEmptied(this, gold)) addEntity(gold);
                             }
                         } else if (Character.isUpperCase(id)) {
                             //upper case letters in maps represent items
@@ -420,9 +440,11 @@ public class World {
                                 addEntity(new Item("item_compression_orb", worldX, worldY));
                             else if (id == 'B')
                                 addEntity(new Item("item_bomb", worldX, worldY));
-                            else if (id == 'G')
-                                addEntity(new Item("item_gravity_suit", "item_grapple_shot", worldX, worldY));
-                            else if (id == 'A')
+                            else if (id == 'G') {
+                                //the gravity suit was here, until the Collective started selling its generator
+                                Midasium cache = new Midasium(Economy.getCacheValue(this), false, worldX, worldY);
+                                if(!DataService.isEmptied(this, cache)) addEntity(cache);
+                            } else if (id == 'A')
                                 addEntity(new Item("item_mach_boots", worldX, worldY));
                             else if (id == 'J')
                                 addEntity(new Item("item_double_jump", worldX, worldY));
@@ -489,10 +511,37 @@ public class World {
 
     public float getGravity() { return World.GRAVITY * gravity; }
 
-    /** Turns a random number from 0 to 1 into one of the three gravities, with even odds. */
-    public static float pickGravity(float random) {
-        if(random < 1 / 3f) return LIGHT_GRAVITY;
-        return random < 2 / 3f ? STANDARD_GRAVITY : HEAVY_GRAVITY;
+    public Atmosphere getAtmosphere() { return Atmosphere.of(index); }
+
+    /** Every planet type has its own gravity. The reasons are in docs/WORLDS.md. */
+    public static float getGravity(int index) {
+        switch(index) {
+            case 1: //rocky
+            case 4: //living
+            case 6: //aquatic
+                return LIGHT_GRAVITY;
+            case 2: //ringed
+            case 3: //gaseous
+                return HEAVY_GRAVITY;
+            default: //terran, station and barren
+                return STANDARD_GRAVITY;
+        }
+    }
+
+    /** Chooses a planet's type from a number below NUM_INDICES. A type that's in the game is kept.
+     *  @param others the types of the planets before it in the star system
+     *  @param left how many planets still need a type, with this one */
+    public static int pickType(int number, IntArray others, int left) {
+        int firstMissing = -1, missing = 0;
+        boolean known = false;
+        for(int type : TYPES) {
+            if(type == number) known = true;
+            if(others.contains(type)) continue;
+            if(missing++ == 0) firstMissing = type;
+        }
+        int type = known ? number : TYPES[number % TYPES.length];
+        //the last planets make up for what the system doesn't have yet
+        return missing >= left && others.contains(type) ? firstMissing : type;
     }
 
     /** What the player is told about the gravity, instead of a number. */
@@ -533,6 +582,7 @@ public class World {
         entityAtlas.dispose();
         sectorAtlas.dispose();
         tileAtlas.dispose();
+        air.dispose();
     }
 
     public static String getType(int index) {

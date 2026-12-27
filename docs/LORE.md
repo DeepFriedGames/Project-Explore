@@ -20,7 +20,7 @@ Living things are worth more here than metal: seeds, soil, and medicines found n
 ## 1 - Rocky Worlds (workshop name)
 Hard cold worlds first mined during humankind's age of resource expansion.  Explorers may find remnants of early mining equipment.
 ### Atmosphere
-Almost none.  The sky is black even in the daytime, and frost never melts in the shadows.  It is eerily quiet, because the thin air barely carries sound.
+Almost none.  The sky is black even in the daytime, and frost never melts in the shadows.  It is eerily quiet, because there is hardly any air to carry sound.  A torn suit hisses until it seals itself.
 ### Flora
 Only a faint trace.  Nothing grows on the frozen surface.  Deep underground, a thin crust that looks like rust feeds on metal, and is slowly eating the abandoned machines.
 ### Fauna
@@ -31,7 +31,7 @@ The miners took everything that was easy to reach.  What remains is deep down: i
 ## 2 - Ringed Worlds
 Worlds whose massive atmosphere and extreme heat has formed a glossy landscape.  Explorers have used special extraction techniques to retrieve the gasses trapped inside glass bobbles.
 ### Atmosphere
-Thick, crushing and scorching, with a hazy orange sky.  The ring is a huge bright arch overhead.  It is all that remains of a moon that drifted too close and was torn apart.  Pieces of it still fall like slow, burning rain.
+Thick, crushing and scorching, with a hazy orange sky.  The ring is a huge bright arch overhead.  It is all that remains of a moon that drifted too close and was torn apart.  Pieces of it still fall like slow, burning rain.  The air presses on everything, and armor creaks and slowly gives way.
 ### Flora
 It is far too hot for leaves or wood.  Thin stalks and petals of glass grow slowly out of the ground, as hot gas pushes up through the melted rock.  They chime softly when something brushes past.  Nobody is sure whether the glass flowers are alive.
 ### Fauna
@@ -42,7 +42,7 @@ The glass bubbles hold rare gases like helium, neon and xenon.  The glass itself
 ## 3 - Barren Worlds
 These worlds were once inhabited, but the resources that people here knew how to use have long since been depleted.  The former inhabitants never discovered midasium, so they never had a chance to escape their star.  Long, dry canals lead from the salt plains into the ruins, dug by people trying to save the last of their water.  Earth is now one of these worlds, and is probably unrecognizable.
 ### Atmosphere
-Thin and dusty, worn away over a very long time, with a pale, faded sky.  Wind still blows through the ruins, but there is hardly anything left for it to move.  Endless white plains of salt lie where the oceans used to be.
+Thin and dusty, worn away over a very long time, with a pale, faded sky.  Wind still blows through the ruins, but there is hardly anything left for it to move except dust.  Now and then it lifts enough to swallow the view.  Endless white plains of salt lie where the oceans used to be.
 ### Flora
 Nothing is growing.  Petrified forests still stand, with their stone roots reaching toward the empty canals.  Buried in the dust are seeds, still alive, waiting for rain.  The stone trees are so worn that they are hardly recognizable, but they were once the same as the ones on Terran worlds.
 ### Fauna
@@ -104,7 +104,7 @@ The player controls a UNFC explorer.  They are well studied in astronomy, aviati
 Every star system is home to a local civilization.  They are all human.  They trade upgrades to explorers in exchange for midasium.  An explorer meets them face to face, and learns their names.
 
 # The UNFC Collective
-Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.  They sell three things at prices that seem impossible: the Anti-Gravity Field Generator (workshop name), which opens up the harsher worlds, the Nautilus, which shrugs off their air and heat and lets explorers move naturally through water, and the Terra Firma, for walking on the frozen storms of Gaseous worlds.
+Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.  They sell four things at prices that seem impossible: the Anti-Gravity Field Generator (workshopping), which makes heavy worlds feel like home, the Bell Jar (workshopping), which shrugs off leaks, dust and crushing air, the Nautilus, which lets explorers move naturally through water, and the Terra Firma, for walking on the frozen storms of Gaseous worlds.
 
 Explorers never meet anyone from the Collective.  They only see an emblem and polite, cheerful messages on a screen in their ship.  A jump to a new star costs midasium.  When an explorer cannot pay, the Collective is happy to cover it, and keeps count of what they owe.
 

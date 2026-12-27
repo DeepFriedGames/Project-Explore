@@ -84,8 +84,9 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Fix or remove broken rewards (#9, #11 to #13), and working seeds (#15) | Builder |
 | ☐ | Use only Terran and Ringed planets, with both in every system (#4) | Builder |
 | ☐ | Give each planet type [its own gravity](WORLDS.md#gravity-for-each-planet-type) | World engineer |
+| ☐ | Give each planet type [its own air](WORLDS.md#air-for-each-planet-type), and drain oxygen by armor alone | Builder |
 | ☐ | Collect midasium instead of the four small boosts, and save the total | Builder |
-| ☐ | The Collective's message screen, selling the generator | Builder; you write the text |
+| ☐ | The Collective's message screen, selling the generator and the [Bell Jar](ECONOMY.md#the-collectives-four-items) (workshopping) | Builder; you write the text |
 | ☐ | Victory screen after both bosses | Builder; you write the text |
 | ☐ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
 | ☐ | Test 1,000 planets for reachable bosses | World engineer |
@@ -160,7 +161,6 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 | Contrast in every room: the way on, doors, items and dangers stand out | Room designer drafts; you approve |
 | Room-sized background pieces that lead the eye | Artist; World engineer places them |
 | Late worlds that troll the player now and then, following the [rules](WORLDS.md#rules-for-trolling) | World engineer; you judge whether it's funny |
-| Star-tinted colours ([plan](STAR_TINT_PLAN.md)), if not done earlier | Builder |
 | Lighting, fog, lightning, and small animations | Builder and Artist |
 | Sound for every action, and music that suits each world | Composer |
 | Menus, the message screen and settlements look finished | Builder and Artist |
