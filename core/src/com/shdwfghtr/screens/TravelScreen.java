@@ -31,6 +31,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.UserInterfaceService;
+import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.StarType;
@@ -153,8 +154,11 @@ public class TravelScreen extends Menu implements Selector.Screen {
             world.palette = PaletteService.planetPalette(World.getType(world.index), RANDOM.nextFloat(), starType);
             world.gravity = World.getGravity(world.index);
             RANDOM.nextFloat(); //not used any more, but without it the rest of every star system would change
-            while(world.atmosphere <= 0)
-                world.atmosphere = (float) RANDOM.nextGaussian() * 0.5f + 1.0f;
+            //the air used to be a percentage made here. It comes from the planet's type now, but the numbers are
+            //still drawn, so that star systems stay the same
+            float unused = 0;
+            while(unused <= 0)
+                unused = (float) RANDOM.nextGaussian() * 0.5f + 1.0f;
             loader.world = world;
             loaders[i] = loader;
 
@@ -209,10 +213,11 @@ public class TravelScreen extends Menu implements Selector.Screen {
                             Math.max(planet.getY() + planet.getHeight() / 2 - DIALOG_HEIGHT, 0),
                             DIALOG_WIDTH, DIALOG_HEIGHT);
 
+                    Atmosphere air = loader.world.getAtmosphere();
                     String text =
                             "Type:  " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
                                     "Gravity:  " + loader.world.getGravityLabel() + '\n' +
-                                    "Atmosphere:  " + Math.round(loader.world.atmosphere * 100) + '%';
+                                    "Atmosphere:  " + air + (air.effect == null ? "" : "\n" + air.effect);
                     dialog.text(text).button("Travel", 0).button("Return", 1);
                     GdxGame.getUiService().getStage().addActor(dialog);
                 }
@@ -386,16 +391,17 @@ public class TravelScreen extends Menu implements Selector.Screen {
         });
 
         Label.LabelStyle style = new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE);
-        final int lines = 5;
+        final int lines = 6;
         final float labelHeight = GdxGame.getUiService().getBodyFont().getLineHeight() * lines;
         final int rows = Math.max(1, (int) (menuHeader.getY() / labelHeight)); //the rest goes into the next column
         for(int i = 0; i< loaders.length; i++) {
             WorldLoader loader = loaders[i];
             final String name = "Planet " + loader.world.getName();
+            Atmosphere air = loader.world.getAtmosphere();
             Label label = new Label(name + '\n' +
                     "  Type: " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
                     "  Gravity: " + loader.world.getGravityLabel() + '\n' +
-                    "  Atmosphere: " + Math.round(loader.world.atmosphere * 100) + '%', style);
+                    "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect), style);
             float x = menuHeader.getX() + i / rows * (menu.getBreak() + 2 * PauseMenuTable.BORDER),
                     y = menuHeader.getY() - labelHeight * (i % rows + 1);
             label.addListener(new ClickListener(){

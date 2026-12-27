@@ -107,7 +107,10 @@ public class Player extends Entity {
         if(Cheats.noDamage) return;
         if(!hurt) {
             GdxGame.getAudioService().playSound("player_damage");
-            if(amount > 0) armor--;
+            if(amount > 0) {
+                armor--;
+                World.CURRENT.air.hit(this);
+            }
             amount -= armor;
             if(amount <= 0) amount = 0;
             hurt = true;

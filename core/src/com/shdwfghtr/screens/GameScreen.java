@@ -14,11 +14,9 @@ import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.StartHints;
 import com.shdwfghtr.explore.Tile;
@@ -107,11 +105,8 @@ public class GameScreen implements Screen {
             Player.CURRENT.checkCollisions();
 
         } else if(getState() == GameState.PLAY) {
-            //Oxygen is running out slowly
-            if(TimeService.getTime() % (Player.CURRENT.armor/2 + world.atmosphere + 0.5f) < 0.017f) {
-                if(!Cheats.noDamage) Player.CURRENT.loseHealth(1, RunText.CAUSE_OXYGEN);
-                Player.CURRENT.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
-            }
+            //Oxygen is running out slowly, and the air does what it does
+            world.air.step(player);
 
 
             TimeService.updateTimers();

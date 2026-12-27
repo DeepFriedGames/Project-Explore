@@ -14,6 +14,15 @@ public class Messages {
             + "A new run has started. Your\n"
             + "options and controls are kept.";
 
+    //air. One line for the planet screens about what each kind does, which has to fit a narrow column
+    public static final String AIR_NONE = "Hits make your suit leak";
+    public static final String AIR_THIN = "Dust storms blind you";
+    public static final String AIR_CRUSHING = "Pressure crushes armor";
+    public static final String AIR_LIQUID = "The whole world is water";
+    /** Shown the first time it happens on a visit, at the top of the screen. */
+    public static final String SUIT_LEAK = "SUIT LEAK!";
+    public static final String PRESSURE = "PRESSURE! ARMOR -1";
+
     //the hints at the start of a run. The message box holds two lines of about 30 letters
     public static final String HINT_MOVE = "MOVE: ";
     public static final String HINT_AIM = "AIM: ";

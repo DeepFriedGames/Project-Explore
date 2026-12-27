@@ -14,6 +14,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
@@ -49,11 +50,13 @@ public class PlanetMenuTable extends PauseMenuTable {
         });
         if(Cheats.available) addCheats(buttonResume);
 
+        Atmosphere air = world.getAtmosphere();
         Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
                 "  Gravity: " + world.getGravityLabel() + '\n' +
-                "  Atmosphere: " + Math.round(world.atmosphere * 100) + '%',
+                "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
-        label.setPosition(header.getX(), header.getY() - GdxGame.getUiService().getBodyFont().getLineHeight()*4);
+        //at the bottom, because a tall planet's map reaches up to where there's room for only three lines
+        label.setPosition(header.getX(), getY() + BORDER);
         addActor(label);
 
         //adds an image representation of each sector
