@@ -53,6 +53,7 @@ class Trail {
             if(style.everywhere || trail.fork) {
                 IntArray places = trail.findLine(map, path.get(from), path.get(to), exit);
                 if(last) addAim(map, places, leg);
+                else trimBeforeDoor(map, places, exit);
                 trail.addLine(map, places, exit, random);
                 if(!style.everywhere && trail.line.size > MID_LENGTH) trail.line.removeRange(0, trail.line.size - MID_LENGTH - 1);
                 if(style.flowers) trail.addFlowers(map, places.peek(), random);
@@ -123,7 +124,7 @@ class Trail {
             for(int direction = 0; direction < 4; direction++) {
                 int next = map.next(here, direction);
                 if(next < 0 || map.getRoom(next) != room || Math.abs(direction - state % 4) == 2) continue;
-                if(!map.hasSpace(next) && !map.hasSpace(next - map.columns)) continue;
+                if(!map.isPassable(next) || (!map.hasSpace(next) && !map.hasSpace(next - map.columns))) continue;
                 int newState = getNumber(map, next, left, bottom) * 4 + direction;
                 int newCost = total + 2 + (direction == state % 4 ? 0 : TURN) + getCost(map, next);
                 if(newCost >= cost[newState]) continue;
@@ -158,7 +159,7 @@ class Trail {
         int from = places.peek(), goal = leg.goal;
         if(from % map.columns != goal % map.columns && from / map.columns != goal / map.columns) {
             int up = map.next(from, RoutePlanner.UP); //the switch is as high as the player's head
-            if(up < 0 || up / map.columns != goal / map.columns) return;
+            if(up < 0 || up / map.columns != goal / map.columns || !map.isPassable(up)) return;
             if(places.size > 1 && places.get(places.size - 2) == up) places.pop();
             else places.add(up);
             from = up;
@@ -167,10 +168,25 @@ class Trail {
                 : goal > from ? RoutePlanner.RIGHT : RoutePlanner.LEFT;
         while(from != goal) {
             from = map.next(from, direction);
-            if(from < 0 || (from == goal && leg.kind == RoutePlanner.SWITCH) || places.contains(from)
+            if(from < 0 || (from == goal && leg.kind == RoutePlanner.SWITCH) || places.contains(from) || map.getRoom(from) != map.getRoom(places.peek())
                     || map.isSolid(from)) return;
             places.add(from);
         }
+    }
+
+    /** The tip would be hidden behind a door, so it stops right in front of it. */
+    private static void trimBeforeDoor(RoutePlanner map, IntArray places, int exit) {
+        int size = places.size;
+        if(size < 3 || exit == RoutePlanner.UP || exit == RoutePlanner.DOWN) return;
+        int edge = places.peek();
+        if(getDirection(map, places.get(size - 2), edge) != exit || getDirection(map, places.get(size - 3), places.get(size - 2)) != exit) return;
+        //the letter is at the bottom of the three tiles, on the left side of the door
+        int door = exit == RoutePlanner.RIGHT ? edge : map.next(edge, RoutePlanner.LEFT);
+        for(int i = 0; i < 3 && door >= 0; i++, door -= map.columns)
+            if(map.getTile(door) == 'D') {
+                places.pop();
+                return;
+            }
     }
 
     private void addLine(RoutePlanner map, IntArray places, int exit, Random random) {

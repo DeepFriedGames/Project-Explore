@@ -10,9 +10,10 @@ import java.util.*;
  */
 class SignCheck {
     static final int W = Soak.W, H = Soak.H, BLOCKED = -1;
+    static final boolean DEBUG = true; static final List<String> NOTES = new ArrayList<>();
     static final int[][] DIRS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}}; // as in the game: right, up, left, down
     static int planets, planetsWithSigns, signs, trails, toItem, toBoss, tooFar, twice, turned, caught;
-    static boolean hasSigns;
+    static boolean hasSigns, crawl; // crawl: the player has found the compression orb, so one tile is high enough
 
     static void reset() { planets = planetsWithSigns = signs = trails = toItem = toBoss = tooFar = twice = turned = caught = 0; hasSigns = false; }
 
@@ -34,7 +35,7 @@ class SignCheck {
         if (item) toItem++; if (boss) toBoss++;
         // no signs to a goal is only right if there's no way there. Which switch opens which door can't be seen from
         // outside, so this only catches goals that need no switch
-        int start = find(g, 'S');
+        crawl = false; int start = find(g, 'S');
         for (int k = 0; k < 2; k++) if (goals[k] >= 0 && !(k == 0 ? item : boss) && reaches(g, shut, start, goals[k], null, -1))
             bad.add("signs_missing_to_" + (k == 0 ? "key_item" : "boss"));
 
@@ -53,7 +54,7 @@ class SignCheck {
     }
 
     static List<String> problems(char[][] g, boolean[] shut, World w, int[][] legs, int[][] all, boolean early, boolean count) throws Exception {
-        List<String> wrong = new ArrayList<>(); int cols = g[0].length, i = 0;
+        crawl = false; List<String> wrong = new ArrayList<>(); int cols = g[0].length, i = 0;
         for (int leg = 0; leg < legs.length; leg++) {
             int goal = legs[leg][1], at = legs[leg][3], last = -1; Set<Integer> rooms = new HashSet<>();
             if (!reaches(g, shut, at, goal, null, -1)) wrong.add("signs_to_a_goal_out_of_reach");
@@ -64,13 +65,14 @@ class SignCheck {
                 for (; i < all.length && all[i][1] == number; i++) {
                     int[] a = all[i];
                     if (a[2] == 4) { flowers.add(a); continue; }
-                    if (exit != null && step(exit[3], exit[4], cols) != a[3]) wrong.add("signs_do_not_join_up");
-                    if (!Soak.passable(g[a[3] / cols][a[3] % cols])) wrong.add("signs_inside_a_wall");
-                    if (room(a[3], cols) != room) wrong.add("signs_do_not_join_up");
+                    if (exit != null && step(exit[3], exit[4], cols) != a[3]) { wrong.add("signs_do_not_join_up"); if (DEBUG && count) NOTES.add("SOAK join leg=" + leg + " kind=" + legs[leg][0] + " sign=" + a[2] + " tile=" + a[3] % cols + "," + a[3] / cols + " last=" + exit[3] % cols + "," + exit[3] / cols + " d=" + exit[4] + " goal=" + goal % cols + "," + goal / cols); }
+                    if (!Soak.passable(g[a[3] / cols][a[3] % cols])) { wrong.add("signs_inside_a_wall"); if (DEBUG && count) NOTES.add("SOAK wall leg=" + leg + " kind=" + legs[leg][0] + " sign=" + a[2] + " tile=" + a[3] % cols + "," + a[3] / cols + " char=" + g[a[3] / cols][a[3] % cols] + " goal=" + goal % cols + "," + goal / cols); }
+                    if (room(a[3], cols) != room) { wrong.add("signs_do_not_join_up"); NOTES.add("SOAK join room leg=" + leg+" kind="+legs[leg][0]); }
                     exit = a;
                 }
-                if (exit == null) { wrong.add("signs_do_not_join_up"); continue; }
+                if (exit == null) { wrong.add("signs_do_not_join_up"); NOTES.add("SOAK join empty leg=" + leg); continue; }
                 int x = exit[3] % cols, to = step(exit[3], exit[4], cols);
+                if (to >= 0 && room(to, cols) == room) for (int k = 0; k < 2 && room(to, cols) == room && Soak.passable(g[to / cols][to % cols]); k++) to = step(to, exit[4], cols); // it stops right in front of a door
                 boolean arrived = Math.abs(x - goal % cols) + Math.abs(exit[3] / cols - goal / cols) <= 4 && room(goal, cols) == room;
                 if (arrived) at = goal;
                 else if (to < 0 || room(to, cols) == room) wrong.add("signs_end_in_the_middle_of_a_room");
@@ -90,6 +92,7 @@ class SignCheck {
                 boolean has = false; for (int[] a : all) has |= a[0] == leg && room(a[3], cols) == f;
                 if (!has) wrong.add("fork_without_a_sign");
             }
+            crawl |= g[goal / cols][goal % cols] == 'C';
             if (legs[leg][0] == 1) for (Entity e : w.getInactiveEntities()) if (e instanceof Door) { // its door is open from here on
                 boolean[] own = new boolean[shut.length]; cover(e, own, cols, true); if (own[legs[leg][2]]) cover(e, shut, cols, false); }
         }
@@ -132,7 +135,7 @@ class SignCheck {
 
     static boolean fits(char[][] g, boolean[] shut, int i) {
         int cols = g[0].length, x = i % cols, y = i / cols;
-        return y + 1 < g.length && Soak.passable(g[y][x]) && Soak.passable(g[y + 1][x]) && (shut == null || (!shut[i] && !shut[i + cols]));
+        return y + 1 < g.length && Soak.passable(g[y][x]) && (crawl || Soak.passable(g[y + 1][x])) && (shut == null || (!shut[i] && (crawl || !shut[i + cols])));
     }
     static void cover(Entity e, boolean[] tiles, int cols, boolean value) {
         for (float y = e.getY() + 1; y < e.getY() + e.getHeight(); y += 16) for (float x = e.getX() + 1; x < e.getX() + e.getWidth(); x += 16) tiles[(int) (y / 16) * cols + (int) (x / 16)] = value;
@@ -145,7 +148,7 @@ class SignCheck {
     static Object call(Object o, String name) throws Exception { return o.getClass().getMethod(name).invoke(o); }
 
     static void report() {
-        if (!hasSigns) return;
+        if (!hasSigns) return; for (String n : NOTES) GameDriver.say(n); NOTES.clear();
         GameDriver.say("SOAK signs: planets_with_signs=" + planetsWithSigns + " of " + planets + " signs=" + signs + " rooms=" + trails + " lead_to_key_item=" + toItem + " lead_to_boss=" + toBoss
                 + " legs_with_a_climb_too_high=" + tooFar + " rooms_crossed_twice=" + twice);
         GameDriver.say("SOAK signs, testing the check itself: turned round on purpose=" + turned + " noticed=" + caught);
