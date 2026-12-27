@@ -211,7 +211,8 @@ public class GameScreen implements Screen {
     @Override
     public void dispose() {
         DataService.flush(); //for the time played. After a death there's nothing left to write
-        hints.close();
+        //only planets show messages, so what's still waiting is about this one. It mustn't turn up on another or in the next run
+        GdxGame.getUiService().clearMessages();
         GdxGame.getUiService().getStage().getRoot().clearChildren();
         GdxGame.getUiService().getStage().removeListener(input);
         world.dispose();
