@@ -19,6 +19,50 @@ public class DataService {
         data.flush();
     }
 
+    //midasium
+
+    public static long getMidasium() {
+        return data.getLong("midasium", 0);
+    }
+
+    public static void addMidasium(long amount) {
+        data.putLong("midasium", getMidasium() + amount);
+        data.flush();
+    }
+
+    /** Pays, if the player has enough. Otherwise nothing changes and this returns false. */
+    public static boolean spendMidasium(long amount) {
+        if(amount < 0 || amount > getMidasium()) return false;
+        addMidasium(-amount);
+        return true;
+    }
+
+    /** Whether the player already took the midasium from this gold block. */
+    public static boolean isEmptied(World world, Entity gold) {
+        return data.contains(getSaveString(world, gold));
+    }
+
+    /** Takes the midasium from a gold block, which stays empty from then on. */
+    public static void emptyBlock(World world, Entity gold, long value) {
+        if(isEmptied(world, gold)) return;
+        data.putBoolean(getSaveString(world, gold), true);
+        addMidasium(value); //saves both together
+    }
+
+    /** What beaten bosses have still to pay. */
+    public static long getBossMidasium() {
+        return data.getLong("boss_midasium", 0);
+    }
+
+    /** Pays up to this much of what beaten bosses still owe. Returns how much that was. */
+    public static long payBossMidasium(long amount) {
+        long paid = Math.min(amount, getBossMidasium());
+        if(paid <= 0) return 0;
+        data.putLong("boss_midasium", getBossMidasium() - paid);
+        addMidasium(paid); //saves both together
+        return paid;
+    }
+
     //the star system
 
     public static boolean hasSeed() {
@@ -100,8 +144,10 @@ public class DataService {
         return data.contains(getBossString(world));
     }
 
-    /** Remembers that the boss is beaten, and where its prizes are, so they can still be collected in a later visit. */
-    public static void setBossBeaten(World world, float prizeX, float prizeY) {
+    /** Remembers that the boss is beaten, and where its prizes are, so they can still be collected in a later visit.
+     *  Its midasium is owed from this moment, so closing the game can't lose it. */
+    public static void setBossBeaten(World world, float prizeX, float prizeY, long midasium) {
+        if(!isBossBeaten(world)) data.putLong("boss_midasium", getBossMidasium() + midasium);
         data.putString(getBossString(world), prizeX + "," + prizeY);
         data.flush();
     }

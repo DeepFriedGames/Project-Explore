@@ -76,6 +76,8 @@ public class TravelScreen extends Menu {
         }
 
         GdxGame.getAudioService().setMusic("Intro");
+        //a player who left or quit while a boss was exploding gets the rest of its payment here
+        DataService.payBossMidasium(Long.MAX_VALUE);
 
         headerText = "";
         super.show();

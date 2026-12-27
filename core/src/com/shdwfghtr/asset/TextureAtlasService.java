@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.PixmapPacker;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.PixmapTextureData;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
@@ -16,6 +17,8 @@ import com.shdwfghtr.explore.World;
 /** Finds pictures by their names. The large pictures that hold them belong to the AssetManagerService. */
 public class TextureAtlasService {
     private final TextureAtlas uiAtlas, entityAtlas, environmentAtlas, bgAtlas, explosionAtlas;
+    private TextureRegion midasium; //made when first needed
+    private Pixmap midasiumPixels;
 
     /** @param assets has to be done loading */
     public TextureAtlasService(AssetManagerService assets) {
@@ -24,6 +27,42 @@ public class TextureAtlasService {
         environmentAtlas = assets.getResource("atlas/Environment.atlas", TextureAtlas.class);
         entityAtlas = assets.getResource("atlas/Entity.atlas", TextureAtlas.class);
         explosionAtlas = assets.getResource("atlas/Explosions.atlas", TextureAtlas.class);
+    }
+
+    /** There's no artwork for midasium yet, so this draws a small gold nugget. */
+    public TextureRegion getMidasiumRegion() {
+        if(midasium == null) {
+            //each row is a line of the picture: o outline, g gold, l light, d dark
+            String[] rows = {
+                    "    oooo    ",
+                    "  oollggoo  ",
+                    " ollgggggdo ",
+                    " olgggggggdo",
+                    "ollggggggddo",
+                    "oggggglgdddo",
+                    " oggggggddo ",
+                    " oogggddddo ",
+                    "   ooooooo  "};
+            midasiumPixels = new Pixmap(16, 16, Pixmap.Format.RGBA8888);
+            midasiumPixels.setBlending(Pixmap.Blending.None);
+            for(int y = 0; y < rows.length; y++)
+                for(int x = 0; x < rows[y].length(); x++) {
+                    int i = "ogld".indexOf(rows[y].charAt(x));
+                    if(i < 0) continue;
+                    midasiumPixels.drawPixel(x + 2, y + 4,
+                            new int[]{0x5a3a00ff, 0xffc61aff, 0xfff3a0ff, 0xc98a00ff}[i]);
+                }
+            //managed, so that it comes back after Android has been in the background
+            midasium = new TextureRegion(new Texture(
+                    new PixmapTextureData(midasiumPixels, null, false, false, true)));
+        }
+        return midasium;
+    }
+
+    public void dispose() {
+        if(midasium == null) return;
+        midasium.getTexture().dispose();
+        midasiumPixels.dispose();
     }
 
     public AtlasRegion findUIRegion(String name) {

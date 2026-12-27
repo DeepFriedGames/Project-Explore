@@ -80,7 +80,7 @@
 - **Signs that lead the player:** each world needs a few pieces that can point any way: straight, corner, fork and end. They're made from the world itself, such as roots, pipes or veins. See [leading the player](WORLDS.md#leading-the-player).
 - **Background pieces for single rooms:** larger, darker shapes that lead the eye the same way, such as a row of pillars or a long canal.
 - **Contrast:** when drawing any tile, keep the brightest colours for doors, items, dangers and signs.
-- **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen.
+- **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen. Until it's drawn, the game makes a plain gold nugget in code (`TextureAtlasService.getMidasiumRegion`), and picking it up plays the `item` sound.
 - **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. They are all human.
 - **The Collective's message screen:** its emblem and a clean, official look, with no faces. It should feel like the opposite of a settlement's trading screen, which is warm, worn and full of people. See [the contrast](ECONOMY.md#the-contrast-with-the-collective).
 

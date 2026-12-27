@@ -6,9 +6,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.ShortNumber;
 import com.shdwfghtr.explore.World;
 
 /** The bar at the top of the screen: oxygen, armor, missiles, messages and the small map. */
@@ -29,7 +31,9 @@ public class HUDTable extends Table {
 
         Table ammoTable = new Table();
         ammoTable.add(new Image(GdxGame.getTextureAtlasService().findUIRegion("hud_missile"))).left();
-        ammoTable.add(new AmmoLabel(getSkin())).left().expandX();
+        ammoTable.add(new AmmoLabel(getSkin())).left();
+        ammoTable.add(new Image(GdxGame.getTextureAtlasService().getMidasiumRegion())).size(16).padLeft(8);
+        ammoTable.add(new MidasiumLabel(getSkin())).left().expandX();
 
         addActor(messages);
         pad(2.0f);
@@ -106,6 +110,18 @@ public class HUDTable extends Table {
                 if(image.getScaleX() != 0.0f && Player.CURRENT.armor < (i + 1) * 2)
                     image.setScale(0.0f);
             }
+        }
+    }
+
+    private static class MidasiumLabel extends Label {
+        MidasiumLabel(Skin skin) {
+            super(": " + ShortNumber.format(DataService.getMidasium()), skin);
+        }
+
+        @Override
+        public void act(float delta) {
+            super.act(delta);
+            setText(": " + ShortNumber.format(DataService.getMidasium()));
         }
     }
 

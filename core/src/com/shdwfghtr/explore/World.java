@@ -353,14 +353,17 @@ public class World {
                                 addEntity(new Glibber(this, worldX - 8, worldY));
                         } else if (id == '@') {
                             if (random.nextFloat() < Item.PROB_GENERIC_ITEM) {
-                                String itemName = Item.GENERIC_ITEMS.get(random.nextInt(Item.GENERIC_ITEMS.size()));
-                                addEntity(new Item("item_" + itemName, worldX - 1, worldY - 1) {
+                                //gold blocks held one of these items. The number is still drawn, so the rest of the
+                                //planet stays the same
+                                random.nextInt(Item.GENERIC_ITEMS.size());
+                                Midasium gold = new Midasium(Economy.getBlockValue(this), false, worldX - 1, worldY - 1) {
                                     @Override
                                     public void draw(Batch batch) {
                                         if (!Tile.isSolid(sector.getChar(getCenterX(), getCenterY())))
                                             super.draw(batch);
                                     }
-                                });
+                                };
+                                if(!DataService.isEmptied(this, gold)) addEntity(gold);
                             }
                         } else if (Character.isUpperCase(id)) {
                             //upper case letters in maps represent items

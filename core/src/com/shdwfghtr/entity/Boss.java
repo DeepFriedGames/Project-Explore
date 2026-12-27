@@ -7,8 +7,11 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.ShortNumber;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -98,7 +101,9 @@ public class Boss extends Enemy {
         final float prizeX = Math.max(room.getX() + Tile.WIDTH,
                 Math.min(room.getRight() - Tile.WIDTH - PRIZE_SIZE * 2, getCenterX() - PRIZE_SIZE));
         final float prizeY = getFloor(room, prizeX, prizeX + PRIZE_SIZE * 2);
-        DataService.setBossBeaten(world, prizeX, prizeY);
+        final long payment = Economy.getBossPayment(world);
+        DataService.setBossBeaten(world, prizeX, prizeY, payment);
+        final Array<Midasium> pieces = new Array<Midasium>();
         int size = 3;
         final Boss boss = this;
         final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];
@@ -118,10 +123,10 @@ public class Boss extends Enemy {
                         float rx = World.RANDOM.nextInt((int) this.getWidth()) + this.getX();
                         float ry = World.RANDOM.nextInt((int) this.getHeight()) + this.getY();
                         effect.setPosition(rx, ry);
-                        if(World.RANDOM.nextFloat() < 0.2f) {
-                            PooledItem pooledItemDrop = new PooledItem("item_" + Item.GENERIC_ITEMS.get(World.RANDOM.nextInt(Item.GENERIC_ITEMS.size())), rx, ry);
-                            pooledItemDrop.lifeTimer.reset();
-                            world.addEntity(pooledItemDrop);
+                        if(World.RANDOM.nextFloat() < 0.2f && pieces.size * Economy.BOSS_PIECES < payment) {
+                            Midasium piece = new Midasium(Economy.BOSS_PIECES, true, rx, ry);
+                            pieces.add(piece);
+                            world.addEntity(piece);
                         }
                     }
                 }
@@ -131,6 +136,13 @@ public class Boss extends Enemy {
             public void destroy() {
                 addPrizes(world, prizeX, prizeY);
                 super.destroy();
+                //whatever wasn't caught is paid now, and the pieces go
+                for(Midasium piece : pieces) {
+                    piece.destroy();
+                    world.removeEntity(piece);
+                }
+                DataService.payBossMidasium(Long.MAX_VALUE);
+                GdxGame.getUiService().addMessage(Messages.BOSS_PAID + ShortNumber.format(payment));
                 for(ParticleEffectPool.PooledEffect effect : effects)
                     GdxGame.getParticleService().remove(effect);
             }
