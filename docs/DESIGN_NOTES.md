@@ -9,7 +9,7 @@
 | **What happens after Galvani?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
 | **Final name for the Anti-Gravity Field Generator** | Workshop name for now. It replaces the Gravity Suit. See "Names to revisit" |
-| **How does the generator help on Rocky and Barren worlds?** | Suggested: it also holds a bubble of air. See "The climb" |
+| **How does the generator help on Rocky and Barren worlds?** | Suggested: it also holds a bubble of air. See "The climb: from singles to billions" |
 | **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
 | **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
 
@@ -348,7 +348,7 @@ These are example numbers, run through a small simulation. A real planet has nev
 
 ### What the simulations showed
 
-Each result comes from 20,000 pretend runs, using the example prices in "The climb". **The odds of surviving a planet are guesses,** because no real player has been measured. Trust the comparisons more than the exact numbers.
+Each result comes from 20,000 pretend runs, using the example prices in "The climb: from singles to billions". **The odds of surviving a planet are guesses,** because no real player has been measured. Trust the comparisons more than the exact numbers.
 
 **1. Prices matter more than odds.** An earlier version of these notes priced each jump at a tenth of what its planets pay. That was a mistake: a player who had just bought the generator couldn't afford a mid jump, and got stuck hopping between cheap systems.
 

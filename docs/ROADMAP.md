@@ -127,7 +127,7 @@ Each new planet type also arrives with its own sign for leading the player.
 - Collecting tools and boosts with tiered prices.
 - Jumps that cost midasium, with a debt to the Collective when the player can't pay.
 
-Settlements and the Collective should feel like opposites: warm people on one side, a cheerful emblem on the other. See [section 1.8 of the plan](DEVELOPMENT_PLAN.md#18-trade-travel-and-the-collective).
+Settlements and the Collective should feel like opposites: warm people on one side, a cheerful emblem on the other. See [section 1.8 of the plan](DEVELOPMENT_PLAN.md#18-trade-travel-and-the-collective-partly-release-1).
 
 **Aim for three cycles**, giving five planet types and five bosses. The ending needs four of them: Terran (early), Ringed (mid), Aquatic and Gaseous (late). **Suggested order:** Rocky, Aquatic, then Gaseous with Galvani and the ending. The other three are a bonus, not a requirement. Build the teaching planet during the first cycle.
 
