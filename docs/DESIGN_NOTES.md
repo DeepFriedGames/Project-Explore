@@ -11,8 +11,6 @@
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
 | **New name for the Gravity Suit** | Perhaps Anti-Gravity Suit. See "Names to revisit" |
 | **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
-| **How does the player buy from the Collective?** | Proposal: a message screen on the ship. See "Buying from the Collective" |
-| **What does travelling to a new star cost?** | Proposal: midasium, on credit when the player can't pay. See "Travelling to a new star" |
 | **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
 
 ## The ending
@@ -237,18 +235,17 @@ Save this when the player first lands on a planet, so its signs don't change on 
 
 ## Travelling to a new star
 
-**The problem:** the "New System" button is free, so a player could keep pressing it until a good shop appears. Making it cost midasium fixes that, and fits the lore, where midasium powers the ships.
+**Decided by the owner: a jump to a new star costs midasium, and the player can never be stranded.** The button always works. If the player can't pay, the Collective pays, and the player owes it.
 
-**Decided by the owner: if it costs midasium, the player must never be stranded.**
-
-**Proposal: the button always works.** If the player can't pay, the Collective pays, and the player owes it.
+**Why it costs anything:** the "New System" button is free today, so a player could keep pressing it until a good shop appears. A price fixes that, and fits the lore, where midasium powers the ships.
 
 - **Never stranded:** no amount of midasium, even zero, stops the player leaving.
-- **No free shopping around:** the debt grows with every trip. Midasium the player finds pays it off first, and nobody can buy anything while in debt.
+- **No free shopping around:** the debt grows with every trip. Midasium the player finds pays it off first, and the player can't buy anything while in debt.
 - **It suits the Collective:** they're delighted to help, and they keep count.
 - **Keep it light:** debt only delays shopping. It never takes away items, health or oxygen, and never ends the run.
 - **Show it clearly:** the button shows the price, and says when the trip will be on credit.
 - **Check it:** play from zero midasium, and from deep in debt, and make sure one or two planets are enough to recover. The first trip of a new game should be free.
+- **To choose:** the price of a jump, whether debt also stops the player buying from settlements, and whether it has a limit. The suggestion is that it stops all buying, and has no limit, because a limit could strand someone.
 
 ## Buying from the Collective
 
@@ -260,10 +257,10 @@ The Collective sells the Nautilus and the Terra Firma for midasium. This fits LO
 - **Decided: Gaseous is something like the final planet.**
 - **To choose:** the prices.
 
-**Proposal: a message screen on the ship.** The star map gets a "Collective" button that opens it. There's nowhere to travel to, so it works in every star system, and the player can always buy what they need before landing.
+**Decided by the owner: the player buys through a message screen on the ship.** The star map gets a "Collective" button that opens it. There's nowhere to travel to, so it works in every star system, and the player can always buy what they need before landing.
 
 - **How buying works:** the player sends midasium through a tiny wormhole, and the item comes back the same way.
-- **The Collective never shows its face.** There's only its emblem and cheerful, polite messages. The locals have faces and names, so the contrast does the storytelling.
+- **The Collective never shows its face.** There's only its emblem and cheerful, polite messages.
 - **One screen can do several jobs:**
   - the shop, with the Nautilus and the Terra Firma
   - the "CLEARED FOR HARVEST" message when a planet type is completed
@@ -271,6 +268,24 @@ The Collective sells the Nautilus and the Terra Firma for midasium. This fits LO
   - the debt, if there is one
   - the call at the end of the game, with the promotion
 - **An idea:** the messages change slightly as the player clears more worlds. They start out formal, and slowly become far too friendly.
+
+## Settlements and the Collective: the contrast
+
+**Decided by the owner: trading with a settlement and buying from the Collective should feel like opposites.** Both are screens where midasium becomes upgrades, so the difference between them tells the story without a word of explanation.
+
+| | Settlements | The Collective |
+|---|---|---|
+| **Who you see** | A person, with a face and a name | An emblem |
+| **How they talk** | Plainly, about their home and their day | Cheerful, polite, and the same to everyone |
+| **Where they are** | One star system each. You have to go there | Everywhere, all the time |
+| **How it looks** | Warm, worn and handmade, coloured by their star | Clean, cold and perfect |
+| **How it sounds** | Voices, tools, a bit of music | One soft chime |
+| **What they call you** | By your name, once they know you | Explorer, and a number |
+| **What it costs you** | Midasium | Midasium, and a debt if you're short |
+
+The first two rows are the heart of it. The rest are suggestions for whoever draws and writes the screens.
+
+**Keep it fair to both.** In LORE.md the Collective really does serve mankind's interest, so its messages should be helpful and never openly sinister. The player should like the settlements more, and take a while to work out why.
 
 ## Names to revisit
 

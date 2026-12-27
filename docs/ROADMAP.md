@@ -110,6 +110,14 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 4. One ability that opens a new kind of path.
 5. A short playtest.
 
+**Written down for this milestone** (27 December 2026, not yet in the time estimates):
+
+- Collecting midasium, and trading it for upgrades at settlements.
+- The Collective's message screen on the ship.
+- Jumps that cost midasium, with a debt to the Collective when the player can't pay.
+
+Settlements and the Collective should feel like opposites: warm people on one side, a cheerful emblem on the other. See [section 1.8 of the plan](DEVELOPMENT_PLAN.md#18-trade-travel-and-the-collective).
+
 **Aim for three cycles**, giving five planet types and five bosses. All seven is a bonus, not a requirement. Build the teaching planet during the first cycle.
 
 | Role | Work |
