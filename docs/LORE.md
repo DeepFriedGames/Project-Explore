@@ -90,6 +90,7 @@ Inside the field is a bubble of calm, quiet enough for explorers to hear their o
 ### Flora
 Nothing can put down roots here.  When lightning strikes sand, it leaves branching tubes of glass, known as petrified lightning.  Here it strikes the frozen storm, and leaves whole forests of it, still flickering inside.  A new tree grows with every strike.
 ### Fauna
+The astronomer Carl Sagan once imagined what could live in the clouds of a gas giant, and he was right.  Floaters, living balloons the size of cities, drift past in huge herds.  Hunters, fast gliders that chase them, slip through the field and attack explorers.  Sinkers, tiny and always falling, rain down like snow.
 ### Resources
 
 ## Unexplorable Worlds (workshop name)
