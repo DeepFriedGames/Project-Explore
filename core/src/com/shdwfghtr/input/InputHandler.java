@@ -147,7 +147,7 @@ public class InputHandler extends InputListener {
     boolean inputDown(InputEvent event, int inputCode) {
         if(player == null) return false;
         taken.remove(inputCode); //in case letting go of it was never heard of
-        if(isDialogOpen()) {
+        if(isMenuOpen()) {
             pressInMenu(inputCode);
             return true;
         }
@@ -211,10 +211,15 @@ public class InputHandler extends InputListener {
             }
             return true;
         } else
-            return gameScreen.getState() == GameState.PAUSE || super.keyDown(event, inputCode);
+            return super.keyDown(event, inputCode);
     }
 
-    /** While a dialog is open, the buttons choose and answer in it instead of moving the player. */
+    /** A dialog, or the pause page. */
+    boolean isMenuOpen() {
+        return isDialogOpen() || gameScreen.getState() == GameState.PAUSE;
+    }
+
+    /** While a menu is open, the buttons choose and click in it instead of moving the player. */
     private void pressInMenu(int code) {
         boolean keyboard = ControllerService.isKeyboard();
         //the arrows come first: with jump on an arrow, that arrow still has to move, and never click
@@ -224,6 +229,8 @@ public class InputHandler extends InputListener {
         else if(code == ControllerService.getInput("right") || code == ControllerService.getInput("down")
                 || keyboard && (code == Input.Keys.RIGHT || code == Input.Keys.DOWN))
             gameScreen.menuMove(1);
+        else if(code == ControllerService.getInput("start") && !isDialogOpen())
+            return; //on the pause page it resumes, when it's let go of
         else if(code == ControllerService.getInput("jump") || code == ControllerService.getInput("start")
                 || keyboard && (code == Input.Keys.ENTER || code == Input.Keys.SPACE))
             gameScreen.menuConfirm();

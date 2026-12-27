@@ -99,7 +99,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 		boolean x = axisCode == controller.getMapping().axisLeftX;
 		if(isClosed() || !x && axisCode != controller.getMapping().axisLeftY) return false;
 		boolean pushed = Math.abs(value) >= AIM_ZONE;
-		if(pushed && !(x ? pushedX : pushedY) && isDialogOpen()) gameScreen.menuMove(value < 0 ? -1 : 1);
+		if(pushed && !(x ? pushedX : pushedY) && isMenuOpen()) gameScreen.menuMove(value < 0 ? -1 : 1);
 		if(x) pushedX = pushed;
 		else pushedY = pushed;
 		return false;

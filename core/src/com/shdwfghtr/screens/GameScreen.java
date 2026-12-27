@@ -80,10 +80,15 @@ public class GameScreen implements Screen {
         input.toStage(GdxGame.getUiService().getStage());
         selector = new Selector(new Selector.Screen() {
             @Override
-            public void addChoices(Array<Actor> choices) { } //only dialogs have any
+            public void addChoices(Array<Actor> choices) {
+                //dialogs have their own, so otherwise this is for the pause page
+                if(getState() == GameState.PAUSE) menu.addChoices(choices);
+            }
 
             @Override
-            public void goBack() { }
+            public void goBack() {
+                if(getState() == GameState.PAUSE) setState(GameState.PLAY);
+            }
         }, false);
         GameCamera.CURRENT.position.set(Player.CURRENT.getCenterX(), Player.CURRENT.getY() + Tile.HEIGHT, 0);
         setState(GameState.PLAY);
@@ -265,6 +270,7 @@ public class GameScreen implements Screen {
             menu.close();
         } else if(gameState == GameState.PAUSE) {
             menu.open(GdxGame.getUiService().getStage());
+            selector.reset(); //it starts on Resume each time
             GdxGame.getAudioService().playSound("select");
             GdxGame.getAudioService().setVolume(0.5f);
             Player.CURRENT.save();

@@ -36,7 +36,7 @@ class Selector extends Actor {
         void goBack();
     }
 
-    private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2;
+    private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2, LOW = 20;
     private static final float SLIDER_STEP = 0.1f; //the part of a slider that one press moves it
 
     private final Screen screen;
@@ -170,6 +170,11 @@ class Selector extends Actor {
         });
     }
 
+    /** Goes back to choosing the first one. */
+    void reset() {
+        choice = null;
+    }
+
     /** Chooses this one in the dialog that was just opened, instead of its first button. */
     void chooseInDialog(Actor button) {
         dialog = findDialog();
@@ -290,12 +295,15 @@ class Selector extends Actor {
         Actor current = update();
         if(current == null) return;
         Vector2 corner = current.localToStageCoordinates(new Vector2());
-        float x = Math.round(corner.x) - GAP - LINE, y = Math.round(corner.y) - GAP - LINE,
-                width = current.getWidth() + 2 * (GAP + LINE), height = current.getHeight() + 2 * (GAP + LINE);
+        //a single line of text, such as an item on the pause page, gets a thin frame that stays off its neighbors
+        boolean low = current.getHeight() < LOW;
+        float gap = low ? 1 : GAP, line = low ? 1 : LINE;
+        float x = Math.round(corner.x) - gap - line, y = Math.round(corner.y) - gap - line,
+                width = current.getWidth() + 2 * (gap + line), height = current.getHeight() + 2 * (gap + line);
         batch.setColor(Color.WHITE);
-        batch.draw(white, x, y, width, LINE);
-        batch.draw(white, x, y + height - LINE, width, LINE);
-        batch.draw(white, x, y, LINE, height);
-        batch.draw(white, x + width - LINE, y, LINE, height);
+        batch.draw(white, x, y, width, line);
+        batch.draw(white, x, y + height - line, width, line);
+        batch.draw(white, x, y, line, height);
+        batch.draw(white, x + width - line, y, line, height);
     }
 }
