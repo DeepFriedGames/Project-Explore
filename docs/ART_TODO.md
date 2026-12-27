@@ -44,4 +44,9 @@
 
 ## Aquatic: the owner's design notes
 
-1. **The whole planet is covered in water, so the player moves very differently.** It's more than a change of gravity. The game has no water movement today: `Player.java` subtracts gravity every frame, slows walking with `FRICTION`, and jumps once from the ground. Things to decide: drag in every direction, a slow top falling speed, floating upward, whether the player swims freely or takes long, slow jumps, and what the double jump, the wall jump and running do under water. If the player can swim, rooms can be more open, but locked paths that rely on jump height would stop working, so check them with `soak-worlds`.
+1. **The whole planet is covered in water, so the player moves very differently.** It's more than a change of gravity.
+   - **Decided:** the player doesn't swim. They walk, run and jump, but everything is slowed down, and so are the animations.
+   - **Today:** the game has no water movement. `Player.java` subtracts gravity every frame, slows walking with `FRICTION`, and sets how long each animation frame lasts.
+   - **To choose:** how much slower walking, rising and falling are, and whether shots, creatures and particles slow down too.
+   - **Watch out:** slower jumps can change how high the player reaches, which could seal off rooms. Check with `soak-worlds`.
+   - **Keep it our own:** slow movement under water is common in games. In Super Metroid, though, an item called the Gravity Suit removes it. Ours has the same name, so either rename it or don't give it that job.
