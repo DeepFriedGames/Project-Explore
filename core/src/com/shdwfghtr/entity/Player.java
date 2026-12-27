@@ -18,9 +18,9 @@ import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
-import com.shdwfghtr.screens.GameOverScreen;
 import com.shdwfghtr.screens.GameScreen;
 
 import java.util.HashMap;
@@ -42,6 +42,8 @@ public class Player extends Entity {
     private Entity ride; //the snail or dropper the player last stood on
     private int rideFrames; //above 0 while standing on it
     private boolean sliding; //on slime
+    private boolean fallen; //out of oxygen. There's no way back from this
+    private String deathCause; //what took the last of the oxygen
     private float slideSpeed; //the real speed while sliding. d.x is the speed that the player is trying to reach
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
 
@@ -89,6 +91,11 @@ public class Player extends Entity {
 
     @Override
     void takeDamage(float amount) {
+        takeDamage(amount, null);
+    }
+
+    /** @param cause what did it, in words for the death screen */
+    private void takeDamage(float amount, String cause) {
         if(Cheats.noDamage) return;
         if(!hurt) {
             GdxGame.getAudioService().playSound("player_damage");
@@ -96,13 +103,28 @@ public class Player extends Entity {
             amount -= armor;
             if(amount <= 0) amount = 0;
             hurt = true;
-            health -= amount;
+            loseHealth(amount, cause);
             Entity.HurtTimer hurtTimer = HURT_TIMER_POOL.obtain();
             hurtTimer.entity = this;
             hurtTimer.duration = 0.8f;
             hurtTimer.reset();
             GameCamera.CURRENT.addTrauma(amount * TRAUMA_RATIO);
         }
+    }
+
+    /** All oxygen is lost through here, so that the death screen can say what took the last of it. */
+    public void loseHealth(float amount, String cause) {
+        if(health > 0 && health - amount <= 0) deathCause = cause;
+        health -= amount;
+    }
+
+    public boolean hasFallen() {
+        return fallen || health <= 0;
+    }
+
+    /** May be null, if nothing said what it was. */
+    public String getDeathCause() {
+        return deathCause;
     }
 
     @Override
@@ -128,7 +150,7 @@ public class Player extends Entity {
             MISSILE = false;
         } else if(missiles > maxMissiles) missiles = maxMissiles;
         if(Cheats.endlessMissiles) missiles = 99;
-        if(health <= 0) ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen());
+        if(health <= 0) fallen = true; //the game screen ends the run when this step is over
         else if(health > maxHealth) health = maxHealth;
         if(armor < 0) armor = 0;
         else if(armor > maxArmor) armor = maxArmor;
@@ -270,6 +292,7 @@ public class Player extends Entity {
 
     @Override
     public void collideWith(Entity e) {
+        if(fallen) return; //nothing that's picked up now may bring the player back
         if(e instanceof Midasium) {
             if(health > 0 && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY()))
                 ((Midasium) e).collect(World.CURRENT);
@@ -342,7 +365,7 @@ public class Player extends Entity {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
             else if(!Cheats.noDamage) {
-                takeDamage(e.power);
+                takeDamage(e.power, RunText.cause(e.getName()));
                 World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
                 World.VECTOR2.limit(1.8f);
                 d.set(World.VECTOR2);
@@ -364,7 +387,7 @@ public class Player extends Entity {
                 else if(d.x < 0) x += getX();
                 Rectangle box = World.getTileBox(x, y);
                 char c = World.CURRENT.getChar(x, y);
-                if(c == '^') takeDamage(2);
+                if(c == '^') takeDamage(2, RunText.CAUSE_SPIKES);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if((itemActive("razor_jump") && SPIN && Tile.isBreakable(c)) ||
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
@@ -410,7 +433,7 @@ public class Player extends Entity {
             if(d.y > 0) {
                 y = getTop() + d.y;
                 box.set(World.getTileBox(x, y));
-                if(c == '^') takeDamage(2);
+                if(c == '^') takeDamage(2, RunText.CAUSE_SPIKES);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if(itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);

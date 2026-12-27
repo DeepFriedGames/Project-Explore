@@ -26,7 +26,7 @@ public class Splash implements Screen{
             numDots++;
 
 			//Changes the screen to be the main menu
-            ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new TravelScreen());
+            ((GdxGame) Gdx.app.getApplicationListener()).setScreen(VictoryScreen.orStarMap());
 		}
 
 		UserInterfaceService.GLYPH.setText(font, "Loading");

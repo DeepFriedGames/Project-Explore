@@ -10,6 +10,7 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.ShortNumber;
 import com.shdwfghtr.explore.Tile;
@@ -103,6 +104,7 @@ public class Boss extends Enemy {
         final float prizeY = getFloor(room, prizeX, prizeX + PRIZE_SIZE * 2);
         final long payment = Economy.getBossPayment(world);
         DataService.setBossBeaten(world, prizeX, prizeY, payment);
+        if(DataService.isVictoryOwed()) GdxGame.getUiService().addMessage(RunText.VICTORY_HINT);
         final Array<Midasium> pieces = new Array<Midasium>();
         int size = 3;
         final Boss boss = this;
