@@ -1,5 +1,7 @@
 # Critique of the Development Plan
 
+> **Archived 27 December 2026. Don't follow this as instructions.** It reviews the first version of the development plan, and its advice was taken.
+
 ## Verdict
 
 **Right strategy, not ready to start.** Making a small winnable game first is correct, and most bug reports hold up. But the plan misses a blocker on the branch it recommends, and its "minimum" is too big for one person.

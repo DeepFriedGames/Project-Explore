@@ -1,6 +1,8 @@
 # Project-Explore: Development Plan
 
-*Version 2, December 2026. **Approved by the project owner.** Revised after an [independent critique](PLAN_CRITIQUE.md); see [what changed](#5-what-changed-in-version-2). For order and timing, see the [roadmap](ROADMAP.md).*
+> **Archived 27 December 2026. Don't follow this as instructions.** Replaced by the [roadmap](../ROADMAP.md) and [ECONOMY.md](../ECONOMY.md). Its trial of `refactor` was dropped, and `main` was chosen.
+
+*Version 2, December 2026. **Approved by the project owner.** Revised after an [independent critique](PLAN_CRITIQUE.md); see [what changed](#5-what-changed-in-version-2). For order and timing, see the [roadmap](../ROADMAP.md).*
 
 ## Where the game stands
 
@@ -22,7 +24,7 @@ I played desktop builds of `main` and `refactor` with scripted input, and read t
 
 | `main`: playable, with HUD | `refactor`: no HUD ([#6](https://github.com/DeepFriedGames/Project-Explore/issues/6)) |
 |---|---|
-| ![main](images/main-gameplay.png) | ![refactor](images/refactor-no-hud.png) |
+| ![main](../images/main-gameplay.png) | ![refactor](../images/refactor-no-hud.png) |
 
 ### Which branch to build on
 
@@ -53,7 +55,7 @@ Items 1.1 to 1.4 make up release 1. The rest come later.
 - **Gap it fills:** Purpose. Permadeath needs something to lose *and* something to win.
 - **MVP:** Collect midasium on Terran worlds, buy the Anti-Gravity Field Generator (workshop name) from the Collective, then beat the boss of a HEAVY Ringed world to reach a victory screen. Every star system has at least one planet of each boss type, and defeats are saved (#25). *Changed 27 December 2026: this replaces ship parts.*
 - **Done when:** someone who didn't build the game finishes a run without help.
-- **Ideal:** A 45 to 60 minute run across several systems, a final planet, several endings, and a story told through the places you find. The full climb is three items from the Collective, then Galvani. See [the design notes](DESIGN_NOTES.md#the-ending).
+- **Ideal:** A 45 to 60 minute run across several systems, a final planet, several endings, and a story told through the places you find. The full climb is three items from the Collective, then Galvani. See [the design notes](../ECONOMY.md#the-ending).
 
 Guaranteeing both planets matters: with random planets, only about 22% of systems would contain both.
 
@@ -104,7 +106,7 @@ Guaranteeing both planets matters: with random planets, only about 22% of system
 
 ### 1.8 Trade, travel and the Collective *(partly release 1)*
 
-*Added 27 December 2026 at the owner's request. Details are in the [design notes](DESIGN_NOTES.md).*
+*Added 27 December 2026 at the owner's request. Details are in the [design notes](../ECONOMY.md).*
 
 - **What's missing:** Midasium has no use, and moving to a new star system is free.
 - **Gap it fills:** A reason to explore each planet fully, and a story told through who the player deals with.
@@ -112,8 +114,8 @@ Guaranteeing both planets matters: with random planets, only about 22% of system
 - **The Collective's message screen:** Opened from the ship on the star map, anywhere. It sells the Anti-Gravity Field Generator, the Nautilus and the Terra Firma, in that order, at prices that climb from thousands to billions. It only ever shows an emblem and cheerful messages.
 - **The contrast is the point:** Settlements should feel warm, worn and personal. The Collective should feel clean, polite and faceless. The game never explains why.
 - **Three stages:** Early worlds (Terran, Living, Artificial) need nothing. The generator opens mid worlds (Rocky, Ringed, Barren). The Nautilus and then the Terra Firma open late worlds (Aquatic, Gaseous). Each stage pays far more than the last. The player may land on any world at any time, but mid and late worlds are dangerous even with the right item.
-- **Three kinds of jump:** cheap, mid and expensive star systems, each with [its own odds](DESIGN_NOTES.md#cheap-mid-and-expensive-jumps) for the planets there.
-- **Prices and payouts:** see [the climb](DESIGN_NOTES.md#the-climb-from-singles-to-billions).
+- **Three kinds of jump:** cheap, mid and expensive star systems, each with [its own odds](../ECONOMY.md#cheap-mid-and-expensive-jumps) for the planets there.
+- **Prices and payouts:** see [the climb](../ECONOMY.md#the-climb-from-singles-to-billions).
 - **Jump debt:** A jump to a new star costs midasium. If the player can't pay, the Collective covers it and the player owes them. Midasium found later pays the debt first, and the player can't buy anything until it's paid. Nobody can ever be stranded.
 - **MVP for release 1:** Collect and save midasium, and a message screen that sells the first item.
 - **Later:** Settlements, jumps with debt, and the other two items.
@@ -176,14 +178,14 @@ These apply to `refactor`. If the trial fails, `main` also needs its `Asset` cla
 
 | Agent | Job | Must not |
 |---|---|---|
-| [**Builder**](../.claude/agents/builder.md) | Fix one issue at a time, with a test or a recorded play check | Change game feel without approval |
-| [**Reviewer**](../.claude/agents/reviewer.md) (read-only) | Look for crashes, pool misuse and missing cleanup; run the checks | Edit files |
+| [**Builder**](../../.claude/agents/builder.md) | Fix one issue at a time, with a test or a recorded play check | Change game feel without approval |
+| [**Reviewer**](../../.claude/agents/reviewer.md) (read-only) | Look for crashes, pool misuse and missing cleanup; run the checks | Edit files |
 
 **Use one of these only when the same kind of work keeps coming back:**
 
-- [**World engineer**](../.claude/agents/world-engineer.md): generator, locks and keys, large-scale planet tests.
-- [**Room designer**](../.claude/agents/room-designer.md): drafts rooms that pass the room checker. A person approves them.
-- [**Release engineer**](../.claude/agents/release-engineer.md): library upgrades, Android and store builds.
+- [**World engineer**](../../.claude/agents/world-engineer.md): generator, locks and keys, large-scale planet tests.
+- [**Room designer**](../../.claude/agents/room-designer.md): drafts rooms that pass the room checker. A person approves them.
+- [**Release engineer**](../../.claude/agents/release-engineer.md): library upgrades, Android and store builds.
 
 **Models.** Each agent has its own fixed model, so it no longer copies the main conversation's. All run at medium effort.
 
@@ -203,11 +205,11 @@ A skill is a short instruction file in `.claude/skills/`, with scripts where use
 
 | Skill | What it gives an agent | When |
 |---|---|---|
-| [`run-game`](../.claude/skills/run-game/SKILL.md) | Start the game, send input, take a screenshot | Now |
-| [`soak-worlds`](../.claude/skills/soak-worlds/SKILL.md) | Generate many planets and report failures | Now |
-| [`room-format`](../.claude/skills/room-format/SKILL.md) | What every room symbol means, plus a checker | Before new rooms |
-| [`add-boss`](../.claude/skills/add-boss/SKILL.md) | Steps, asset names and required tests | Before a third boss |
-| [`release-check`](../.claude/skills/release-check/SKILL.md) | Steps before a build goes out | Before release 1 |
+| [`run-game`](../../.claude/skills/run-game/SKILL.md) | Start the game, send input, take a screenshot | Now |
+| [`soak-worlds`](../../.claude/skills/soak-worlds/SKILL.md) | Generate many planets and report failures | Now |
+| [`room-format`](../../.claude/skills/room-format/SKILL.md) | What every room symbol means, plus a checker | Before new rooms |
+| [`add-boss`](../../.claude/skills/add-boss/SKILL.md) | Steps, asset names and required tests | Before a third boss |
+| [`release-check`](../../.claude/skills/release-check/SKILL.md) | Steps before a build goes out | Before release 1 |
 
 ### 3.4 Working rules
 

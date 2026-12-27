@@ -1,6 +1,8 @@
 # Project-Explore: Bringing `refactor` and `waveFunction` into `main`
 
-*25 December 2026. Add-on to the [roadmap](ROADMAP.md) and the [issue plan](ISSUE_PLAN.md).*
+> **Archived 27 December 2026. Don't follow this as instructions.** Its steps are finished. See the [roadmap](../ROADMAP.md) for what comes next.
+
+*25 December 2026. Add-on to the [roadmap](../ROADMAP.md) and the [issue plan](ISSUE_PLAN.md).*
 
 ## At a glance
 
@@ -24,7 +26,7 @@
 | Camera, start room, boss music handling | `refactor` | Leave: `main` has newer versions or fixes |
 | Creatures, items and player | `refactor` | Nothing to move: I found only rewiring to the new parts, no new behaviour |
 
-![The star map on main (left) and refactor (right)](images/star-map-main-and-refactor.png)
+![The star map on main (left) and refactor (right)](../images/star-map-main-and-refactor.png)
 
 *Star map: `main` on the left, `refactor` on the right. In this window shape, `refactor` cuts planets off at the right edge; fix that during the move. Moving background stars exist on both; new installs of `main` hide them until #81 is merged.*
 
@@ -80,7 +82,7 @@ The generator fills one room of 17 by 14 tiles from rules about which tiles may 
 
 **The experiment is merged in [#108](https://github.com/DeepFriedGames/Project-Explore/pull/108).** All four points below are done: 14 halls and 6 shafts, each crossed in both directions by the scripted player. The halls look close to the simpler hand-made ones. The shafts are plainer, and no room has a clear idea of its own.
 
-![The 20 generated rooms](images/generated-rooms.png)
+![The 20 generated rooms](../images/generated-rooms.png)
 
 **Before the experiment it couldn't build playable rooms.** Of 1,000 maps, a path led from one side to the other in 84, before counting gravity and jump height. No map had a path two tiles high.
 
