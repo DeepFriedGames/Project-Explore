@@ -10,7 +10,7 @@ One good planet says nothing about the next thousand. This skill generates many 
 ```bash
 S=.claude/skills/soak-worlds/scripts/soak.sh
 $S                                       # 200 planets, your working files, seconds
-$S --count 1000                          # before merging
+$S --count 1000                          # before merging, a few minutes
 $S --ref origin/refactor                 # another branch, without switching
 $S --count 1 --seed 1067                 # one planet in detail: the start area drawn, and the whole map
 ```
@@ -27,6 +27,10 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `sealed_in_first_3_rooms` | Walled in right at the start |
 | `sealed_in_a_quarter_of_the_map` | Walled into less than a quarter of the rooms |
 | `walled_in_boss`, `walled_in_item_X` | No way in, even through one-tile gaps |
+| `boss_too_high_to_jump_to` | Not even perfect jumps lead to the boss without upgrades |
+| `boss_needs_perfect_jumps` | Only jumps to the last pixel and moment do |
+| `boss_behind_a_lock` | The boss could be reached, but the switches that open the doors on the way can't be shot |
+| `no_way_back_out` | The player can get into a place, other than an item room, with no way on to the boss or back to the start |
 | `behind_one_tile_gap_...` | Needs the compression orb. Fine if the orb is found first; a boss here isn't |
 | `boss_file_missing` | The planet type has no boss room (#4). No type in `World.TYPES` should ever show this |
 | `landing_crash ...` | Landing there crashes; shows the file and line |
@@ -37,11 +41,18 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 
 Item letters are listed in the `room-format` skill.
 
+For each planet type, a line says how many bosses can be reached by jumping:
+
+- **At least:** with easy jumps, up to 4 tiles high, a foot well on the ground, and time between key presses.
+- **At most:** with perfect ones. Whatever isn't reached this way is impossible.
+
+Both are for a player without upgrades, and without the few extra moments the game allows for a late or early jump. HEAVY planets are checked as they feel with the Anti-Gravity Field Generator, which the player is meant to buy first. One more line says how many of their bosses can be reached without it.
+
 ## What it can't tell you
 
-**`clean` means "there's a wide enough path", not "a player can climb it".** Apart from the first ledge, it doesn't model jumping, so real numbers are worse. It also ignores locked switch doors, enemies and oxygen. For those, play the planet.
+**`clean` doesn't mean "fun" or "fair".** `Jumps.java` tries every jump from every place on foot, with the numbers of `Player.java`, which were compared with real key presses in the running game. It ignores enemies, oxygen, the harm that spikes do, and creatures that can be ridden. It also counts a block as either there or shot for a whole jump. For those, play the planet.
 
-The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java`. Planet types and their gravity come from the game itself (`TYPES`, `pickType` and `getGravity` in `World.java`), so the soak follows when those change. Only on older code does it pick gravity at random.
+The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java` and `Jumps.java`, and `JumpMap.java` in the game, which adds the missing ledges. Planet types and their gravity come from the game itself (`TYPES`, `pickType` and `getGravity` in `World.java`), so the soak follows when those change. Only on older code does it pick gravity at random.
 
 Today it makes Terran (STANDARD) and Ringed (HEAVY) planets, the only two types in the game so far. Each planet stands alone, so it doesn't check that every star system has both.
 

@@ -88,6 +88,7 @@ public class WorldLoader implements Runnable {
         generateSectors();
         connectCutOffRooms();
         openWayToBoss();
+        new Climbs(world).addLedges();
         progress = 1;
     }
 

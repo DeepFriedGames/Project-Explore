@@ -66,8 +66,8 @@ The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.crea
 
    | Piece | Clears | Adds solid tiles |
    |---|---|---|
-   | Right door | columns 14-16, rows 6-8 (`doorR0`: 12-16, and 12-13 down to row 10) | column 16 above the door; the ledge at row 9; 14-16 down to the floor for `doorR1` |
-   | Floor door | columns 7-9, rows 10-13 | all of row 13 beside the gap; a breakable step in the gap at row 10; **platforms at row 8 (columns 6-10) and row 4 (columns 4-12)** |
+   | Right door | columns 14-16, rows 6-8 (`doorR0`: 12-16, and 12-13 down to row 11) | column 16 above the door; the ledge at row 9; 14-16 down to the floor for `doorR1` |
+   | Floor door | columns 7-9, rows 10-13 | all of row 13 beside the gap; a breakable step in the gap at row 10; **platforms at row 8 (columns 5-11) and row 4 (columns 4-12)** |
 
    A left door is the same with columns counted from the other side (0-2). A ceiling door is the floor door upside down: gap in rows 0-3 with a breakable step inside, platforms at rows 5 and 9 (see `doorD0` to `doorD2`). Those platforms surprise people, because they land in the middle of the room and can cut a route in two.
 
@@ -80,7 +80,7 @@ The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.crea
    9     333     ledge
    ```
 
-   If your floor is at row 13, that ledge is 4 tiles up, so put steps of 1 tile in front of it, on both sides. `doorR0` brings its own steps, but they're 2 tiles high, which any planet's gravity allows.
+   If your floor is at row 13, that ledge is 4 tiles up, so put steps of 1 tile in front of it, on both sides. `doorR0` brings its own step, 3 tiles below the ledge.
 3. **Fit climbs to the basic jump.** Highest measured jump, holding the button, with no upgrades:
 
    | Gravity | 50% | 100% | 150% | 250% |
@@ -88,6 +88,7 @@ The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.crea
    | Tiles | 7.8 | 4.5 | 2.9 | 1.7 |
 
    Planets are LIGHT (60%), STANDARD (100%) or HEAVY (140%, about 3 tiles). **Design for STANDARD:** the owner decided that required steps can be up to 4 tiles, and that HEAVY planets may need the Anti-Gravity Field Generator, which the Collective sells (#29).
+   When a planet is made, `Climbs.java` adds a ledge of `7` tiles wherever a room and its neighbours still leave a climb that's too high. Don't count on it: a room of its own should need none.
    The player is 1 tile wide and 2 tall, so 2 tiles of headroom is enough to walk but not to jump.
 4. **Give the room one idea**, such as "crawlers on narrow ledges". Show it safely before it's dangerous. If it has two routes, time both: running speed never changes, so the quick route is the one with fewer stops and climbs, not the lower one.
 5. **Never require an ability the player might not have** on the way through. Put `?` and bomb-only secrets around rewards instead.
@@ -117,7 +118,7 @@ This changes only the copy, and shows the room with different doors, both ways r
 
 ## What the checker can't see
 
-It proves that a path wide enough for the player exists through one room with every combination of door pieces. It doesn't know about jump height, low ceilings that stop a jump, enemies, spikes, or how two neighbouring rooms line up. `soak-worlds` covers neighbours; only playing covers the rest.
+It proves that a path wide enough for the player exists through one room with every combination of door pieces. It doesn't know about jump height, low ceilings that stop a jump, enemies, spikes, or how two neighbouring rooms line up. `soak-worlds` covers jumps and neighbours; only playing covers the rest.
 
 Many existing rooms fail today. `hall22` is the worst, with no way through in 91% of its door layouts; next are `hall14`, `hall19`, `shaft7` and `hall23`. They're a cause of planets that seal the player in. Compare results before and after your change so that you only answer for your own rooms.
 

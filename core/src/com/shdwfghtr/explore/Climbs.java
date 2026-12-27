@@ -1,0 +1,367 @@
+package com.shdwfghtr.explore;
+
+import com.badlogic.gdx.utils.IntArray;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+
+/**
+ * The last step in making a planet. Rooms and the door pieces on top of them sometimes leave a climb that's higher than
+ * the player can jump. This adds the few ledges that are missing, so that a player without upgrades can get from the
+ * start to the boss, and out of nearly every pit on the way. It draws no random
+ * numbers, so the rest of the planet, its items and its critters stay the same.
+ *
+ * On a HEAVY planet it goes by the jump with the Anti-Gravity Field Generator, which feels like STANDARD (#29).
+ */
+class Climbs {
+    private static final char LEDGE = '7';
+    private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3;
+    private static final int FAR = Integer.MAX_VALUE;
+
+    private final World world;
+    private final int columns, rows;
+    private char[][] tiles;
+    private JumpMap map;
+    private int triesLeft, nearestYet;
+    int added; //ledges
+
+    Climbs(World world) {
+        this.world = world;
+        columns = world.getWidth() * Sector.WIDTH;
+        rows = world.getHeight() * Sector.HEIGHT;
+        tiles = new char[rows][columns];
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++)
+                tiles[y][x] = getSector(x, y).getChar(x % Sector.WIDTH, y % Sector.HEIGHT);
+        map = new JumpMap(tiles, World.GRAVITY * Math.min(world.gravity, World.STANDARD_GRAVITY));
+    }
+
+    void addLedges() {
+        ArrayList<JumpMap.Floor> start = getStart(map);
+        if(start.isEmpty()) return;
+        int boss = find('$');
+        if(boss >= 0) {
+            HashSet<Integer> bossRoom = new HashSet<Integer>();
+            bossRoom.add(getRoom(boss % columns, boss / columns));
+            int[][] distance = createDistance();
+            distance[boss / columns][boss % columns] = 0;
+            spread(distance);
+            connect(start, distance, bossRoom, null);
+        }
+        addWaysOut(boss);
+    }
+
+    /** Wherever the player can get to, except for item rooms, they must be able to get on to the boss or back to the
+     *  start. In item rooms the item is the way out. */
+    private void addWaysOut(int boss) {
+        HashSet<Integer> givenUp = new HashSet<Integer>();
+        while(added < MAX_LEDGES) {
+            ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start);
+            HashSet<JumpMap.Floor> fine = new HashSet<JumpMap.Floor>(start);
+            for(JumpMap.Floor floor : reached)
+                if(boss >= 0 && getRoom(floor) == getRoom(boss % columns, boss / columns)) fine.add(floor);
+            fine = leadingTo(map, reached, fine);
+
+            JumpMap.Floor stuck = null;
+            for(JumpMap.Floor floor : reached)
+                if(!fine.contains(floor) && !givenUp.contains(getKey(floor)) && !isItemRoom(getMiddle(floor), floor.row))
+                    if(stuck == null || floor.row > stuck.row) stuck = floor; //from the top down, as others may lead there
+            if(stuck == null) return;
+
+            int[][] distance = createDistance();
+            for(JumpMap.Floor floor : fine)
+                for(int x = floor.from / JumpMap.PER_TILE; x <= (floor.to + JumpMap.BODY) / JumpMap.PER_TILE && x < columns; x++)
+                    if(isOpen(x, floor.row)) distance[floor.row][x] = 0;
+            spread(distance);
+
+            char[][] before = copy(tiles);
+            JumpMap mapBefore = map;
+            int addedBefore = added, rooms = countRooms(reached);
+            ArrayList<JumpMap.Floor> from = new ArrayList<JumpMap.Floor>();
+            from.add(stuck);
+            boolean out = connect(from, distance, null, fine) || fillUp(stuck);
+            ArrayList<JumpMap.Floor> now = map.reachFrom(getStart(map));
+            if(!out || countRooms(now) < rooms || (boss >= 0 && isRoomReached(reached, boss) && !isRoomReached(now, boss))) {
+                givenUp.add(getKey(stuck));
+                added = addedBefore;
+                restore(before, mapBefore);
+            }
+        }
+    }
+
+    /** A pit that's too narrow for a ledge gets one tile less deep. The rest of it, if any, is looked at next. */
+    private boolean fillUp(JumpMap.Floor floor) {
+        int left = floor.from / JumpMap.PER_TILE, right = (floor.to + JumpMap.BODY - 1) / JumpMap.PER_TILE;
+        while(left <= right && !canHoldLedge(left, floor.row)) left++;
+        while(left <= right && !canHoldLedge(right, floor.row)) right--;
+        if(left > right || right - left >= MAX_PIT) return false;
+        ArrayList<int[]> changed = new ArrayList<int[]>();
+        for(int x = left; x <= right; x++)
+            if(canHoldLedge(x, floor.row)) {
+                setTile(x, floor.row, LEDGE);
+                changed.add(new int[]{floor.row, x});
+            }
+        map = new JumpMap(map, tiles, changed);
+        added++;
+        return true;
+    }
+
+    /** Adds ledges until they reach one of the rooms or floors. Without success the planet is left as it was. */
+    private boolean connect(ArrayList<JumpMap.Floor> from, int[][] distance, HashSet<Integer> rooms, HashSet<JumpMap.Floor> goals) {
+        HashSet<Integer> goalKeys = new HashSet<Integer>();
+        if(goals != null)
+            for(JumpMap.Floor goal : goals) goalKeys.add(getKey(goal));
+        nearestYet = FAR;
+        triesLeft = MAX_TRIES; //since it last got nearer
+        return connectFrom(from, distance, rooms, goalKeys);
+    }
+
+    /** Each ledge is as far on the way as the player can jump. If that leads nowhere, the next best place is tried. */
+    private boolean connectFrom(ArrayList<JumpMap.Floor> from, int[][] distance, HashSet<Integer> rooms, HashSet<Integer> goals) {
+        ArrayList<JumpMap.Floor> reached = map.reachFrom(from);
+        for(JumpMap.Floor floor : reached)
+            if((rooms != null && rooms.contains(getRoom(floor))) || goals.contains(getKey(floor))) return true;
+
+        int nearest = getDistance(reached, distance), roomsBefore = countRooms(reached);
+        if(nearest < nearestYet) {
+            nearestYet = nearest;
+            triesLeft = MAX_TRIES;
+        }
+        JumpMap mapBefore = map;
+        int branches = 0;
+        for(int[] place : findPlaces(reached, distance, nearest))
+            for(int width = 2; width > 0; width--) {
+                if(triesLeft <= 0 || branches == MAX_BRANCHES) return false;
+                int x = place[1], y = place[2], other = x;
+                if(width == 2) {
+                    boolean left = canHoldLedge(x - 1, y), right = canHoldLedge(x + 1, y);
+                    if(!left && !right) continue;
+                    other = right && (isWall(x - 1, y) || !left) ? x + 1 : left ? x - 1 : x + 1;
+                }
+                triesLeft--;
+                char old = tiles[y][x], oldOther = tiles[y][other];
+                setTile(x, y, LEDGE);
+                setTile(other, y, LEDGE);
+                ArrayList<int[]> changed = new ArrayList<int[]>();
+                changed.add(new int[]{y, x});
+                changed.add(new int[]{y, other});
+                map = new JumpMap(mapBefore, tiles, changed);
+                ArrayList<JumpMap.Floor> starts = new ArrayList<JumpMap.Floor>();
+                for(JumpMap.Floor floor : from) {
+                    JumpMap.Floor same = map.getFloor(floor.row, floor.from);
+                    if(same == null) same = map.getFloor(floor.row + 1, floor.from); //the ledge fills up a narrow pit
+                    if(same != null) starts.add(same);
+                }
+                ArrayList<JumpMap.Floor> now = map.reachFrom(starts);
+                //a new ledge mustn't close the way it's meant to help with, so the distances are worked out again
+                int[][] distanceNow = starts.size() == from.size() && getDistance(now, distance) < nearest
+                        && countRooms(now) >= roomsBefore ? respread(distance) : null;
+                if(distanceNow != null && getDistance(now, distanceNow) < nearest) {
+                    added++;
+                    branches++;
+                    if(connectFrom(starts, distanceNow, rooms, goals)) return true;
+                    added--;
+                }
+                setTile(x, y, old);
+                setTile(other, y, oldOther);
+                map = mapBefore;
+            }
+        return false;
+    }
+
+    /** Where the player could land on a ledge that's nearer to the goal. The best place is first. */
+    private ArrayList<int[]> findPlaces(ArrayList<JumpMap.Floor> reached, int[][] distance, int nearest) {
+        long[][] air = map.createAir();
+        for(JumpMap.Floor floor : reached) map.addAir(floor, air);
+        ArrayList<int[]> places = new ArrayList<int[]>(); //how good each one is, and where
+        for(int y = 1; y < rows - 2; y++)
+            for(int x = 0; x < columns; x++)
+                if(distance[y + 1][x] < nearest && canHoldLedge(x, y) && map.canLandOn(air, x, y)) {
+                    //a ledge on a wall looks better than one in the air, and leaves more space to jump past it
+                    int score = distance[y + 1][x] + (isWall(x - 1, y) || isWall(x + 1, y) ? 0 : 5);
+                    //an item room is meant to be hard to leave without its item
+                    if(isItemRoom(x, y)) score += 8;
+                    places.add(new int[]{score, x, y});
+                }
+        Collections.sort(places, new Comparator<int[]>() {
+            @Override
+            public int compare(int[] a, int[] b) {
+                return a[0] - b[0];
+            }
+        });
+        return places;
+    }
+
+    // ---- the map ---------------------------------------------------------
+
+    private Sector getSector(int x, int y) {
+        return world.getSector(x / Sector.WIDTH, y / Sector.HEIGHT);
+    }
+
+    private void setTile(int x, int y, char c) {
+        tiles[y][x] = c;
+        getSector(x, y).setChar(c, x % Sector.WIDTH, y % Sector.HEIGHT);
+    }
+
+    private void restore(char[][] before, JumpMap mapBefore) {
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++)
+                if(tiles[y][x] != before[y][x]) setTile(x, y, before[y][x]);
+        map = mapBefore;
+    }
+
+    private static char[][] copy(char[][] tiles) {
+        char[][] copy = new char[tiles.length][];
+        for(int y = 0; y < copy.length; y++) copy[y] = tiles[y].clone();
+        return copy;
+    }
+
+    private int find(char c) {
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++)
+                if(tiles[y][x] == c) return y * columns + x;
+        return -1;
+    }
+
+    private ArrayList<JumpMap.Floor> getStart(JumpMap map) {
+        ArrayList<JumpMap.Floor> start = new ArrayList<JumpMap.Floor>();
+        int at = find('S');
+        JumpMap.Floor floor = at < 0 ? null : map.getFloorUnder(at % columns, at / columns);
+        if(floor != null) start.add(floor);
+        return start;
+    }
+
+    private boolean isPassable(int x, int y) {
+        if(x < 0 || y < 0 || x >= columns || y >= rows) return false;
+        return JumpMap.isFragile(tiles[y][x]) || !Tile.isSolid(tiles[y][x]);
+    }
+
+    /** True if there's space for the player, with their feet here. */
+    private boolean isOpen(int x, int y) {
+        return isPassable(x, y) && isPassable(x, y + 1);
+    }
+
+    private boolean isWall(int x, int y) {
+        return x < 0 || x >= columns || (Tile.isSolid(tiles[y][x]) && !JumpMap.isFragile(tiles[y][x]));
+    }
+
+    private boolean canHoldLedge(int x, int y) {
+        return x >= 0 && x < columns && Character.isWhitespace(tiles[y][x]) && isOpen(x, y + 1)
+                && tiles[y - 1][x] != 'D' && tiles[y + 1][x] != 'D' && !isDoor(x, y);
+    }
+
+    /** Doors cover the tiles above and to the right of their letter as well. */
+    private boolean isDoor(int x, int y) {
+        for(int dy = 0; dy < 3; dy++)
+            for(int dx = 0; dx < 3; dx++)
+                if(x - dx >= 0 && y - dy >= 0 && tiles[y - dy][x - dx] == 'D') return true;
+        return false;
+    }
+
+    private int getRoom(int x, int y) {
+        return y / Sector.HEIGHT * world.getWidth() + x / Sector.WIDTH;
+    }
+
+    private int getRoom(JumpMap.Floor floor) {
+        return getRoom(getMiddle(floor), floor.row);
+    }
+
+    private static int getMiddle(JumpMap.Floor floor) {
+        return (floor.from + floor.to + JumpMap.BODY) / 2 / JumpMap.PER_TILE;
+    }
+
+    private int getKey(JumpMap.Floor floor) {
+        return floor.row * columns * JumpMap.PER_TILE + floor.from;
+    }
+
+    private boolean isItemRoom(int x, int y) {
+        return getSector(x, y).getName().contains("item");
+    }
+
+    private int countRooms(ArrayList<JumpMap.Floor> floors) {
+        HashSet<Integer> rooms = new HashSet<Integer>();
+        for(JumpMap.Floor floor : floors) rooms.add(getRoom(floor));
+        return rooms.size();
+    }
+
+    private boolean isRoomReached(ArrayList<JumpMap.Floor> floors, int tile) {
+        for(JumpMap.Floor floor : floors)
+            if(getRoom(floor) == getRoom(tile % columns, tile / columns)) return true;
+        return false;
+    }
+
+    /** Of these floors, the ones from which a goal can be reached. */
+    private static HashSet<JumpMap.Floor> leadingTo(JumpMap map, ArrayList<JumpMap.Floor> floors, HashSet<JumpMap.Floor> goals) {
+        HashMap<JumpMap.Floor, ArrayList<JumpMap.Floor>> back = new HashMap<JumpMap.Floor, ArrayList<JumpMap.Floor>>();
+        for(JumpMap.Floor floor : floors)
+            for(JumpMap.Floor next : map.explore(floor)) {
+                if(!back.containsKey(next)) back.put(next, new ArrayList<JumpMap.Floor>());
+                back.get(next).add(floor);
+            }
+        HashSet<JumpMap.Floor> fine = new HashSet<JumpMap.Floor>(goals);
+        ArrayList<JumpMap.Floor> todo = new ArrayList<JumpMap.Floor>(goals);
+        for(int i = 0; i < todo.size(); i++)
+            if(back.containsKey(todo.get(i)))
+                for(JumpMap.Floor floor : back.get(todo.get(i)))
+                    if(fine.add(floor)) todo.add(floor);
+        return fine;
+    }
+
+    // ---- how far it is ---------------------------------------------------
+
+    private int[][] createDistance() {
+        int[][] distance = new int[rows][columns];
+        for(int[] row : distance) Arrays.fill(row, FAR);
+        return distance;
+    }
+
+    /** Fills in how far it is from everywhere to the places that are 0, through space that's high enough. The middle of
+     *  a wide space is better for jumping than along a wall, so it counts as shorter. */
+    private void spread(int[][] distance) {
+        boolean[][] open = new boolean[rows][columns + 2]; //with a closed column on both sides
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++) open[y][x + 1] = isOpen(x, y);
+        ArrayList<IntArray> todo = new ArrayList<IntArray>(); //the places at each distance
+        todo.add(new IntArray());
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++)
+                if(distance[y][x] == 0) todo.get(0).add(y * columns + x);
+        for(int steps = 0; steps < todo.size(); steps++)
+            for(int i = 0; i < todo.get(steps).size; i++) {
+                int fromX = todo.get(steps).get(i) % columns, fromY = todo.get(steps).get(i) / columns;
+                if(distance[fromY][fromX] != steps) continue;
+                for(int side = 0; side < 4; side++) {
+                    int x = fromX + (side == 0 ? 1 : side == 1 ? -1 : 0), y = fromY + (side == 2 ? 1 : side == 3 ? -1 : 0);
+                    if(y < 0 || y >= rows || !open[y][x + 1]) continue;
+                    int total = steps + 1 + (open[y][x] ? 0 : 1) + (open[y][x + 2] ? 0 : 1);
+                    if(total >= distance[y][x]) continue;
+                    distance[y][x] = total;
+                    while(todo.size() <= total) todo.add(new IntArray());
+                    todo.get(total).add(y * columns + x);
+                }
+            }
+    }
+
+    /** The same after some tiles were changed. */
+    private int[][] respread(int[][] old) {
+        int[][] distance = createDistance();
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++)
+                if(old[y][x] == 0 && isOpen(x, y)) distance[y][x] = 0;
+        spread(distance);
+        return distance;
+    }
+
+    private int getDistance(ArrayList<JumpMap.Floor> floors, int[][] distance) {
+        int nearest = FAR;
+        for(JumpMap.Floor floor : floors)
+            for(int x = floor.from / JumpMap.PER_TILE; x <= (floor.to + JumpMap.BODY) / JumpMap.PER_TILE && x < columns; x++)
+                if(Tile.isSolid(tiles[floor.row - 1][x])) //not where only a foot sticks out
+                    nearest = Math.min(nearest, distance[floor.row][x]);
+        return nearest;
+    }
+}
