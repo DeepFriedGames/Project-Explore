@@ -9,7 +9,9 @@
 | **How does the game end?** | Leaning towards attacking the Collective, or getting promoted. See "The ending" |
 | **Final name for Filament** | Workshop name for now. See "Names to revisit" |
 | **New name for the Gravity Suit** | Perhaps Anti-Gravity Suit. See "Names to revisit" |
-| **Who are the local civilizations?** | Every star system has one, and they trade upgrades for midasium. The rest is open. See "Local civilizations" |
+| **How do the local civilizations work?** | They're all human, and trade upgrades for midasium. The rest is a suggestion so far. See "Local civilizations" |
+| **How does the player buy from the Collective?** | Proposal: a message screen on the ship. See "Buying from the Collective" |
+| **What does travelling to a new star cost?** | Proposal: midasium, on credit when the player can't pay. See "Travelling to a new star" |
 | **Living worlds:** is "millions of years" deliberate? | Earth needed billions, so millions could be a clue that something planted this. Not discussed yet |
 
 ## The ending
@@ -146,21 +148,35 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 ## Local civilizations
 
-**Decided by the owner: every star system has a local civilization, where the player trades midasium for upgrades.** How it works is still open.
+**Decided by the owner: every star system has a local civilization, where the player trades midasium for upgrades.** **They are all human.** How it works is still open.
 
 **Suggested first version:** a trading post that orbits with the planets on the star map. Choosing it opens a trading screen, not a place to walk around, so it needs a menu and one picture instead of a new kind of level. A town to explore could come later.
 
 - **Each one is different, but always the same when the player comes back.** The star system's seed can pick its name, look, greeting, stock and prices.
-- **The star can shape them.** People of a dim red star might have huge, dark eyes. People of a harsh blue star might live only inside ships, because planets there don't last long enough for life.
+- **The star can shape how they live.** They're all human, but settled long ago and far apart. People of a dim red star might wear pale clothes and live by lamplight. People of a harsh blue star might live only inside ships, behind thick shielding.
+- **Some may have forgotten Earth,** or tell stories about it that don't quite agree. None of them know it's a Barren world.
 - **What they sell:** the four boosts, and perhaps one rarer item each.
 - **The dark hint:** they live beside the worlds the player is clearing for harvest. They trade kindly with someone who is quietly signing their home away. The game never says it.
 - **They fit the endings.** If the player attacks the Collective, these are the people who would help. If the player is promoted, theirs are the names on the orders.
 
 **Who sells what (suggested, not decided):** locals sell the everyday upgrades. The Collective keeps the Nautilus and the Terra Firma, because the "we did warn you" joke needs them to be the ones who sold, or didn't sell, the way to survive.
 
-**Watch out:** the "New System" button is free, so a player could keep pressing it until a good shop appears. Travelling to a new star could cost midasium, which is what powers the ships in the lore. The player must never be stranded without enough to leave.
+**To choose:** whether they ever refuse to trade, and whether the player's choices change how they behave.
 
-**To choose:** whether they're human, alien or both, whether they ever refuse to trade, and whether the player's choices change how they behave.
+## Travelling to a new star
+
+**The problem:** the "New System" button is free, so a player could keep pressing it until a good shop appears. Making it cost midasium fixes that, and fits the lore, where midasium powers the ships.
+
+**Decided by the owner: if it costs midasium, the player must never be stranded.**
+
+**Proposal: the button always works.** If the player can't pay, the Collective pays, and the player owes it.
+
+- **Never stranded:** no amount of midasium, even zero, stops the player leaving.
+- **No free shopping around:** the debt grows with every trip. Midasium the player finds pays it off first, and nobody can buy anything while in debt.
+- **It suits the Collective:** they're delighted to help, and they keep count.
+- **Keep it light:** debt only delays shopping. It never takes away items, health or oxygen, and never ends the run.
+- **Show it clearly:** the button shows the price, and says when the trip will be on credit.
+- **Check it:** play from zero midasium, and from deep in debt, and make sure one or two planets are enough to recover. The first trip of a new game should be free.
 
 ## Buying from the Collective
 
@@ -170,7 +186,19 @@ The Collective sells the Nautilus and the Terra Firma for midasium. This fits LO
 - **Decided: "We did warn you".** Landing on a Gaseous world without the Terra Firma shows a clear warning that the player will die. If they land anyway, they fall forever, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
 - **Decided: Aquatic worlds aren't deadly.** Without the Nautilus, the player is only slowed down.
 - **Decided: Gaseous is something like the final planet.**
-- **To choose:** where the player buys from the Collective, and the prices.
+- **To choose:** the prices.
+
+**Proposal: a message screen on the ship.** The star map gets a "Collective" button that opens it. There's nowhere to travel to, so it works in every star system, and the player can always buy what they need before landing.
+
+- **How buying works:** the player sends midasium through a tiny wormhole, and the item comes back the same way.
+- **The Collective never shows its face.** There's only its emblem and cheerful, polite messages. The locals have faces and names, so the contrast does the storytelling.
+- **One screen can do several jobs:**
+  - the shop, with the Nautilus and the Terra Firma
+  - the "CLEARED FOR HARVEST" message when a planet type is completed
+  - the warning before a Gaseous landing
+  - the debt, if there is one
+  - the call at the end of the game, with the promotion
+- **An idea:** the messages change slightly as the player clears more worlds. They start out formal, and slowly become far too friendly.
 
 ## Names to revisit
 

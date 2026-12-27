@@ -26,7 +26,8 @@
 ## Not tied to one world
 
 - **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen.
-- **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. Who they are isn't decided yet.
+- **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. They are all human.
+- **The Collective's message screen:** its emblem and a clean, official look, with no faces. This depends on the proposal in the design notes.
 
 ## For sound
 
