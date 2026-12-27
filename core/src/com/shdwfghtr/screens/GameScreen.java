@@ -107,6 +107,8 @@ public class GameScreen implements Screen {
     /** Moves the game on by GdxGame.STEP seconds. Everything in the game that moves, does so here. */
     public void step() {
         Player player = Player.CURRENT;
+        //first, so what's due happens before anything moves
+        if(getState() != GameState.PAUSE) TimeService.updatePlanet(GdxGame.STEP);
         GameCamera.CURRENT.rememberPosition();
         world.rememberPositions();
 
@@ -124,7 +126,6 @@ public class GameScreen implements Screen {
             world.air.step(player);
 
 
-            TimeService.updateTimers();
             hints.step(world);
 
             GameCamera.CURRENT.update();

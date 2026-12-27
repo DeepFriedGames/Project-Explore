@@ -13,7 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService.MenuTimer;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.Cheats;
@@ -100,7 +100,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         setTouchable(Touchable.disabled);
         clearActions();
         addAction(Actions.fadeOut(FADE));
-        TimeService.addTimer(new Timer(FADE){
+        TimeService.addTimer(new MenuTimer(FADE){
             @Override
             public boolean onCompletion() {
                 if(!open) remove(); //the player may have paused again already
