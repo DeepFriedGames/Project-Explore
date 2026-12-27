@@ -55,7 +55,8 @@ public class PlanetMenuTable extends PauseMenuTable {
                 "  Gravity: " + world.getGravityLabel() + '\n' +
                 "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
-        label.setPosition(header.getX(), header.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * (air.effect == null ? 4 : 5));
+        //at the bottom, because a tall planet's map reaches up to where there's room for only three lines
+        label.setPosition(header.getX(), getY() + BORDER);
         addActor(label);
 
         //adds an image representation of each sector
