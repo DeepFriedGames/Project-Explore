@@ -44,7 +44,7 @@ import java.util.Random;
  * This screen allows the player to move a ship about a galaxy and chose star systems to explore.
  * These star systems will have loaders to explore which will take the player to the game screen.
  */
-public class TravelScreen extends Menu {
+public class TravelScreen extends Menu implements Selector.Screen {
     private static final Random RANDOM = new Random(DataService.getSeed());
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
 
@@ -55,6 +55,8 @@ public class TravelScreen extends Menu {
     private Actor star;
     private Label title;
     private Table buttonBar;
+    private Selector selector;
+    private Actor menuCloseButton;
     private ImageButton buttonNew, buttonCollective, buttonSettings, buttonStats;
     private WorldLoader[] loaders;
     private WorldLoader loading;
@@ -91,6 +93,7 @@ public class TravelScreen extends Menu {
 
         createStarSystem();
         createButtons();
+        selector = new Selector(this); //for keyboard and gamepad
         if(DataService.hasSaveNotice()) showSaveNotice();
     }
 
@@ -328,7 +331,28 @@ public class TravelScreen extends Menu {
     }
 
     @Override
+    public void addChoices(Array<Actor> choices) {
+        if(loading != null) return;
+        if(menu.hasParent()) {
+            choices.add(menuCloseButton);
+            return;
+        }
+        for(WorldLoader loader : loaders)
+            choices.add(system.findActor("Planet " + loader.world.getName()));
+        choices.add(buttonNew);
+        choices.add(buttonCollective);
+        choices.add(buttonSettings);
+        choices.add(buttonStats);
+    }
+
+    @Override
+    public void goBack() {
+        if(menu.hasParent()) buttonStats.toggle();
+    }
+
+    @Override
     public void dispose() {
+        selector.close();
         super.dispose();
         for(Texture texture : planetTextures)
             texture.dispose();
@@ -350,7 +374,8 @@ public class TravelScreen extends Menu {
         Label menuHeader = menu.addHeader("System " + ConversionService.toString(DataService.getSeed()));
         menuHeader.setTouchable(Touchable.disabled);
 
-        menu.addCloseButton("Back").addListener(new ChangeListener() {
+        menuCloseButton = menu.addCloseButton("Back");
+        menuCloseButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 buttonStats.toggle();

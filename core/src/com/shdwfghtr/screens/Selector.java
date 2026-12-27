@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.ui.ExitGameDialog;
 
 /** Lets a keyboard or gamepad use a menu: the directions choose between things that can be clicked, and jump or
  *  Enter clicks the chosen one. A frame shows which that is. While a dialog is open, it chooses between the dialog's
@@ -41,7 +42,8 @@ class Selector extends Actor {
     private final Array<Actor> choices = new Array<Actor>();
     private Actor choice, dialogChoice;
     private Dialog dialog, answered;
-    private boolean shown = ControllerService.isGamepad(); //a mouse or touch screen has no use for the frame
+    //a mouse or touch screen has no use for the frame. This is remembered from one screen to the next
+    private static boolean shown;
     private boolean stickX, stickY;
 
     private final InputListener keys = new InputListener() {
@@ -120,6 +122,7 @@ class Selector extends Actor {
         white = new Texture(pixmap);
         pixmap.dispose();
 
+        if(ControllerService.isGamepad()) shown = true;
         setTouchable(Touchable.disabled);
         stage.addActor(this);
         stage.getRoot().addCaptureListener(keys);
@@ -178,7 +181,8 @@ class Selector extends Actor {
         if(choices.size == 0) return null;
 
         Actor current = top != null ? dialogChoice : choice;
-        if(current == null || !choices.contains(current, true)) current = choices.first();
+        if(current == null || !choices.contains(current, true))
+            current = top instanceof ExitGameDialog ? choices.peek() : choices.first();
         if(top != null) dialogChoice = current;
         else choice = current;
         return current;
