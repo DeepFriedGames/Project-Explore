@@ -38,9 +38,9 @@ Then run the `soak-worlds` skill, which tests whole planets, and [see the room i
 
 **Enemies** (each appears about half the time): `c` crawler, `h` hopper, `d` dropper, `s` snail, `w` wasp nest, `g` gnats, `t` turret.
 
-**Items:** `W` wall jump, `C` compression orb, `B` bomb, `J` double jump, `P` phase shot, `O` oxygen tank, `M` missiles, `H` armor.
+**Items:** `W` wall jump, `C` compression orb, `B` bomb, `J` double jump, `P` phase shot, `O` oxygen tank, `M` missiles, `H` armor. `G` is a large piece of midasium, worth a boss payout (it was the gravity suit).
 
-**Don't use yet:** `G`, `T` (#11), `A`, `>` (#10) and `*` do nothing useful today.
+**Don't use yet:** `T` (#11), `A`, `>` (#10) and `*` do nothing useful today.
 
 The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.createEntities` (in `WorldLoader` on `refactor`). If you add a symbol, update the code, this table and `KNOWN` in the checker together.
 
@@ -87,7 +87,7 @@ The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.crea
    |---|---|---|---|---|
    | Tiles | 7.8 | 4.5 | 2.9 | 1.7 |
 
-   Planets are LIGHT (60%), STANDARD (100%) or HEAVY (140%, about 3 tiles). **Design for STANDARD:** the owner decided that required steps can be up to 4 tiles, and that HEAVY planets may need the Gravity Suit (#29).
+   Planets are LIGHT (60%), STANDARD (100%) or HEAVY (140%, about 3 tiles). **Design for STANDARD:** the owner decided that required steps can be up to 4 tiles, and that HEAVY planets may need the Anti-Gravity Field Generator, which the Collective sells (#29).
    The player is 1 tile wide and 2 tall, so 2 tiles of headroom is enough to walk but not to jump.
 4. **Give the room one idea**, such as "crawlers on narrow ledges". Show it safely before it's dangerous. If it has two routes, time both: running speed never changes, so the quick route is the one with fewer stops and climbs, not the lower one.
 5. **Never require an ability the player might not have** on the way through. Put `?` and bomb-only secrets around rewards instead.

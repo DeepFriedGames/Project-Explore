@@ -11,6 +11,14 @@ public class Economy {
     public static final long BOSS_PIECES = 10;
     public static final long EARLY = 1, MID = 3, LATE = 3;
 
+    //what the Collective charges. None of it is paid back
+    public static final long GENERATOR_PRICE = 500;
+    /** The plan's 50 thousand is for the full game, where mid planets pay 100 thousand. Here early planets pay about
+     *  100 and Ringed ones about 300, so this is what suits those. */
+    public static final long BELL_JAR_PRICE = 1500;
+    /** Shown in the shop from the start, though they can't be bought yet. */
+    public static final long NAUTILUS_PRICE = 2000000L, TERRA_FIRMA_PRICE = 1000000000L;
+
     /** How much more a planet of this type pays. */
     public static long getMultiplier(int planetType) {
         String type = World.getType(planetType);
@@ -21,6 +29,11 @@ public class Economy {
 
     public static long getBlockValue(World world) {
         return BLOCK_MIDASIUM * getMultiplier(world.index);
+    }
+
+    /** The midasium that lies where a planet used to keep a gravity suit: as much as its boss would pay. */
+    public static long getCacheValue(World world) {
+        return getBossPayment(world);
     }
 
     public static long getBossPayment(World world) {

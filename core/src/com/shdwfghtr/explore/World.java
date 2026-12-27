@@ -423,9 +423,11 @@ public class World {
                                 addEntity(new Item("item_compression_orb", worldX, worldY));
                             else if (id == 'B')
                                 addEntity(new Item("item_bomb", worldX, worldY));
-                            else if (id == 'G')
-                                addEntity(new Item("item_gravity_suit", "item_grapple_shot", worldX, worldY));
-                            else if (id == 'A')
+                            else if (id == 'G') {
+                                //the gravity suit was here, until the Collective started selling its generator
+                                Midasium cache = new Midasium(Economy.getCacheValue(this), false, worldX, worldY);
+                                if(!DataService.isEmptied(this, cache)) addEntity(cache);
+                            } else if (id == 'A')
                                 addEntity(new Item("item_mach_boots", worldX, worldY));
                             else if (id == 'J')
                                 addEntity(new Item("item_double_jump", worldX, worldY));

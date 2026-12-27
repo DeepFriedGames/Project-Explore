@@ -55,7 +55,7 @@ public class TravelScreen extends Menu {
     private Actor star;
     private Label title;
     private Table buttonBar;
-    private ImageButton buttonNew, buttonSettings, buttonStats;
+    private ImageButton buttonNew, buttonCollective, buttonSettings, buttonStats;
     private WorldLoader[] loaders;
     private WorldLoader loading;
     private static final int BUTTON_WIDTH = 150, BUTTON_HEIGHT = 48, BAR_HEIGHT = BUTTON_HEIGHT + 8, TITLE_HEIGHT = 40;
@@ -79,6 +79,7 @@ public class TravelScreen extends Menu {
         GdxGame.getAudioService().setMusic("Intro");
         //a player who left or quit while a boss was exploding gets the rest of its payment here
         DataService.payBossMidasium(Long.MAX_VALUE);
+        DataService.deliverPurchase(); //in case the game closed while buying
 
         headerText = "";
         super.show();
@@ -252,6 +253,18 @@ public class TravelScreen extends Menu {
         buttonNew.add("New System").padLeft(6);
         buttonNew.setName("New Button");
 
+        buttonCollective = new ImageButton(GdxGame.getUiService().getSkin());
+        buttonCollective.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                GdxGame.getAudioService().playSound("select");
+                goToScreen(new CollectiveScreen());
+            }
+        });
+        buttonCollective.add(new Image(GdxGame.getTextureAtlasService().getEmblemRegion())).size(16);
+        buttonCollective.add(Messages.COLLECTIVE).padLeft(6);
+        buttonCollective.setName("Collective Button");
+
         buttonSettings = new ImageButton(GdxGame.getUiService().getSkin());
         buttonSettings.addListener(new ChangeListener() {
             @Override
@@ -297,7 +310,7 @@ public class TravelScreen extends Menu {
         });
 
         buttonBar = new Table();
-        for(ImageButton b : new ImageButton[]{buttonNew, buttonSettings, buttonStats})
+        for(ImageButton b : new ImageButton[]{buttonNew, buttonCollective, buttonSettings, buttonStats})
             buttonBar.add(b).size(BUTTON_WIDTH, BUTTON_HEIGHT).expandX();
         table.addActor(buttonBar);
     }
