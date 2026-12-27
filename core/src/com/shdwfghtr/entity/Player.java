@@ -270,6 +270,11 @@ public class Player extends Entity {
 
     @Override
     public void collideWith(Entity e) {
+        if(e instanceof Midasium) {
+            if(health > 0 && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY()))
+                ((Midasium) e).collect(World.CURRENT);
+            return;
+        }
         if(e instanceof Item && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY())) {
             Item item = (Item) e;
             String itemName = item.getName();

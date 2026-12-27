@@ -31,6 +31,7 @@ import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 import com.shdwfghtr.ui.ExitGameDialog;
@@ -76,6 +77,8 @@ public class TravelScreen extends Menu {
         }
 
         GdxGame.getAudioService().setMusic("Intro");
+        //a player who left or quit while a boss was exploding gets the rest of its payment here
+        DataService.payBossMidasium(Long.MAX_VALUE);
 
         headerText = "";
         super.show();
@@ -87,6 +90,18 @@ public class TravelScreen extends Menu {
 
         createStarSystem();
         createButtons();
+        if(DataService.hasSaveNotice()) showSaveNotice();
+    }
+
+    private void showSaveNotice() {
+        Dialog dialog = new Dialog(Messages.OLD_SAVE_TITLE, GdxGame.getUiService().getSkin()) {
+            @Override
+            protected void result(Object object) {
+                DataService.clearSaveNotice();
+            }
+        };
+        dialog.text(Messages.OLD_SAVE).button("OK", 0).key(Input.Keys.ENTER, 0);
+        dialog.show(GdxGame.getUiService().getStage());
     }
 
     @Override

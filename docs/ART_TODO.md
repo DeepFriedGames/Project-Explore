@@ -80,7 +80,7 @@
 - **Signs that lead the player:** each world needs a few pieces that can point any way: straight, corner, fork and end. They're made from the world itself, such as roots, pipes or veins. See [leading the player](WORLDS.md#leading-the-player).
 - **Background pieces for single rooms:** larger, darker shapes that lead the eye the same way, such as a row of pillars or a long canal.
 - **Contrast:** when drawing any tile, keep the brightest colours for doors, items, dangers and signs.
-- **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen.
+- **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen. Until it's drawn, the game makes a plain gold nugget in code (`TextureAtlasService.getMidasiumRegion`), and picking it up plays the `item` sound.
 - **What the air does:** gas escaping from a torn suit (Rocky), a wall of blowing dust (Barren), and armor creaking and cracking under pressure (Ringed, Gaseous). See [the kinds of air](WORLDS.md#air-for-each-planet-type).
 - **The Collective's four items:** a picture of each for the shop, including the Bell Jar (workshopping): a clear dome around the explorer, faint enough to see through.
 - **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. They are all human.
