@@ -108,7 +108,7 @@ public class Player extends Entity {
         if(!hurt) {
             GdxGame.getAudioService().playSound("player_damage");
             if(amount > 0) {
-                armor--;
+                if(armor > 0) armor--; //below 0 it would add to the damage
                 World.CURRENT.air.hit(this);
             }
             amount -= armor;

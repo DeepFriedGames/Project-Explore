@@ -54,7 +54,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         if(Cheats.available) addCheats(buttonResume);
 
         Atmosphere air = world.getAtmosphere();
-        Label label = new Label("  Type: " + World.getType(world.index).toUpperCase() + '\n' +
+        Label label = new Label("  Type: " + World.getType(world.index).replace("planet_", "").toUpperCase() + '\n' +
                 "  Gravity: " + world.getGravityLabel() + '\n' +
                 "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
