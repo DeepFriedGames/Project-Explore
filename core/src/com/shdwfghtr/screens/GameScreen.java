@@ -111,6 +111,7 @@ public class GameScreen implements Screen {
         //the planet stands still on the pause page, behind a dialog, and while fading out to leave it
         boolean stopped = getState() == GameState.PAUSE || InputHandler.isDialogOpen() || GdxGame.isLeaving();
         if(!stopped) TimeService.updatePlanet(GdxGame.STEP); //first, so what's due happens before anything moves
+        else Player.stopSounds(); //the razor spin would be heard behind the menu. The player starts it again after
         GameCamera.CURRENT.rememberPosition();
         world.rememberPositions();
 
