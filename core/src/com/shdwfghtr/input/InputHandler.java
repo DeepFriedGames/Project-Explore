@@ -99,8 +99,9 @@ public class InputHandler extends InputListener {
         return false;
     }
 
-    /** Letting go of pause or back does what they're for. Letting go of anything else always reaches the player, even
-     *  behind a menu, or they would be left walking, running or charging. Nothing fires or jumps there. */
+    /** Letting go of pause or back does what they're for. Letting go of a direction, run or shoot always ends it,
+     *  whoever it was pressed for, or the player could be left walking, running or charging. Nothing fires or jumps
+     *  behind a menu. */
     boolean inputUp(InputEvent event, int inputCode) {
         boolean forMenu = taken.remove(inputCode); //whether it was pressed for a menu
         if(inputCode == ControllerService.getInput("start")) {
@@ -127,8 +128,6 @@ public class InputHandler extends InputListener {
         }
         if(player == null || gameScreen.getState() == GameState.CUTSCENE) return super.keyUp(event, inputCode);
 
-        boolean menu = isMenuOpen();
-        if(menu && forMenu) return true; //it never had anything to do with the player
         if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
             player.d.x = 0;
         else if (inputCode == ControllerService.getInput("up")) player.UP = false;
@@ -137,7 +136,7 @@ public class InputHandler extends InputListener {
             if(!forMenu) player.releaseJump(); //a press that clicked something doesn't cut a jump short
         } else if(inputCode == ControllerService.getInput("shoot")) {
             //a charged shot that's let go of behind a menu is dropped
-            if(!menu && !forMenu && player.charge > 1.2f)
+            if(!isMenuOpen() && !forMenu && player.charge > 1.2f)
                 player.fire();
             player.charge = 1;
         }
