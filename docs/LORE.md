@@ -100,6 +100,9 @@ These worlds are either completely unable to be explored or have no resources wo
 # The Player's Role
 The player controls a UNFC explorer.  They are well studied in astronomy, aviation, and resourceology.
 
+# Local Civilizations
+Every star system is home to a local civilization.  They trade upgrades to explorers in exchange for midasium.
+
 # The UNFC Collective
 Originally the overseers and arbiters of the UNFC (universal system for classifying and reporting on minerals, energy, and other resources).  Their funding and reach grew exponentially as humankind out-grew their own planet.  They ensure humans will have the resources necessary to survive until the heat death of the universe.  Their systems distribute technology to explorers in exchange for these resources.  With enough midasium, an explorer can buy the Nautilus, for moving naturally through water, and the Terra Firma, for walking on the frozen storms of Gaseous worlds.
 
