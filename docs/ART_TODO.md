@@ -51,11 +51,9 @@
    - **To choose:** how much slower walking, rising and falling are, and whether shots, creatures and particles slow down too.
    - **Watch out:** slower jumps can change how high the player reaches, which could seal off rooms. Check with `soak-worlds`.
    - **The Gravity Suit doesn't help here.** It's only for gravity. In Super Metroid, a suit with the same name removes the slowdown under water, so keep the two apart.
-2. **A new item lets the player move naturally through water.** What it is hasn't been decided. Ideas so far:
-   - Something that lets the player swim, such as fins.
-   - Something that moves them like a submarine or a fish, such as a water jet.
-   - A name to consider: **Nautilus**. It's a sea animal that moves by jet, Captain Nemo's submarine, and the first nuclear submarine.
-   - To choose: where the player finds it, and whether some rooms can only be reached with it. The planet must always be possible to finish without getting stuck.
+2. **An item called the Nautilus lets the player move naturally through water.** It's bought from the Collective with midasium (see "Buying upgrades" below).
+   - The name comes from a sea animal that moves by jet, Captain Nemo's submarine, and the first nuclear submarine.
+   - To choose: whether the player swims, or moves like a submarine or a fish.
 3. **Bioluminescence everywhere.** Plants and creatures make their own light. This depends on the lighting work above.
 4. **The boss is the chain, Filament (workshop name).** A filament is a thin thread, and the glowing wire in a light bulb. The word "lament" is hidden inside it, which could suit the boss's music. It's based on siphonophores, long chains of tiny animals that live as one.
    - The pretty lights the player follows through the level are part of it.
@@ -65,11 +63,17 @@
 
 ## Gaseous: the owner's design notes
 
-1. **An item lets the player walk on the semi-solid ground.** It glows under their feet. It's the Gaseous partner to the water item on Aquatic worlds.
-   - An idea for how it works: some ground is firm and holds anyone. Other ground is soft, and the player sinks through it until they have the item. That lets them explore part of the planet first, and find the item there.
-   - It must never be possible to get stuck, so the item can't be somewhere that needs it. Check with `soak-worlds`.
-   - A name to consider: **Terra Firma**, Latin for solid ground.
+1. **An item called the Terra Firma lets the player walk on the semi-solid ground.** It glows under their feet. The name is Latin for solid ground. It's also bought from the Collective with midasium.
+   - An idea for the ground: some of it is firm and holds anyone, and the rest is soft, so the player sinks through until they own the item. If players can only land after buying it, this isn't needed.
    - The glow can be gold, because midasium powers it.
+
+## Buying upgrades
+
+The Collective sells the Nautilus and the Terra Firma for midasium. This fits LORE.md, where the Collective trades technology for resources.
+
+- **Today:** the game has no money and no shop. Midasium is only seen in tiles and effects, and isn't counted.
+- **Needed:** midasium the player can collect, a running total that is saved, prices, and a place to buy.
+- **To choose:** where the shop is, whether purchases and midasium survive the player's death, and whether Aquatic and Gaseous worlds can be visited without the items.
 
 ## Names to revisit
 
