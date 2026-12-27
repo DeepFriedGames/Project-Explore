@@ -84,8 +84,9 @@ Not every light can be trusted.  Some belong to gentle creatures drifting by.  O
 Midasium is dissolved in the sea itself, the way real seawater holds tiny traces of gold.  To get it, the Collective's freighters take all of the water.  When they are done, only endless white plains of salt remain, like the ones on Barren worlds.  The game never points this out.
 
 ## 7 - Gaseous Worlds
-Gas giants for millinia were believed to be unexplorable.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
+Gas giants for millinia were believed to be unexplorable.  Nobody had ever seen what lies beneath the clouds.  Recent technological advancements allow explorers to now land on the world's core.  A midasium-powered field holds back the crushing pressure and heat.  Once a UNFC explorer designates the world as safe, it's atmosphere can be harvested for valuable gases.
 ### Atmosphere
+Inside the field is a bubble of calm, quiet enough for explorers to hear their own footsteps.  Outside, a storm bigger than Earth screams past in bands of cream, rust and tan, lit by lightning.  Every so often the field dips.  The lights dim, the storm leans in closer, and then the field holds.
 ### Flora
 ### Fauna
 ### Resources
