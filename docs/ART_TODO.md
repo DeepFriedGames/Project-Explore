@@ -73,6 +73,8 @@ The Collective sells the Nautilus and the Terra Firma for midasium. This fits LO
 
 - **Today:** the game has no money and no shop. Midasium is only seen in tiles and effects, and isn't counted.
 - **Needed:** midasium the player can collect, a running total that is saved, prices, and a place to buy.
+- **"We did warn you":** landing on an Aquatic world without the Nautilus shows a clear warning that the player will die. If they land anyway, they die, and permadeath counts. It's meant as a dark joke, so the warning must be impossible to miss, and must ask the player to confirm.
+- **To settle:** on Aquatic worlds, the player was going to be slowed down until they had the Nautilus. If landing without it is deadly, nobody would ever see the slow movement. One way out is to use the deadly landing on Gaseous worlds, where there's no ground to land on, and keep the slow movement on Aquatic worlds.
 - **To choose:** where the shop is, whether purchases and midasium survive the player's death, and whether Aquatic and Gaseous worlds can be visited without the items.
 
 ## Names to revisit
