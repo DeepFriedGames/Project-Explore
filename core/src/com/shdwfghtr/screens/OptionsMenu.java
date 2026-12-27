@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
+import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
@@ -13,10 +14,10 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
-import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.RunText;
 
 public class OptionsMenu extends Menu {
     private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
@@ -143,10 +144,7 @@ public class OptionsMenu extends Menu {
         buttonReset.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                DataService.reset();
-                InventoryService.reset();
-                backButtonPressed = true;
-
+                confirmReset();
             }
         });
         buttonExit = new TextButton("Exit Game", GdxGame.getUiService().getSkin());
@@ -187,6 +185,27 @@ public class OptionsMenu extends Menu {
                 backButtonPressed = true;
             }
         });
+    }
+
+    /** A new player erases the run, so the game asks first, in the same words as the victory screen. */
+    private void confirmReset() {
+        Dialog dialog = new Dialog(RunText.CONFIRM_TITLE, GdxGame.getUiService().getSkin()) {
+            @Override
+            protected void result(Object object) {
+                if(!object.equals(0)) return;
+                RunEndScreen.eraseRun();
+                backButtonPressed = true;
+            }
+        };
+        dialog.text(RunText.CONFIRM_MESSAGE);
+        dialog.getContentTable().pad(16);
+        TextButton erase = new TextButton(RunText.ERASE, GdxGame.getUiService().getSkin()),
+                cancel = new TextButton(RunText.CANCEL, GdxGame.getUiService().getSkin());
+        dialog.button(erase, 0).button(cancel, 1); //the last one is also what Escape and a gamepad's B press
+        dialog.getButtonTable().getCell(erase).size(150, 44).pad(8);
+        dialog.getButtonTable().getCell(cancel).size(150, 44).pad(8);
+        dialog.show(GdxGame.getUiService().getStage());
+        selector.chooseInDialog(cancel);
     }
 
     @Override
