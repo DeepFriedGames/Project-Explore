@@ -64,12 +64,13 @@ Medicines and chemicals that cannot be made anywhere else, taken from the world'
 ## 5 - Artificial Worlds (formerly Stations)
 Man-made worlds built from small spacestations but expanded over centuries from the resources gathered by UNFC Explorers.  Abandoned artificial worlds are plentiful in resources and useful technology.
 ### Atmosphere
-The same air people were breathing when they left.  It is stale, and still hums through the old vents.  Some sections sprang a leak long ago, and have no air left in them at all.
+The same air the last crew was breathing.  It is stale, and still hums through the old vents.  Some sections sprang a leak long ago, and have no air left in them at all.
 ### Flora
 Crops that nobody has picked for centuries have burst out of the farm rooms and spread through the halls, under grow lights that still burn.  Everywhere else, mold is slowly eating into the metal, as it once did on the real space station Mir.
 ### Fauna
 The descendants of everything the crew brought with them: pets, lab animals, and stowaways like rats and cockroaches.  After centuries alone in the dark halls, they have grown bigger, stranger and hungrier.  At the top is Mousir, a huge, silent predator descended from the ship's cats.  Explorers only glimpse it: eyes in a vent, a shadow crossing a far hallway, a growl.  Its den is the old cold storage, scattered with gnawed bones.  Among the bones lies a tiny old collar, with its name on the tag.  The middle letters are so scratched that at first glance it reads "MIR".  An explorer who arrives there may think they tracked it down, but it was herding them there all along.
 ### Resources
+Refined metals, spare parts, old records, and the seed vault that the runaway crops came from.  The midasium is in the old engines, already purified and ready to use.  The engines still work and the fuel tanks are full, but nobody left.  The records from the last week are missing.
 
 ## 6 - Aquatic Worlds
 These worlds' entire surface are surrounded in a liquid.  The Collective values these planets highly.  Once an explorer is able to designate the world as safe, UNFC freight ships are dispatched to harvest the liquid resource.
