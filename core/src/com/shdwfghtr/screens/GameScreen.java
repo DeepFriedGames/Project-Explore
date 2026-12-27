@@ -240,5 +240,6 @@ public class GameScreen implements Screen {
             Player.CURRENT.save();
         }
         state = gameState;
+        Player.CURRENT.forgetJump(); //a press from before a pause or another planet is too old
     }
 }
