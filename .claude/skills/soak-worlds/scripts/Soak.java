@@ -35,8 +35,11 @@ public class Soak {
             w.index = type(number);
             w.setName("soak" + planet);
             Class<?> colors = World.class; try { colors = Class.forName("com.shdwfghtr.asset.PaletteService"); } catch (ClassNotFoundException older) { }
-            World.class.getField("palette").set(w, colors.getMethod("generatePalette", float.class).invoke(null, 0.1f));
-            World.class.getField("atmosphere").setFloat(w, 1f);
+            Object palette; // any colours will do, since nothing here is looked at
+            try { palette = colors.getMethod("generatePalette", float.class).invoke(null, 0.1f); }
+            catch (NoSuchMethodException newer) { palette = colors.getMethod("getPalette", String.class).invoke(null, "environment"); }
+            World.class.getField("palette").set(w, palette);
+            try { World.class.getField("atmosphere").setFloat(w, 1f); } catch (NoSuchFieldException newer) { } // a percentage, in older builds
             float g = r.nextFloat(); // code without gravity per planet type picks LIGHT, STANDARD or HEAVY at random
             if (!GameDriver.typeGravity(w)) GameDriver.field(World.class, "gravity").setFloat(w, g < 1 / 3f ? 0.6f : g < 2 / 3f ? 1f : 1.4f);
             l.world = w;

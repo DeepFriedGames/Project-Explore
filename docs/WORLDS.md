@@ -49,6 +49,8 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 *Design, 27 December 2026. It replaces the atmosphere percentage. The categories, the effects and the names are a proposal, except where it says decided.*
 
+**Built (#126):** all five kinds and their labels, the leak, the dust storms, the pressure, the oxygen drain and the Bell Jar's protection. **Not built:** the slow movement in LIQUID, which belongs to the Aquatic work. Until then the game only says "The whole world is water".
+
 **Decided by the owner:** air comes in categories, like gravity. Each has one effect of its own. Early worlds have STANDARD air, which does nothing special. How fast oxygen drains depends on armor, not on the planet.
 
 | Air | Worlds | What it does | Real density, kg per m³ |
@@ -72,7 +74,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 **Oxygen, the same everywhere**
 
 - One unit is used every **1.5 seconds, plus half a second for each point of armor** the player has at that moment. A plate on the screen is two points.
-- This is today's rule on a planet at 100%, with the planet taken out of it. Today an odd point of armor is ignored; now every point counts.
+- This is the old rule on a planet at 100%, with the planet taken out of it. The old rule ignored an odd point of armor; now every point counts.
 - With no armor, a full tank of 99 lasts about two and a half minutes. With two plates, it's nearly six.
 - **It fits CRUSHING air:** pressure never hurts the player directly. It takes armor, and with less armor, oxygen runs out sooner.
 
@@ -83,21 +85,24 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - **Anti-Gravity Field Generator:** only gravity, never air.
 - **Nothing they sell stops oxygen from running out.** Only armor slows it down.
 
-**Starting numbers, to tune by playing**
+**Starting numbers, to tune by playing** (all in `Atmosphere.java`; the words are in `Messages.java`)
 
 | Number | Start with |
 |---|---|
-| Leak after a hit | 1 extra oxygen every half second, for 3 seconds (6 in all). A new hit starts the 3 seconds again |
-| Dust storm | 12 seconds in every 60. It fades in and out, and the player can always see what's right beside them |
-| Pressure | 1 point of armor every 30 seconds |
+| Leak after a hit | 1 extra oxygen every half second, for 3 seconds (6 in all). A new hit starts the 3 seconds again. A hit is anything that damages armor, so a gnat bite doesn't tear the suit |
+| Dust storm | The last 12 seconds of every 60 on the planet, so the first comes after 48. It takes 2 seconds to fade in and 2 to fade out. It's clear within 2 tiles of the player and thickest from 5.5 |
+| Pressure | 1 point of armor every 30 seconds. The time only counts while the player has armor |
+
+The game says "SUIT LEAK!" and "PRESSURE! ARMOR -1" the first time on each visit. A death by leak is named on the death screen.
 
 **For builders**
 
-- Look the air up from the planet type, like the gravity, so it can never disagree with the planet. Keep drawing the random numbers that made the percentage in `TravelScreen.createStarSystem`, or every star system would change.
-- Count game steps for the drain. Today's `getTime() % interval` can skip or double a unit whenever the armor changes.
-- The fog layer's strength (`World.draw`) came from the percentage. Give each category its own: none for NONE, faint for THIN, today's for STANDARD, thick for CRUSHING.
+- `World.getAtmosphere()` looks the air up from the planet type, so it can never disagree with the planet. `Air.java` does the rest, counted in game steps, and starts afresh on every landing.
+- `TravelScreen.createStarSystem` still draws the random numbers that made the percentage, or every star system would change.
+- Fog strength, from 0 to 1: NONE 0, THIN 0.08, STANDARD 0.25 (what 100% used to be), CRUSHING 0.45, LIQUID 0.25.
 - **Artificial worlds leak in places** (lore): later, single rooms can count as NONE. That needs no new rule.
 - Only STANDARD and CRUSHING can be met until more planet types are added.
+- Barren has no tiles or background of its own yet, so a forced Barren planet looks wrong apart from its storms.
 
 ## World by world: notes for builders
 
@@ -108,7 +113,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - **Barren creatures:** no ordinary enemies here, only the lost spirits. They hide from the player's light and attack only when cornered, which is new behaviour.
 - **Living worlds breathe:** the drifting fog should slide slowly one way, pause, then slide back. `World.java:141` draws the `fog` texture and moves it by the running time, always in one direction. On Living worlds, pass a value that rises and falls instead, such as a slow sine wave. Later, a gentle push on the player in the same rhythm would make it a wind they can feel. Test that jumps still work before adding it.
 - **Living boss, the Cor:** an idea for the fight is that it's armoured while it squeezes and open while it relaxes, so the player learns the beat. When it's beaten, the pulsing veins and the breathing fog both stop, and stay stopped on later visits.
-- **Artificial worlds leak:** in rooms with no air, a hit tears the suit and oxygen escapes. That's [NONE air](#air-for-each-planet-type) in single rooms. Today the whole planet has one value, so this would need one per room.
+- **Artificial worlds leak:** in rooms with no air, a hit tears the suit and oxygen escapes. That's [NONE air](#air-for-each-planet-type) in single rooms. Today the whole planet has one kind of air, so this would need one per room.
 - **Gaseous field:** every so often the field dips: the lights dim, the storm leans in, and then it recovers. It's only for show unless the owner decides otherwise.
 - **Artificial boss, Mousir:** the predator is glimpsed all over the level, but never fights outside its own boss room, so it follows the same rule as the other bosses. The glimpses are only for show. If possible, let them lead the player toward the den.
 - **Darkness and light, for Aquatic and Barren:** the game has no lighting yet. Aquatic needs to get darker with depth, with light around the player and glowing creatures. Barren's lost spirits need a player's light to hide from. The simplest way is a "light map": draw the darkness as one dark picture with soft bright circles in it, then lay it over the finished scene. That needs a `FrameBuffer`, but no custom shader. A shader could come later, for losing red first under water. Keep the boss, dangers and midasium readable in the dark, and test the speed on Android.

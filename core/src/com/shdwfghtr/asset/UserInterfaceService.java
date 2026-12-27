@@ -86,6 +86,11 @@ public class UserInterfaceService implements Disposable {
         messages.removeIndex(0);
     }
 
+    /** Drops the messages that are still waiting. */
+    public void clearMessages() {
+        messages.clear();
+    }
+
     /** Changes the cursor if it is over a touchable interface. */
     public void updateCursor() {
         pointer.set(Gdx.input.getX(), Gdx.input.getY());

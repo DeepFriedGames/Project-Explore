@@ -11,7 +11,6 @@ Read only what the job needs.
 | Build a planet type, a boss, gravity, air, or signs that lead the player | [WORLDS.md](WORLDS.md) | 13 minutes |
 | Build midasium, shops, travel, prices or the ending | [ECONOMY.md](ECONOMY.md) | 14 minutes |
 | Draw something, or add a sound | [ART_TODO.md](ART_TODO.md) | 6 minutes |
-| Change planet or star colours | [STAR_TINT_PLAN.md](STAR_TINT_PLAN.md) | 10 minutes |
 | Look up the real science | [ASTRONOMY.md](ASTRONOMY.md) | 17 minutes |
 
 ## Which one is right?
@@ -30,3 +29,4 @@ Finished or replaced, and kept for the history. **Don't follow these as instruct
 - [ISSUE_PLAN.md](archive/ISSUE_PLAN.md): how the first 35 issues were divided up.
 - [BRANCH_PLAN.md](archive/BRANCH_PLAN.md): how `refactor` and `waveFunction` were moved into `main`.
 - [SIMULATIONS.md](archive/SIMULATIONS.md): the working behind the economy's numbers.
+- [STAR_TINT_PLAN.md](archive/STAR_TINT_PLAN.md): the palettes for each planet type, and the light of each star.
