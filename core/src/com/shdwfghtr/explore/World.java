@@ -22,6 +22,7 @@ import com.shdwfghtr.entity.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Random;
 
@@ -61,6 +62,7 @@ public class World {
     private final Array<Entity> activeEntities = new Array<Entity>();
     private final Array<Entity> inactiveEntities = new Array<Entity>();
     private final Array<Spawner> spawners = new Array<Spawner>();
+    HashSet<Integer> switchSpots; //the tiles that can be shot before any locked door is open, counted along the rows
     Sector beforeLostBoss; //the room left of a boss room that has no map, so would have held its locked door
 
     /** Draws the numbers that make this planet: first its rooms, then what's in them. Nothing else may use it, or the
@@ -422,10 +424,7 @@ public class World {
                                 else if (y == Sector.HEIGHT - 1) name = "door_vertical";
                                 if (name != null) {
                                     final Door door = new Door(name, worldX, worldY);
-                                    Sector otherSector = getSector(sector.getXi() + 1, sector.getYi());
-                                    if (y != Sector.HEIGHT - 1
-                                            && (sector.getName().contains("item") ^ otherSector.getName().contains("item")
-                                            ^ sector.getName().contains("boss") ^ otherSector.getName().contains("boss"))) {
+                                    if (isLockable(sector.getXi(), sector.getYi(), x, y)) {
                                         switches.put(door, new Switch() {
                                             @Override
                                             public void trigger() {
@@ -492,7 +491,9 @@ public class World {
         for(Door door : switches.keySet())
             if(switchPositions.size() > 0) {
                 Switch s = switches.get(door);
-                float[] pos = switchPositions.remove(random.nextInt(switchPositions.size()));
+                int choice = findSwitchSpot(switchPositions, random.nextInt(switchPositions.size()));
+                if(choice < 0) continue; //a door that nobody could unlock is left open
+                float[] pos = switchPositions.remove(choice);
                 if(door == null) continue; //its switch is used up all the same, so the other switches stay put
                 setChar('=', pos[0], pos[1]);
                 s.setPosition(pos[0], pos[1]);
@@ -507,6 +508,26 @@ public class World {
         for(Door door : doorsWithoutSwitch)
             if(door.isLocked()) door.setLocked(false);
         signs.plan();
+    }
+
+    /** A door between an ordinary room and one with an item or a boss is locked, until its switch is shot. */
+    boolean isLockable(int sectorX, int sectorY, int x, int y) {
+        Sector sector = getSector(sectorX, sectorY), otherSector = getSector(sectorX + 1, sectorY);
+        return x == Sector.WIDTH - 1 && y != Sector.HEIGHT - 1 && otherSector != null
+                && (sector.getName().contains("item") ^ otherSector.getName().contains("item")
+                ^ sector.getName().contains("boss") ^ otherSector.getName().contains("boss"));
+    }
+
+    /** The drawn place for a switch, or the next one that the player can shoot. -1 if there is none. */
+    private int findSwitchSpot(ArrayList<float[]> positions, int drawn) {
+        if(switchSpots == null) return drawn;
+        for(int i = 0; i < positions.size(); i++) {
+            int choice = (drawn + i) % positions.size();
+            float[] pos = positions.get(choice);
+            if(switchSpots.contains((int) (pos[1] / Tile.HEIGHT) * getWidth() * Sector.WIDTH + (int) (pos[0] / Tile.WIDTH)))
+                return choice;
+        }
+        return -1;
     }
 
     public void setName(String name) {

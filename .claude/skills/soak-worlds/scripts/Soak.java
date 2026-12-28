@@ -1,10 +1,11 @@
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.IntArray;
-import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.entity.*;
 import com.shdwfghtr.explore.*;
 import java.io.*;
 import java.lang.reflect.*;
 import java.util.*;
+import java.util.concurrent.*;
 
 /**
  * Generates many planets inside the running game and checks each one.
@@ -159,15 +160,68 @@ public class Soak {
         } catch (InvocationTargetException e) { bad.add("landing_crash " + where(e.getCause()) + " type=" + l.world.index); }
     }
 
+    // ---- jumps and locked doors, for a player without upgrades ----------
+
+    /** Gravity as a new player feels it who has bought the Anti-Gravity Field Generator if the planet is HEAVY (#29). */
+    static float felt(float gravity) { return Math.min(1, gravity); }
+
+    static final int[] heavy = new int[2]; // HEAVY planets, and those whose boss can be reached without the generator
+
+    /** The tiles of a planet that has been landed on, to be checked on another thread while the next one is made. */
+    static class Climb {
+        final char[][] g; final String[] names; final float gravity;
+        final List<int[]> locks = new ArrayList<>(); // of each locked door: its column and row, and those of its switch
+        Climb(WorldLoader l) throws Exception {
+            g = tiles(l.world); gravity = GameDriver.field(World.class, "gravity").getFloat(l.world); names = new String[l.width * l.height];
+            for (int i = 0; i < names.length; i++) { Sector s = l.world.getSector(i % l.width, i / l.width); names[i] = s == null ? "" : s.name; }
+            for (Entity e : l.world.getInactiveEntities()) if (e instanceof Switch) for (Field f : e.getClass().getDeclaredFields()) if (Door.class.isAssignableFrom(f.getType())) {
+                f.setAccessible(true); Door d = (Door) f.get(e); locks.add(new int[]{(int) d.getX() / 16, (int) d.getY() / 16, (int) e.getX() / 16, (int) e.getY() / 16}); }
+        }
+
+        Set<String> check() {
+            Set<String> bad = new TreeSet<>(); Jumps easy = new Jumps(g, felt(gravity), true); BitSet reached = easy.reachFrom(easy.start), goal = boss(easy, reached);
+            boolean isThere = Arrays.stream(names).anyMatch(n -> n.startsWith("boss"));
+            if (gravity > 1) { Jumps without = new Jumps(g, gravity, true); boolean can = !boss(without, without.reachFrom(without.start)).isEmpty(); synchronized (heavy) { heavy[0]++; if (can) heavy[1]++; } }
+            if (isThere && goal.isEmpty()) { Jumps perfect = new Jumps(g, felt(gravity), false); bad.add(boss(perfect, perfect.reachFrom(perfect.start)).isEmpty() ? "boss_too_high_to_jump_to" : "boss_needs_perfect_jumps"); }
+            else if (isThere && !unlocks()) bad.add("boss_behind_a_lock");
+            if (easy.start >= 0) goal.set(easy.start);
+            BitSet stuck = easy.stuck(reached, goal); // in an item room, the item is the way out
+            if (stuck.stream().anyMatch(f -> !names[easy.roomOf(f)].startsWith("item"))) bad.add("no_way_back_out");
+            return bad;
+        }
+        BitSet boss(Jumps j, BitSet reached) { BitSet b = new BitSet(); reached.stream().filter(f -> names[j.roomOf(f)].startsWith("boss")).forEach(b::set); return b; }
+
+        /** Shoots every switch that can be got at, goes through the doors that opens, and so on until the boss. */
+        boolean unlocks() {
+            for (List<int[]> left = new ArrayList<>(locks); ; ) {
+                char[][] now = new char[g.length][]; for (int y = 0; y < g.length; y++) now[y] = g[y].clone();
+                for (int[] k : left) for (int y = k[1]; y < k[1] + 3; y++) for (int x = k[0]; x < k[0] + 2; x++) now[y][x] = '='; // a side door is 2 tiles wide and 3 high
+                Jumps j = new Jumps(now, felt(gravity), true); BitSet r = j.reachFrom(j.start); if (!boss(j, r).isEmpty()) return true;
+                if (!left.removeIf(k -> isShot(now, j, r, k[2], k[3]))) return false;
+            }
+        }
+        /** From the ground, or in a jump of up to 2 tiles straight up, over 3 tiles. Also up from below, and down while jumping on top of it. */
+        static boolean isShot(char[][] g, Jumps j, BitSet reached, int x, int y) {
+            if (stands(j, reached, x, y + 1)) return true;
+            for (int row = y - 1; row >= y - 4 && row > 0 && !Jumps.isSolid(g[row][x]); row--) if (stands(j, reached, x, row)) return true;
+            for (int side = -1; side < 2; side += 2) for (int c = x + side; Math.abs(c - x) <= 3 && c >= 0 && c < g[0].length && !Jumps.isSolid(g[y][c]); c += side)
+                for (int row = y - 1; row >= y - 3 && row > 0 && !Jumps.isSolid(g[row][c]) && !Jumps.isSolid(g[y + 1][c]); row--) if (stands(j, reached, c, row)) return true;
+            return false;
+        }
+        static boolean stands(Jumps j, BitSet reached, int x, int row) { int left = x * Jumps.PER_TILE - Jumps.BODY / 2; // with the middle of the player over this column
+            for (int p = Math.max(0, left); p < left + Jumps.PER_TILE; p++) { int f = j.floorAt(p, row); if (f >= 0 && reached.get(f)) return true; } return false; }
+    }
+
     public static void run(String[] a) throws Exception {
         if (a[0].equals("land")) { land(Long.parseLong(a[1])); return; }
         int count = Integer.parseInt(a[0]); long first = a.length > 1 ? Long.parseLong(a[1]) : 1000;
         World world = World.CURRENT; Player player = Player.CURRENT; PrintStream out = System.out, err = System.err;
         PrintStream quiet = new PrintStream(new OutputStream() { public void write(int b) { } });
         Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); SignCheck.reset(); long slowest = 0, total = 0;
+        ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, Runtime.getRuntime().availableProcessors() - 1)); List<Future<Set<String>>> climbs = new ArrayList<>(); List<Set<String>> found = new ArrayList<>(); List<Integer> types = new ArrayList<>(); Arrays.fill(heavy, 0);
         for (int i = 0; i < count; i++) {
             if (i % 25 == 24) { System.gc(); Thread.sleep(50); } // the game leaves room files open; this lets Java close them
-            long seed = first + i; Set<String> bad = new TreeSet<>(); WorldLoader l = null;
+            long seed = first + i; Set<String> bad = new TreeSet<>(); WorldLoader l = null; Future<Set<String>> climb = null;
             System.setOut(quiet); System.setErr(quiet);
             try {
                 l = loader(seed); World.CURRENT = l.world; long t0 = System.nanoTime();
@@ -177,21 +231,33 @@ public class Soak {
                     check(l, bad);
                     if (i % 5 == 0) { repeats++; WorldLoader again = loader(seed); World.CURRENT = again.world;
                         if (generate(again, false) != null || !Arrays.deepEquals(tiles(l.world), tiles(again.world))) bad.add("same_seed_differs"); dispose(again); World.CURRENT = l.world; }
-                    entities(l, bad);
+                    entities(l, bad); climb = pool.submit(new Climb(l)::check);
                     SignCheck.check(l.world, seed, bad);
                 }
             } catch (Throwable t) { bad.add("checker_error " + t); }
             finally { System.setOut(out); System.setErr(err); if (l != null) dispose(l); }
-            if (bad.isEmpty()) clean++;
-            for (String b : bad) { problems.computeIfAbsent(b, k -> new ArrayList<>()).add(seed);
-                if (count == 1) GameDriver.say("SOAK seed=" + seed + " type=" + l.world.index + " " + b); }
-            if (count == 1 && l != null) { GameDriver.say("SOAK gravity=" + Math.round(GameDriver.field(World.class, "gravity").getFloat(l.world) * 100) + "%"); drawStart(l); }
+            climbs.add(climb); found.add(bad); types.add(l == null ? -1 : l.world.index);
+            if (count == 1 && l != null) { GameDriver.say("SOAK type=" + l.world.index + " gravity=" + Math.round(GameDriver.field(World.class, "gravity").getFloat(l.world) * 100) + "%"); drawStart(l); }
             if (count == 1 && l != null) for (int y = l.height - 1; y >= 0; y--) GameDriver.say("SOAK map " + new String(l.charMap[y]).replace('%', '.'));
         }
+        Map<Integer, int[]> byType = new TreeMap<>(); // planets, then those whose boss can be reached with easy jumps, with perfect ones, is locked in, and with a pit
+        for (int i = 0; i < count; i++) {
+            long seed = first + i; Set<String> bad = found.get(i);
+            if (climbs.get(i) != null) try { bad.addAll(climbs.get(i).get()); } catch (ExecutionException e) { bad.add("checker_error " + e.getCause()); }
+            if (bad.isEmpty()) clean++;
+            if (climbs.get(i) != null) { int[] c = byType.computeIfAbsent(types.get(i), k -> new int[5]); boolean never = bad.contains("boss_too_high_to_jump_to"), hard = bad.contains("boss_needs_perfect_jumps");
+                c[0]++; if (!never && !hard) c[1]++; if (!never) c[2]++; if (bad.contains("boss_behind_a_lock")) c[3]++; if (bad.contains("no_way_back_out")) c[4]++; }
+            for (String b : bad) { problems.computeIfAbsent(b, k -> new ArrayList<>()).add(seed);
+                if (count == 1) GameDriver.say("SOAK seed=" + seed + " " + b); }
+        }
+        pool.shutdown();
         World.CURRENT = world; Player.CURRENT = player;
         GameDriver.say("SOAK planets=" + count + " clean=" + clean + " seeds=" + first + ".." + (first + count - 1) + " average_ms=" + total / Math.max(1, count) + " slowest_ms=" + slowest);
         for (Map.Entry<String, List<Long>> p : problems.entrySet())
             GameDriver.say("SOAK problem " + p.getKey() + " planets=" + p.getValue().size() + (p.getKey().equals("same_seed_differs") ? " of " + repeats + " checked" : "") + " example_seeds=" + p.getValue().subList(0, Math.min(3, p.getValue().size())));
+        for (Map.Entry<Integer, int[]> t : byType.entrySet()) { int[] c = t.getValue();
+            GameDriver.say("SOAK type=" + t.getKey() + " planets=" + c[0] + " boss reached by jumping: at least " + c[1] + " (easy jumps), at most " + c[2] + " (perfect jumps). Boss locked in: " + c[3] + ". With a pit nobody gets out of: " + c[4]); }
+        if (heavy[0] > 0) GameDriver.say("SOAK of " + heavy[0] + " HEAVY planets, " + heavy[1] + " bosses can be reached without the generator, by easy jumps");
         SignCheck.report();
         if (!suspects.isEmpty()) { List<Map.Entry<String, Integer>> top = new ArrayList<>(suspects.entrySet()); top.sort((x, y) -> y.getValue() - x.getValue());
             StringBuilder b = new StringBuilder("SOAK rooms most often where a sealed area ends:"); for (int i = 0; i < Math.min(6, top.size()); i++) b.append(" ").append(top.get(i).getKey()).append("=").append(top.get(i).getValue()); GameDriver.say(b.toString()); }
