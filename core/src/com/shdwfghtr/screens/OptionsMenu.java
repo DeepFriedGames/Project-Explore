@@ -71,7 +71,8 @@ public class OptionsMenu extends Menu {
                 if(checkFullscreen.isChecked())
                     Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
                 else
-                    Gdx.graphics.setWindowedMode(UserInterfaceService.CAM_WIDTH * 3, UserInterfaceService.CAM_HEIGHT * 3);
+                    Gdx.graphics.setWindowedMode(UserInterfaceService.CAM_WIDTH * UserInterfaceService.windowScale,
+                            UserInterfaceService.CAM_HEIGHT * UserInterfaceService.windowScale);
 
                 OptionsService.toggleFullscreen();
             }
