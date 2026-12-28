@@ -145,6 +145,8 @@ class SignCheck {
         while (from < path.length) {
             int room = room(path[from], cols), to = from; while (to + 1 < path.length && room(path[to + 1], cols) == room) to++;
             if (to == path.length - 1 && room == room(goal, cols)) { from = to + 1; continue; } // it's the goal's own room
+            // a jump that swings up to ten tiles through this room, and back into the one it came from, isn't a choice
+            if (from > 0 && to + 1 < path.length && to - from < 10 && room(path[from - 1], cols) == room(path[to + 1], cols)) { from = to + 1; continue; }
             boolean[] ways = new boolean[4], seen = new boolean[shut.length]; ArrayDeque<Integer> todo = new ArrayDeque<>(); todo.add(path[from]); seen[path[from]] = true;
             while (!todo.isEmpty()) { int c = todo.poll(); for (int d = 0; d < 4; d++) { int n = step(c, d, cols);
                 if (n < 0 || !fits(g, null, n) || seen[n]) continue; seen[n] = true; if (room(n, cols) != room) ways[d] = true; else todo.add(n); } }
