@@ -38,7 +38,12 @@ Gemini often draws at a different size from the one asked for, so compare the si
 
 ## Animation
 
-Start from one approved picture, and make the other frames from it with Python, so the creature stays the same creature. Cut it into parts (legs, body, head) and move those by a pixel or two. Redraw only what moving uncovers, and never redesign the approved parts unless asked. Match the frame count of a similar creature in `Entity.atlas`, where frames share one name. All frames share one canvas size and ground line. Show them as an animated GIF, enlarged, and played the way the game will: by default forwards then backwards, 0.2 seconds a frame (`Entity.java`). Crawlers loop from the start instead. Check the creature's class, because a walk drawn for one can look wrong in the other.
+Start from one approved picture, and make the other frames from it with Python, so the creature stays the same creature. Never redesign the approved parts unless asked. Use both kinds of movement, often in the same animation:
+
+- **Moving parts,** for steps, jumps and attacks. Cut the picture into parts (legs, body, head) and move those by a pixel or two. Redraw only what moving uncovers.
+- **Moving the shading,** for anything smaller than a pixel: breathing, idling, wobbling, drifting, and the body's follow-through in a walk. Keep the outline mostly still, and slide the highlights, shadows and inner lines across the shape a pixel at a time, using shades already in the palette. A small sprite looks stiff or jumpy without it. Follow "Sub-pixel movement" in the `pixel-art` skill.
+
+Match the frame count of a similar creature in `Entity.atlas`, where frames share one name. All frames share one canvas size and ground line. Show them as an animated GIF, enlarged, and played the way the game will: by default forwards then backwards, 0.2 seconds a frame (`Entity.java`). Crawlers loop from the start instead. Check the creature's class, because a walk drawn for one can look wrong in the other.
 
 Ask Gemini for a new pose only when moving parts can't make it, such as a creature rearing up. Ask the owner to attach the approved picture with that prompt.
 
