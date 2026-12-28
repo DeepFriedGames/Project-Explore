@@ -4,15 +4,14 @@ package com.shdwfghtr.explore;
  *  its row in atlas/Signs.png, add it to atlas/Signs.atlas, and add it here. */
 enum SignStyle {
     /** Early worlds: all along the way. */
-    PLAIN(true, false),
-    /** Mid worlds: only where the player has a choice. */
-    AT_FORKS(false, true);
+    PLAIN(true),
+    /** Mid worlds: only where the player has a choice, along the surfaces beside the way. */
+    AT_FORKS(false);
 
-    final boolean everywhere, flowers;
+    final boolean everywhere;
 
-    SignStyle(boolean everywhere, boolean flowers) {
+    SignStyle(boolean everywhere) {
         this.everywhere = everywhere;
-        this.flowers = flowers;
     }
 
     /** Null for a type that has no signs yet. */

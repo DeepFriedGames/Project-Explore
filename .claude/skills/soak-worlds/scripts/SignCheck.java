@@ -56,24 +56,29 @@ class SignCheck {
         }
     }
 
-    static int[] turn(int[] a) { return new int[]{a[0], a[1], a[2], a[3], (a[5] + 2) % 4, (a[4] + 2) % 4}; }
+    static int[] turn(int[] a) { return new int[]{a[0], a[1], a[2], a[3], (a[5] + 2) % 4, (a[4] + 2) % 4, a[6]}; }
 
     static List<String> problems(char[][] g, boolean[] shut, World w, int[][] legs, int[][] all, boolean early, boolean count) throws Exception {
         crawl = false; List<String> wrong = new ArrayList<>(); int cols = g[0].length, i = 0;
         for (int leg = 0; leg < legs.length; leg++) {
-            int goal = legs[leg][1], at = legs[leg][3], out = -1; Set<Integer> rooms = new HashSet<>();
+            int goal = legs[leg][1], at = legs[leg][3], out = -1, cursor = 0; int[] path = (int[]) World.class.getField("signs").get(w).getClass().getMethod("describePath", int.class).invoke(World.class.getField("signs").get(w), leg); Set<Integer> rooms = new HashSet<>();
             if (!reaches(g, shut, at, goal, null, -1)) wrong.add("signs_to_a_goal_out_of_reach");
             while (i < all.length && all[i][0] == leg) {
                 if (!count && !wrong.isEmpty()) return wrong; // one is enough to notice
-                int number = all[i][1], room = room(all[i][3], cols); int[] exit = null; List<int[]> flowers = new ArrayList<>();
+                int number = all[i][1], room = room(all[i][3], cols); int[] exit = null; 
                 if (count) { trails++; if (!rooms.add(room)) twice++; }
+                if (!early) { // cracks along the surfaces and flowers, both beside the way
+                    List<int[]> part = new ArrayList<>(); for (; i < all.length && all[i][1] == number; i++) part.add(all[i]);
+                    while (cursor < path.length && room(path[cursor], cols) != room) cursor++;
+                    int to = cursor; for (int k = cursor; k < path.length && k <= to + 11; k++) if (room(path[k], cols) == room) to = k; // it may swing through the next room for a moment
+                    cursor = to + 1; beside(g, shut, part, room, to, path, goal, cols, wrong); continue;
+                }
                 // after a room change the line has to go on at the very next tile, and come in from the side where the last
                 // room's line went out. Otherwise the two pictures don't meet
-                if (early && (out < 0 ? !near(all[i][3], at, cols) : all[i][3] != at || all[i][5] != out)) { wrong.add("signs_have_a_gap"); if (count) gaps++; }
-                if (count && early && out >= 0) changes++;
+                if ((out < 0 ? !near(all[i][3], at, cols) : all[i][3] != at || all[i][5] != out)) { wrong.add("signs_have_a_gap"); if (count) gaps++; }
+                if (count && out >= 0) changes++;
                 for (; i < all.length && all[i][1] == number; i++) {
                     int[] a = all[i];
-                    if (a[2] == 4) { flowers.add(a); continue; }
                     if (exit != null && (step(exit[3], exit[4], cols) != a[3] || a[5] != exit[4])) { wrong.add("signs_do_not_join_up"); }
                     if (Math.abs(a[4] - a[5]) == 2) { wrong.add("signs_turn_right_round"); } // no piece looks like that
                     if (!Soak.passable(g[a[3] / cols][a[3] % cols])) { wrong.add("signs_inside_a_wall"); }
@@ -89,20 +94,16 @@ class SignCheck {
                 else if (to < 0 || room(to, cols) == room) wrong.add("signs_end_in_the_middle_of_a_room");
                 else {
                     // from the next room, the goal has to be within reach without this doorway. Now and then the only
-                    // ledge to jump from is in the next room, and the signs lead there and back. On an early world every
-                    // step of that is followed here, so it's fine if they do come back
-                    boolean back = false; for (int k = i; early && k < all.length && all[k][0] == leg; k++) back |= room(all[k][3], cols) == room;
+                    // ledge to jump from is in the next room, and the signs lead there and back. Every step of that is
+                    // followed here, so it's fine if they do come back
+                    boolean back = false; for (int k = i; k < all.length && all[k][0] == leg; k++) back |= room(all[k][3], cols) == room;
                     if (!back && !reaches(g, shut, to, goal, room, exit[4])) wrong.add("signs_point_the_wrong_way");
                     at = to;
-                }
-                for (int[] f : flowers) {
-                    if (f[4] != (f[3] % cols < x ? 0 : 2)) wrong.add("flowers_lean_the_wrong_way");
-                    if (!Tile.isSolid(g[f[3] / cols - 1][f[3] % cols])) wrong.add("flowers_in_the_air");
                 }
             }
             // the last sign has to lead right to the goal, or into the room of the boss
             if (early && at != goal && room(at, cols) != room(goal, cols)) wrong.add("signs_stop_too_early");
-            if (!early) for (int f : forks(g, shut, (int[]) World.class.getField("signs").get(w).getClass().getMethod("describePath", int.class).invoke(World.class.getField("signs").get(w), leg), goal, cols)) {
+            if (!early) for (int f : forks(g, shut, path, goal, cols)) {
                 boolean has = false; for (int[] a : all) has |= a[0] == leg && room(a[3], cols) == f;
                 if (!has) wrong.add("fork_without_a_sign");
             }
@@ -111,6 +112,29 @@ class SignCheck {
                 boolean[] own = new boolean[shut.length]; cover(e, own, cols, true); if (own[legs[leg][2]]) cover(e, shut, cols, false); }
         }
         return wrong;
+    }
+
+    /** Signs that only stand beside the way. The way leaves the room after path[to], which has to be right, and every sign
+     *  has to lead there: a crack to where it's less far to walk, a flower to the side where the way out is. */
+    static void beside(char[][] g, boolean[] shut, List<int[]> part, int room, int to, int[] path, int goal, int cols, List<String> wrong) {
+        int last = path[to]; boolean leaves = to + 1 < path.length;
+        if (leaves) for (int d = 0; d < 4; d++) if (step(last, d, cols) == path[to + 1] && !reaches(g, shut, path[to + 1], goal, room, d)) wrong.add("signs_point_the_wrong_way");
+        int[] far = new int[open.length]; Arrays.fill(far, -1); ArrayDeque<Integer> todo = new ArrayDeque<>(); todo.add(last); far[last] = 0;
+        while (!todo.isEmpty()) { int c = todo.poll(); for (int d = 0; d < 4; d++) { int n = step(c, d, cols);
+            if (n >= 0 && n < far.length && far[n] < 0 && room(n, cols) == room && (fits(g, null, n) || n >= cols && fits(g, null, n - cols))) { far[n] = far[c] + 1; todo.add(n); } } }
+        for (int i = 0; i < part.size(); i++) {
+            int[] a = part.get(i); int at = a[3], x = at % cols;
+            if (room(at, cols) != room) wrong.add("signs_do_not_join_up");
+            if (!Tile.isSolid(g[Math.max(0, step(at, a[6], cols)) / cols][Math.max(0, step(at, a[6], cols)) % cols])) wrong.add(a[2] == 4 ? "flowers_in_the_air" : "cracks_in_the_air");
+            if (!Soak.passable(g[at / cols][x])) wrong.add("signs_inside_a_wall");
+            if (a[2] == 4) { if (a[4] != (x < last % cols ? 0 : 2)) wrong.add("flowers_lean_the_wrong_way"); continue; }
+            // one stretch of crack, as far as the pieces join
+            int end = i; while (end + 1 < part.size() && part.get(end + 1)[2] != 4 && part.get(end + 1)[4] == a[4] && part.get(end + 1)[6] == a[6] && step(part.get(end)[3], a[4], cols) == part.get(end + 1)[3]) end++;
+            if (end == i) wrong.add("cracks_in_loose_pieces");
+            else if (far[at] < 0 || far[part.get(end)[3]] < 0) wrong.add("signs_out_of_reach");
+            else if (far[part.get(end)[3]] >= far[at]) { wrong.add("cracks_lead_the_wrong_way"); }
+            i = end;
+        }
     }
 
     /** Rooms on the way with more than one way on. */
