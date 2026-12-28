@@ -41,6 +41,7 @@ public class WorldLoader implements Runnable {
     @Override
     public void run() {
         world.random.setSeed(seed);
+        world.signs.setSeed(seed);
 
         generateCharacterMap();
 
@@ -88,6 +89,9 @@ public class WorldLoader implements Runnable {
         generateSectors();
         connectCutOffRooms();
         openWayToBoss();
+        Climbs climbs = new Climbs(world);
+        climbs.addLedges();
+        world.switchSpots = climbs.findSwitchSpots();
         progress = 1;
     }
 

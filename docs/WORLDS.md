@@ -200,12 +200,21 @@ What makes each stage dangerous is in [ECONOMY.md](ECONOMY.md#early-mid-and-late
 
 ### For builders
 
-**Step 1: signs only. The planets stay the same.**
+**Step 1: signs only. The planets stay the same.** *Built for Terran and Ringed worlds (#125), with art to be redrawn.*
 
 - When a planet is finished (after `connectCutOffRooms` in `WorldLoader`), find the shortest way from the start to the key item, and from there to the boss. Each room on it then knows its way out.
 - Draw signs in a new layer of their own, between the background and the tiles. Don't add them as map characters, or they could clash with the door pieces.
 - Use a separate random generator for signs, started from the planet's seed. Drawing extra numbers from `world.random` would change every planet.
 - Today each planet has one background picture that repeats everywhere and moves with the camera. It can't point at anything, so background signs need pieces that belong to a room.
 - Add a debug view that draws the route on the map, and have `soak-worlds` check that every sign on an early planet points the right way.
+
+**How step 1 works now:**
+
+- `Signs` plans the way when the planet has its doors and switches: first to the key item, then to the boss, with the switch of each locked door on the way. The player follows one goal at a time. If a goal can't be reached at all, there are no signs to it, because signs never lie yet.
+- When the player reaches a goal, its signs fade and the ones to the next goal grow. After the boss they all fade away, and the planet stays quiet.
+- On Ringed worlds a "fork" is a room with more than one way on. Only its last ten tiles or so are cracked, up to the right way out, and flowers nearby lean the same way.
+- **To redraw the pieces,** paint over `android/assets/atlas/Signs.png`. Each planet type has a row, as in `Environment.png`: type 0 (Terran) is the top row, type 2 (Ringed) is the third. The columns are straight, corner, fork, end, flower, and the flower's second picture. Each piece is 16 by 16 pixels with a gap of 2, and uses the colours of `palette/environment.pal`. Draw them growing to the **right**, joining the next piece in the middle of the left and right edges; the corner turns **up**. The game turns and mirrors them.
+- **To give another type its signs,** draw its row, list the pieces in `Signs.atlas`, and add the type to `SignStyle`.
+- **To see the route,** use a test build: pause, open Cheats, switch on "Show route".
 
 **Step 2: simpler early planets.** Shorter routes, fewer forks, and the key item before the boss. The generator puts items and the boss in random free places today, so this changes how planets are built. It belongs with the lock-and-key planning in milestone 4 of the roadmap.

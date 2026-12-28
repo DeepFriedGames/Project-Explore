@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.shdwfghtr.asset.PaletteService;
+import com.shdwfghtr.asset.TimeService.MenuTimer;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.explore.GdxGame;
 
@@ -14,7 +15,7 @@ import com.shdwfghtr.explore.GdxGame;
 class MessageTable extends Table {
     private static final float DURATION = 3, SLIDE = 0.5f;
 
-    private final Timer timer = new Timer(DURATION) {
+    private final Timer timer = new MenuTimer(DURATION) {
         @Override
         public boolean onCompletion() {
             clearChildren();

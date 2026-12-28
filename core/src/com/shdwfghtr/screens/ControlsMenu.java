@@ -41,6 +41,8 @@ public class ControlsMenu extends Menu {
 	private String inputKey = null;
 	private CheckBox checkBox, swapBox;
 	private ControllerAdapter adapter;
+	private Selector selector;
+	private boolean listening; //whether a gamepad's next press is the new setting
 	private final InputListener touchListener = new InputListener() {
 		@Override
 		public boolean touchDown(InputEvent event, float screenX, float screenY, int pointer, int button) {
@@ -88,8 +90,10 @@ public class ControlsMenu extends Menu {
 		}
 		if(touchSliders.size > 0) {
 			Slider[] sliders = touchSliders.toArray(Slider.class);
-			for(Slider slider : sliders)
+			for(Slider slider : sliders) {
 				slider.setVisible(ControllerService.isTouch());
+				((Label) slider.getUserObject()).setVisible(ControllerService.isTouch());
+			}
 		}
 		if(checkBox != null)
 			if(ControllerService.isGamepad()
@@ -113,22 +117,8 @@ public class ControlsMenu extends Menu {
 	@Override
 	public void show() {
 		super.show();
-		addBackButton();
+		final TextButton buttonBack = addBackButton();
 		int pad = 5;
-		//a gamepad can get here from the options, so it needs a way back
-		Controllers.addListener(new ControllerAdapter() {
-			@Override
-			public boolean buttonDown(Controller controller, int button) {
-				if(inputKey != null) return false; //it's the new button for an action
-				boolean own = ControllerService.isGamepad();
-				if(button != (own ? ControllerService.getInput("back") : controller.getMapping().buttonBack)
-						&& button != (own ? ControllerService.getInput("shoot") : controller.getMapping().buttonB))
-					return false;
-				backButtonPressed = true;
-				return true;
-			}
-		}); //dispose clears it
-
 		//creates a table with a list of possible inputs to choose from, button names, and current values
 		//values can be customized by clicking buttons.
 
@@ -138,12 +128,22 @@ public class ControlsMenu extends Menu {
 		adapter = new ControllerAdapter() {
 			@Override
 			public boolean buttonDown(Controller controller, int button) {
-				return replaceInput(button);
+				if(!listening) return false;
+				//waiting for a key or a touch, the pad can still get out. It may be the only thing in the player's hands
+				if(!ControllerService.isGamepad()) {
+					if(button != controller.getMapping().buttonBack && button != controller.getMapping().buttonB) return false;
+					return backButtonPressed = true;
+				}
+				//the pad's own Back button is its way out, as Escape is on a keyboard
+				if(button == controller.getMapping().buttonBack && !inputKey.equals("back"))
+					return backButtonPressed = true;
+				return !inputKey.endsWith("axis") && replaceInput(button);
 			}
 
 			@Override
 			public boolean axisMoved (Controller controller, int axisCode, float value) {
-				return ControllerService.isUsingAxis() && replaceInput(axisCode);
+				//a stick never rests at exactly 0, and it can't be one of the buttons
+				return listening && ControllerService.isGamepad() && inputKey.endsWith("axis") && Math.abs(value) > 0.5f && replaceInput(axisCode);
 			}
 		};
 
@@ -289,7 +289,7 @@ public class ControlsMenu extends Menu {
 
 		Slider[] sliders = touchSliders.toArray(Slider.class);
 		for(Slider slider : sliders) {
-			selectionTable.add(slider.getName().replace(" Slider", ": "));
+			slider.setUserObject(selectionTable.add(slider.getName().replace(" Slider", ": ")).getActor());
 			selectionTable.add(slider).pad(pad).row();
 		}
 
@@ -320,25 +320,41 @@ public class ControlsMenu extends Menu {
 						button.clearChildren();
 						button.add("--");
 						inputKey = key;
+						selector.paused = true; //every key and button is for the new setting now
+						//not before the next frame, or the press that chose this row would become the setting
+						Gdx.app.postRunnable(new Runnable() {
+							@Override
+							public void run() {
+								listening = inputKey != null;
+							}
+						});
 
 						inputDialog.clear();
 						inputDialog.getContentTable().clearChildren();
 						inputDialog.add(inputDialog.getContentTable()).row();
-						inputDialog.text("Press the desired input \nfor " + key.toUpperCase() + " now.");
+						boolean onlyFree = ControllerService.isKeyboard() && ControllerService.getInput(key) == Input.Keys.ESCAPE;
+						inputDialog.text((onlyFree ? "Press a key that nothing uses \n" : "Press the desired input \n")
+								+ "for " + key.toUpperCase() + " now.");
 						table.addActor(inputDialog);
+						Controllers.addListener(adapter); //for every device, so that a pad can always cancel
 
 						if(ControllerService.isKeyboard()) {
 							inputDialog.addListener(new InputListener() {
 								@Override
-								public boolean keyUp(InputEvent event, int keycode) {
-									event.stop();  //or the menu would also take Escape as going back
+								public boolean keyDown(InputEvent event, int keycode) {
+									//Escape is the way out: the menu sees it come up, and stops waiting
+									if(keycode == Input.Keys.ESCAPE || keycode == Input.Keys.BACK) return false;
+									event.stop();
+									//swapping would hand Escape to another action, so only a free key will do
+									if(ControllerService.getInput(inputKey) == Input.Keys.ESCAPE)
+										for(String other : inputButtons.keySet())
+											if(!other.equals(inputKey) && !other.endsWith("axis")
+													&& ControllerService.getInput(other) == keycode) return true;
 									return replaceInput(keycode);
 								}
 							});
 							GdxGame.getUiService().getStage().setKeyboardFocus(inputDialog);
-						} else if(ControllerService.isGamepad())
-							Controllers.addListener(adapter);
-						else if(ControllerService.isTouch()) {
+						} else if(ControllerService.isTouch()) {
 							inputDialog.add(touchTable).expandX();
 							TouchHandler.setBarsVisible(false);
 						}
@@ -369,6 +385,27 @@ public class ControlsMenu extends Menu {
 		//shows the touch controls behind the settings, just where they will be during play
 		table.addActorAt(0, touchTable);
 		GdxGame.getUiService().getStage().addActor(table);
+
+		//for a keyboard or gamepad. In the order they're chosen
+		final Array<Actor> choices = new Array<Actor>();
+		choices.addAll(selectBox, checkBox, swapBox);
+		choices.addAll(touchSliders);
+		for(String key : ControllerService.INPUT_LIST)
+			choices.add(inputButtons.get(key));
+		choices.add(buttonBack);
+		selector = new Selector(new Selector.Screen() {
+			@Override
+			public void addChoices(Array<Actor> list) {
+				if(inputKey != null) return;
+				for(Actor actor : choices)
+					if(actor.isVisible()) list.add(actor); //each device has some of them hidden
+			}
+
+			@Override
+			public void goBack() {
+				backButtonPressed = true;
+			}
+		});
 	}
 
 	@Override
@@ -424,6 +461,8 @@ public class ControlsMenu extends Menu {
 
 	private void closeInputDialog() {
 		inputKey = null;
+		listening = false;
+		selector.paused = false;
 		GdxGame.getUiService().getStage().setKeyboardFocus(table);
 		inputDialog.remove();
 		Controllers.removeListener(adapter);
@@ -436,6 +475,7 @@ public class ControlsMenu extends Menu {
 
 	@Override
 	public void dispose() {
+		selector.close();
 		//the touch buttons are shared, so they would keep telling this page about touches
 		for(Button button : TouchHandler.BUTTONS)
 			button.removeListener(touchListener);

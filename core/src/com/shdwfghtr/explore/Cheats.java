@@ -15,14 +15,20 @@ public class Cheats {
     /** Mixes the generated rooms of the trial with the hand-made ones, on planets landed on from now on. */
     public static boolean generatedRooms;
     public static final String GENERATED_FOLDER = "trial/";
+    /** Draws the way to the key item and the boss on the map of the pause menu. */
+    public static boolean showRoute;
     private static int nextGenerated;
 
     public static boolean usesGeneratedRooms() {
         return available && generatedRooms;
     }
 
+    public static boolean showsRoute() {
+        return available && showRoute;
+    }
+
     public static boolean anyActive() {
-        return noDamage || strongShots || endlessMissiles || allItems || generatedRooms;
+        return noDamage || strongShots || endlessMissiles || allItems || generatedRooms || showRoute;
     }
 
     /** Puts the player on the floor of the boss room, on the side of its door. Returns false if there's no such room. */

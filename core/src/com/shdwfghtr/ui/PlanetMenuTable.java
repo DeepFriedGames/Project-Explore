@@ -1,6 +1,7 @@
 package com.shdwfghtr.ui;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -13,7 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.asset.TimeService.Timer;
+import com.shdwfghtr.asset.TimeService.MenuTimer;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.Cheats;
@@ -30,6 +31,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     private final GameScreen gameScreen;
     private final World world;
     private Image[][] mapImages;
+    private Actor route; //only in a test build
     private boolean open = false;
     private TextButton buttonResume, buttonCheats; //no cheats button unless this is a test build
     private CheatTable cheats;
@@ -64,6 +66,7 @@ public class PlanetMenuTable extends PauseMenuTable {
 
         //adds an image representation of each sector
         mapImages = new Image[world.getHeight()][world.getWidth()];
+        route = null;
         for(Sector[] array : world.sectorMap)
             for(Sector sector : array) {
                 TextureRegion region = sector.isExplored() ? world.sectorAtlas.findRegion(sector.name) : null;
@@ -72,6 +75,7 @@ public class PlanetMenuTable extends PauseMenuTable {
                 sector.setExplored(DataService.isExplored(sector)); //this calls setMapImage
             }
 
+        if(Cheats.available) addRoute();
         addPlayer();
         if(open) fill();
     }
@@ -100,7 +104,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         setTouchable(Touchable.disabled);
         clearActions();
         addAction(Actions.fadeOut(FADE));
-        TimeService.addTimer(new Timer(FADE){
+        TimeService.addTimer(new MenuTimer(FADE){
             @Override
             public boolean onCompletion() {
                 if(!open) remove(); //the player may have paused again already
@@ -133,13 +137,33 @@ public class PlanetMenuTable extends PauseMenuTable {
         }
     }
 
+    /** For testing: the way that the planet's signs show, on top of the map. */
+    private void addRoute() {
+        route = new Actor() {
+            @Override
+            public void draw(Batch batch, float parentAlpha) {
+                if(Cheats.showsRoute()) world.signs.drawRoute(batch, getX(), getY());
+            }
+        };
+        route.setPosition(getMapX(0), getMapY(0));
+        route.setTouchable(Touchable.disabled);
+        addActor(route);
+    }
+
+    private float getMapX(int xi) {
+        return getBreak() + (getWidth() - getBreak()) / 2 + (xi - world.getWidth()/2) * Sector.WIDTH;
+    }
+
+    private float getMapY(int yi) {
+        return getY() + getHeight() / 2 + (yi - world.getHeight() / 2) * Sector.HEIGHT;
+    }
+
     private Image addMapImage(TextureRegion region, int xi, int yi) {
         Image image = new Image(region);
-        float mapWidth = getWidth() - getBreak();
-        image.setPosition(getBreak() + mapWidth/2 + (xi - world.getWidth()/2) * Sector.WIDTH,
-                getY() + getHeight() / 2 + (yi - world.getHeight() / 2) * Sector.HEIGHT);
+        image.setPosition(getMapX(xi), getMapY(yi));
         mapImages[yi][xi] = image;
-        addActor(image);
+        if(route == null) addActor(image);
+        else addActorBefore(route, image);
         return image;
     }
 

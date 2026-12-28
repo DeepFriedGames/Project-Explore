@@ -99,6 +99,8 @@ The game sells the first two so far. The Bell Jar costs 1,500 there (`Economy.ja
 
 **The owner's idea:** boosts have tiered prices. Each level adds the same amount, but costs more than the one before.
 
+**Decided: the unboosted jump stays as it is** (#132). A running jump just misses a 4-tile ledge, and only standing still first clears it. That small annoyance is a reason to buy `jump_up`. Every boss can still be reached without it.
+
 **Kept as an idea, not chosen:** a small share from every world type marked CLEARED FOR HARVEST, paid on each jump. It's the darkest version, because the player gets rich from what the Collective does to those worlds.
 
 ### Example numbers

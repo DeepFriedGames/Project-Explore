@@ -21,7 +21,7 @@
 
 **Approved, 26 December 2026, from the pictures in this plan:** the starting palettes, the 50% tint, and the bold stars on the star map.
 
-**Changed afterwards at the owner's request:** Ringed worlds now use smoky and amber glass. The first versions, purple-grey and green, risked looking like the bubble rooms in Super Metroid. **Keep Ringed away from purple and green.**
+**Changed afterwards at the owner's request:** Ringed worlds now use smoky and amber glass. Later, smoky glass got a pale highlight instead of orange, so the two are easy to tell apart. The first versions, purple-grey and green, risked looking like the bubble rooms in Super Metroid. **Keep Ringed away from purple and green.**
 
 **Living worlds are violet.** Their blood carries midasium, which turns violet when it takes on oxygen. Pure midasium stays gold, and violet makes it stand out. This replaced a red palette called Flesh. The purple one was already approved.
 
@@ -110,7 +110,7 @@ Two per type to start with. More can be added later by raising `VARIANTS`, as lo
 | `terran_1.pal` | Red clay | `#8FB53A` | `#9A5438` | `#562E20` | `#D2DCD4` | `#8C9290` | `#5E6462` |
 | `rocky_0.pal` | Rust | `#CF5B34` | `#857C78` | `#484244` | `#CBE4EE` | `#8D979E` | `#5C656C` |
 | `rocky_1.pal` | Basalt and olivine | `#8FA83C` | `#6C747C` | `#3A4048` | `#D6E0E4` | `#8D979E` | `#5C656C` |
-| `ringed_0.pal` | Smoky glass | `#FF6A2A` | `#75655C` | `#362B28` | `#F0DCC0` | `#A39184` | `#6B5D54` |
+| `ringed_0.pal` | Smoky glass | `#D8C8B8` | `#75655C` | `#362B28` | `#F0DCC0` | `#A39184` | `#6B5D54` |
 | `ringed_1.pal` | Amber glass | `#FF7038` | `#9A5A2C` | `#4C2A16` | `#FFE4BC` | `#B4957A` | `#78604C` |
 | `gaseous_0.pal` | Ammonia bands | `#E0603C` | `#A67C4E` | `#5A3F2A` | `#EEDDBE` | `#B09C80` | `#75654F` |
 | `gaseous_1.pal` | Methane blue | `#58C8D8` | `#4C7C9C` | `#283F58` | `#D8F0F0` | `#88A8B0` | `#566E7A` |
