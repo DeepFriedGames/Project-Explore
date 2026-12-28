@@ -9,6 +9,8 @@ The palette and the owner's rules in `docs/ART_TODO.md` come before anything her
 
 ## Draw it big, then shrink it
 
+This is for new shapes. To add to a tile or picture that already exists, such as frost on ground, place the pixels by hand: a shrunk layer comes out as a smooth band that looks like paint.
+
 Small sprites turn muddy when the design is worked out pixel by pixel. Settle the shape first at a large size (8 or 16 times the sprite), in flat palette colors, then shrink:
 
 ```bash
@@ -29,7 +31,7 @@ Don't try to draw everything. Suggest it with light and dark in the right places
 
 One light, from the upper left.
 
-1. Outline the shape, then fill it with the middle color.
+1. Outline the shape, then fill it with the middle color. Ground tiles have no outline, so skip this and step 6 for them.
 2. Shade whole faces: tops light, sides facing away dark. Flat planes read better than a smooth fade.
 3. Add a second, smaller step of shading inside the shadows, to break them into facets.
 4. Highlight the edges that catch the light.
@@ -38,6 +40,8 @@ One light, from the upper left.
 7. If the palette allows, lean shadows toward blue and lights toward warm or white.
 
 ## Ice
+
+On terrain, the brightness rule in `docs/ART_TODO.md` wins: the brightest colors are for doors, items, dangers and signs. Keep the lightest teal to rims and a few glints.
 
 Big smooth planes on top, sharp vertical facets below, a cap of the lightest color where snow or light collects, and a short crack or two. Ice also glows from within: a brighter strip low on the shadow side.
 
@@ -72,6 +76,15 @@ Side-view games draw solid ground in a few recognized ways:
 - **Open space** or **thin walls:** columns, stumps, planks and beams, with background showing through.
 
 Match the tiles already in `Environment.png`, which are mostly self-contained blocks. Changing the style is the owner's call: offer a mockup of one room first.
+
+## Tiles that repeat
+
+- Check every tile in a long row and a 3 by 3 block, not only alone.
+- Let the pattern run across the edges, so the left edge continues into the right and the top into the bottom.
+- One standout blob or bright pixel shows the 16-pixel repeat. Spread details unevenly and keep them alike in weight, or draw two or three variants.
+- A cap such as frost, moss or snow belongs only on tiles with open air above. On buried tiles it makes stripes.
+- Think how a patch ends. A cap that stops square looks like a slab: thin it toward the sides, or draw left and right end tiles.
+- A new variant, end tile or placing rule needs code, which is the builder's job. Say so in the report.
 
 ## Sub-pixel movement
 
