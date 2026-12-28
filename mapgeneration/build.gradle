@@ -7,6 +7,11 @@ java {
     targetCompatibility = JavaVersion.VERSION_1_8
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.compilerArgs << "-Xlint:-options"
+}
+
 dependencies {
 implementation project(path: ':core')
 }

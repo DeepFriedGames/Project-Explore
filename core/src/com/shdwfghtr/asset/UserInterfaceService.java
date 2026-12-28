@@ -35,6 +35,9 @@ public class UserInterfaceService implements Disposable {
     private final Stage stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
     private Skin skin; //only once everything is loaded
     private final Array<String> messages = new Array<String>();
+    /** How many times larger than the camera the desktop window is. The desktop launcher raises it on dense screens. */
+    public static int windowScale = 3;
+
     private final HashMap<String, Cursor> cursors = new HashMap<String, Cursor>();
     private final Vector2 pointer = new Vector2();
     private String cursor = "";
