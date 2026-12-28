@@ -89,7 +89,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ◐ | The Collective's message screen, selling the generator and the [Bell Jar](ECONOMY.md#the-collectives-four-items) (workshopping): built, with draft text | You write the text |
 | ◐ | Victory screen after both bosses: built, with draft text | You write the text |
 | ✅ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
-| ☐ | Test 1,000 planets for reachable bosses | World engineer |
+| ✅ | Test 1,000 planets for reachable bosses | World engineer |
 | ✅ | Save version number: start fresh when it changes, because items are saved by position | Builder |
 | ◐ | Move to newer libraries, [one step at a time](#library-upgrades): up to libGDX 1.11.0 is built, waiting for you to try it (#122) | You |
 | ☐ | Decide the licence, and list where all art and audio came from | You |
