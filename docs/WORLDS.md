@@ -161,9 +161,9 @@ The lore already contains most of these. A sign should look like part of the wor
 
 | World | What leads the player | How it can lie, later on |
 |---|---|---|
-| **Terran** | Roots and vines that grow toward the way on | A vine that belongs to Gorgebloom's kind |
+| **Terran** | Brown roots with round green leaves, that grow toward the way on | A vine that belongs to Gorgebloom's kind |
 | **Rocky** | Pipes and cables, all running to the Foreman | A lit "exit" lamp over a dead end |
-| **Ringed** | Glowing cracks in the ground, and glass flowers that lean one way | Flowers chiming where nothing is there |
+| **Ringed** | Glowing cracks along the floors and walls, and glass flowers that lean one way | Flowers chiming where nothing is there |
 | **Barren** | Dry canals, and stone faces that look toward the way on | One face looking the wrong way |
 | **Living** | Veins that grow thicker, and pulse harder, near the Cor | A vein that leads to a mouth |
 | **Artificial** | Emergency lights along the floor | Mousir herds the player, as the lore says |
@@ -212,8 +212,11 @@ What makes each stage dangerous is in [ECONOMY.md](ECONOMY.md#early-mid-and-late
 
 - `Signs` plans the way when the planet has its doors and switches: first to the key item, then to the boss, with the switch of each locked door on the way. The player follows one goal at a time. If a goal can't be reached at all, there are no signs to it, because signs never lie yet.
 - When the player reaches a goal, its signs fade and the ones to the next goal grow. After the boss they all fade away, and the planet stays quiet.
-- On Ringed worlds a "fork" is a room with more than one way on. Only its last ten tiles or so are cracked, up to the right way out, and flowers nearby lean the same way.
-- **To redraw the pieces,** paint over `android/assets/atlas/Signs.png`. Each planet type has a row, as in `Environment.png`: type 0 (Terran) is the top row, type 2 (Ringed) is the third. The columns are straight, corner, fork, end, flower, and the flower's second picture. Each piece is 16 by 16 pixels with a gap of 2, and uses the colours of `palette/environment.pal`. Draw them growing to the **right**, joining the next piece in the middle of the left and right edges; the corner turns **up**. The game turns and mirrors them.
+- Goals can be reached in another order, such as the boss before the key item. Then the way is planned again from where the player stands. That can take a tenth of a second, so `SignPlan` does it on a thread of its own, and the old signs stay until the new ones are ready.
+- **Terran's roots** join from room to room. Their leaves are round and lean the way they lead, so nobody takes them for thorns. A tip in a straight stretch is a rolled-up fern: open, green, and unlike any pick-up.
+- On Ringed worlds a "fork" is a room with more than one way on. Only the last 16 tiles of the way through it have signs.
+- **Ringed's cracks** never hang in the air. They run along floors, walls and the undersides of ledges, up to two tiles from the way, or further in a room that's nearly empty. Each one is brightest at the end that leads on, where it flows into a round drop of glass. Where the way crosses open space, glass flowers on the nearest ledges lean to the side of the way out.
+- **To redraw the pieces,** paint over `android/assets/atlas/Signs.png`. Each planet type has a row, as in `Environment.png`: type 0 (Terran) is the top row, type 2 (Ringed) is the third. The columns are straight, corner, fork, end, flower, and the flower's second picture. Each piece is 16 by 16 pixels with a gap of 2, and uses the colours of `palette/environment.pal`. Draw them growing to the **right**, joining the next piece in the middle of the left and right edges; the corner turns **up**. Ringed has no corner, and its cracks lie along the **bottom** edge, on something solid, with a black line below so they stand out from ground of the same colour. The game turns and mirrors them all.
 - **To give another type its signs,** draw its row, list the pieces in `Signs.atlas`, and add the type to `SignStyle`.
 - **To see the route,** use a test build: pause, open Cheats, switch on "Show route".
 

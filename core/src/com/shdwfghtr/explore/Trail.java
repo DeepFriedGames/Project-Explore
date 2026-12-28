@@ -16,7 +16,7 @@ class Trail {
     //mid worlds, all in tiles: how much of the way has signs, how far those may be from it, and how close together
     private static final int MID_LENGTH = 16, CRACK_REACH = 2, FLOWER_REACH = 6, FAR = 14;
     private static final int MAX_FLOWERS = 5, CRACK_DISTANCE = 3, FLOWER_SPACE = 2;
-    private static final float TAIL_LIGHT = 0.45f;
+    private static final float TAIL_LIGHT = 0.7f;
 
     /** One piece, on one tile. It points from where the line comes from (in) to where it goes (out). */
     static class Sign {
@@ -186,6 +186,11 @@ class Trail {
         }
         int direction = from % map.columns == goal % map.columns ? (goal > from ? RoutePlanner.UP : RoutePlanner.DOWN)
                 : goal > from ? RoutePlanner.RIGHT : RoutePlanner.LEFT;
+        //if the line came past the goal's side on the way here, it mustn't end by leading away from it
+        while(from != goal && places.size > 1 && places.get(places.size - 2) == map.next(from, direction)) {
+            places.pop();
+            from = places.peek();
+        }
         while(from != goal) {
             from = map.next(from, direction);
             if(from < 0 || (from == goal && leg.kind == RoutePlanner.SWITCH) || places.contains(from) || map.getRoom(from) != map.getRoom(places.peek())

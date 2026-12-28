@@ -119,7 +119,9 @@ class SignCheck {
     static void beside(char[][] g, boolean[] shut, List<int[]> part, int room, int to, int[] path, int goal, int cols, List<String> wrong) {
         int last = path[to]; boolean leaves = to + 1 < path.length;
         if (leaves) for (int d = 0; d < 4; d++) if (step(last, d, cols) == path[to + 1] && !reaches(g, shut, path[to + 1], goal, room, d)) wrong.add("signs_point_the_wrong_way");
-        int[] far = new int[open.length]; Arrays.fill(far, -1); ArrayDeque<Integer> todo = new ArrayDeque<>(); todo.add(last); far[last] = 0;
+        int[] far = new int[open.length]; Arrays.fill(far, -1); ArrayDeque<Integer> todo = new ArrayDeque<>(); 
+        // at the end of the way the signs lead to the goal itself: a switch can be shot from a few tiles away
+        int target = !leaves && room(goal, cols) == room ? goal : last; todo.add(target); far[target] = 0;
         while (!todo.isEmpty()) { int c = todo.poll(); for (int d = 0; d < 4; d++) { int n = step(c, d, cols);
             if (n >= 0 && n < far.length && far[n] < 0 && room(n, cols) == room && (fits(g, null, n) || n >= cols && fits(g, null, n - cols))) { far[n] = far[c] + 1; todo.add(n); } } }
         for (int i = 0; i < part.size(); i++) {
@@ -127,7 +129,7 @@ class SignCheck {
             if (room(at, cols) != room) wrong.add("signs_do_not_join_up");
             if (!Tile.isSolid(g[Math.max(0, step(at, a[6], cols)) / cols][Math.max(0, step(at, a[6], cols)) % cols])) wrong.add(a[2] == 4 ? "flowers_in_the_air" : "cracks_in_the_air");
             if (!Soak.passable(g[at / cols][x])) wrong.add("signs_inside_a_wall");
-            if (a[2] == 4) { if (a[4] != (x < last % cols ? 0 : 2)) wrong.add("flowers_lean_the_wrong_way"); continue; }
+            if (a[2] == 4) { if (a[4] != (x < target % cols ? 0 : 2)) wrong.add("flowers_lean_the_wrong_way"); continue; }
             // one stretch of crack, as far as the pieces join
             int end = i; while (end + 1 < part.size() && part.get(end + 1)[2] != 4 && part.get(end + 1)[4] == a[4] && part.get(end + 1)[6] == a[6] && step(part.get(end)[3], a[4], cols) == part.get(end + 1)[3]) end++;
             if (end == i) wrong.add("cracks_in_loose_pieces");
