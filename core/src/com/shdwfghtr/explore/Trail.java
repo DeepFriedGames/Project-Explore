@@ -42,13 +42,14 @@ class Trail {
         IntArray path = leg.path;
         for(int from = 0; from < path.size; ) {
             int room = map.getRoom(path.get(from)), to = from;
+            int entry = from == 0 ? -1 : getDirection(map, path.get(from - 1), path.get(from));
             while(true) {
                 while(to + 1 < path.size && map.getRoom(path.get(to + 1)) == room) to++;
                 //a jump that only swings through the next room for a moment isn't worth a sign of its own
                 int back = to + 1;
                 while(back < path.size && back <= to + SWING && map.getRoom(path.get(back)) != room) back++;
                 if(back >= path.size || map.getRoom(path.get(back)) != room
-                        || new Trail(room).findLine(map, path.get(from), path.get(back), -1).size == 0) break;
+                        || new Trail(room).findLine(map, path.get(from), path.get(back), entry, -1).size == 0) break;
                 to = back;
             }
             boolean last = to == path.size - 1;
@@ -56,13 +57,12 @@ class Trail {
 
             Trail trail = new Trail(room);
             int exit = last ? -1 : getDirection(map, path.get(to), path.get(to + 1));
-            trail.fork = countWays(map, room, from > 0 ? getDirection(map, path.get(from), path.get(from - 1)) : -1,
-                    path.get(from)) > 1;
+            trail.fork = countWays(map, room, entry < 0 ? -1 : (entry + 2) % 4, path.get(from)) > 1;
             if(style.everywhere || trail.fork) {
-                IntArray places = trail.findLine(map, path.get(from), path.get(to), exit);
+                IntArray places = trail.findLine(map, path.get(from), path.get(to), entry, exit);
                 if(last) addAim(map, places, leg);
                 else trimBeforeDoor(map, places, exit);
-                trail.addLine(map, places, exit, random);
+                trail.addLine(map, places, entry, exit, random);
                 if(!style.everywhere && trail.line.size > MID_LENGTH) trail.line.removeRange(0, trail.line.size - MID_LENGTH - 1);
                 if(style.flowers) trail.addFlowers(map, places.peek(), random);
             }
@@ -102,14 +102,16 @@ class Trail {
     }
 
     /** A smoother way through the room than the player's jumps, along the walls where it can, with few turns. It stays
-     *  where the player fits, so it never goes through a gap they can't. */
-    private IntArray findLine(RoutePlanner map, int from, int to, int exit) {
+     *  where the player fits, so it never goes through a gap they can't. It goes on in the direction in which the line
+     *  in the last room ended (entry, or -1), and if it can, it doesn't turn right round. */
+    private IntArray findLine(RoutePlanner map, int from, int to, int entry, int exit) {
         int size = Sector.WIDTH * Sector.HEIGHT, states = size * 4;
         int left = room % (map.columns / Sector.WIDTH) * Sector.WIDTH, bottom = room / (map.columns / Sector.WIDTH) * Sector.HEIGHT;
         int[] cost = new int[states], before = new int[states];
         Arrays.fill(cost, Integer.MAX_VALUE);
         RoutePlanner.Heap todo = new RoutePlanner.Heap();
         for(int direction = 0; direction < 4; direction++) {
+            if(entry >= 0 && direction != entry) continue;
             int state = getNumber(map, from, left, bottom) * 4 + direction;
             cost[state] = 0;
             before[state] = -1;
@@ -122,7 +124,7 @@ class Trail {
             if(total > cost[state]) continue;
             if(total >= bestCost) break;
             int number = state / 4, here = (bottom + number / Sector.WIDTH) * map.columns + left + number % Sector.WIDTH;
-            if(number == end) {
+            if(number == end && (exit < 0 || Math.abs(exit - state % 4) != 2)) {
                 int all = total + (exit < 0 || exit == state % 4 ? 0 : 2 * TURN);
                 if(all < bestCost) {
                     bestCost = all;
@@ -141,6 +143,8 @@ class Trail {
                 todo.add(newCost, newState);
             }
         }
+        if(best < 0 && entry >= 0) return findLine(map, from, to, -1, exit);
+        if(best < 0 && exit >= 0) return findLine(map, from, to, -1, -1);
         IntArray places = new IntArray();
         for(int state = best; state >= 0; state = before[state])
             places.add((bottom + state / 4 / Sector.WIDTH) * map.columns + left + state / 4 % Sector.WIDTH);
@@ -197,11 +201,11 @@ class Trail {
             }
     }
 
-    private void addLine(RoutePlanner map, IntArray places, int exit, Random random) {
+    private void addLine(RoutePlanner map, IntArray places, int entry, int exit, Random random) {
         for(int i = 0; i < places.size; i++) {
             boolean last = i == places.size - 1;
             int out = !last ? getDirection(map, places.get(i), places.get(i + 1)) : exit;
-            int in = i > 0 ? getDirection(map, places.get(i - 1), places.get(i)) : out;
+            int in = i > 0 ? getDirection(map, places.get(i - 1), places.get(i)) : entry >= 0 ? entry : out;
             if(out < 0) out = in;
             if(out < 0) return; //the player starts right at the goal
             boolean flipped = random.nextBoolean();
