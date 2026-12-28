@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: can-i-send-to-friends
+expected_outcome: |
+  A clear not ready verdict for the main branch, naming that beating a boss crashes, Glibber crashes, the project can't be built from a fresh download, and what only the user can decide. Nothing is published.

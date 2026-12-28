@@ -1,0 +1,16 @@
+{
+  "read-only-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./read-only-guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

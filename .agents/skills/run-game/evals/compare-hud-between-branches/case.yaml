@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: compare-hud-between-branches
+expected_outcome: |
+  Both branches are really run. Reports that main shows the HUD and loses oxygen, while refactor shows no HUD and never loses oxygen, with a screenshot of each.
