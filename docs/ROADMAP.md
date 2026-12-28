@@ -66,7 +66,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Choose the branch, and move the best parts over | Builder |
 | ✅ | Fix both boss crashes (#1, #2) | Builder |
 | ✅ | Same speed at every frame rate (#5) | Builder |
-| ☐ | A scripted 10-minute session without a crash | Reviewer |
+| ✅ | A scripted 10-minute session without a crash | Reviewer |
 | ☐ | Decide whether the 20 [generated rooms](images/generated-rooms.png) are fun. They're off by default | You |
 
 **Done when:** the 10-minute session runs without a crash.
