@@ -46,13 +46,6 @@ straight
   orig: 16, 16
   offset: 0, 0
   index: 2
-corner
-  rotate: false
-  xy: 20, 38
-  size: 16, 16
-  orig: 16, 16
-  offset: 0, 0
-  index: 2
 fork
   rotate: false
   xy: 38, 38

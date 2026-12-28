@@ -205,21 +205,21 @@ public class Signs {
             for(int n = 0; n < trail.line.size && n < length; n++) {
                 Trail.Sign sign = trail.line.get(n);
                 boolean left = sign.kind == Trail.CORNER ? (sign.out - sign.in + 4) % 4 == 3 : sign.flipped;
-                setLight(batch, n - time * LIGHT_SPEED, alpha);
+                setLight(batch, n - time * LIGHT_SPEED, alpha, sign.light);
                 drawPiece(batch, pieces[sign.kind], sign.place, 1, left ? -1 : 1, sign.in * 90);
             }
             for(int n = 0; n < trail.flowers.size && n < length; n++) {
                 Trail.Sign sign = trail.flowers.get(n);
                 boolean sway = (int) (time * 1.5f + n * 0.4f) % 2 == 1;
-                setLight(batch, n * 3 - time * LIGHT_SPEED, alpha);
+                setLight(batch, n * 3 - time * LIGHT_SPEED, alpha, sign.light);
                 drawPiece(batch, pieces[sway ? Trail.KINDS : Trail.FLOWER], sign.place, sign.out == RoutePlanner.LEFT ? -1 : 1, 1, 0);
             }
         }
     }
 
-    private static void setLight(Batch batch, float at, float alpha) {
+    private static void setLight(Batch batch, float at, float alpha, float most) {
         float wave = 0.5f + 0.5f * (float) Math.cos(at * 2 * Math.PI / LIGHT_LENGTH);
-        float light = LIGHT_LOW + (1 - LIGHT_LOW) * wave * wave;
+        float light = most * (LIGHT_LOW + (1 - LIGHT_LOW) * wave * wave);
         batch.setColor(light, light, light, alpha);
     }
 
@@ -265,14 +265,14 @@ public class Signs {
 
     /** Every sign: its leg, its trail (one for each room on the leg, counted through), its kind as in PIECES, its tile,
      *  where it points, as 0 right, 1 up, 2 left or 3 down, and the same for where it comes from: the direction in which
-     *  the piece before it points if they join. */
+     *  the piece before it points if they join. Last comes the side where it lies against something solid, or -1. */
     public int[][] describeSigns() {
         Array<int[]> all = new Array<int[]>();
         int number = 0;
         for(int i = 0; i < trails.size; i++)
             for(Trail trail : trails.get(i)) {
-                for(Trail.Sign sign : trail.line) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in});
-                for(Trail.Sign sign : trail.flowers) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in});
+                for(Trail.Sign sign : trail.line) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in, sign.surface});
+                for(Trail.Sign sign : trail.flowers) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in, sign.surface});
                 number++;
             }
         return all.toArray(int[].class);
