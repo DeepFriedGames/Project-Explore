@@ -17,7 +17,7 @@ A small Java and libGDX Metroid-style exploration game (desktop + Android). `mai
 
 - **The agent that writes code never reviews its own work.** Hand finished changes to `reviewer`.
 - **`reviewer` is strictly read-only:** never edit repo files, commit, or write to GitHub. Report findings and leave fixes to `builder`.
-- Never claim something "works", "builds", or "opens" unless you actually ran and saw it. Always include an honest **Not checked** section.
+- Never claim something "works", "builds", or "opens" unless an agent or the owner has confirmed it (say who checked it when relaying another agent's result). Always include an honest **Not checked** section.
 
 ## Architecture Gotchas
 
