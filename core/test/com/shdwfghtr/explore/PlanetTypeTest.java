@@ -22,7 +22,7 @@ public class PlanetTypeTest {
     }
 
     @Test
-    public void everyStarSystemHasEveryTypeInTheGame() {
+    public void everyStarSystemHasBothBossTypes() {
         Random random = new Random(1);
         for(int system = 0; system < 2000; system++) {
             int planets = 3 + random.nextInt(4);
@@ -30,16 +30,14 @@ public class PlanetTypeTest {
             for(int i = 0; i < planets; i++)
                 types.add(World.pickType(random.nextInt(World.NUM_INDICES), types, planets - i));
 
-            for(int type : World.TYPES)
+            for(int type : World.BOSS_TYPES)
                 assertTrue("system " + system + " lacks type " + type + ": " + types, types.contains(type));
-            for(int i = 0; i < types.size; i++)
-                assertTrue("system " + system + " has a type that isn't in the game: " + types, isInTheGame(types.get(i)));
         }
     }
 
-    private static boolean isInTheGame(int type) {
-        for(int t : World.TYPES)
-            if(t == type) return true;
-        return false;
+    @Test
+    public void everyTypeCanBePicked() {
+        for(int number = 0; number < World.NUM_INDICES; number++)
+            assertEquals(number, World.pickType(number, new IntArray(), 6));
     }
 }

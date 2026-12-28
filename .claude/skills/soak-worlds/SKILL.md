@@ -32,7 +32,7 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `boss_behind_a_lock` | The boss could be reached, but the switches that open the doors on the way can't be shot |
 | `no_way_back_out` | The player can get into a place, other than an item room, with no way on to the boss or back to the start |
 | `behind_one_tile_gap_...` | Needs the compression orb. Fine if the orb is found first; a boss here isn't |
-| `boss_file_missing` | The planet type has no boss room (#4). No type in `World.TYPES` should ever show this |
+| `boss_file_missing` | The planet type has no boss room (#4). Expected for every type that isn't in `World.BOSS_TYPES`, and never for those that are |
 | `landing_crash ...` | Landing there crashes; shows the file and line |
 | `generator_crash`, `hang` | Planet can't be built, or took over 5 seconds |
 | `room_cut_off`, `no_boss_room`, `start_rooms` | The planet's layout itself is wrong |
@@ -55,9 +55,9 @@ The lines starting with `SOAK signs` count the signs. `SignCheck.java` follows t
 
 **`clean` doesn't mean "fun" or "fair".** `Jumps.java` tries every jump from every place on foot, with the numbers of `Player.java`, which were compared with real key presses in the running game. It ignores enemies, oxygen, the harm that spikes do, and creatures that can be ridden. It also counts a block as either there or shot for a whole jump. For those, play the planet.
 
-The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java` and `Jumps.java`, and `JumpMap.java` in the game, which adds the missing ledges. Planet types and their gravity come from the game itself (`TYPES`, `pickType` and `getGravity` in `World.java`), so the soak follows when those change. Only on older code does it pick gravity at random.
+The 215% limit for a two-tile climb was measured on `main`. If you change jumping or gravity, measure it again and update `Soak.java` and `Jumps.java`, and `JumpMap.java` in the game, which adds the missing ledges. Planet types and their gravity come from the game itself (`pickType` and `getGravity` in `World.java`), so the soak follows when those change. Only on older code does it pick gravity at random.
 
-Today it makes Terran (STANDARD) and Ringed (HEAVY) planets, the only two types in the game so far. Each planet stands alone, so it doesn't check that every star system has both.
+It makes planets of types 0 to 6, the ones the star map has. Only Terran and Ringed have bosses and signs, so `boss_file_missing` on the other five is normal, and `clean` counts fewer planets. Each planet stands alone, so it doesn't check that every star system has a Terran and a Ringed one; `PlanetTypeTest` does.
 
 ## Working with it
 

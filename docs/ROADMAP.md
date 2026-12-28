@@ -82,7 +82,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Limit gravity to three levels (#24) | Builder |
 | ✅ | Save boss defeats (#25), and a reliable permadeath save (#8) | Builder |
 | ✅ | Fix or remove broken rewards (#9, #11 to #13), and working seeds (#15) | Builder |
-| ✅ | Use only Terran and Ringed planets, with both in every system (#4) | Builder |
+| ✅ | A Terran and a Ringed planet in every system, so both bosses can be found (#4). The other types are back too, without bosses, by the owner's choice | Builder |
 | ✅ | Give each planet type [its own gravity](WORLDS.md#gravity-for-each-planet-type) | World engineer |
 | ✅ | Give each planet type [its own air](WORLDS.md#air-for-each-planet-type), and drain oxygen by armor alone | Builder |
 | ✅ | Collect midasium instead of the four small boosts, and save the total | Builder |

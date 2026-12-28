@@ -101,7 +101,7 @@ The game says "SUIT LEAK!" and "PRESSURE! ARMOR -1" the first time on each visit
 - `TravelScreen.createStarSystem` still draws the random numbers that made the percentage, or every star system would change.
 - Fog strength, from 0 to 1: NONE 0, THIN 0.08, STANDARD 0.25 (what 100% used to be), CRUSHING 0.45, LIQUID 0.25.
 - **Artificial worlds leak in places** (lore): later, single rooms can count as NONE. That needs no new rule.
-- Only STANDARD and CRUSHING can be met until more planet types are added.
+- Star systems hold types 0 to 6, so every kind of air can be met except THIN, which only Barren has. Only Terran and Ringed have bosses, so every system has at least one of each (`BOSS_TYPES` in `World.java`).
 - Barren has no tiles or background of its own yet, so a forced Barren planet looks wrong apart from its storms.
 
 ## World by world: notes for builders

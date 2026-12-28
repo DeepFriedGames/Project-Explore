@@ -53,16 +53,16 @@ public class WorldLoaderTest {
     @Test
     public void theSameSeedGivesTheSameMap() {
         for(long seed = 1; seed <= 50; seed++)
-            for(int type : World.TYPES)
+            for(int type = 0; type < World.NUM_INDICES; type++)
                 assertEquals("seed " + seed + ", type " + type,
                         describe(make(seed * 7919, type)), describe(make(seed * 7919, type)));
         assertNotEquals(describe(make(7919, 0)), describe(make(2 * 7919, 0)));
     }
 
     @Test
-    public void everyPlanetHasABossRoom() {
+    public void everyBossPlanetHasABossRoom() {
         for(long seed = 1; seed <= SEEDS; seed++)
-            for(int type : World.TYPES)
+            for(int type : World.BOSS_TYPES)
                 if(!hasBossRoom(make(seed * 104729, type)))
                     fail("no boss room on seed " + seed * 104729 + ", type " + type);
     }

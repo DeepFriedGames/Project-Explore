@@ -43,9 +43,9 @@ public class World {
     public static final float AVG_AREA = 320f, DENSITY = 0.18f;
     /** Every planet has one of these three gravities. Change the numbers here; 1 is 100%. */
     public static final float HEAVY_GRAVITY = 1.4f, STANDARD_GRAVITY = 1f, LIGHT_GRAVITY = 0.6f;
-    /** The planet types in the game so far, as numbered by getType. Every star system has at least one of each, as
-     *  long as it has enough planets: there are 3 to 6. To bring in another type, add its number here. */
-    public static final int[] TYPES = {0, 2};
+    /** The planet types with a boss, as numbered by getType. Both bosses have to be beaten to win, so every star
+     *  system has at least one of each. The other types below NUM_INDICES are there by chance. */
+    public static final int[] BOSS_TYPES = {0, 2};
     /** Whatever moves further than this in one step has jumped, and isn't drawn on the way. */
     public static final float MAX_BLEND = 2 * Tile.WIDTH;
     /** Pixels per step, on a planet with 100% gravity. */
@@ -555,20 +555,19 @@ public class World {
         }
     }
 
-    /** Chooses a planet's type from a number below NUM_INDICES. A type that's in the game is kept.
+    /** Chooses a planet's type from a number below NUM_INDICES. That's the type, unless one of the last planets of a
+     *  star system has to make up for a boss type that the system doesn't have yet.
      *  @param others the types of the planets before it in the star system
      *  @param left how many planets still need a type, with this one */
     public static int pickType(int number, IntArray others, int left) {
         int firstMissing = -1, missing = 0;
-        boolean known = false;
-        for(int type : TYPES) {
-            if(type == number) known = true;
+        boolean isMissing = false;
+        for(int type : BOSS_TYPES) {
             if(others.contains(type)) continue;
+            if(type == number) isMissing = true;
             if(missing++ == 0) firstMissing = type;
         }
-        int type = known ? number : TYPES[number % TYPES.length];
-        //the last planets make up for what the system doesn't have yet
-        return missing >= left && others.contains(type) ? firstMissing : type;
+        return missing >= left && !isMissing ? firstMissing : number;
     }
 
     /** What the player is told about the gravity, instead of a number. */
