@@ -48,7 +48,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 |---|---|---|
 | ✅ | Fix the build wrapper and remove the computer-specific Java folder (#34) | Builder |
 | ✅ | Create the `run-game` and `soak-worlds` skills | Builder |
-| ◐ | Ignore generated files (#112). 1,150 are still tracked | Builder; you approve the list first |
+| ✅ | Ignore generated files (#112) | Builder |
 | ☐ | Remove `local.properties`, which names one computer's Android folder | Builder |
 | ☐ | Add a README and an automatic build on GitHub | Builder |
 | ☐ | Confirm the build works on your own computer (#23) | You |
