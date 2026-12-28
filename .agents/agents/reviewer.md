@@ -6,10 +6,11 @@ subagent: true
 mainAgent: false
 commandExecutionPolicy: sandbox
 tools:
-  - read_file
+  - view_file
   - run_command
   - manage_task
   - send_message
+  - lookup_skill
 skills:
   - //.agents/skills/run-game
 hooks:

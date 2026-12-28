@@ -6,13 +6,14 @@ subagent: true
 mainAgent: false
 commandExecutionPolicy: sandbox
 tools:
-  - read_file
-  - write_file
-  - edit_file
+  - view_file
+  - write_to_file
+  - replace_file_content
   - run_command
   - manage_task
-  - search_web
+  - google_search
   - send_message
+  - lookup_skill
 skills:
   - //.agents/skills/release-check
 ---
