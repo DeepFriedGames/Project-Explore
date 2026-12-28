@@ -255,14 +255,15 @@ public class Signs {
     }
 
     /** Every sign: its leg, its trail (one for each room on the leg, counted through), its kind as in PIECES, its tile,
-     *  and where it points, as 0 right, 1 up, 2 left or 3 down. */
+     *  where it points, as 0 right, 1 up, 2 left or 3 down, and the same for where it comes from: the direction in which
+     *  the piece before it points if they join. */
     public int[][] describeSigns() {
         Array<int[]> all = new Array<int[]>();
         int number = 0;
         for(int i = 0; i < trails.size; i++)
             for(Trail trail : trails.get(i)) {
-                for(Trail.Sign sign : trail.line) all.add(new int[]{i, number, sign.kind, sign.place, sign.out});
-                for(Trail.Sign sign : trail.flowers) all.add(new int[]{i, number, sign.kind, sign.place, sign.out});
+                for(Trail.Sign sign : trail.line) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in});
+                for(Trail.Sign sign : trail.flowers) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in});
                 number++;
             }
         return all.toArray(int[].class);
