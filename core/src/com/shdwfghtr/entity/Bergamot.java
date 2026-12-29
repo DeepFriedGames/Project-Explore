@@ -15,7 +15,7 @@ import com.shdwfghtr.explore.World;
 public class Bergamot extends Boss {
     //To be tuned
     private static final float HEALTH = 40,
-            TOUCH_DAMAGE = 10,          //the same as a vine, so nobody can stand inside it and shoot
+            TOUCH_DAMAGE = 10,          //the same as a vine, so standing inside it to shoot is costly
             SIDE_LIMIT = HEALTH / 2;    //more damage than this from one side, and that side is shut off
     private static final int BURST_STEPS = 9; //between a vine or nest blowing up and the next, once it's dead
 
