@@ -26,6 +26,11 @@ import com.shdwfghtr.screens.GameScreen;
 import java.util.HashMap;
 
 public class Player extends Entity {
+    //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
+    private static final float WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed (1.5) in 9 steps
+            WALK_DECEL = 0.3f,              //lost each step after letting go: stopped in 5 steps
+            WALK_TURN = 0.45f;              //lost each step while still going the other way
+
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
     private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
     private static final float WIDTH = 10; //of the body that collides. The picture is wider, and centred on it
@@ -45,6 +50,10 @@ public class Player extends Entity {
     private final HashMap<String, Animation<TextureRegion>> animations = new HashMap<>();
     public float charge = 1, jump_speed = 4.55f, bullet_life = 0.18f; //bullet_life is in seconds
     public boolean UP, SPIN, RUN, DOWN, MORPH, MISSILE;
+    /** Where the player is steering: -1 is all the way left, 1 all the way right, and 0 nowhere. */
+    public float push;
+    private boolean walking; //the speed to the side is from steering, not from a hit or a ride
+    private boolean slowed; //by the ground, in the last step
     private boolean doubleJumped; //since the player last jumped from the ground
     private int airSteps = COYOTE_STEPS + 1; //since walking off the ground. Above COYOTE_STEPS the chance is gone
     private int bufferSteps; //left for a jump that was pressed too early to still happen
@@ -162,6 +171,7 @@ public class Player extends Entity {
     @Override
     public void update(float delta) {
         sliding = !MORPH && !isRiding() && d.y <= 0 && Slick.isFloor(getCenterX(), getY() - 1);
+        steer();
         if(sliding) slide(delta);
         else {
             super.update(delta);
@@ -190,6 +200,54 @@ public class Player extends Entity {
 
     }
 
+    /** Turns where the player is steering into speed. On the ground that builds up and slows down over a few steps.
+     *  In the air, on a ride, and on slime,
+     *  which slows things down in its own way, it's there at once. */
+    private void steer() {
+        boolean wasSlowed = slowed;
+        slowed = false;
+        boolean easing = !sliding && !isRiding() && d.y <= 0 && super.onGround();
+        float target = push * speed;
+        if(push != 0) {
+            walking = true;
+            if(!easing) {
+                if(Math.abs(push) < 1 || Math.abs(d.x) < Math.abs(target)) d.x = target;
+                else if(RUN) d.x += Math.signum(push) * 0.05f;
+                return;
+            }
+        } else if(!walking) return; //the speed is from something else
+        else if(!easing) {
+            stop();
+            return;
+        }
+
+        float own = wasSlowed ? d.x / FRICTION : d.x; //without what the ground took
+        if(push == 0) own = approach(own, 0, WALK_DECEL);
+        else if(own * target < 0) own = approach(own, target, WALK_TURN);
+        else if(Math.abs(push) >= 1 && Math.abs(own) > speed - 0.001f) {
+            if(RUN) own += Math.signum(push) * 0.05f;
+            else own = approach(own, target, WALK_DECEL);
+        } else own = approach(own, target, Math.abs(own) < Math.abs(target) ? WALK_ACCEL : WALK_DECEL);
+        d.x = own;
+        walking = own != 0;
+    }
+
+    private static float approach(float value, float target, float step) {
+        return value < target ? Math.min(value + step, target) : Math.max(value - step, target);
+    }
+
+    /** Stops at once, such as to crouch. */
+    public void stop() {
+        d.x = 0;
+        walking = false;
+    }
+
+    /** A direction was let go of. In the air and on a ride that stops the player at once, and on the ground they
+     *  slow down over a few steps. */
+    public void stopIfNotOnGround() {
+        if(isRiding() || d.y > 0 || !super.onGround()) stop();
+    }
+
     /** Keeps count for the forgiving jumps. Called once a step, after the player has moved. */
     private void updateJump() {
         if(onGround()) airSteps = 0;
@@ -208,8 +266,12 @@ public class Player extends Entity {
 
     public void jump() {
         GdxGame.getAudioService().playSound("jump");
+        if(push == 0 && walking && !isRiding()) stop(); //still coasting to a halt, which is standing
+        //a direction that's held gives the spin jump its full speed, however short the run-up
+        else if(push != 0 && (d.x * push <= 0 || Math.abs(d.x) < Math.abs(push * speed))) d.x = push * speed;
         if(d.x != 0) {
             SPIN = true;
+            walking = push != 0;
             d.y = jump_speed * 0.94f;
         } else d.y = jump_speed;
         DOWN = false;
@@ -455,6 +517,7 @@ public class Player extends Entity {
                 World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
                 World.VECTOR2.limit(1.8f);
                 d.set(World.VECTOR2);
+                walking = false; //thrown
                 hopSteps = 0; //a short hop doesn't cut this off
             }
         }
@@ -513,8 +576,10 @@ public class Player extends Entity {
                     SPIN = false;
                     if (MORPH) d.y /= -3;
                     else d.y = 0;
-                    if (!RUN && !sliding)
+                    if (!RUN && !sliding) {
                         d.x *= FRICTION;
+                        slowed = true;
+                    }
                 }
             }
             if(d.y > 0) {

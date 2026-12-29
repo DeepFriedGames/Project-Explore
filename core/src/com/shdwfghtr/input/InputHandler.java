@@ -31,13 +31,9 @@ public class InputHandler extends InputListener {
     public void act(float delta) {
         if(player == null) return;
         if(gameScreen.getState() == GameState.PLAY && !isDialogOpen()) {
-            if(isInputDown("left")) {
-                if(turn(-1)) walk(-1);
-
-            } else if(isInputDown("right")) {
-                if(turn(1)) walk(1);
-
-            } else if(!isInputDown("down")) ducking = false;
+            int direction = getDirection();
+            if(direction == 0 && !isInputDown("down")) ducking = false;
+            player.push = direction != 0 && turn(direction) ? direction * getPace() : 0;
             if(isInputDown("shoot"))  {
                 if(getPlayer().charge >= Player.MAX_CHARGE)
                     getPlayer().charge = Player.MAX_CHARGE;
@@ -58,18 +54,15 @@ public class InputHandler extends InputListener {
             ducking = false;
             return true;
         }
-        if(!ducking) player.d.x = 0;  //only once, so a snail can still carry them
+        if(!ducking) player.stop();  //only once, so a snail can still carry them
         ducking = true;
         player.DOWN = true;
         return false;
     }
 
-    /** Moves the player to the left (-1) or right (1), as fast as the stick is pushed. */
-    private void walk(int direction) {
-        float pace = getPace();
-        if(pace < 1) player.d.x = direction * player.speed * pace;
-        else if(Math.abs(player.d.x) < player.speed) player.d.x = direction * player.speed;
-        else if(player.RUN) player.d.x += direction * 0.05f;
+    /** -1 while left is held, 1 while right is, and 0 otherwise. */
+    int getDirection() {
+        return isInputDown("left") ? -1 : isInputDown("right") ? 1 : 0;
     }
 
     /** The part of the full walking speed to use, from 0 to 1. Buttons and keys are all or nothing. */
@@ -128,8 +121,10 @@ public class InputHandler extends InputListener {
         }
         if(player == null || gameScreen.getState() == GameState.CUTSCENE) return super.keyUp(event, inputCode);
 
-        if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right"))
-            player.d.x = 0;
+        if(inputCode == ControllerService.getInput("left") || inputCode == ControllerService.getInput("right")) {
+            player.push = 0;
+            player.stopIfNotOnGround();
+        }
         else if (inputCode == ControllerService.getInput("up")) player.UP = false;
         else if(inputCode == ControllerService.getInput("dash"))	player.RUN = false;
         else if(inputCode == ControllerService.getInput("jump")) {
