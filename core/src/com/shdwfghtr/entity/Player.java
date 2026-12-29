@@ -28,6 +28,10 @@ import java.util.HashMap;
 public class Player extends Entity {
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
     private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
+    private static final float WIDTH = 10; //of the body that collides. The picture is wider, and centred on it
+    //how far from the middle the gun's end and the back foot are in the pictures
+    private static final float MUZZLE = 7, STEP_BEHIND = 7, STEP_AHEAD = 2;
+    private static final float WALL_REACH = 11; //how far beside the body a wall can still be jumped off
     private static final float TRAUMA_RATIO = 0.1f / 3;  //the amount of trauma per damage
     public static Player CURRENT;
     private static long soundID = -1;
@@ -52,6 +56,7 @@ public class Player extends Entity {
     private boolean sliding; //on slime
     private boolean fallen; //out of oxygen. There's no way back from this
     private String deathCause; //what took the last of the oxygen
+    private final Rectangle body = new Rectangle();
     private float slideSpeed; //the real speed while sliding. d.x is the speed that the player is trying to reach
     public int maxHealth = 99, maxMissiles, missiles, armor, maxArmor;
 
@@ -65,9 +70,25 @@ public class Player extends Entity {
         this.power = 3;
         this.speed = 1.5f; //pixels per second
         this.persistent = true;
-        setSize(getRegionWidth() * SCALE, getRegionHeight() * SCALE);
-        setScale(1 / SCALE);
-        setOrigin(getWidth() / 2, 0);
+        fitBody();
+    }
+
+    /** The body is narrower than the picture, which stays as large as it was and centred over the feet. */
+    private void fitBody() {
+        setSize(WIDTH, getRegionHeight() * SCALE);
+        setScale(getRegionWidth() / WIDTH, 1 / SCALE);
+        setOrigin(WIDTH / 2, 0);
+    }
+
+    /** What collides, instead of the rectangle around the picture. */
+    @Override
+    public Rectangle getBoundingRectangle() {
+        return body.set(getX(), getY(), getWidth(), getHeight());
+    }
+
+    private boolean isByWall() {
+        return (World.CURRENT.isBlocked(getX() - WALL_REACH, getY()) && d.x > 0)
+                || (World.CURRENT.isBlocked(getRight() + WALL_REACH, getY()) && d.x < 0);
     }
 
     public void loadAnimations() {
@@ -272,8 +293,7 @@ public class Player extends Entity {
             return true;
         }
         if(!SPIN) return false;
-        if(itemActive("wall_jump") && ((World.CURRENT.isBlocked(getX() - 9, getY()) && d.x > 0)
-                || (World.CURRENT.isBlocked(getRight() + 9, getY()) && d.x < 0)))
+        if(itemActive("wall_jump") && isByWall())
             return true;
         if(itemActive("double_jump") && !doubleJumped && d.y > -3.8 && d.y < -1.6) {
             doubleJumped = true;
@@ -289,8 +309,7 @@ public class Player extends Entity {
 
             if (MORPH) newName = newName.concat("roll");
             else if (SPIN && !DOWN)
-                if (itemActive("wall_jump") && SPIN && ((World.CURRENT.isBlocked(getX() - 9, getY()) && d.x > 0)
-                        || (World.CURRENT.isBlocked(getRight() + 9, getY()) && d.x < 0)))
+                if (itemActive("wall_jump") && isByWall())
                     newName = newName.concat("jump_wall");
                 else if (itemActive("razor_jump")) newName = newName.concat("razor_spin");
                 else newName = newName.concat("spin");
@@ -318,12 +337,12 @@ public class Player extends Entity {
             }
 
             setRegion(getAnimation().getKeyFrame(TimeService.getTime()));
-            setSize(getRegionWidth() * SCALE, getRegionHeight() * SCALE);
+            fitBody();
 
             //creates cute little dust particles when the player takes a step
 
             if (name.contains("walk") && (getAnimation().getKeyFrameIndex(TimeService.getTime()) == 1 || getAnimation().getKeyFrameIndex(TimeService.getTime()) == 4)) {
-                float efx = left ? getX() : getRight() - 5;
+                float efx = getCenterX() + (left ? -STEP_BEHIND : STEP_AHEAD);
                 stepEffect = GdxGame.getParticleService().obtain("step", true);
 
                 if (World.CURRENT.isBlocked(efx, getY() - World.CURRENT.getGravity() * GdxGame.STEP) && stepEffect != null) {
@@ -342,7 +361,7 @@ public class Player extends Entity {
         if (itemActive("mach_boots"))
             for (int i = 1; i < speed * 2; i++)
                 if (Math.abs(d.x) > speed && World.RANDOM.nextFloat() < 0.4f)
-                    batch.draw(this, getX() - 1 - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
+                    batch.draw(this, getCenterX() - getRegionWidth() / 2f - (Math.abs(d.x) - speed) * i * d.x, getY() - (Math.abs(d.x) - speed) * i * d.y);
         super.draw(batch);
         if (charge > 1.2f) drawGlow(batch);
     }
@@ -487,7 +506,7 @@ public class Player extends Entity {
 
                         if (stepEffect != null) {
                             ParticleService.colorEffect(stepEffect, World.CURRENT.palette[2]);
-                            stepEffect.setPosition(getX(), getY());
+                            stepEffect.setPosition(getCenterX() - STEP_BEHIND, getY());
                         }
                     }
                     World.CURRENT.disruptTile(x, y);
@@ -565,7 +584,7 @@ public class Player extends Entity {
                 x = getCenterX() - w / 2;
             } else {
                 y = getTop() - 9 - h / 2;
-                x = getX() + (left ? -w : getWidth());
+                x = getCenterX() + (left ? -MUZZLE - w : MUZZLE);
             }
             bullet.setBounds(x, y, w, h);
 
