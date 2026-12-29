@@ -28,16 +28,19 @@ import java.util.HashMap;
 public class Player extends Entity {
     //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
     public static final float JUMP_SPEED = 4.44f; //upwards as a jump starts. Each jump_up adds to it
-    private static final float RUNNING_JUMP = 0.94f, //the part of it that a spin jump gets
+    public static final float RUNNING_JUMP = 0.94f, //the part of it that a spin jump gets
             STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
-            WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed (1.5) in 9 steps
+            WALK_SPEED = 1.5f;              //each speed_up adds to it
+    private static final float
+            WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed in 9 steps
             WALK_DECEL = 0.3f,              //lost each step after letting go: stopped in 5 steps
             WALK_TURN = 0.45f;              //lost each step while still going the other way
-    //JumpMap, and JumpCheck in mapgeneration, copy the jump numbers. Change them together
+    //JumpMap works out from the public ones what can be climbed, so changing one of those also changes planets. JumpCheck
+    //in mapgeneration, and Jumps in the soak-worlds skill, have copies. Change those too
 
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
     private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
-    private static final float WIDTH = 10; //of the body that collides. The picture is wider, and centred on it
+    public static final float WIDTH = 10; //of the body that collides. The picture is wider, and centred on it
     //how far from the middle the gun's end and the back foot are in the pictures
     private static final float MUZZLE = 7, STEP_BEHIND = 7, STEP_AHEAD = 2;
     private static final float WALL_REACH = 11; //how far beside the body a wall can still be jumped off
@@ -82,7 +85,7 @@ public class Player extends Entity {
         super("player_stand_front", x, y);
         this.health = 99;
         this.power = 3;
-        this.speed = 1.5f; //pixels per second
+        this.speed = WALK_SPEED;
         this.persistent = true;
         fitBody(getRegionHeight() * SCALE);
     }
