@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.TimeService;
@@ -59,6 +60,13 @@ public class GameCamera extends OrthographicCamera {
 		Gdx.gl.glClearColor(0, 0, 0, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 		Gdx.gl.glDisable(GL20.GL_SCISSOR_TEST);
+	}
+
+	/** Where a place on the planet is in the window, with y counted from the top. */
+	public Vector2 toWindow(float x, float y, Vector2 to) {
+		int width = Gdx.graphics.getWidth(), height = Gdx.graphics.getHeight();
+		float scale = Math.min(width / viewportWidth, height / viewportHeight);
+		return to.set(width / 2f + (x - position.x) * scale, height / 2f - (y - position.y) * scale);
 	}
 
 	/** Goes back to the whole screen, which the interface uses. */

@@ -2,16 +2,12 @@ package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
-import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
-import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.ShortNumber;
 
 import java.util.Random;
 
@@ -27,9 +23,7 @@ public class GoldFlecks {
     private static final Random RANDOM = new Random(); //its own, so the planet's numbers stay as they are
 
     public static final Color GOLD = new Color(1, 0.75f, 0, 1);
-    private static final float COUNT_TIME = 1.2f; //in seconds
     private static long counted;
-    private static float countTime;
 
     private static class Fleck {
         float startX, startY, bendX, bendY, x, y, lastX, lastY, time, duration;
@@ -50,35 +44,20 @@ public class GoldFlecks {
         ACTIVE.add(f);
     }
 
-    /** Shows over the player how much they just got. What comes soon after is added to it. */
+    /** Something was just paid out. The HUD shows how much, over the player. */
     static void count(long amount) {
-        if(amount <= 0) return;
-        counted = countTime > 0 ? counted + amount : amount;
-        countTime = COUNT_TIME;
+        counted += Math.max(0, amount);
     }
 
-    private static void drawCount(Batch batch) {
-        if(countTime <= 0 || Player.CURRENT == null) return;
-        BitmapFont font = GdxGame.getUiService().getBodyFont();
-        float y = Math.round(Player.CURRENT.getTop() + 16 + 4 * (1 - countTime / COUNT_TIME));
-        write(batch, font, "+" + ShortNumber.format(counted), y + font.getLineHeight());
-        write(batch, font, "TOTAL " + ShortNumber.format(DataService.getMidasium()), y);
-    }
-
-    private static void write(Batch batch, BitmapFont font, String text, float y) {
-        UserInterfaceService.GLYPH.setText(font, text);
-        Color old = new Color(font.getColor());
-        float x = Math.round(Player.CURRENT.getCenterX() - UserInterfaceService.GLYPH.width / 2);
-        font.setColor(0, 0, 0, 1);
-        font.draw(batch, text, x + 1, y - 1);
-        font.setColor(GOLD);
-        font.draw(batch, text, x, y);
-        font.setColor(old);
+    /** What was paid out since this was last asked. */
+    public static long takeCounted() {
+        long amount = counted;
+        counted = 0;
+        return amount;
     }
 
     /** Moves them towards where the player is now, faster and faster. */
     public static void step() {
-        if(countTime > 0) countTime -= GdxGame.STEP;
         for(int i = ACTIVE.size - 1; i >= 0; i--) {
             Fleck f = ACTIVE.get(i);
             f.time += GdxGame.STEP;
@@ -98,7 +77,6 @@ public class GoldFlecks {
     }
 
     public static void draw(Batch batch, float blend, Array<? extends TextureRegion> pictures) {
-        drawCount(batch);
         for(Fleck f : ACTIVE) {
             TextureRegion picture = pictures.get(f.picture);
             float x = MathUtils.lerp(f.lastX, f.x, blend), y = MathUtils.lerp(f.lastY, f.y, blend);
@@ -111,6 +89,6 @@ public class GoldFlecks {
     public static void clear() {
         POOL.freeAll(ACTIVE);
         ACTIVE.clear();
-        countTime = 0;
+        counted = 0;
     }
 }

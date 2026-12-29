@@ -49,7 +49,7 @@ class DeadEnds {
             if (names[i].startsWith("start")) start = i; if (names[i].startsWith("boss")) boss = i; if (!solidRock(i)) used++;
             for (int to : new int[]{i % wide + 1 < wide ? i + 1 : -1, i + wide < rooms ? i + wide : -1}) if (to >= 0 && joined(i, to)) { next.get(i).add(to); next.get(to).add(i); }
         }
-        for (int y = 0; y < g.length; y++) for (int x = 0; x < g[0].length; x++) { gold += g[y][x] == '@' ? 2 : g[y][x] == 'G' ? 30 : 0;
+        for (int y = 0; y < g.length; y++) for (int x = 0; x < g[0].length; x++) { gold += g[y][x] == '@' ? Economy.BLOCK_MIDASIUM : g[y][x] == 'G' ? Economy.BOSS_MIDASIUM : 0;
             if (g[y][x] == 'D' && x % W == W - 1 && y % H != H - 1 && !(fits(x, y) && fits(x + 1, y))) bad.add("door_to_nowhere");
             if (g[y][x] == 'D' && y % H == H - 1 && !(Soak.passable(g[y][x]) && y + 1 < g.length && Soak.passable(g[y + 1][x]))) bad.add("door_to_nowhere"); }
         if (start < 0 || boss < 0) return;
@@ -76,7 +76,7 @@ class DeadEnds {
             if (can) got++; if (can && home) back++; else bad.add((can ? "reward_no_way_back_" : "reward_unreachable_") + kind);
         }
         int way = -1; { int[] d = new int[rooms]; Arrays.fill(d, -1); d[start] = 0; todo.add(start); while (!todo.isEmpty()) { int r = todo.poll(); for (int n : next.get(r)) if (d[n] < 0) { d[n] = d[r] + 1; todo.add(n); } } way = d[boss]; }
-        int reachedGold = Arrays.stream(roomGold).sum() * 2; if (longest > LONGEST) bad.add("dead_end_too_long"); if (ends > MOST) bad.add("too_many_dead_ends"); if (empty > 0) bad.add("dead_end_without_reward"); if (onWay > 0) bad.add("reward_on_the_way");
+        int reachedGold = Arrays.stream(roomGold).sum() * (int) Economy.BLOCK_MIDASIUM; if (longest > LONGEST) bad.add("dead_end_too_long"); if (ends > MOST) bad.add("too_many_dead_ends"); if (empty > 0) bad.add("dead_end_without_reward"); if (onWay > 0) bad.add("reward_on_the_way");
         synchronized (ALL) { ALL.add(new int[]{ends, longest, empty, count, got, back, onWay, used, needed.cardinality(), way, gold, reachedGold, played[0], played[1], played[2]}); }
     }
     /** The same with rooms joined only where the player really jumps, walks or falls across: a room that is blocked inside
