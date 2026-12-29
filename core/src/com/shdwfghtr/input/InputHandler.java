@@ -34,6 +34,11 @@ public class InputHandler extends InputListener {
             int direction = getDirection();
             if(direction == 0 && !isInputDown("down")) ducking = false;
             player.push = direction != 0 && turn(direction) ? direction * getPace() : 0;
+            //down that's already held aims down as soon as the player is in the air
+            if(isInputDown("down") && !player.MORPH && !player.UP && !player.onGround()) {
+                player.DOWN = true;
+                player.SPIN = false;
+            }
             if(isInputDown("shoot"))  {
                 if(getPlayer().charge >= Player.MAX_CHARGE)
                     getPlayer().charge = Player.MAX_CHARGE;

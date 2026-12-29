@@ -12,8 +12,9 @@ public class JumpCheck {
     public enum Side { CLOSED, OPEN, DOOR }
 
     private static final int TILE = 16, MARGIN = 6;
-    private static final float WALK = 1.5f, JUMP = 4.55f, RUNNING_JUMP = JUMP * 0.94f, GRAVITY = 0.14f;
-    private static final float WIDTH = 14, STAND_HEIGHT = 28, AIR_HEIGHT = 24.5f;
+    private static final float WALK = 1.5f, JUMP = 4.44f, RUNNING_JUMP = JUMP * 0.94f, GRAVITY = 0.14f;
+    private static final float STANDING_PACE = 2 / 3f; //of walking, in a jump from standing
+    private static final float WIDTH = 10, STAND_HEIGHT = 28, AIR_HEIGHT = 24.5f;
     private static final int LONGEST = 170, NEVER = 999;
     private static final int[] DELAYS = {0, 1, 10, 20, 30}, STOPS = {NEVER, 12, 24, 40}, CUTS = {NEVER, 14};
     private static final String BREAKABLE = "#@?I";
@@ -212,8 +213,9 @@ public class JumpCheck {
         exitsSeen = 0;
         int seen = 0;
         boolean airborne = dy > 0;
+        float walk = dy == JUMP ? WALK * STANDING_PACE : WALK;
         for(int frame = 0; frame < LONGEST; frame++) {
-            float dx = frame < delay ? 0 : frame < stop ? direction * WALK : after * direction * WALK;
+            float dx = frame < delay ? 0 : frame < stop ? direction * walk : after * direction * walk;
             if(frame == cut && dy > 0) dy = 0;
             dy -= gravity;
             float height = airborne && frame > 0 ? AIR_HEIGHT : STAND_HEIGHT; //the picture changes after the first step

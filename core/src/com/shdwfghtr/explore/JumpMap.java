@@ -16,9 +16,11 @@ import java.util.HashSet;
  */
 class JumpMap {
     static final int PER_TILE = 32; //half pixels
-    static final int BODY = 28; //the player's width in half pixels
-    private static final float JUMP = 4.4f, HEIGHT = 24.5f; //pixels per step, and the player's height in the air
-    private static final int STEP = 3, HOLD = 8, FOOT = 8, LONGEST = 220; //half pixels, steps, half pixels, steps
+    static final int BODY = 20; //the player's width in half pixels
+    //pixels per step, upwards as a jump starts: a little below the 4.44 from standing and the 4.17 of a spin jump
+    private static final float STANDING_JUMP = 4.35f, SPIN_JUMP = 4.05f, HEIGHT = 24.5f; //and the height in the air
+    private static final int STEP = 3, STANDING_STEP = 2; //half pixels to the side in a step, spinning or walking off
+    private static final int HOLD = 8, FOOT = 8, LONGEST = 220; //half pixels, steps, half pixels, steps
     private static final int REACH = 22 * PER_TILE;
 
     static class Floor {
@@ -102,10 +104,10 @@ class JumpMap {
     /** True if no jump from this floor can touch these tiles. */
     private boolean isFarFrom(Floor floor, ArrayList<int[]> changed) {
         for(int[] tile : changed) {
-            float up = JUMP * JUMP / (2 * gravity); //the highest jump, in pixels
+            float up = STANDING_JUMP * STANDING_JUMP / (2 * gravity); //the highest jump, in pixels
             float down = up + Math.max(0, floor.row + 1 - tile[0]) * Tile.HEIGHT;
             if(down < Tile.HEIGHT || (tile[0] - floor.row) * Tile.HEIGHT > up + HEIGHT) continue; //too high to reach
-            float steps = JUMP / gravity + (float) Math.sqrt(2 * down / gravity);
+            float steps = STANDING_JUMP / gravity + (float) Math.sqrt(2 * down / gravity);
             float reach = steps * STEP + PER_TILE;
             if(floor.to + BODY + reach >= tile[1] * PER_TILE && floor.from - reach <= (tile[1] + 1) * PER_TILE) return false;
         }
@@ -216,8 +218,9 @@ class JumpMap {
             for(int x = floor.from; x <= floor.to; x++)
                 if(!get(walls[floor.row], x) && !get(walls[floor.row + 1], x))
                     still[0][(x >> 6) - base] |= 1L << x;
-            fly(still, floor.row * Tile.HEIGHT, 0, walls, false); //off the edge, or through a broken floor
-            fly(still, floor.row * Tile.HEIGHT, JUMP, walls, true);
+            fly(still, floor.row * Tile.HEIGHT, 0, STEP, walls, false); //off the edge, or through a broken floor
+            fly(still, floor.row * Tile.HEIGHT, STANDING_JUMP, STANDING_STEP, walls, true);
+            fly(still, floor.row * Tile.HEIGHT, SPIN_JUMP, STEP, walls, true);
         }
 
         int low = 0, high = rows - 1;
@@ -264,8 +267,9 @@ class JumpMap {
         return false;
     }
 
-    /** @param where positions while standing still, moving left and moving right */
-    private void fly(long[][] where, float y, float dy, long[][] walls, boolean canRelease) {
+    /** @param where positions while standing still, moving left and moving right
+     *  @param step how far to the side each step goes */
+    private void fly(long[][] where, float y, float dy, int step, long[][] walls, boolean canRelease) {
         int low = size, high = -1; //the part with any positions in it
         long[][] now = new long[3][];
         for(int k = 0; k < 3; k++) {
@@ -278,7 +282,7 @@ class JumpMap {
         }
         long[] next = new long[size];
         for(int t = 0; t < LONGEST && low <= high; t++) {
-            if(canRelease && t > 0 && dy > 0 && t % HOLD == 0) fly(now, y, 0, walls, false);
+            if(canRelease && t > 0 && dy > 0 && t % HOLD == 0) fly(now, y, 0, step, walls, false);
             dy -= gravity;
             int feet = row(y), middle = row(y + HEIGHT / 2), head = row(y + HEIGHT);
             if(feet < 0 || head >= rows) return;
@@ -298,8 +302,8 @@ class JumpMap {
             for(int k = 0; k < 3; k++) {
                 long[] s = now[k];
                 if(k == 0) System.arraycopy(s, low, next, low, high - low + 1);
-                else if(k == 1) moveLeft(s, next, a, b, c, low, high);
-                else moveRight(s, next, a, b, c, low, high);
+                else if(k == 1) moveLeft(s, next, a, b, c, low, high, step);
+                else moveRight(s, next, a, b, c, low, high, step);
                 for(int i = low; i <= high; i++) {
                     long stopped = next[i] & walls[hit][i + base];
                     next[i] &= ~walls[hit][i + base];
@@ -321,7 +325,7 @@ class JumpMap {
                 Arrays.fill(next, low, high + 1, 0);
             }
             //the head hit a ceiling, and the player falls from there
-            if(bumped != null) fly(bumped, hit * Tile.HEIGHT - HEIGHT - 0.01f, 0, walls, false);
+            if(bumped != null) fly(bumped, hit * Tile.HEIGHT - HEIGHT - 0.01f, 0, step, walls, false);
             low = first;
             high = last;
             y = to;
@@ -333,20 +337,24 @@ class JumpMap {
     }
 
     /** One step to a side. A wall stops the player right in front of it. */
-    private void moveRight(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high) {
+    private void moveRight(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high, int step) {
+        long third = step == 3 ? -1L : 0; //positions two short of a wall only reach it with a step of 3
         long before = 0;
         for(int i = low; i <= high; i++) {
             long f = s[i], open = getOpen(a, b, c, i), wall = ~open >>> 1 | ~getOpen(a, b, c, i + 1) << 63;
-            to[i] = open & ((f << STEP | before >>> 64 - STEP) | wall & (f | f << 1 | f << 2 | before >>> 63 | before >>> 62));
+            to[i] = open & ((f << step | before >>> 64 - step)
+                    | wall & (f | f << 1 | before >>> 63 | third & (f << 2 | before >>> 62)));
             before = f;
         }
     }
 
-    private void moveLeft(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high) {
+    private void moveLeft(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high, int step) {
+        long third = step == 3 ? -1L : 0;
         long before = 0;
         for(int i = high; i >= low; i--) {
             long f = s[i], open = getOpen(a, b, c, i), wall = ~open << 1 | ~getOpen(a, b, c, i - 1) >>> 63;
-            to[i] = open & ((f >>> STEP | before << 64 - STEP) | wall & (f | f >>> 1 | f >>> 2 | before << 63 | before << 62));
+            to[i] = open & ((f >>> step | before << 64 - step)
+                    | wall & (f | f >>> 1 | before << 63 | third & (f >>> 2 | before << 62)));
             before = f;
         }
     }

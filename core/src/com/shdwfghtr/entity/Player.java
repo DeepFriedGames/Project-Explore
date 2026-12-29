@@ -27,9 +27,13 @@ import java.util.HashMap;
 
 public class Player extends Entity {
     //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
-    private static final float WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed (1.5) in 9 steps
+    private static final float JUMP_SPEED = 4.44f, //upwards as a jump starts. Each jump_up adds to it
+            RUNNING_JUMP = 0.94f,           //the part of it that a spin jump gets
+            STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
+            WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed (1.5) in 9 steps
             WALK_DECEL = 0.3f,              //lost each step after letting go: stopped in 5 steps
             WALK_TURN = 0.45f;              //lost each step while still going the other way
+    //JumpMap, and JumpCheck in mapgeneration, copy the jump numbers. Change them together
 
     public static final float MAX_CHARGE = 3f, CHARGE_RATE = 1.005f, SCALE = 7 / 8f;
     private static final float STAND_HEIGHT = 32 * SCALE; //the other pictures are shorter
@@ -48,11 +52,12 @@ public class Player extends Entity {
     public ParticleEffectPool.PooledEffect oxygenEffect;
     private ParticleEffectPool.PooledEffect stepEffect;
     private final HashMap<String, Animation<TextureRegion>> animations = new HashMap<>();
-    public float charge = 1, jump_speed = 4.55f, bullet_life = 0.18f; //bullet_life is in seconds
+    public float charge = 1, jump_speed = JUMP_SPEED, bullet_life = 0.18f; //bullet_life is in seconds
     public boolean UP, SPIN, RUN, DOWN, MORPH, MISSILE;
     /** Where the player is steering: -1 is all the way left, 1 all the way right, and 0 nowhere. */
     public float push;
     private boolean walking; //the speed to the side is from steering, not from a hit or a ride
+    private boolean standingJump; //in a jump that started from standing
     private boolean slowed; //by the ground, in the last step
     private boolean doubleJumped; //since the player last jumped from the ground
     private int airSteps = COYOTE_STEPS + 1; //since walking off the ground. Above COYOTE_STEPS the chance is gone
@@ -211,8 +216,9 @@ public class Player extends Entity {
         if(push != 0) {
             walking = true;
             if(!easing) {
+                if(standingJump) target *= STANDING_JUMP_PACE;
                 if(Math.abs(push) < 1 || Math.abs(d.x) < Math.abs(target)) d.x = target;
-                else if(RUN) d.x += Math.signum(push) * 0.05f;
+                else if(RUN && !standingJump) d.x += Math.signum(push) * 0.05f;
                 return;
             }
         } else if(!walking) return; //the speed is from something else
@@ -250,7 +256,10 @@ public class Player extends Entity {
 
     /** Keeps count for the forgiving jumps. Called once a step, after the player has moved. */
     private void updateJump() {
-        if(onGround()) airSteps = 0;
+        if(onGround()) {
+            airSteps = 0;
+            standingJump = false;
+        }
         else if(d.y > 0) airSteps = COYOTE_STEPS + 1; //thrown into the air, which isn't walking off a ledge
         else if(airSteps <= COYOTE_STEPS) airSteps++;
 
@@ -272,8 +281,9 @@ public class Player extends Entity {
         if(d.x != 0) {
             SPIN = true;
             walking = push != 0;
-            d.y = jump_speed * 0.94f;
+            d.y = jump_speed * RUNNING_JUMP;
         } else d.y = jump_speed;
+        standingJump = !SPIN;
         DOWN = false;
         //or the player could jump again in mid-air
         airSteps = COYOTE_STEPS + 1;
