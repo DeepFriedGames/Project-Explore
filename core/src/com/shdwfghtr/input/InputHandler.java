@@ -14,7 +14,6 @@ import com.shdwfghtr.entity.Turret;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.ui.LeavePlanetDialog;
 
@@ -193,12 +192,7 @@ public class InputHandler extends InputListener {
                 } else if (!player.MORPH) player.bufferJump();
             }
             if (inputCode == ControllerService.getInput("shoot")) {
-                if (player.SPIN) {
-                    player.SPIN = false;
-                        for (float y = player.getTop(); y <= player.getTop() + 13; y++)
-                            if (gameScreen.world.isBlocked(player.getCenterX(), y))
-                                player.setY(World.getTileY(y) - player.getHeight());
-                }
+                player.SPIN = false; //the taller picture finds its own room under a ceiling
                 player.fire();
                 player.charge = 1;
 

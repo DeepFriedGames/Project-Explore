@@ -84,14 +84,33 @@ public class Player extends Entity {
         this.power = 3;
         this.speed = 1.5f; //pixels per second
         this.persistent = true;
-        fitBody();
+        fitBody(getRegionHeight() * SCALE);
     }
 
     /** The body is narrower than the picture, which stays as large as it was and centred over the feet. */
-    private void fitBody() {
-        setSize(WIDTH, getRegionHeight() * SCALE);
-        setScale(getRegionWidth() / WIDTH, 1 / SCALE);
+    private void fitBody(float height) {
+        setSize(WIDTH, height);
+        setScale(getRegionWidth() / WIDTH, getRegionHeight() / height);
         setOrigin(WIDTH / 2, 0);
+    }
+
+    /** Gives the body the height of the picture, but never pushes it into anything solid. A taller picture under a
+     *  ceiling moves the player down. Where there's no room for that, the body stays short until there is. */
+    private void resizeBody() {
+        float height = getRegionHeight() * SCALE;
+        if(height > getHeight() && !fits(getX(), getY(), height)) {
+            float lower = World.getTileY(getY() + height - 0.01f) - height;
+            if(fits(getX(), lower, height)) setY(lower);
+            else height = getHeight();
+        }
+        fitBody(height);
+    }
+
+    /** Whether nothing solid is where a body this tall would be, with its left side and feet here. */
+    private boolean fits(float x, float y, float height) {
+        for(float atY : new float[]{y + 0.01f, y + height / 2, y + height - 0.01f})
+            if(World.CURRENT.isBlocked(x, atY) || World.CURRENT.isBlocked(x + WIDTH, atY)) return false;
+        return true;
     }
 
     /** What collides, instead of the rectangle around the picture. */
@@ -100,9 +119,10 @@ public class Player extends Entity {
         return body.set(getX(), getY(), getWidth(), getHeight());
     }
 
-    private boolean isByWall() {
-        return (World.CURRENT.isBlocked(getX() - WALL_REACH, getY()) && d.x > 0)
-                || (World.CURRENT.isBlocked(getRight() + WALL_REACH, getY()) && d.x < 0);
+    /** @param heading which way the player goes, by its sign */
+    private boolean isByWall(float heading) {
+        return (World.CURRENT.isBlocked(getX() - WALL_REACH, getY()) && heading > 0)
+                || (World.CURRENT.isBlocked(getRight() + WALL_REACH, getY()) && heading < 0);
     }
 
     public void loadAnimations() {
@@ -365,7 +385,8 @@ public class Player extends Entity {
             return true;
         }
         if(!SPIN) return false;
-        if(itemActive("wall_jump") && isByWall())
+        //a direction that was just pressed counts, though it only turns into speed in the next step
+        if(itemActive("wall_jump") && isByWall(push != 0 ? push : d.x))
             return true;
         if(itemActive("double_jump") && !doubleJumped && d.y > -3.8 && d.y < -1.6) {
             doubleJumped = true;
@@ -381,7 +402,7 @@ public class Player extends Entity {
 
             if (MORPH) newName = newName.concat("roll");
             else if (SPIN && !DOWN)
-                if (itemActive("wall_jump") && isByWall())
+                if (itemActive("wall_jump") && isByWall(d.x))
                     newName = newName.concat("jump_wall");
                 else if (itemActive("razor_jump")) newName = newName.concat("razor_spin");
                 else newName = newName.concat("spin");
@@ -409,7 +430,7 @@ public class Player extends Entity {
             }
 
             setRegion(getAnimation().getKeyFrame(TimeService.getTime()));
-            fitBody();
+            resizeBody();
 
             //creates cute little dust particles when the player takes a step
 
@@ -553,8 +574,10 @@ public class Player extends Entity {
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
                     World.CURRENT.breakTile(x, y);
                 else {
-                    if(getCenter().dst2(box.x + (d.x > 0 ? -(getWidth() + 1) : box.width), y) < Tile.WIDTH * Tile.WIDTH)
-                        setX(box.x + (d.x > 0 ? -(getWidth() + 1) : box.width));
+                    //up to the wall, but never further than a step, which would be a jump to somewhere else
+                    float flush = box.x + (d.x > 0 ? -(getWidth() + 1) : box.width);
+                    if(Math.abs(flush - getX()) <= Math.abs(d.x) + 1 && fits(flush, getY(), getHeight()))
+                        setX(flush);
 
                     RUN = false;
                     d.x = 0;
