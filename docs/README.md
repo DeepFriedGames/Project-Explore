@@ -10,7 +10,6 @@ Read only what the job needs.
 | See what to work on next | [ROADMAP.md](ROADMAP.md) | 10 minutes |
 | Build a planet type, a boss, gravity, air, or signs that lead the player | [WORLDS.md](WORLDS.md) | 13 minutes |
 | Build midasium, shops, travel, prices or the ending | [ECONOMY.md](ECONOMY.md) | 14 minutes |
-| Find your way around the code, or tune a number | [CODE_TOUR.md](CODE_TOUR.md) | 4 minutes |
 | Draw something, or add a sound | [ART_TODO.md](ART_TODO.md) | 6 minutes |
 | Look up the real science | [ASTRONOMY.md](ASTRONOMY.md) | 17 minutes |
 

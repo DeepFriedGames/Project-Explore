@@ -54,7 +54,7 @@ class Climbs {
     void addLedges() {
         ArrayList<JumpMap.Floor> start = getStart(map);
         if(start.isEmpty()) return;
-        int boss = find('$');
+        int boss = find(Letter.BOSS);
         if(boss >= 0) {
             HashSet<Integer> bossRoom = new HashSet<Integer>();
             bossRoom.add(getRoom(boss % columns, boss / columns));
@@ -223,10 +223,10 @@ class Climbs {
         ArrayList<int[]> doors = new ArrayList<int[]>();
         for(int y = 0; y < rows; y++)
             for(int x = 0; x < columns; x++)
-                if(tiles[y][x] == 'D' && world.isLockable(x / Sector.WIDTH, y / Sector.HEIGHT, x % Sector.WIDTH, y % Sector.HEIGHT))
+                if(tiles[y][x] == Letter.DOOR && world.isLockable(x / Sector.WIDTH, y / Sector.HEIGHT, x % Sector.WIDTH, y % Sector.HEIGHT))
                     for(int i = 0; i < 6; i++) //a door is 2 tiles wide and 3 high
                         if(x + i % 2 < columns && y + i / 2 < rows) {
-                            closed[y + i / 2][x + i % 2] = '=';
+                            closed[y + i / 2][x + i % 2] = Letter.SHUT;
                             doors.add(new int[]{y + i / 2, x + i % 2});
                         }
         JumpMap locked = new JumpMap(map, closed, doors);
@@ -266,7 +266,7 @@ class Climbs {
      *  become breakable blocks without gold, which do come back. Returns those, by column and row like addGold. */
     HashSet<Integer> replaceNeededGold() {
         HashSet<Integer> replaced = new HashSet<Integer>();
-        int boss = find('$');
+        int boss = find(Letter.BOSS);
         HashSet<Integer> stuckBefore = new HashSet<Integer>();
         for(JumpMap.Floor floor : getStuck(map, boss)) stuckBefore.add(getRoom(floor));
         for(int near = 4; near <= GOLD_FAR; near *= 2) {
@@ -315,7 +315,7 @@ class Climbs {
      *  @param random its own numbers, so the rest of the planet stays the same */
     HashSet<Integer> addGold(Random random) {
         ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start);
-        int boss = find('$'), blocks = 0;
+        int boss = find(Letter.BOSS), blocks = 0;
         for(char[] row : tiles)
             for(char c : row)
                 if(c == '@') blocks++;
@@ -388,7 +388,7 @@ class Climbs {
 
     private ArrayList<JumpMap.Floor> getStart(JumpMap map) {
         ArrayList<JumpMap.Floor> start = new ArrayList<JumpMap.Floor>();
-        int at = find('S');
+        int at = find(Letter.START);
         JumpMap.Floor floor = at < 0 ? null : map.getFloorUnder(at % columns, at / columns);
         if(floor != null) start.add(floor);
         return start;
@@ -410,14 +410,14 @@ class Climbs {
 
     private boolean canHoldLedge(int x, int y) {
         return x >= 0 && x < columns && Character.isWhitespace(tiles[y][x]) && isOpen(x, y + 1)
-                && tiles[y - 1][x] != 'D' && tiles[y + 1][x] != 'D' && !isDoor(x, y);
+                && tiles[y - 1][x] != Letter.DOOR && tiles[y + 1][x] != Letter.DOOR && !isDoor(x, y);
     }
 
     /** Doors cover the tiles above and to the right of their letter as well. */
     private boolean isDoor(int x, int y) {
         for(int dy = 0; dy < 3; dy++)
             for(int dx = 0; dx < 3; dx++)
-                if(x - dx >= 0 && y - dy >= 0 && tiles[y - dy][x - dx] == 'D') return true;
+                if(x - dx >= 0 && y - dy >= 0 && tiles[y - dy][x - dx] == Letter.DOOR) return true;
         return false;
     }
 
@@ -511,7 +511,7 @@ class Climbs {
         for(int y = 0; y < rows; y++)
             for(int x = 0; x < columns; x++)
                 //the boss may hang from a ceiling, where the player wouldn't fit
-                if(old[y][x] == 0 && (isOpen(x, y) || tiles[y][x] == '$')) distance[y][x] = 0;
+                if(old[y][x] == 0 && (isOpen(x, y) || tiles[y][x] == Letter.BOSS)) distance[y][x] = 0;
         spread(distance);
         return distance;
     }

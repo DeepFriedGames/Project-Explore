@@ -364,16 +364,16 @@ public class World {
                         char id = sector.getChar(x, y);
                         if (Character.isDigit(id)) continue;
 
-                        if (id == '+')
+                        if (id == Letter.SWITCH)
                             switchPositions.add(new float[]{worldX, worldY});
-                        else if (id == '$') {
+                        else if (id == Letter.BOSS) {
                             if(Boss.isDefeated(this))
                                 Boss.addPrizes(this);
                             else if(index == 0)
                                 addEntity(new Bergamot(this, worldX - 24, worldY - 32));
                             else if(index == 2)
                                 addEntity(new Glibber(this, worldX - 8, worldY));
-                        } else if (id == '@') {
+                        } else if (id == Letter.GOLD) {
                             boolean added = addedGold.contains((sector.getYi() * Sector.HEIGHT + y) * getWidth() * Sector.WIDTH
                                     + sector.getXi() * Sector.WIDTH + x);
                             if (added || random.nextFloat() < Item.PROB_GENERIC_ITEM) {
@@ -395,14 +395,14 @@ public class World {
                             }
                         } else if (Character.isUpperCase(id)) {
                             //upper case letters in maps represent items
-                            if (id == 'S') {
+                            if (id == Letter.START) {
                                 CURRENT = this;
                                 Player.CURRENT = new Player(worldX, worldY);
                                 Player.CURRENT.loadAnimations();
                                 if(DataService.hasPlayer())
                                     Player.load(Player.CURRENT);
                                 addEntity(Player.CURRENT);
-                            } else if (id == 'I') {
+                            } else if (id == Letter.MYSTERY) {
                                 if(Item.OPTIONAL_ITEMS.isEmpty()) {   //the player already has every upgrade
                                     random.nextInt(1);  //still draw a number, so the rest of the planet stays the same
                                     continue;
@@ -423,7 +423,7 @@ public class World {
                                             super.draw(batch);
                                     }
                                 });
-                            } else if (id == 'D') {
+                            } else if (id == Letter.DOOR) {
                                 String name = null;
                                 if (x == Sector.WIDTH - 1) name = "door_horizontal";
                                 else if (y == Sector.HEIGHT - 1) name = "door_vertical";
@@ -442,46 +442,46 @@ public class World {
                                     addEntity(door);
                                     doorsWithoutSwitch.add(door);
                                 }
-                            } else if (id == 'W')
+                            } else if (id == Letter.WALL_JUMP)
                                 addEntity(new Item("item_wall_jump", worldX, worldY));
-                            else if (id == 'C')
+                            else if (id == Letter.BALL)
                                 addEntity(new Item("item_compression_orb", worldX, worldY));
-                            else if (id == 'B')
+                            else if (id == Letter.BOMBS)
                                 addEntity(new Item("item_bomb", worldX, worldY));
-                            else if (id == 'G') {
+                            else if (id == Letter.MIDASIUM) {
                                 //the gravity suit was here, until the Collective started selling its generator
                                 Midasium cache = new Midasium(Economy.getCacheValue(this), worldX, worldY);
                                 if(!DataService.isEmptied(this, cache)) addEntity(cache);
-                            } else if (id == 'A')
+                            } else if (id == Letter.MACH_BOOTS)
                                 addEntity(new Item("item_mach_boots", worldX, worldY));
-                            else if (id == 'J')
+                            else if (id == Letter.DOUBLE_JUMP)
                                 addEntity(new Item("item_double_jump", worldX, worldY));
-                            else if (id == 'P')
+                            else if (id == Letter.PHASE_SHOT)
                                 addEntity(new Item("item_phase_shot", worldX, worldY));
-                            else if (id == 'O') {
+                            else if (id == Letter.OXYGEN_TANK) {
                                 addEntity(new Item("item_oxygen_tank", worldX, worldY));
-                            } else if (id == 'M') {
+                            } else if (id == Letter.MISSILES) {
                                 addEntity(new Item("item_missiles", worldX, worldY));
-                            } else if (id == 'H') {
+                            } else if (id == Letter.ARMOR) {
                                 addEntity(new Item("item_armor_up", worldX, worldY));
                             }
                         } else if (Character.isLowerCase(id)) {
                             //lower case letters in maps represent critters
                             if (random.nextBoolean()) {
                                 Entity enemy = null;
-                                if (id == 'c')
+                                if (id == Letter.CRAWLER)
                                     enemy = new Crawler(worldX, worldY);
-                                else if (id == 'h')
+                                else if (id == Letter.HOPPER)
                                     enemy = new Hopper(worldX, worldY);
-                                else if (id == 'd')
+                                else if (id == Letter.DROPPER)
                                     enemy = new Dropper(worldX, worldY);
-                                else if (id == 's')
+                                else if (id == Letter.SNAIL)
                                     enemy = new Snail(worldX, worldY);
-                                else if(id == 'w')
+                                else if(id == Letter.WASP_NEST)
                                     enemy = new WaspNest(worldX, worldY);
-                                else if(id == 'g')
+                                else if(id == Letter.GNATS)
                                     enemy = new Gnats(worldX, worldY);
-                                else if(id == 't')
+                                else if(id == Letter.TURRET)
                                     enemy = new Turret(World.RECTANGLE.set(worldX, worldY, Tile.WIDTH, Tile.HEIGHT), this);
                                 if(enemy != null) {
                                     addSpawner(new Spawner(enemy));
@@ -500,7 +500,7 @@ public class World {
                 if(choice < 0) continue; //a door that nobody could unlock is left open
                 float[] pos = switchPositions.remove(choice);
                 if(door == null) continue; //its switch is used up all the same, so the other switches stay put
-                setChar('=', pos[0], pos[1]);
+                setChar(Letter.SHUT, pos[0], pos[1]);
                 s.setPosition(pos[0], pos[1]);
                 door.setLocked(DataService.isLocked(this, door, true));
                 if(!door.isLocked())

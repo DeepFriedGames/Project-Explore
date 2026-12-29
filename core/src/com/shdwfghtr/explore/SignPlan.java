@@ -44,8 +44,8 @@ class SignPlan {
             from = legs.peek().path.peek();
             //the item may open other ways
             char item = planner.getTile(keyPlace);
-            if(item == 'C') mapAfterItem = new RoutePlanner(tiles, locks, true);
-            mapAfterItem.setJump(item == 'J' ? height + Math.max(1, height - 1) : height, item == 'W');
+            if(item == Letter.BALL) mapAfterItem = new RoutePlanner(tiles, locks, true);
+            mapAfterItem.setJump(item == Letter.DOUBLE_JUMP ? height + Math.max(1, height - 1) : height, item == Letter.WALL_JUMP);
         }
         int before = legs.size;
         if(bossPlace >= 0 && !lie(mapAfterItem, from)) mapAfterItem.plan(from, RoutePlanner.BOSS, bossPlace, null, legs);

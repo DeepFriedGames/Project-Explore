@@ -172,7 +172,7 @@ class Trail {
         //the letter is at the bottom of the three tiles, on the left side of the door
         int door = exit == RoutePlanner.RIGHT ? edge : map.next(edge, RoutePlanner.LEFT);
         for(int i = 0; i < 3 && door >= 0; i++, door -= map.columns)
-            if(map.getTile(door) == 'D') return true;
+            if(map.getTile(door) == Letter.DOOR) return true;
         return false;
     }
 
@@ -288,7 +288,7 @@ class Trail {
             for(int x = left + 1; x < left + Sector.WIDTH - 1; x++) {
                 int i = y * map.columns + x, below = i - map.columns;
                 if(Math.abs(x - endX) < 2 || map.getTile(i) != ' ' || signs[i] || !map.hasSpace(i) || !map.isGround(i)
-                        || map.isFragile(below) || map.getTile(below) == '=') continue;
+                        || map.isFragile(below) || map.getTile(below) == Letter.SHUT) continue;
                 ledges.add(i);
             }
         for(int i = places.size - 1; i >= 0 && flowers.size < MAX_FLOWERS; i--) {
