@@ -3,6 +3,7 @@ package com.shdwfghtr.asset;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.math.Vector2;
@@ -34,6 +35,7 @@ public class UserInterfaceService implements Disposable {
 
     private final Stage stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
     private Skin skin; //only once everything is loaded
+    private Texture pixel; //one white one, for drawing small shapes
     private final Array<String> messages = new Array<String>();
     /** How many times larger than the camera the desktop window is. The desktop launcher raises it on dense screens. */
     public static int windowScale = 3;
@@ -50,6 +52,16 @@ public class UserInterfaceService implements Disposable {
         skin = new Skin(Gdx.files.internal("skin/neutralizer-ui.json"));
 
         if(!VisUI.isLoaded()) VisUI.load(skin);
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(1, 1, 1, 1);
+        pixmap.fill();
+        pixel = new Texture(pixmap);
+        pixmap.dispose();
+    }
+
+    public Texture getPixel() {
+        return pixel;
     }
 
     public Stage getStage() {
@@ -117,6 +129,7 @@ public class UserInterfaceService implements Disposable {
     @Override
     public void dispose() {
         if(skin != null) skin.dispose();
+        if(pixel != null) pixel.dispose();
         stage.dispose();
     }
 }

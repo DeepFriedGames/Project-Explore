@@ -27,6 +27,13 @@
 - **Gaseous is the final test.**
 - **For builders:** creatures are the same on every planet today, apart from their colours, so each stage needs its own strengths and mix.
 
+**Upgrades follow the stages too, decided by the owner.** A star system hands them out when it's first visited (`StarDeal`), and `Upgrade` lists them all with their stage:
+
+- At least four major upgrades, never two the same, and at least one on each planet. At least two are new to the player, while there are enough left.
+- Bombs, and the upgrades for bombs and missiles, only turn up if what they need is owned or in the same system.
+- The star map and the pause page show how many there are. One that was never found in this run is `?????`, and one already taken from that planet has a tick.
+- Finding one a second time sells it for 100 midasium, times the planet type's multiplier. A place to sell things could come later.
+
 ## The Collective's four items
 
 **Decided by the owner:** they're sold for midasium, in this order.

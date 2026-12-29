@@ -7,6 +7,8 @@ public class Economy {
     public static final long BLOCK_MIDASIUM = 10;
     /** From a beaten boss, before the planet type multiplies it. It's always exactly this much. */
     public static final long BOSS_MIDASIUM = 200;
+    /** For an upgrade that the player has already, before the planet type multiplies it. It's sold as it's found. */
+    public static final long DUPLICATE_MIDASIUM = 100;
     /** A dying boss throws out its payment in this many pieces, which stay until they're picked up. */
     public static final int BOSS_PIECES = 20;
     //what a beaten creature drops is in Enemy.dropItem
@@ -39,6 +41,15 @@ public class Economy {
     /** The midasium that lies where a planet used to keep a gravity suit: as much as its boss would pay. */
     public static long getCacheValue(World world) {
         return getBossPayment(world);
+    }
+
+    public static long getDuplicateValue(World world) {
+        return DUPLICATE_MIDASIUM * getMultiplier(world.index);
+    }
+
+    /** Which upgrades a planet of this type gets. */
+    public static Upgrade.Stage getStage(int planetType) {
+        return getMultiplier(planetType) == EARLY ? Upgrade.Stage.EARLY : Upgrade.Stage.MID;
     }
 
     public static long getBossPayment(World world) {

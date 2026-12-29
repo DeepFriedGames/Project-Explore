@@ -76,4 +76,9 @@ public class Messages {
     public static final String CONFIRM_BUY = "Send ";
     public static final String CONFIRM_BUY_END = "?\nAll sales are wonderfully final!";
     public static final String BACK = "Back";
+
+    /** For an upgrade that the player has already. */
+    public static String sold(String upgrade, long midasium) {
+        return upgrade + " sold for " + midasium + " midasium";
+    }
 }

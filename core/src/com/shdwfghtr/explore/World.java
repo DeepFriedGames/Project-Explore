@@ -83,6 +83,8 @@ public class World {
     public String name;
     private String designation;
     public int index = 0;
+    /** What StarDeal gave this planet. Null in a star system from before that. */
+    public Upgrade[] upgrades;
     public float gravity;
     /** What the planet's air does to the player, and their oxygen. */
     public final Air air = new Air(this);
@@ -261,7 +263,8 @@ public class World {
     }
 
     public void addEntity(Entity entity) {
-        if(!activeEntities.contains(entity, true) && !InventoryService.contains(this, entity)) {
+        if(!activeEntities.contains(entity, true) && !InventoryService.contains(this, entity)
+                && !DataService.isEmptied(this, entity)) {
             entity.loadAnimation(this);
             inactiveEntities.add(entity);
         } else
@@ -351,7 +354,28 @@ public class World {
 
     }
 
+    /** An upgrade that has no room of its own. It's inside a block, and only shows once that's broken. */
+    private static Item createMystery(String itemName, final Sector sector, float x, float y) {
+        return new Item(itemName, x - 1, y - 1) {
+            @Override
+            public void collideWith(Entity entity) {
+                if (!Tile.isSolid(sector.getChar(getCenterX(), getCenterY())))
+                    super.collideWith(entity);
+            }
+
+            @Override
+            public void draw(Batch batch) {
+                if (!Tile.isSolid(sector.getChar(getCenterX(), getCenterY())))
+                    super.draw(batch);
+            }
+        };
+    }
+
     public void createEntities() {
+        Array<Upgrade> mysteries = new Array<Upgrade>(); //for the mystery rooms, in the order that they're come across
+        if(upgrades != null)
+            for(Upgrade upgrade : upgrades)
+                if(upgrade.room == Room.MYSTERY) mysteries.add(upgrade);
         LinkedHashMap<Door, Switch> switches = new LinkedHashMap<Door, Switch>();
         ArrayList<float[]> switchPositions = new ArrayList<float[]>();
         ArrayList<Door> doorsWithoutSwitch = new ArrayList<Door>();
@@ -402,6 +426,8 @@ public class World {
                                 if(DataService.hasPlayer())
                                     Player.load(Player.CURRENT);
                                 addEntity(Player.CURRENT);
+                            } else if (id == Letter.MYSTERY && upgrades != null) {
+                                if(mysteries.size > 0) addEntity(createMystery(mysteries.removeIndex(0).getItemName(), sector, worldX, worldY));
                             } else if (id == Letter.MYSTERY) {
                                 if(Item.OPTIONAL_ITEMS.isEmpty()) {   //the player already has every upgrade
                                     random.nextInt(1);  //still draw a number, so the rest of the planet stays the same
@@ -410,19 +436,7 @@ public class World {
                                 int index = random.nextInt(Item.OPTIONAL_ITEMS.size());
                                 String name = Item.OPTIONAL_ITEMS.get(index);
                                 System.out.println("index " + index + ": " + name);
-                                addEntity(new Item("item_" + name, worldX - 1, worldY - 1) {
-                                    @Override
-                                    public void collideWith(Entity entity) {
-                                        if (!Tile.isSolid(sector.getChar(getCenterX(), getCenterY())))
-                                            super.collideWith(entity);
-                                    }
-
-                                    @Override
-                                    public void draw(Batch batch) {
-                                        if (!Tile.isSolid(sector.getChar(getCenterX(), getCenterY())))
-                                            super.draw(batch);
-                                    }
-                                });
+                                addEntity(createMystery("item_" + name, sector, worldX, worldY));
                             } else if (id == Letter.DOOR) {
                                 String name = null;
                                 if (x == Sector.WIDTH - 1) name = "door_horizontal";

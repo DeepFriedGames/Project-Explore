@@ -20,6 +20,9 @@ import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Tile;
+import com.shdwfghtr.explore.Upgrade;
+import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 
@@ -483,6 +486,11 @@ public class Player extends Entity {
         if(e instanceof Item && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY())) {
             Item item = (Item) e;
             String itemName = item.getName();
+            Upgrade major = Upgrade.findMajor(itemName);
+            if(major != null && InventoryService.knows(major)) {
+                if(health > 0) sell(item, major);
+                return;
+            }
             if(itemName.contains("O2_large")) {
                 health += 25;
                 GdxGame.getAudioService().playSound("oxygen");
@@ -761,6 +769,16 @@ public class Player extends Entity {
         range = Math.round(range);
         range /= 100;
         return range;
+    }
+
+    /** The player has one already, so this one becomes midasium. */
+    private static void sell(Item item, Upgrade upgrade) {
+        long value = Economy.getDuplicateValue(World.CURRENT);
+        DataService.sell(World.CURRENT, item, value);
+        GoldFlecks.count(value);
+        GdxGame.getAudioService().playSound("item", 0.6f);
+        GdxGame.getUiService().addMessage(Messages.sold(upgrade.getTitle(), value));
+        item.destroy();
     }
 
     private void addToInventory(Item item) {

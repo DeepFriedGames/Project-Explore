@@ -148,6 +148,7 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 **Also in this milestone,** from [ECONOMY.md](ECONOMY.md), and not yet in the time estimates:
 
+- **Upgrades become keys.** In milestone 2 they're rewards (decided by the owner): nothing major needs one, apart from the Bombs, which need the Ball. Here, Mid planets get places that only an upgrade opens.
 - Settlements, where midasium is traded for upgrades, including the four small boosts.
 - **Put back what was taken out of the Collective's shop**, once the worlds that need it are ready:
   - The Nautilus (2 million), with Aquatic worlds, and the Terra Firma (1 billion), with Gaseous ones.
