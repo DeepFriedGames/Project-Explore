@@ -1,20 +1,24 @@
 package com.shdwfghtr.explore;
 
 /** How much midasium everything pays. Change the numbers here; docs/ECONOMY.md has the plan behind them.
- *  A normal planet holds about 34 gold blocks (from 11 to 70), so an early one pays about 100 with its boss. */
+ *  Every planet holds at least GOLD_BLOCKS of them, so an early one pays 500 without having to find them all (#165). */
 public class Economy {
     /** From one gold block, before the planet type multiplies it. */
-    public static final long BLOCK_MIDASIUM = 2;
+    public static final long BLOCK_MIDASIUM = 10;
     /** From a beaten boss, before the planet type multiplies it. It's always exactly this much. */
-    public static final long BOSS_MIDASIUM = 30;
-    /** A dying boss throws out its payment in pieces of this size. What isn't caught is paid when it's gone. */
-    public static final long BOSS_PIECES = 10;
+    public static final long BOSS_MIDASIUM = 200;
+    /** A dying boss throws out its payment in this many pieces. What isn't caught is paid when it's gone. */
+    public static final int BOSS_PIECES = 20;
+    /** A beaten creature drops from 1 to this many specks, each worth 1 before the planet type multiplies it. */
+    public static final int ENEMY_SPECKS = 3;
+    /** Blocks are added where the player can get to until a planet has this many, and always at least MORE_BLOCKS. */
+    static final int GOLD_BLOCKS = 50, MORE_BLOCKS = 15;
     public static final long EARLY = 1, MID = 3, LATE = 3;
 
     //what the Collective charges. None of it is paid back
     public static final long GENERATOR_PRICE = 500;
     /** The plan's 50 thousand is for the full game, where mid planets pay 100 thousand. Here early planets pay about
-     *  100 and Ringed ones about 300, so this is what suits those. */
+     *  700 and Ringed ones about 2,000. */
     public static final long BELL_JAR_PRICE = 1500;
     /** Shown in the shop from the start, though they can't be bought yet. */
     public static final long NAUTILUS_PRICE = 2000000L, TERRA_FIRMA_PRICE = 1000000000L;

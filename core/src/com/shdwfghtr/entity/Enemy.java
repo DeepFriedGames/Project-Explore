@@ -222,7 +222,10 @@ public class Enemy extends Entity {
 		ParticleService.colorEffect(effect, World.CURRENT.palette[8]);
 		effect.setPosition(getCenterX(), getCenterY());
         GdxGame.getParticleService().add(effect);
-		if(!isDead()) dropItem(getCenterX(), getCenterY());
+		if(!isDead()) {
+			dropItem(getCenterX(), getCenterY());
+			if(!(this instanceof Boss)) LooseMidasium.dropFrom(this);
+		}
 		super.destroy();
 	}
 

@@ -63,6 +63,7 @@ public class World {
     private final Array<Entity> inactiveEntities = new Array<Entity>();
     private final Array<Spawner> spawners = new Array<Spawner>();
     HashSet<Integer> switchSpots; //the tiles that can be shot before any locked door is open, counted along the rows
+    HashSet<Integer> addedGold = new HashSet<Integer>(); //blocks that were added at the end, by column and row like those
     Sector beforeLostBoss; //the room left of a boss room that has no map, so would have held its locked door
 
     /** Draws the numbers that make this planet: first its rooms, then what's in them. Nothing else may use it, or the
@@ -373,10 +374,12 @@ public class World {
                             else if(index == 2)
                                 addEntity(new Glibber(this, worldX - 8, worldY));
                         } else if (id == '@') {
-                            if (random.nextFloat() < Item.PROB_GENERIC_ITEM) {
+                            boolean added = addedGold.contains((sector.getYi() * Sector.HEIGHT + y) * getWidth() * Sector.WIDTH
+                                    + sector.getXi() * Sector.WIDTH + x);
+                            if (added || random.nextFloat() < Item.PROB_GENERIC_ITEM) {
                                 //gold blocks held one of these items. The number is still drawn, so the rest of the
                                 //planet stays the same
-                                random.nextInt(Item.GENERIC_ITEMS.size());
+                                if(!added) random.nextInt(Item.GENERIC_ITEMS.size());
                                 Midasium gold = new Midasium(Economy.getBlockValue(this), false, worldX - 1, worldY - 1) {
                                     @Override
                                     public void draw(Batch batch) {

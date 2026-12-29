@@ -17,8 +17,11 @@ public class Midasium extends Item {
     /** Where the specks are in its picture, from the bottom left. */
     private static final int[][] SPECKS = {{9,10},{4,9},{11,8},{7,7},{2,6},{10,5},{3,4},{11,3},{7,2},{1,2},{13,1},{3,0}};
 
-    private Array<TextureAtlas.AtlasRegion> glints, flecks;
-    private final long value;
+    private static final float REACH = 44; //the player only has to come this near, which also gets it out of a wall
+
+    private Array<TextureAtlas.AtlasRegion> glints;
+    private TextureRegion picture; //of the other sizes. Null for the pile of specks
+    final long value;
     private final boolean fromBoss;
 
     /** @param fromBoss a piece of a boss's payment, rather than what was in a gold block */
@@ -32,13 +35,28 @@ public class Midasium extends Item {
     @Override
     public void loadAnimation(World world) {
         setAnimation(new Animation<TextureRegion>(0.2f, world.entityAtlas.findRegions("midasium_specks")));
+        String size = value < 10 ? "speck" : value < 100 ? null : value < 500 ? "chunk" : "chunks";
+        picture = size == null ? null : world.entityAtlas.findRegion("midasium_" + size);
         glints = world.entityAtlas.findRegions("midasium_glint");
-        flecks = world.entityAtlas.findRegions("midasium_flake");
+    }
+
+    @Override
+    public Rectangle getBox() {
+        return new Rectangle(getCenterX() - REACH / 2, getCenterY() - REACH / 2, REACH, REACH);
+    }
+
+    /** From its middle to its lowest pixel. */
+    float getHalfHeight() {
+        return picture == null ? 8 : picture.getRegionHeight() / 2f;
     }
 
     /** The specks, and here and there one that catches the light. Drawing it changes nothing. */
     @Override
     public void draw(Batch batch) {
+        if(picture != null) {
+            drawPicture(batch);
+            return;
+        }
         super.draw(batch);
         Rectangle box = getBoundingRectangle();
         int piece = mix((int) box.x * 31 + (int) box.y);
@@ -61,6 +79,18 @@ public class Midasium extends Item {
             if(((view + mix(piece + i * 101)) & 31) == 0) glint(batch, box, i, 0);
     }
 
+    /** One solid piece, with a twinkle that wanders over it. */
+    private void drawPicture(Batch batch) {
+        int width = picture.getRegionWidth(), height = picture.getRegionHeight();
+        float x = Math.round(getCenterX() - width / 2f), y = Math.round(getCenterY() - height / 2f);
+        batch.draw(picture, x, y);
+        int turn = (int) (stateTime / 0.5f), random = mix(turn * 31 + (int) value);
+        float since = stateTime - turn * 0.5f;
+        if(width > 5 && since < 0.24f)
+            batch.draw(glints.get(since < 0.08f || since >= 0.16f ? 0 : 1),
+                    x + width / 4 + random % (width / 2) - 2, y + height / 4 + (random >> 8) % (height / 2) - 2);
+    }
+
     private void glint(Batch batch, Rectangle box, int speck, int size) {
         batch.draw(glints.get(size), box.x + SPECKS[Math.abs(speck)][0] - 2, box.y + SPECKS[Math.abs(speck)][1] - 2);
     }
@@ -73,13 +103,19 @@ public class Midasium extends Item {
     void collect(World world) {
         if(isDead()) return;
         boolean first = DataService.getMidasium() == 0;
-        if(fromBoss) DataService.payBossMidasium(value);
-        else DataService.emptyBlock(world, this, value);
+        long before = DataService.getMidasium();
+        pay(world);
+        GoldFlecks.count(DataService.getMidasium() - before);
         GdxGame.getAudioService().playSound("item", 0.6f);
         if(first) GdxGame.getUiService().addMessage(Messages.FIRST_MIDASIUM);
         Rectangle box = getBoundingRectangle();
         for(int[] speck : SPECKS)
-            GoldFlecks.add(box.x + speck[0], box.y + speck[1]);
+            if(value >= 10 || speck[0] % 4 == 3) GoldFlecks.add(box.x + speck[0], box.y + speck[1]);
         destroy();
+    }
+
+    void pay(World world) {
+        if(fromBoss) DataService.payBossMidasium(value);
+        else DataService.emptyBlock(world, this, value);
     }
 }

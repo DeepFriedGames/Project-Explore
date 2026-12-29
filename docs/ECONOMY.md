@@ -31,7 +31,7 @@
 
 **Decided by the owner:** they're sold for midasium, in this order.
 
-The game sells the first two so far. The Bell Jar costs 1,500 there (`Economy.java`), because planets don't yet pay the mid and late amounts below: an early one pays about 100 and a Ringed one about 300.
+The game sells the first two so far. The Bell Jar costs 1,500 there (`Economy.java`), because planets don't yet pay the mid and late amounts below: an early one holds about 700 with its boss and a Ringed one about 2,000, so one early planet pays for the generator (#165).
 
 | Item | Opens | Also | Example price |
 |---|---|---|---|
@@ -107,7 +107,7 @@ The game sells the first two so far. The Bell Jar costs 1,500 there (`Economy.ja
 
 | Stage | A planet pays, boss included |
 |---|---|
-| **Early** | 100 |
+| **Early** | 500 (decided by the owner in #165; it was 100) |
 | **Mid** | 100 thousand |
 | **Late** | 100 million |
 

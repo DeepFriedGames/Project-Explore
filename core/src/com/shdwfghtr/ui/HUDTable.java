@@ -1,5 +1,7 @@
 package com.shdwfghtr.ui;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -7,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.entity.GoldFlecks;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
@@ -113,7 +116,12 @@ public class HUDTable extends Table {
         }
     }
 
+    /** Every time there's more, it turns gold for a moment and jumps up. */
     private static class MidasiumLabel extends Label {
+        private static final float FLASH = 0.8f, HOP = 4; //in seconds, and pixels
+        private long shown = DataService.getMidasium();
+        private float flash;
+
         MidasiumLabel(Skin skin) {
             super(": " + ShortNumber.format(DataService.getMidasium()), skin);
         }
@@ -121,7 +129,20 @@ public class HUDTable extends Table {
         @Override
         public void act(float delta) {
             super.act(delta);
-            setText(": " + ShortNumber.format(DataService.getMidasium()));
+            long total = DataService.getMidasium();
+            if(total > shown) flash = FLASH;
+            shown = total;
+            flash = Math.max(0, flash - delta);
+            setText(": " + ShortNumber.format(total));
+            setColor(flash > 0 ? GoldFlecks.GOLD : Color.WHITE);
+        }
+
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            float hop = Math.round(HOP * flash / FLASH);
+            moveBy(0, hop);
+            super.draw(batch, parentAlpha);
+            moveBy(0, -hop);
         }
     }
 
