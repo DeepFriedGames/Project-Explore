@@ -104,8 +104,8 @@ public class TravelScreen extends Menu implements Selector.Screen {
         createButtons();
         selector = new Selector(this) { //for keyboard and gamepad
             @Override
-            boolean isSpreadOut() {
-                return !menu.hasParent(); //the Information page is a list
+            boolean isSpreadOut(Actor actor) {
+                return actor.getParent() == system; //the planets, over the row of buttons
             }
         };
         if(DataService.hasSaveNotice()) showSaveNotice();
