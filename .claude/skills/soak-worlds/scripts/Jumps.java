@@ -12,8 +12,8 @@ import java.util.*;
  */
 public class Jumps {
     static final int W = 17, H = 14, TILE = 16;
-    static final float JUMP = 4.55f, EASY_JUMP = 4.4f, GRAVITY = 0.14f, HEIGHT = 24.5f; // the player's height in the air
-    static final int BODY = 28, PER_TILE = 32; // the player's width, and a tile, in half pixels. A step is 3 of them
+    static final float JUMP = 4.44f, EASY_JUMP = 4.35f, EASY_SPIN = 4.05f, GRAVITY = 0.14f, HEIGHT = 24.5f; // the player's height in the air
+    static final int BODY = 20, PER_TILE = 32; // the player's width, and a tile, in half pixels. A step is 3 of them, and 2 from standing
     static final int HOLD = 8, FOOT = 8; // for EASY: steps between changes of the keys, and half pixels of foot on the ground
     static final int REACH = 22 * PER_TILE, LONGEST = 220;
 
@@ -76,20 +76,22 @@ public class Jumps {
         for (long[][] walls : new long[][][]{solid, broken}) {
             long[] here = new long[size]; for (int x = floor[1]; x <= floor[2]; x++) if (!get(walls[floor[0]], x) && !get(walls[floor[0] + 1], x)) here[(x >> 6) - base] |= 1L << x;
             long[][] still = {here, new long[size], new long[size]};
-            fly(still, floor[0] * TILE, 0, walls, false); // off the edge, or through a broken floor
-            fly(still, floor[0] * TILE, easy ? EASY_JUMP : JUMP, walls, true);
+            fly(still, floor[0] * TILE, 0, 3, walls, false); // off the edge, or through a broken floor
+            // PERFECT is as high as from standing and as far as spinning, which is more than any one jump
+            if (easy) { fly(still, floor[0] * TILE, EASY_JUMP, 2, walls, true); fly(still, floor[0] * TILE, EASY_SPIN, 3, walls, true); }
+            else fly(still, floor[0] * TILE, JUMP, 3, walls, true);
         }
         landings.clear(id);
         return leadsTo[id] = landings.stream().toArray();
     }
 
     /** where: positions while standing still, moving left and moving right. PERFECT only uses the first. */
-    private void fly(long[][] where, float y, float dy, long[][] walls, boolean canRelease) {
+    private void fly(long[][] where, float y, float dy, int step, long[][] walls, boolean canRelease) {
         int kinds = easy ? 3 : 1, low = size, high = -1; long[][] now = new long[kinds][]; // low to high is the part with any positions in it
         for (int k = 0; k < kinds; k++) { now[k] = where[k].clone(); for (int i = 0; i < size; i++) if (now[k][i] != 0) { low = Math.min(low, i); high = Math.max(high, i); } }
         long[] next = new long[size], moved = new long[size];
         for (int t = 0; t < LONGEST && low <= high; t++) {
-            if (canRelease && t > 0 && dy > 0 && t % (easy ? HOLD : 2) == 0) fly(now, y, 0, walls, false);
+            if (canRelease && t > 0 && dy > 0 && t % (easy ? HOLD : 2) == 0) fly(now, y, 0, step, walls, false);
             dy -= gravity;
             int feet = row(y), middle = row(y + HEIGHT / 2), head = row(y + HEIGHT);
             if (feet < 0 || head >= rows) return;
@@ -103,8 +105,8 @@ public class Jumps {
             for (int k = 0; k < kinds; k++) {
                 long[] s = now[k]; Arrays.fill(moved, low, high + 1, 0);
                 if (!easy || k == 0) System.arraycopy(s, low, moved, low, high - low + 1);
-                if (!easy || k == 1) left(s, moved, a, b, c, low, high);
-                if (!easy || k == 2) right(s, moved, a, b, c, low, high);
+                if (!easy || k == 1) left(s, moved, a, b, c, low, high, step);
+                if (!easy || k == 2) right(s, moved, a, b, c, low, high, step);
                 for (int i = low; i <= high; i++) {
                     long stopped = moved[i] & stop[i + base]; next[i] = moved[i] & ~stop[i + base];
                     if (stopped != 0) { if (falling) land(stopped, i, hit + 1); else { if (bumped == null) bumped = new long[3][size]; bumped[k][i] = stopped; } }
@@ -112,7 +114,7 @@ public class Jumps {
                 }
                 now[k] = next; next = s; Arrays.fill(next, low, high + 1, 0);
             }
-            if (bumped != null) fly(bumped, hit * TILE - HEIGHT - 0.01f, 0, walls, false); // the head hit a ceiling, and the player falls from there
+            if (bumped != null) fly(bumped, hit * TILE - HEIGHT - 0.01f, 0, step, walls, false); // the head hit a ceiling, and the player falls from there
             low = first; high = last; y = to;
         }
     }
@@ -120,19 +122,19 @@ public class Jumps {
     private static int row(float y) { return (int) Math.floor(y / TILE); }
 
     /** One step to a side. A wall stops the player right in front of it. */
-    private void right(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high) {
-        long before = 0;
+    private void right(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high, int step) {
+        long before = 0, third = step == 3 ? -1L : 0;
         for (int i = low; i <= high; i++) {
             long f = s[i], open = open(a, b, c, i), wall = ~open >>> 1 | ~open(a, b, c, i + 1) << 63;
-            to[i] |= open & ((f << 3 | before >>> 61) | wall & (f | f << 1 | f << 2 | before >>> 63 | before >>> 62));
+            to[i] |= open & ((f << step | before >>> 64 - step) | wall & (f | f << 1 | before >>> 63 | third & (f << 2 | before >>> 62)));
             before = f;
         }
     }
-    private void left(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high) {
-        long before = 0;
+    private void left(long[] s, long[] to, long[] a, long[] b, long[] c, int low, int high, int step) {
+        long before = 0, third = step == 3 ? -1L : 0;
         for (int i = high; i >= low; i--) {
             long f = s[i], open = open(a, b, c, i), wall = ~open << 1 | ~open(a, b, c, i - 1) >>> 63;
-            to[i] |= open & ((f >>> 3 | before << 61) | wall & (f | f >>> 1 | f >>> 2 | before << 63 | before << 62));
+            to[i] |= open & ((f >>> step | before << 64 - step) | wall & (f | f >>> 1 | before << 63 | third & (f >>> 2 | before << 62)));
             before = f;
         }
     }

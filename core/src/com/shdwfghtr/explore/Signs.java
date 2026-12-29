@@ -8,22 +8,17 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IntArray;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.entity.Boss;
 import com.shdwfghtr.entity.Door;
-import com.shdwfghtr.entity.Entity;
-import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.entity.Switch;
 
-/** The signs on one planet: roots, cracks and the like, that lead the player to the key item and then to the boss. The
- *  way is worked out when the planet has its entities, and again if the player reaches the goals in another order. The
- *  signs are chosen with random numbers of their own, so the planet is the same as without them. They are drawn between
- *  the background and the tiles. */
+/** The signs on one planet: roots, cracks and the like, that hint at the way to the key item and then to the boss. They
+ *  are made once, when the planet has its entities, and never change: not when a door opens, nor when a goal is reached,
+ *  nor on a later visit. They are chosen with random numbers of their own, so the planet is the same as without them.
+ *  They are drawn between the background and the tiles. */
 public class Signs {
     private static final String KEY_ITEMS = "ICBWGJP"; //the ones that WorldLoader calls main items
-    private static final String[] PIECES = {"straight", "corner", "fork", "end", "flower"}; //as numbered in Trail
-    private static final int CHECK_EVERY = 10; //steps between looking whether a goal has been reached
-    private static final float GROW = 40, FADE = 1; //pieces per second, and seconds for the old ones to go
+    private static final String[] PIECES = {"straight", "corner", "fork", "end", "flower", "start"}; //as numbered in Trail
     //a gentle light runs along the signs, towards the way on: pieces per second, pieces from one to the next, and how
     //dark it is in between
     private static final float LIGHT_SPEED = 9, LIGHT_LENGTH = 12, LIGHT_LOW = 0.72f;
@@ -31,19 +26,11 @@ public class Signs {
     private final World world;
     private long seed;
     private final Array<Door> doors = new Array<Door>();
-    private Array<RoutePlanner.Lock> locks = new Array<RoutePlanner.Lock>();
-    private char[][] tiles; //as they were on landing, with every door shut and every block whole
-    private RoutePlanner planner;
-    private Entity keyItem; //null if the planet has none, or the player already has it
-    private int keyPlace = -1, bossPlace = -1;
-    private boolean bossBeaten;
+    private final Array<Switch> switches = new Array<Switch>(); //for each door
+    private int columns, keyPlace = -1, bossPlace = -1;
     private Array<RoutePlanner.Leg> legs = new Array<RoutePlanner.Leg>();
     private Array<Array<Trail>> trails = new Array<Array<Trail>>(); //for each leg
-    private Array<Trail> leaving; //the signs that fade away
-    private int current, steps;
-    private SignPlan next; //while it's being made
-    private boolean strayed; //the player is somewhere else than the signs
-    private float changed = -100; //when the player reached the last goal, on the planet's clock
+    private Array<IntArray> ways = new Array<IntArray>();
 
     private TextureAtlas atlas;
     private TextureRegion dot;
@@ -62,40 +49,48 @@ public class Signs {
     /** Called for each door with a switch, before plan. */
     void addLock(Door door, Switch target) {
         doors.add(door);
-        locks.add(new RoutePlanner.Lock(null, getPlace(target.getCenterX(), target.getCenterY())));
+        switches.add(target);
     }
 
     /** Called once, when everything on the planet is in its place. */
     void plan() {
-        if(SignStyle.of(world.index) == null) return;
-        tiles = new char[world.getHeight() * Sector.HEIGHT][world.getWidth() * Sector.WIDTH];
+        SignStyle style = SignStyle.of(world.index);
+        if(style == null) return;
+        columns = world.getWidth() * Sector.WIDTH;
+        char[][] tiles = new char[world.getHeight() * Sector.HEIGHT][columns];
         int start = -1;
         for(int y = 0; y < tiles.length; y++)
-            for(int x = 0; x < tiles[y].length; x++) {
+            for(int x = 0; x < columns; x++) {
                 Sector sector = world.getSector(x / Sector.WIDTH, y / Sector.HEIGHT);
                 char c = tiles[y][x] = sector.getChar(x % Sector.WIDTH, y % Sector.HEIGHT);
-                if(c == 'S') start = y * tiles[y].length + x;
-                else if(c == '$') bossPlace = y * tiles[y].length + x;
-                else if(isKeyItem(sector, c)) keyPlace = y * tiles[y].length + x;
+                if(c == 'S') start = y * columns + x;
+                else if(c == '$') bossPlace = y * columns + x;
+                else if(isKeyItem(sector, c)) keyPlace = y * columns + x;
             }
-        //a door is wider than its letter
+        if(start < 0) return;
+        //without any jump_up, or a planet's trail would change after one
+        float speed = Player.JUMP_SPEED;
+        int height = (int) (speed * speed / (2 * World.GRAVITY * world.gravity) / Tile.HEIGHT);
+        SignPlan plan = new SignPlan(tiles, createLocks(), start, keyPlace, bossPlace, height, style, seed);
+        plan.make();
+        legs = plan.legs;
+        trails = plan.trails;
+        ways = plan.ways;
+    }
+
+    /** Every door with a switch counts as locked, even if the player has opened it on an earlier visit. */
+    private Array<RoutePlanner.Lock> createLocks() {
+        Array<RoutePlanner.Lock> locks = new Array<RoutePlanner.Lock>();
         for(int i = 0; i < doors.size; i++) {
             Door door = doors.get(i);
+            Switch target = switches.get(i);
+            //a door is wider than its letter
             IntArray covered = new IntArray();
             for(float y = door.getY() + 1; y < door.getTop(); y += Tile.HEIGHT)
                 for(float x = door.getX() + 1; x < door.getRight(); x += Tile.WIDTH) covered.add(getPlace(x, y));
-            locks.set(i, new RoutePlanner.Lock(covered.toArray(), locks.get(i).target));
+            locks.add(new RoutePlanner.Lock(covered.toArray(), getPlace(target.getCenterX(), target.getCenterY())));
         }
-        if(keyPlace >= 0) {
-            float x = (keyPlace % tiles[0].length + 0.5f) * Tile.WIDTH, y = (keyPlace / tiles[0].length + 0.5f) * Tile.HEIGHT;
-            for(Entity entity : world.getInactiveEntities())
-                if(entity instanceof Item && entity.getBox().contains(x, y)) keyItem = entity;
-        }
-        bossBeaten = bossPlace < 0 || Boss.isDefeated(world);
-        if(start < 0) return;
-        SignPlan plan = createPlan(start);
-        plan.make();
-        use(plan);
+        return locks;
     }
 
     private static boolean isKeyItem(Sector sector, char c) {
@@ -103,75 +98,8 @@ public class Signs {
         return name.startsWith("item") && name.length() > 4 && name.charAt(4) == c && KEY_ITEMS.indexOf(c) >= 0;
     }
 
-    private SignPlan createPlan(int start) {
-        lookAtDoors();
-        return new SignPlan(world, tiles, locks, start, isKeyTaken() ? -1 : keyPlace, bossBeaten ? -1 : bossPlace, seed);
-    }
-
-    private void use(SignPlan plan) {
-        legs = plan.legs;
-        trails = plan.trails;
-        planner = plan.planner;
-        locks = plan.locks;
-        current = 0;
-        lookAtDoors(); //planning opened those that the player will have to
-    }
-
-    private void lookAtDoors() {
-        for(int i = 0; i < locks.size; i++) locks.get(i).open = !doors.get(i).isLocked();
-    }
-
     private int getPlace(float x, float y) {
-        return (int) (y / Tile.HEIGHT) * world.getWidth() * Sector.WIDTH + (int) (x / Tile.WIDTH);
-    }
-
-    private boolean isKeyTaken() {
-        return keyItem == null || keyItem.isDead();
-    }
-
-    private boolean isDone(RoutePlanner.Leg leg) {
-        if(leg.kind == RoutePlanner.SWITCH) return leg.lock.open;
-        return leg.kind == RoutePlanner.ITEM ? isKeyTaken() : bossBeaten;
-    }
-
-    /** Called once for each step of play. When the player reaches a goal, the signs lead on to the next one. After the
-     *  boss there's nothing left to lead to, so they fade away. */
-    void step() {
-        if(planner == null || ++steps % CHECK_EVERY != 0) return;
-        if(next != null && next.isReady()) {
-            //if there's no way from there, the signs that are there now are still true
-            if(next.legs.size > 0) {
-                leave();
-                use(next);
-            }
-            next = null;
-        }
-        lookAtDoors();
-        if(!bossBeaten) bossBeaten = Boss.isDefeated(world);
-        //goals can be reached in another order. Then the player is somewhere else than the signs, so they're made again
-        for(int i = legs.size - 1; i > current; i--)
-            if(isDone(legs.get(i))) {
-                legs.removeIndex(i);
-                trails.removeIndex(i);
-                strayed = true;
-            }
-        if(current < legs.size && isDone(legs.get(current))) {
-            leave();
-            current++;
-        }
-        if(current >= legs.size) strayed = false;
-        if(!strayed || next != null) return;
-        int place = getPlace(Player.CURRENT.getCenterX(), Player.CURRENT.getY() + 1);
-        if(!planner.hasSpace(place)) return; //in a moment, then
-        strayed = false;
-        next = createPlan(place);
-        next.begin();
-    }
-
-    /** The signs of this leg fade away, and the next ones grow. */
-    private void leave() {
-        leaving = current < trails.size ? trails.get(current) : null;
-        changed = TimeService.getPlanetTime();
+        return (int) (y / Tile.HEIGHT) * columns + (int) (x / Tile.WIDTH);
     }
 
     // ---- the pictures ----------------------------------------------------
@@ -188,57 +116,58 @@ public class Signs {
 
     /** Only the rooms in view are drawn, and nothing is worked out or made here. */
     void draw(Batch batch) {
-        if(atlas == null || trails.size == 0) return;
-        float since = TimeService.getPlanetTime() - changed;
-        if(leaving != null && since < FADE) drawLeg(batch, leaving, 1 - since / FADE, Integer.MAX_VALUE);
-        if(current < trails.size) drawLeg(batch, trails.get(current), 1, (int) (since * GROW));
+        if(atlas == null) return;
+        for(int leg = 0; leg < trails.size; leg++)
+            for(int i = 0; i < trails.get(leg).size; i++) drawTrail(batch, trails.get(leg).get(i));
         batch.setColor(Color.WHITE);
     }
 
-    private void drawLeg(Batch batch, Array<Trail> leg, float alpha, int length) {
-        for(int i = 0; i < leg.size; i++) {
-            Trail trail = leg.get(i);
-            Sector sector = world.getSector(trail.room % world.getWidth(), trail.room / world.getWidth());
-            if(sector.getX() > GameCamera.CURRENT.getRight() || sector.getRight() < GameCamera.CURRENT.getX()
-                    || sector.getY() > GameCamera.CURRENT.getTop() || sector.getTop() < GameCamera.CURRENT.getY()) continue;
-            float time = TimeService.getPlanetTime();
-            for(int n = 0; n < trail.line.size && n < length; n++) {
-                Trail.Sign sign = trail.line.get(n);
-                boolean left = sign.kind == Trail.CORNER ? (sign.out - sign.in + 4) % 4 == 3 : sign.flipped;
-                setLight(batch, n - time * LIGHT_SPEED, alpha, sign.light);
-                drawPiece(batch, pieces[sign.kind], sign.place, 1, left ? -1 : 1, sign.in * 90);
-            }
-            for(int n = 0; n < trail.flowers.size && n < length; n++) {
-                Trail.Sign sign = trail.flowers.get(n);
-                boolean sway = (int) (time * 1.5f + n * 0.4f) % 2 == 1;
-                setLight(batch, n * 3 - time * LIGHT_SPEED, alpha, sign.light);
-                drawPiece(batch, pieces[sway ? Trail.KINDS : Trail.FLOWER], sign.place, sign.out == RoutePlanner.LEFT ? -1 : 1, 1, 0);
-            }
+    private void drawTrail(Batch batch, Trail trail) {
+        Sector sector = world.getSector(trail.room % world.getWidth(), trail.room / world.getWidth());
+        if(sector.getX() > GameCamera.CURRENT.getRight() || sector.getRight() < GameCamera.CURRENT.getX()
+                || sector.getY() > GameCamera.CURRENT.getTop() || sector.getTop() < GameCamera.CURRENT.getY()) return;
+        float time = TimeService.getPlanetTime();
+        drawPieces(batch, trail.shoots, time);
+        drawPieces(batch, trail.line, time);
+        for(int n = 0; n < trail.flowers.size; n++) {
+            Trail.Sign sign = trail.flowers.get(n);
+            boolean sway = (int) (time * 1.5f + n * 0.4f) % 2 == 1;
+            setLight(batch, sign.step - time * LIGHT_SPEED, sign.light);
+            drawPiece(batch, pieces[sway ? Trail.KINDS : Trail.FLOWER], sign.place, sign.out == RoutePlanner.LEFT ? -1 : 1, 1, 0);
         }
     }
 
-    private static void setLight(Batch batch, float at, float alpha, float most) {
+    private void drawPieces(Batch batch, Array<Trail.Sign> signs, float time) {
+        for(int n = 0; n < signs.size; n++) {
+            Trail.Sign sign = signs.get(n);
+            boolean left = sign.kind == Trail.CORNER ? (sign.out - sign.in + 4) % 4 == 3 : sign.flipped;
+            setLight(batch, sign.step - time * LIGHT_SPEED, sign.light);
+            drawPiece(batch, pieces[sign.kind], sign.place, 1, left ? -1 : 1, sign.in * 90);
+        }
+    }
+
+    private static void setLight(Batch batch, float at, float most) {
         float wave = 0.5f + 0.5f * (float) Math.cos(at * 2 * Math.PI / LIGHT_LENGTH);
         float light = most * (LIGHT_LOW + (1 - LIGHT_LOW) * wave * wave);
-        batch.setColor(light, light, light, alpha);
+        batch.setColor(light, light, light, 1);
     }
 
     private void drawPiece(Batch batch, TextureRegion piece, int place, float scaleX, float scaleY, float rotation) {
         if(piece == null) return;
-        batch.draw(piece, place % tiles[0].length * Tile.WIDTH, place / tiles[0].length * Tile.HEIGHT,
+        batch.draw(piece, place % columns * Tile.WIDTH, place / columns * Tile.HEIGHT,
                 Tile.WIDTH / 2, Tile.HEIGHT / 2, Tile.WIDTH, Tile.HEIGHT, scaleX, scaleY, rotation);
     }
 
-    /** For testing: the whole route on a map where each tile is one pixel. What the signs show now is white, and what
-     *  comes later is in the planet's highlight color. Rooms with a choice have a bar below them. */
+    /** For testing: the whole route on a map where each tile is one pixel. The way to the first goal is white, and what
+     *  comes later is in the planet's highlight color. Rooms with a choice on the first part have a bar below them. */
     public void drawRoute(Batch batch, float x, float y) {
         if(dot == null) return;
-        for(int i = legs.size - 1; i >= current; i--) {
-            batch.setColor(i == current ? Color.WHITE : world.palette[1]);
+        for(int i = legs.size - 1; i >= 0; i--) {
+            batch.setColor(i == 0 ? Color.WHITE : world.palette[1]);
             IntArray path = legs.get(i).path;
             for(int n = 0; n < path.size; n++)
-                batch.draw(dot, x + path.get(n) % tiles[0].length, y + path.get(n) / tiles[0].length, 1, 1);
-            if(i == current)
+                batch.draw(dot, x + path.get(n) % columns, y + path.get(n) / columns, 1, 1);
+            if(i == 0)
                 for(Trail trail : trails.get(i))
                     if(trail.fork) batch.draw(dot, x + trail.room % world.getWidth() * Sector.WIDTH + 1,
                             y + trail.room / world.getWidth() * Sector.HEIGHT, Sector.WIDTH - 2, 1);
@@ -252,7 +181,7 @@ public class Signs {
 
     // ---- for the soak-worlds skill ---------------------------------------
 
-    /** Every leg: what its goal is (0 item, 1 switch, 2 boss), the goal's tile, a tile of the door that its switch opens
+    /** Every leg: what its goal is (0 item, 1 switch, 2 boss, 3 a false one), the goal's tile, a tile of the door that its switch opens
      *  or -1, where it starts, and how many tiles of climbing are more than the player can do. */
     public int[][] describeLegs() {
         int[][] all = new int[legs.size][];
@@ -265,17 +194,28 @@ public class Signs {
 
     /** Every sign: its leg, its trail (one for each room on the leg, counted through), its kind as in PIECES, its tile,
      *  where it points, as 0 right, 1 up, 2 left or 3 down, and the same for where it comes from: the direction in which
-     *  the piece before it points if they join. Last comes the side where it lies against something solid, or -1. */
+     *  the piece before it points if they join. Then the side where it lies against something solid, or -1, and last
+     *  whether it's a side shoot (1) or not (0). */
     public int[][] describeSigns() {
         Array<int[]> all = new Array<int[]>();
         int number = 0;
         for(int i = 0; i < trails.size; i++)
             for(Trail trail : trails.get(i)) {
-                for(Trail.Sign sign : trail.line) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in, sign.surface});
-                for(Trail.Sign sign : trail.flowers) all.add(new int[]{i, number, sign.kind, sign.place, sign.out, sign.in, sign.surface});
+                describe(all, trail.line, i, number, 0);
+                describe(all, trail.flowers, i, number, 0);
+                describe(all, trail.shoots, i, number, 1);
                 number++;
             }
         return all.toArray(int[].class);
+    }
+
+    private static void describe(Array<int[]> all, Array<Trail.Sign> signs, int leg, int number, int shoot) {
+        for(Trail.Sign sign : signs) all.add(new int[]{leg, number, sign.kind, sign.place, sign.out, sign.in, sign.surface, shoot});
+    }
+
+    /** The line that the signs of one leg follow, tile by tile, with its gaps. */
+    public int[] describeWay(int leg) {
+        return ways.get(leg).toArray();
     }
 
     /** The player's way for one leg, tile by tile. */
@@ -285,6 +225,6 @@ public class Signs {
 
     /** The tiles of the key item and the boss, or -1. */
     public int[] describeGoals() {
-        return new int[]{isKeyTaken() ? -1 : keyPlace, bossBeaten ? -1 : bossPlace};
+        return new int[]{keyPlace, bossPlace};
     }
 }

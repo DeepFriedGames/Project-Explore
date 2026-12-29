@@ -29,8 +29,17 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
     }
 
 	@Override
+	int getDirection() {
+		int direction = super.getDirection();
+		if(direction != 0) return direction;
+		//the d-pad, when the stick is at rest
+		if(GAMEPAD.getButton(ControllerService.getInput("left"))) return -1;
+		return GAMEPAD.getButton(ControllerService.getInput("right")) ? 1 : 0;
+	}
+
+	@Override
 	float getPace() {
-		if(!ControllerService.isUsingAxis()) return 1;
+		if(!ControllerService.isUsingAxis() || !stick.isPushed("left") && !stick.isPushed("right")) return 1;
 		return getStickPace(GAMEPAD.getAxis(ControllerService.getInput("x-axis")), GAMEPAD.getAxis(ControllerService.getInput("y-axis")));
 	}
 
@@ -42,17 +51,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 			moveStick(GAMEPAD.getAxis(ControllerService.getInput("x-axis")), -GAMEPAD.getAxis(ControllerService.getInput("y-axis")), DEAD_ZONE, AIM_ZONE);
 		super.act(delta);
 		if(player != null && gameScreen.getState() == GameState.PLAY) {
-			if(GAMEPAD.getButton(ControllerService.getInput("left"))) {
-				if(turn(-1))
-					if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = -getPlayer().speed;
-					else if(getPlayer().RUN) getPlayer().d.x -= 0.05f;
-
-			} else if(GAMEPAD.getButton(ControllerService.getInput("right"))) {
-				if(turn(1))
-					if(Math.abs(getPlayer().d.x) < getPlayer().speed) getPlayer().d.x = getPlayer().speed;
-					else if(getPlayer().RUN) getPlayer().d.x += 0.05f;
-
-			} if(GAMEPAD.getButton(ControllerService.getInput("shoot")))  {	
+			if(GAMEPAD.getButton(ControllerService.getInput("shoot")))  {	
 				if(getPlayer().charge >= Player.MAX_CHARGE) 	
 					getPlayer().charge = Player.MAX_CHARGE;
 				else if((getPlayer().MISSILE && !getPlayer().MORPH && getPlayer().itemActive("charge_missile"))

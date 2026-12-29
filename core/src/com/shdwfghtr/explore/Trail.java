@@ -6,16 +6,17 @@ import com.badlogic.gdx.utils.IntArray;
 import java.util.Arrays;
 import java.util.Random;
 
-/** The signs in one room, for one leg of the route: a line that grows from where the player comes in to where they go
- *  on, or cracks and flowers beside the last part of the way. */
+/** The signs in one room, for one leg of the route: a line that winds from where the player comes in to where they go
+ *  on, or cracks and flowers beside it. */
 class Trail {
-    static final int STRAIGHT = 0, CORNER = 1, FORK = 2, END = 3, FLOWER = 4, KINDS = 5;
-    private static final int TURN = 4, IN_THE_OPEN = 3, HIDDEN = 6;
-    private static final int FORK_EVERY = 4; //on average, a piece of the line in this many has a side shoot
-    private static final int SWING = 10;
-    //mid worlds, all in tiles: how much of the way has signs, how far those may be from it, and how close together
-    private static final int MID_LENGTH = 16, CRACK_REACH = 2, FLOWER_REACH = 6, FAR = 14;
+    static final int STRAIGHT = 0, CORNER = 1, FORK = 2, END = 3, FLOWER = 4, START = 5, KINDS = 6;
+    private static final int TURN = 2, IN_THE_OPEN = 5, HIDDEN = 40;
+    private static final int FORK_EVERY = 4; //on average, a crack in this many has more splinters
+    //cracks and flowers, all in tiles: how far they may be from the line, and how close together. In a room with a
+    //choice that would have none, the last part of the line has them, from further off if need be
+    private static final int CRACK_REACH = 3, FLOWER_REACH = 6, FAR = 14, LAST_PART = 16;
     private static final int MAX_FLOWERS = 5, CRACK_DISTANCE = 3, FLOWER_SPACE = 2;
+    private static final int CHANGE_SIDE = 5; //cracks go over to the other side of the way after about this many
     private static final float TAIL_LIGHT = 0.7f;
 
     /** One piece, on one tile. It points from where the line comes from (in) to where it goes (out). */
@@ -23,88 +24,49 @@ class Trail {
         final int place, kind, in, out;
         final int surface; //the side where it lies against something solid, or -1 if it needs nothing to hold on to
         final boolean flipped;
+        final int step; //how far along the leg it is, for the light that runs along the signs
         float light = 1;
 
-        private Sign(int place, int kind, int in, int out, boolean flipped, int surface) {
+        Sign(int place, int kind, int in, int out, boolean flipped, int surface, int step) {
             this.place = place;
             this.kind = kind;
             this.in = in;
             this.out = out;
             this.flipped = flipped;
             this.surface = surface;
+            this.step = step;
         }
     }
 
     final int room;
-    final Array<Sign> line = new Array<Sign>(), flowers = new Array<Sign>();
+    final Array<Sign> line = new Array<Sign>(), flowers = new Array<Sign>(), shoots = new Array<Sign>();
     boolean fork; //whether the player has a choice here
+    IntArray places; //the line through the room, with its gaps
+    int first; //how many places of the leg come before these
+    int target; //where the player has to get to in this room: the way out, or the goal itself
+    int entry, exit; //the directions in which the line comes in and goes on, or -1
 
-    private Trail(int room) {
+    Trail(int room) {
         this.room = room;
-    }
-
-    /** Divides one leg into rooms, and makes the signs for each. */
-    static Array<Trail> plant(RoutePlanner map, RoutePlanner.Leg leg, SignStyle style, Random random) {
-        Array<Trail> trails = new Array<Trail>();
-        IntArray path = leg.path;
-        for(int from = 0; from < path.size; ) {
-            int room = map.getRoom(path.get(from)), to = from;
-            int entry = from == 0 ? -1 : getDirection(map, path.get(from - 1), path.get(from));
-            while(true) {
-                while(to + 1 < path.size && map.getRoom(path.get(to + 1)) == room) to++;
-                //a jump that only swings through the next room for a moment isn't worth a sign of its own
-                int back = to + 1;
-                while(back < path.size && back <= to + SWING && map.getRoom(path.get(back)) != room) back++;
-                if(back >= path.size || map.getRoom(path.get(back)) != room
-                        || new Trail(room).findLine(map, path.get(from), path.get(back), entry, -1).size == 0) break;
-                to = back;
-            }
-            boolean last = to == path.size - 1;
-            if(last && leg.kind == RoutePlanner.BOSS) break; //inside the player has other things to look at
-
-            Trail trail = new Trail(room);
-            int exit = last ? -1 : getDirection(map, path.get(to), path.get(to + 1));
-            trail.fork = countWays(map, room, entry < 0 ? -1 : (entry + 2) % 4, path.get(from)) > 1;
-            if(style.everywhere || trail.fork) {
-                IntArray places = trail.findLine(map, path.get(from), path.get(to), entry, exit);
-                if(last) addAim(map, places, leg);
-                else trimBeforeDoor(map, places, exit);
-                if(style.everywhere) trail.addLine(map, places, entry, exit, random);
-                else {
-                    trail.addCracks(map, places, exit, CRACK_REACH, random);
-                    trail.addFlowers(map, places, FLOWER_REACH);
-                    //a room that is nearly empty has something further off
-                    if(trail.line.size + trail.flowers.size == 0) trail.addCracks(map, places, exit, FAR, random);
-                    if(trail.line.size + trail.flowers.size == 0) trail.addFlowers(map, places, FAR);
-                }
-            }
-            trails.add(trail);
-            from = to + 1;
-        }
-        return trails;
-    }
-
-    static int getDirection(RoutePlanner map, int from, int to) {
-        for(int direction = 0; direction < 4; direction++)
-            if(map.next(from, direction) == to) return direction;
-        return -1;
     }
 
     /** How many sides of a room the player could leave by, from this place in it, without the one they came from. */
     static int countWays(RoutePlanner map, int room, int cameFrom, int start) {
         boolean[] ways = new boolean[4];
         IntArray todo = new IntArray();
-        boolean[] seen = new boolean[map.columns * map.rows];
+        boolean[] seen = new boolean[Sector.WIDTH * Sector.HEIGHT];
         todo.add(start);
-        seen[start] = true;
+        seen[getNumber(map, start)] = true;
         while(todo.size > 0) {
             int here = todo.pop();
             for(int direction = 0; direction < 4; direction++) {
                 int to = map.next(here, direction);
-                if(!map.hasSpace(to) || seen[to]) continue;
-                seen[to] = true;
+                if(!map.hasSpace(to)) continue;
                 if(map.getRoom(to) != room) ways[direction] = true;
-                else todo.add(to);
+                else if(!seen[getNumber(map, to)]) {
+                    seen[getNumber(map, to)] = true;
+                    todo.add(to);
+                }
             }
         }
         int count = 0;
@@ -115,8 +77,9 @@ class Trail {
 
     /** A smoother way through the room than the player's jumps, along the walls where it can, with few turns. It stays
      *  where the player fits, so it never goes through a gap they can't. It goes on in the direction in which the line
-     *  in the last room ended (entry, or -1), and if it can, it doesn't turn right round. */
-    private IntArray findLine(RoutePlanner map, int from, int to, int entry, int exit) {
+     *  in the last room ended (entry, or -1), and if it can, it doesn't turn right round. It winds, because it avoids the
+     *  tiles that cost extra, and it joins the line of an older leg where there is one. */
+    IntArray findLine(RoutePlanner map, int from, int to, int entry, int exit, int[] winding, boolean[] older) {
         int size = Sector.WIDTH * Sector.HEIGHT, states = size * 4;
         int left = room % (map.columns / Sector.WIDTH) * Sector.WIDTH, bottom = room / (map.columns / Sector.WIDTH) * Sector.HEIGHT;
         int[] cost = new int[states], before = new int[states];
@@ -148,15 +111,15 @@ class Trail {
                 if(next < 0 || map.getRoom(next) != room || Math.abs(direction - state % 4) == 2) continue;
                 if(!map.isPassable(next) || (!map.hasSpace(next) && !map.hasSpace(next - map.columns))) continue;
                 int newState = getNumber(map, next) * 4 + direction;
-                int newCost = total + 2 + (direction == state % 4 ? 0 : TURN) + getCost(map, next);
+                int newCost = total + 2 + (direction == state % 4 ? 0 : TURN) + (older[next] ? 0 : getCost(map, next) + winding[next]);
                 if(newCost >= cost[newState]) continue;
                 cost[newState] = newCost;
                 before[newState] = state;
                 todo.add(newCost, newState);
             }
         }
-        if(best < 0 && entry >= 0) return findLine(map, from, to, -1, exit);
-        if(best < 0 && exit >= 0) return findLine(map, from, to, -1, -1);
+        if(best < 0 && entry >= 0) return findLine(map, from, to, -1, exit, winding, older);
+        if(best < 0 && exit >= 0) return findLine(map, from, to, -1, -1, winding, older);
         IntArray places = new IntArray();
         for(int state = best; state >= 0; state = before[state])
             places.add((bottom + state / 4 / Sector.WIDTH) * map.columns + left + state / 4 % Sector.WIDTH);
@@ -164,7 +127,7 @@ class Trail {
         return places;
     }
 
-    private static int getCost(RoutePlanner map, int i) {
+    static int getCost(RoutePlanner map, int i) {
         char c = map.getTile(i);
         if(map.isFragile(i) || c == '%' || c == '^') return HIDDEN; //these tiles are drawn on top of it
         boolean above = map.next(i, RoutePlanner.UP) >= 0 && map.isSolid(map.next(i, RoutePlanner.UP));
@@ -175,7 +138,7 @@ class Trail {
     }
 
     /** The last bit, up to the item or the switch itself. */
-    private static void addAim(RoutePlanner map, IntArray places, RoutePlanner.Leg leg) {
+    static void addAim(RoutePlanner map, IntArray places, RoutePlanner.Leg leg) {
         int from = places.peek(), goal = leg.goal;
         if(from % map.columns != goal % map.columns && from / map.columns != goal / map.columns) {
             int up = map.next(from, RoutePlanner.UP); //the switch is as high as the player's head
@@ -199,58 +162,60 @@ class Trail {
         }
     }
 
-    /** The tip would be hidden behind a door, so it stops right in front of it. */
-    private static void trimBeforeDoor(RoutePlanner map, IntArray places, int exit) {
+    /** Whether the last tile is behind a door. A sign there would be hidden, and its tip would stick out on the other
+     *  side. */
+    static boolean isBehindDoor(RoutePlanner map, IntArray places, int exit) {
         int size = places.size;
-        if(size < 3 || exit == RoutePlanner.UP || exit == RoutePlanner.DOWN) return;
+        if(size < 3 || (exit != RoutePlanner.RIGHT && exit != RoutePlanner.LEFT)) return false;
         int edge = places.peek();
-        if(getDirection(map, places.get(size - 2), edge) != exit || getDirection(map, places.get(size - 3), places.get(size - 2)) != exit) return;
+        if(map.getDirection(places.get(size - 2), edge) != exit) return false;
         //the letter is at the bottom of the three tiles, on the left side of the door
         int door = exit == RoutePlanner.RIGHT ? edge : map.next(edge, RoutePlanner.LEFT);
         for(int i = 0; i < 3 && door >= 0; i++, door -= map.columns)
-            if(map.getTile(door) == 'D') {
-                places.pop();
-                return;
-            }
+            if(map.getTile(door) == 'D') return true;
+        return false;
     }
 
-    private void addLine(RoutePlanner map, IntArray places, int entry, int exit, Random random) {
-        for(int i = 0; i < places.size; i++) {
-            boolean last = i == places.size - 1;
-            int out = !last ? getDirection(map, places.get(i), places.get(i + 1)) : exit;
-            int in = i > 0 ? getDirection(map, places.get(i - 1), places.get(i)) : entry >= 0 ? entry : out;
-            if(out < 0) out = in;
-            if(out < 0) return; //the player starts right at the goal
-            boolean flipped = random.nextBoolean();
-            boolean fork = random.nextInt(FORK_EVERY) == 0;
-            int kind = in != out ? CORNER : last ? END : fork ? FORK : STRAIGHT;
-            line.add(new Sign(places.get(i), kind, in, out, flipped, -1));
+    /** Cracks and flowers for the places that are shown. A room with a choice always gets some, if there's a surface.
+     *  @param signs the tiles that have a sign already */
+    void addPieces(RoutePlanner map, boolean[] shown, boolean[] signs, Random random) {
+        addCracks(map, shown, CRACK_REACH, signs, random);
+        addFlowers(map, shown, FLOWER_REACH, signs);
+        if(!fork) return;
+        boolean[] lastPart = new boolean[shown.length];
+        Arrays.fill(lastPart, Math.max(0, shown.length - LAST_PART), shown.length, true);
+        for(int reach = CRACK_REACH; reach <= FAR && line.size + flowers.size == 0; reach += FAR - CRACK_REACH) {
+            addCracks(map, lastPart, reach, signs, random);
+            if(line.size == 0) addFlowers(map, lastPart, Math.max(reach, FLOWER_REACH), signs);
         }
     }
 
-    /** Cracks don't hang in the air: they run along the floors, walls and undersides of ledges beside the last part of
-     *  the way through the room. Where there are none, there's a break in them. */
-    private void addCracks(RoutePlanner map, IntArray places, int exit, int reach, Random random) {
-        int[] far = getDistances(map, places.peek());
+    /** Cracks don't hang in the air: they run along the floors, walls and undersides of ledges beside the line. They
+     *  weave from one side of it to the other. Where there's no surface, there's a break in them. */
+    private void addCracks(RoutePlanner map, boolean[] shown, int reach, boolean[] signs, Random random) {
+        int[] far = getDistances(map, target);
         IntArray used = new IntArray();
         Array<Sign> run = new Array<Sign>();
         int side = -1;
-        //backwards, so where the way comes past the same surface twice, the later time counts
-        for(int i = places.size - 1; i >= Math.max(0, places.size - MID_LENGTH); i--) {
+        //backwards, so where the line comes past the same surface twice, the later time counts
+        for(int i = places.size - 1; i >= 0; i--) {
             int here = places.get(i);
-            int out = i < places.size - 1 ? getDirection(map, here, places.get(i + 1)) : exit >= 0 ? exit
-                    : i > 0 ? getDirection(map, places.get(i - 1), here) : -1;
-            if(out < 0) continue;
-            int right = (out + 3) % 4, left = (out + 1) % 4; //the two sides of the way
-            int onRight = findSurface(map, here, right, reach), onLeft = findSurface(map, here, left, reach);
-            boolean useRight; //stay on the same side, or else take the floor, or else the nearer one
-            if(onRight < 0 || onLeft < 0) useRight = onLeft < 0;
-            else if(side == right || side == left) useRight = side == right;
-            else if(right == RoutePlanner.DOWN || left == RoutePlanner.DOWN) useRight = right == RoutePlanner.DOWN;
-            else useRight = getDistance(map, here, onRight) <= getDistance(map, here, onLeft);
+            int out = i < places.size - 1 ? map.getDirection(here, places.get(i + 1)) : exit >= 0 ? exit
+                    : i > 0 ? map.getDirection(places.get(i - 1), here) : -1;
+            int right = (out + 3) % 4, left = (out + 1) % 4; //the two sides of the line
+            int onRight = -1, onLeft = -1;
+            if(out >= 0 && shown[i]) {
+                onRight = findSurface(map, here, right, reach);
+                onLeft = findSurface(map, here, left, reach);
+            }
+            boolean useRight = onLeft < 0;
+            if(onRight >= 0 && onLeft >= 0) {
+                if(side != right && side != left) useRight = random.nextBoolean();
+                else useRight = (side == right) != (run.size >= 2 && random.nextInt(CHANGE_SIDE) == 0);
+            }
             int place = useRight ? onRight : onLeft;
             side = useRight ? right : left;
-            if(place < 0 || used.contains(place)) {
+            if(place < 0 || used.contains(place) || signs[place]) {
                 endRun(map, run, far);
                 side = -1;
                 continue;
@@ -258,7 +223,7 @@ class Trail {
             if(run.size > 0 && (run.peek().out != out || run.peek().surface != side || map.next(place, out) != run.peek().place)) endRun(map, run, far);
             used.add(place);
             int kind = run.size == 0 ? END : random.nextInt(FORK_EVERY) == 0 ? FORK : STRAIGHT;
-            run.add(new Sign(place, kind, out, out, side != (out + 3) % 4, side));
+            run.add(new Sign(place, kind, out, out, side != (out + 3) % 4, side, first + i));
         }
         endRun(map, run, far);
         line.reverse();
@@ -315,18 +280,19 @@ class Trail {
 
     /** They stand on the ledges nearest to the way where it crosses open space, and lean to the side where it leaves the
      *  room. */
-    private void addFlowers(RoutePlanner map, IntArray places, int reach) {
+    private void addFlowers(RoutePlanner map, boolean[] shown, int reach, boolean[] signs) {
         IntArray ledges = new IntArray();
-        int end = places.peek(), endX = end % map.columns;
+        int endX = target % map.columns;
         int left = room % (map.columns / Sector.WIDTH) * Sector.WIDTH, bottom = room / (map.columns / Sector.WIDTH) * Sector.HEIGHT;
         for(int y = bottom; y < bottom + Sector.HEIGHT; y++)
             for(int x = left + 1; x < left + Sector.WIDTH - 1; x++) {
                 int i = y * map.columns + x, below = i - map.columns;
-                if(Math.abs(x - endX) < 2 || map.getTile(i) != ' ' || !map.hasSpace(i) || !map.isGround(i)
+                if(Math.abs(x - endX) < 2 || map.getTile(i) != ' ' || signs[i] || !map.hasSpace(i) || !map.isGround(i)
                         || map.isFragile(below) || map.getTile(below) == '=') continue;
                 ledges.add(i);
             }
-        for(int i = places.size - 1; i >= Math.max(0, places.size - MID_LENGTH) && flowers.size < MAX_FLOWERS; i--) {
+        for(int i = places.size - 1; i >= 0 && flowers.size < MAX_FLOWERS; i--) {
+            if(!shown[i]) continue;
             int here = places.get(i), best = -1;
             if(isNear(map, line, here, CRACK_DISTANCE)) continue;
             for(int n = 0; n < ledges.size; n++) {
@@ -335,7 +301,7 @@ class Trail {
             }
             if(best < 0 || isNear(map, flowers, best, FLOWER_SPACE)) continue;
             int lean = best % map.columns < endX ? RoutePlanner.RIGHT : RoutePlanner.LEFT;
-            flowers.add(new Sign(best, FLOWER, lean, lean, false, RoutePlanner.DOWN));
+            flowers.add(new Sign(best, FLOWER, lean, lean, false, RoutePlanner.DOWN, first + i));
         }
     }
 

@@ -108,7 +108,7 @@ public class World {
 
         entityThread.delta = delta;
         entityThread.run();
-        signs.step();
+        GoldFlecks.step();
     }
 
     public char getChar(float x, float y) {
@@ -149,8 +149,10 @@ public class World {
     public void draw(Batch batch, float blend) {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
         signs.draw(batch);
-        drawEntities(batch, blend);
+        drawEntities(batch, blend, false);
         drawTiles(batch);
+        drawEntities(batch, blend, true);
+        GoldFlecks.draw(batch, blend, entityAtlas.findRegions("midasium_flake"));
         drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, getAtmosphere().fog), 1.0f, TimeService.getTime());
         float storm = air.getStorm();
         if(storm > 0) drawStorm(batch, storm, blend);
@@ -206,8 +208,9 @@ public class World {
         return 0;
     }
 
-    private void drawEntities(Batch batch, float blend) {
+    private void drawEntities(Batch batch, float blend, boolean overTiles) {
         for(Entity entity : getActiveEntities()) {
+            if(entity.drawsOverTiles() != overTiles) continue;
             //only the picture is shifted. Moving the entity itself could change what happens in the game
             Vector2 lag = entity.getLag().scl(1 - blend);
             if(lag.isZero())
@@ -615,6 +618,7 @@ public class World {
     }
 
     public void dispose() {
+        GoldFlecks.clear();
         entityAtlas.dispose();
         sectorAtlas.dispose();
         tileAtlas.dispose();

@@ -1550,3 +1550,73 @@ player_spin_missile
   orig: 16, 26
   offset: 0, 0
   index: -1
+midasium_specks
+  rotate: false
+  xy: 376, 1
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+midasium_glint
+  rotate: false
+  xy: 394, 1
+  size: 5, 5
+  orig: 5, 5
+  offset: 0, 0
+  index: -1
+midasium_glint
+  rotate: false
+  xy: 400, 1
+  size: 5, 5
+  orig: 5, 5
+  offset: 0, 0
+  index: -1
+midasium_flake
+  rotate: false
+  xy: 406, 1
+  size: 2, 2
+  orig: 2, 2
+  offset: 0, 0
+  index: -1
+midasium_flake
+  rotate: false
+  xy: 409, 1
+  size: 2, 2
+  orig: 2, 2
+  offset: 0, 0
+  index: -1
+phase_orb
+  rotate: false
+  xy: 376, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_orb
+  rotate: false
+  xy: 385, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_orb
+  rotate: false
+  xy: 394, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_orb
+  rotate: false
+  xy: 403, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_echo
+  rotate: false
+  xy: 412, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1

@@ -19,7 +19,12 @@ import java.util.HashSet;
  */
 class Climbs {
     private static final char LEDGE = '7';
-    private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3;
+    private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3,
+            DETOUR = 40; //in the measure of createDistance
+    /** How many times the pits of one planet may be worked on: each pit that's looked at and each ledge that's tried
+     *  counts as one. It's counted and not timed, so the same seed gives the same planet on every device. The way to the
+     *  boss has no such limit. */
+    private static final int MAX_PIT_WORK = 350;
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
     private static final int FAR = Integer.MAX_VALUE;
 
@@ -27,7 +32,8 @@ class Climbs {
     private final int columns, rows;
     private char[][] tiles;
     private JumpMap map;
-    private int triesLeft, nearestYet;
+    private int triesLeft, nearestYet, workLeft = FAR;
+    private int detour; //how much further from the goal than the player already gets a ledge may be
     int added; //ledges
 
     Climbs(World world) {
@@ -51,7 +57,12 @@ class Climbs {
             int[][] distance = createDistance();
             distance[boss / columns][boss % columns] = 0;
             spread(distance);
-            connect(start, distance, bossRoom, null);
+            //some ways start by going back a little, which is only tried when the straight search fails
+            if(!connect(start, distance, bossRoom, null)) {
+                detour = DETOUR;
+                connect(start, distance, bossRoom, null);
+                detour = 0;
+            }
         }
         addWaysOut(boss);
     }
@@ -60,7 +71,8 @@ class Climbs {
      *  start. In item rooms the item is the way out. */
     private void addWaysOut(int boss) {
         HashSet<Integer> givenUp = new HashSet<Integer>();
-        while(added < MAX_LEDGES) {
+        workLeft = MAX_PIT_WORK;
+        while(added < MAX_LEDGES && workLeft-- > 0) {
             ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start);
             HashSet<JumpMap.Floor> fine = new HashSet<JumpMap.Floor>(start);
             for(JumpMap.Floor floor : reached)
@@ -136,7 +148,7 @@ class Climbs {
         int branches = 0;
         for(int[] place : findPlaces(reached, distance, nearest))
             for(int width = 2; width > 0; width--) {
-                if(triesLeft <= 0 || branches == MAX_BRANCHES) return false;
+                if(triesLeft <= 0 || workLeft <= 0 || branches == MAX_BRANCHES) return false;
                 int x = place[1], y = place[2], other = x;
                 if(width == 2) {
                     boolean left = canHoldLedge(x - 1, y), right = canHoldLedge(x + 1, y);
@@ -144,6 +156,7 @@ class Climbs {
                     other = right && (isWall(x - 1, y) || !left) ? x + 1 : left ? x - 1 : x + 1;
                 }
                 triesLeft--;
+                workLeft--;
                 char old = tiles[y][x], oldOther = tiles[y][other];
                 setTile(x, y, LEDGE);
                 setTile(other, y, LEDGE);
@@ -181,7 +194,7 @@ class Climbs {
         ArrayList<int[]> places = new ArrayList<int[]>(); //how good each one is, and where
         for(int y = 1; y < rows - 2; y++)
             for(int x = 0; x < columns; x++)
-                if(distance[y + 1][x] < nearest && canHoldLedge(x, y) && map.canLandOn(air, x, y)) {
+                if(distance[y + 1][x] < nearest + detour && canHoldLedge(x, y) && map.canLandOn(air, x, y)) {
                     //a ledge on a wall looks better than one in the air, and leaves more space to jump past it
                     int score = distance[y + 1][x] + (isWall(x - 1, y) || isWall(x + 1, y) ? 0 : 5);
                     //an item room is meant to be hard to leave without its item
