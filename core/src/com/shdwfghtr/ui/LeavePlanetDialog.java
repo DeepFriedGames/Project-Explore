@@ -3,7 +3,7 @@ package com.shdwfghtr.ui;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.screens.VictoryScreen;
+import com.shdwfghtr.screens.TravelScreen;
 
 public class LeavePlanetDialog extends Dialog {
     public LeavePlanetDialog() {
@@ -22,7 +22,7 @@ public class LeavePlanetDialog extends Dialog {
 
     @Override
     protected void result(Object object) {
-        if(object.equals(1)) GdxGame.goToScreen(VictoryScreen.orStarMap());
+        if(object.equals(1)) GdxGame.goToScreen(new TravelScreen());
         remove();
     }
 }

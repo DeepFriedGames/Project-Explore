@@ -31,7 +31,7 @@
 
 **Decided by the owner:** they're sold for midasium, in this order.
 
-The game sells the first two so far. The Bell Jar costs 1,500 there (`Economy.java`), because planets don't yet pay the mid and late amounts below: an early one holds about 700 with its boss and a Ringed one about 2,000, so one early planet pays for the generator (#165).
+The game sells the first two so far, and leaves out the others until their worlds are built. For now, the way to win is to pay the Collective 5,000 midasium to retire. The Bell Jar costs 1,500 there (`Economy.java`), because planets don't yet pay the mid and late amounts below: an early one holds about 700 with its boss and a Ringed one about 2,000, so one early planet pays for the generator (#165).
 
 | Item | Opens | Also | Example price |
 |---|---|---|---|

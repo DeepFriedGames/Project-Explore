@@ -73,36 +73,51 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
 
         addItem(Messages.GENERATOR, Messages.GENERATOR_TEXT, Economy.GENERATOR_PRICE, InventoryService.ANTI_GRAVITY);
         addItem(Messages.BELL_JAR, Messages.BELL_JAR_TEXT, Economy.BELL_JAR_PRICE, InventoryService.BELL_JAR);
-        addItem(Messages.NAUTILUS, Messages.NAUTILUS_TEXT, Economy.NAUTILUS_PRICE, null);
-        addItem(Messages.TERRA_FIRMA, Messages.TERRA_FIRMA_TEXT, Economy.TERRA_FIRMA_PRICE, null);
+        //LATER: the Nautilus and the Terra Firma go here, once their worlds are built. See Economy
+        addOffer(Messages.RETIRE, Messages.RETIRE_TEXT, Economy.RETIRE_PRICE, false, Messages.RETIRE_BUTTON,
+                Messages.CONFIRM_RETIRE + format(Economy.RETIRE_PRICE) + " " + Messages.MIDASIUM
+                        + Messages.CONFIRM_RETIRE_END, new Runnable() {
+            @Override
+            public void run() {
+                if(DataService.getMidasium() >= Economy.RETIRE_PRICE) goToScreen(VictoryScreen.endRun());
+            }
+        });
     }
 
-    /** @param key what the item is saved as, or null if it can't be bought yet */
-    private void addItem(final String name, String description, final long price, final String key) {
-        boolean owned = key != null && InventoryService.has(key);
-        Color color = key == null ? Color.GRAY : Color.WHITE;
+    /** @param key what the item is saved as */
+    private void addItem(String name, String description, final long price, final String key) {
+        addOffer(name, description, price, InventoryService.has(key), Messages.BUY, Messages.CONFIRM_BUY + format(price)
+                + " " + Messages.MIDASIUM + "\nfor the " + name + Messages.CONFIRM_BUY_END, new Runnable() {
+            @Override
+            public void run() {
+                buy(key, price);
+            }
+        });
+    }
 
+    /** @param question what the player is asked before anything is paid
+     *  @param accept what happens if they agree */
+    private void addOffer(String name, String description, long price, boolean owned, final String buttonText,
+                          final String question, final Runnable accept) {
         Table item = new Table();
         item.left();
-        item.add(label(name, "font", color)).left().row();
-        item.add(label(description, "font", key == null ? Color.GRAY : Color.LIGHT_GRAY)).left();
+        item.add(label(name, "font", Color.WHITE)).left().row();
+        item.add(label(description, "font", Color.LIGHT_GRAY)).left();
         content.add(item).width(430).left();
-        content.add(label(format(price), "font", color)).width(150).right().padRight(20);
+        content.add(label(format(price), "font", Color.WHITE)).width(150).right().padRight(20);
 
         long missing = price - DataService.getMidasium();
         Actor state;
-        if(key == null)
-            state = label(Messages.NOT_AVAILABLE, "font", Color.GRAY);
-        else if(owned)
+        if(owned)
             state = label(Messages.OWNED, "font", Color.WHITE);
         else if(missing > 0)
             state = label(Messages.SHORT_BY + format(missing) + Messages.SHORT_BY_END, "font", Color.LIGHT_GRAY);
         else {
-            TextButton button = new TextButton(Messages.BUY, GdxGame.getUiService().getSkin());
+            TextButton button = new TextButton(buttonText, GdxGame.getUiService().getSkin());
             button.addListener(new ChangeListener() {
                 @Override
                 public void changed(ChangeEvent event, Actor actor) {
-                    confirm(name, price, key);
+                    confirm(question, buttonText, accept);
                 }
             });
             buttons.add(button);
@@ -115,18 +130,17 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
     }
 
     /** There are no refunds, so the player is asked first. */
-    private void confirm(String name, final long price, final String key) {
+    private void confirm(String question, String buttonText, final Runnable accept) {
         GdxGame.getAudioService().playSound("select");
         Dialog dialog = new Dialog(Messages.COLLECTIVE_TITLE, GdxGame.getUiService().getSkin()) {
             @Override
             protected void result(Object object) {
-                if(object.equals(0)) buy(key, price);
+                if(object.equals(0)) accept.run();
             }
         };
-        dialog.text(Messages.CONFIRM_BUY + format(price) + " " + Messages.MIDASIUM + "\nfor the " + name
-                + Messages.CONFIRM_BUY_END);
+        dialog.text(question);
         dialog.getContentTable().pad(16);
-        TextButton yes = new TextButton(Messages.BUY, GdxGame.getUiService().getSkin()),
+        TextButton yes = new TextButton(buttonText, GdxGame.getUiService().getSkin()),
                 no = new TextButton(Messages.NOT_NOW, GdxGame.getUiService().getSkin());
         dialog.button(yes, 0).button(no, 1);
         dialog.getButtonTable().getCell(yes).size(120, 44).pad(8);

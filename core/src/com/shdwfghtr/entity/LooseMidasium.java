@@ -17,7 +17,7 @@ public class LooseMidasium extends Midasium {
     private int steps;
 
     private LooseMidasium(long value, boolean fromBoss, float x, float y, float dx, float dy) {
-        super(value, fromBoss, x, y);
+        super(value, x, y);
         this.fromBoss = fromBoss;
         translate(-getWidth() / 2, -getHeight() / 2);
         d.set(dx, dy);
@@ -35,6 +35,14 @@ public class LooseMidasium extends Midasium {
     /** One piece of a boss's payment, thrown high enough to be jumped for. */
     static LooseMidasium fromBoss(long value, float x, float y) {
         return new LooseMidasium(value, true, x, y, World.RANDOM.nextFloat() * 4 - 2, 1 + World.RANDOM.nextFloat() * 1.6f);
+    }
+
+    /** Puts back what wasn't picked up of a boss beaten in an earlier visit, falling apart from the middle of its
+     *  prizes. No random numbers here: this runs while the planet is made, and planets have to repeat. */
+    static void addLeftOver(World world, float x, float y) {
+        Array<Long> values = split(DataService.getBossMidasium(world), Economy.BOSS_PIECES);
+        for(int i = 0; i < values.size; i++)
+            world.addEntity(new LooseMidasium(values.get(i), true, x, y, (i - (values.size - 1) / 2f) * 0.2f, 1.5f));
     }
 
     /** A payment in no more than this many pieces, of sizes that have a picture: some of them large, the rest small. */
@@ -55,7 +63,7 @@ public class LooseMidasium extends Midasium {
 
     @Override
     void pay(World world) {
-        if(fromBoss) DataService.payBossMidasium(value);
+        if(fromBoss) DataService.takeBossMidasium(world, value);
         else DataService.addMidasium(value);
     }
 

@@ -189,7 +189,7 @@ public class OptionsMenu extends Menu {
         });
     }
 
-    /** A new player erases the run, so the game asks first, in the same words as the victory screen. */
+    /** A new player erases the run, so the game asks first, in the words from RunText. */
     private void confirmReset() {
         Dialog dialog = new Dialog(RunText.CONFIRM_TITLE, GdxGame.getUiService().getSkin()) {
             @Override

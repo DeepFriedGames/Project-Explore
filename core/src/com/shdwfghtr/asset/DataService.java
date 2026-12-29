@@ -107,18 +107,16 @@ public class DataService {
         addMidasium(value); //saves both together
     }
 
-    /** What beaten bosses have still to pay. */
-    public static long getBossMidasium() {
-        return data.getLong("boss_midasium", 0);
+    /** How much of what this planet's boss threw out hasn't been picked up yet. */
+    public static long getBossMidasium(World world) {
+        return data.getLong(getBossMidasiumString(world), 0);
     }
 
-    /** Pays up to this much of what beaten bosses still owe. Returns how much that was. */
-    public static long payBossMidasium(long amount) {
-        long paid = Math.min(amount, getBossMidasium());
-        if(paid <= 0) return 0;
-        data.putLong("boss_midasium", getBossMidasium() - paid);
-        addMidasium(paid); //saves both together
-        return paid;
+    /** Picks up a piece of what a boss threw out. Only the player does this: nothing else pays for a boss. */
+    public static void takeBossMidasium(World world, long value) {
+        long taken = Math.min(value, getBossMidasium(world));
+        data.putLong(getBossMidasiumString(world), getBossMidasium(world) - taken);
+        addMidasium(taken); //saves both together
     }
 
     //the star system
@@ -203,9 +201,9 @@ public class DataService {
     }
 
     /** Remembers that the boss is beaten, and where its prizes are, so they can still be collected in a later visit.
-     *  Its midasium is owed from this moment, so closing the game can't lose it. */
+     *  So is its midasium, until each piece is picked up. */
     public static void setBossBeaten(World world, float prizeX, float prizeY, long midasium) {
-        if(!isBossBeaten(world)) data.putLong("boss_midasium", getBossMidasium() + midasium);
+        if(!isBossBeaten(world)) data.putLong(getBossMidasiumString(world), midasium);
         data.putString(getBossString(world), prizeX + "," + prizeY);
         data.putInteger("run_bosses", data.getInteger("run_bosses", 0) | 1 << world.index);
         data.flush();
@@ -264,12 +262,12 @@ public class DataService {
         return (data.getInteger("run_bosses", 0) & 1 << type) != 0;
     }
 
-    /** Both bosses are beaten, and the player hasn't been told yet. */
-    public static boolean isVictoryOwed() {
+    /** Both kinds of boss are beaten, and the player hasn't heard from the Collective about it yet. */
+    public static boolean isBossNewsOwed() {
         return isBossTypeBeaten(0) && isBossTypeBeaten(2) && !data.getBoolean("run_victory_shown", false);
     }
 
-    public static void setVictoryShown() {
+    public static void setBossNewsTold() {
         data.putBoolean("run_victory_shown", true);
         data.flush();
     }
@@ -288,6 +286,10 @@ public class DataService {
 
     private static String getSaveString(Sector sector) {
         return sector.name + ',' + sector.getXi() + ',' + sector.getYi();
+    }
+
+    private static String getBossMidasiumString(World world) {
+        return "boss_midasium," + world.getName();
     }
 
     private static String getBossString(World world) {

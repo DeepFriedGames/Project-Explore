@@ -380,7 +380,7 @@ public class World {
                                 //gold blocks held one of these items. The number is still drawn, so the rest of the
                                 //planet stays the same
                                 if(!added) random.nextInt(Item.GENERIC_ITEMS.size());
-                                Midasium gold = new Midasium(Economy.getBlockValue(this), false, worldX - 1, worldY - 1) {
+                                Midasium gold = new Midasium(Economy.getBlockValue(this), worldX - 1, worldY - 1) {
                                     @Override
                                     public void draw(Batch batch) {
                                         if (!Tile.isSolid(sector.getChar(getCenterX(), getCenterY())))
@@ -446,7 +446,7 @@ public class World {
                                 addEntity(new Item("item_bomb", worldX, worldY));
                             else if (id == 'G') {
                                 //the gravity suit was here, until the Collective started selling its generator
-                                Midasium cache = new Midasium(Economy.getCacheValue(this), false, worldX, worldY);
+                                Midasium cache = new Midasium(Economy.getCacheValue(this), worldX, worldY);
                                 if(!DataService.isEmptied(this, cache)) addEntity(cache);
                             } else if (id == 'A')
                                 addEntity(new Item("item_mach_boots", worldX, worldY));

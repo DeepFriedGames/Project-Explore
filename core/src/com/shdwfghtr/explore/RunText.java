@@ -5,15 +5,13 @@ package com.shdwfghtr.explore;
 public class RunText {
     public static final String DEATH_TITLE = "Signal Lost";
     public static final String DEATH_MESSAGE = "The Collective thanks you for your service.\nA new explorer is standing by!";
-    public static final String VICTORY_TITLE = "Wonderful News!";
-    public static final String VICTORY_MESSAGE = "Both targets are cleared. The Collective is delighted.\n"
-            + "Freighters are already on their way.";
-    public static final String VICTORY_HINT = "A message awaits. Leave when ready!";
+    public static final String VICTORY_TITLE = "Happy Retirement!";
+    public static final String VICTORY_MESSAGE = "You did it! The Collective thanks you for your service.\n"
+            + "Your cottage has a lovely view of the stars.";
     public static final String CONFIRM_TITLE = "Start a new run?";
     public static final String CONFIRM_MESSAGE = "This run will be erased for good.";
 
     public static final String NEW_RUN = "New run";
-    public static final String KEEP_EXPLORING = "Keep exploring";
     public static final String CANCEL = "Cancel";
     public static final String ERASE = "Erase and start";
 
