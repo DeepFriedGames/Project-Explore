@@ -73,7 +73,10 @@ public class Dropper extends Enemy {
 	@Override
 	public void checkCollisions() {
         //while it falls there's no surface to follow
-        if(!FALL) Enemy.geemerCollisionAI(this);
+        if(!FALL) {
+            Enemy.geemerCollisionAI(this);
+            Enemy.turnAtDoors(this);
+        }
 	}
     
     @Override

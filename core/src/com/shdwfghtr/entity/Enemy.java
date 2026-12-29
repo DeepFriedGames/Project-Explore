@@ -53,6 +53,38 @@ public class Enemy extends Entity {
         }
     }
 
+    /** A shut door is solid, but it isn't a safe place to crawl: it opens. Turns a crawler round before it gets onto
+     *  or against one, open or shut. Bosses don't use it. */
+    static void turnAtDoors(Enemy e) {
+        float dx = Math.signum(e.d.x), dy = Math.signum(e.d.y);
+        float halfLength = (dx != 0 ? e.getWidth() : e.getHeight()) / 2 + e.speed,
+                halfDepth = (dx != 0 ? e.getHeight() : e.getWidth()) / 2 + e.speed;
+        float toSurfaceX = e.left ? -dy : dy, toSurfaceY = e.left ? dx : -dx;
+        //halfway round a corner it can't turn back, so that waits until there's surface under its middle again
+        if(!World.CURRENT.isBlocked(e.getCenterX() + toSurfaceX * halfDepth, e.getCenterY() + toSurfaceY * halfDepth))
+            return;
+        float alongX = dx * halfLength, alongY = dy * halfLength;
+        float downX = toSurfaceX * halfDepth, downY = toSurfaceY * halfDepth;
+        //one that has a door both ways carries on, or it would dither there until the door opened
+        if(meetsDoor(e, alongX, alongY, downX, downY) && !meetsDoor(e, -alongX, -alongY, downX, downY)) {
+            //going back the other way, the surface is on its other hand
+            e.left = !e.left;
+            e.d.scl(-1);
+        }
+    }
+
+    /** Whether there's a door that far along from it, either level with it or under that. */
+    private static boolean meetsDoor(Enemy e, float alongX, float alongY, float downX, float downY) {
+        float x = e.getCenterX() + alongX, y = e.getCenterY() + alongY;
+        return isDoor(x, y) || isDoor(x + downX, y + downY);
+    }
+
+    private static boolean isDoor(float x, float y) {
+        for(Entity entity : World.CURRENT.getActiveEntities())
+            if(entity instanceof Door && entity.getBox().contains(x, y)) return true;
+        return false;
+    }
+
     static void geemerCollisionAI(Enemy e) {
         if(e.d.isZero())
             e.initiateMovement();

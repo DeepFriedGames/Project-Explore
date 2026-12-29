@@ -37,6 +37,7 @@ public class Snail extends Enemy {
     @Override
     public void checkCollisions() {
         Enemy.geemerCollisionAI(this);
+        Enemy.turnAtDoors(this);
         leaveSlime();
     }
 
