@@ -220,6 +220,11 @@ class Selector extends Actor {
         choice = null;
     }
 
+    /** Chooses this one on the screen itself, as when a page over it closes. */
+    void choose(Actor actor) {
+        choice = actor;
+    }
+
     /** Chooses this one in the dialog that was just opened, instead of its first button. */
     void chooseInDialog(Actor button) {
         dialog = findDialog();

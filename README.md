@@ -60,7 +60,9 @@ Updates install over the old game only if the repository has the `ANDROID_KEYSTO
 
 ## Controls
 
-Use the mouse in menus and on the star map. These are the usual keys and gamepad buttons, and you can change them in the game's options.
+Menus and the star map work with a mouse, touch, keyboard or gamepad. On a keyboard, the arrow keys choose, Enter or jump picks, and Escape goes back. On a gamepad, the D-pad or left stick chooses, A picks, and B or Back goes back.
+
+These are the usual keys and gamepad buttons, and you can change them in the game's options.
 
 | To do this | Keyboard | Gamepad |
 |---|---|---|
