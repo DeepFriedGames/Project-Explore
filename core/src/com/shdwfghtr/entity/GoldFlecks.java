@@ -1,5 +1,6 @@
 package com.shdwfghtr.entity;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
@@ -21,6 +22,9 @@ public class GoldFlecks {
     private static final Array<Fleck> ACTIVE = new Array<Fleck>();
     private static final Random RANDOM = new Random(); //its own, so the planet's numbers stay as they are
 
+    public static final Color GOLD = new Color(1, 0.75f, 0, 1);
+    private static long counted;
+
     private static class Fleck {
         float startX, startY, bendX, bendY, x, y, lastX, lastY, time, duration;
         int picture;
@@ -38,6 +42,18 @@ public class GoldFlecks {
         f.duration = 0.25f + RANDOM.nextFloat() * 0.18f;
         f.picture = RANDOM.nextInt(2);
         ACTIVE.add(f);
+    }
+
+    /** Something was just paid out. The HUD shows how much, over the player. */
+    static void count(long amount) {
+        counted += Math.max(0, amount);
+    }
+
+    /** What was paid out since this was last asked. */
+    public static long takeCounted() {
+        long amount = counted;
+        counted = 0;
+        return amount;
     }
 
     /** Moves them towards where the player is now, faster and faster. */
@@ -73,5 +89,6 @@ public class GoldFlecks {
     public static void clear() {
         POOL.freeAll(ACTIVE);
         ACTIVE.clear();
+        counted = 0;
     }
 }

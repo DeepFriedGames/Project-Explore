@@ -72,7 +72,7 @@ These are the usual keys and gamepad buttons, and you can change them in the gam
 | Dash (once you've found the boots) | Left Ctrl | X |
 | Switch to missiles (once you have some) | Left Alt | Y |
 | Pause | Enter | Start |
-| Leave the planet | Escape | Back |
+| Leave the planet | Escape | Back or Select |
 
 ## Documents
 

@@ -92,6 +92,7 @@ public class WorldLoader implements Runnable {
         Climbs climbs = new Climbs(world);
         climbs.addLedges();
         world.switchSpots = climbs.findSwitchSpots();
+        world.addedGold = climbs.addGold(new Random(seed));
         progress = 1;
     }
 

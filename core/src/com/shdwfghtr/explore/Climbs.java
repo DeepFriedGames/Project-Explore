@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Random;
 
 /**
  * The last step in making a planet. Rooms and the door pieces on top of them sometimes leave a climb that's higher than
@@ -254,6 +255,53 @@ class Climbs {
                     if(standing[feet][from] && !Tile.isSolid(closed[y + 1][from])) return true;
             }
         return false;
+    }
+
+    // ---- gold ------------------------------------------------------------
+
+    /** Turns some ground into gold blocks, where a player without upgrades can stand and shoot it, and get back. Each one
+     *  has solid ground behind and beside it, so breaking it opens no new way. Returns where they are.
+     *  @param random its own numbers, so the rest of the planet stays the same */
+    HashSet<Integer> addGold(Random random) {
+        ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start);
+        int boss = find('$'), blocks = 0;
+        for(char[] row : tiles)
+            for(char c : row)
+                if(c == '@') blocks++;
+        ArrayList<Integer> places = new ArrayList<Integer>();
+        for(JumpMap.Floor floor : leadingTo(map, reached, new HashSet<JumpMap.Floor>(start))) {
+            if(boss >= 0 && getRoom(floor) == getRoom(boss % columns, boss / columns)) continue;
+            for(int x = (floor.from + JumpMap.BODY / 2) / JumpMap.PER_TILE; x <= (floor.to + JumpMap.BODY / 2) / JumpMap.PER_TILE; x++) {
+                //a wall in front of the gun, or the floor, to jump and shoot down at
+                int[][] around = {{x - 1, floor.row + 1}, {x + 1, floor.row + 1}, {x, floor.row - 1}};
+                for(int[] place : around)
+                    if(canBeGold(place[0], place[1]) && !places.contains(place[1] * columns + place[0]))
+                        places.add(place[1] * columns + place[0]);
+            }
+        }
+        Collections.sort(places); //the floors come in no particular order
+        Collections.shuffle(places, random);
+        HashSet<Integer> gold = new HashSet<Integer>();
+        int more = Math.max(Economy.MORE_BLOCKS, Economy.GOLD_BLOCKS - blocks);
+        for(int i = 0; i < places.size() && gold.size() < more; i++) {
+            int x = places.get(i) % columns, y = places.get(i) / columns;
+            if(!canBeGold(x, y)) continue; //the one before may be next to it
+            setTile(x, y, '@');
+            gold.add(places.get(i));
+        }
+        return gold;
+    }
+
+    /** Whether it's plain ground, open on one side only. */
+    private boolean canBeGold(int x, int y) {
+        if(x < 1 || y < 1 || x >= columns - 1 || y >= rows - 1 || !Character.isDigit(tiles[y][x])) return false;
+        int open = 0;
+        for(int[] side : new int[][]{{x - 1, y}, {x + 1, y}, {x, y - 1}, {x, y + 1}}) {
+            if(isDoor(side[0], side[1])) return false;
+            if(!Tile.isSolid(tiles[side[1]][side[0]])) open++;
+            else if(JumpMap.isFragile(tiles[side[1]][side[0]])) return false;
+        }
+        return open == 1;
     }
 
     // ---- the map ---------------------------------------------------------

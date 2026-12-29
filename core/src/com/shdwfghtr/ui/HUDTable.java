@@ -1,13 +1,20 @@
 package com.shdwfghtr.ui;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.entity.GoldFlecks;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.ShortNumber;
@@ -113,7 +120,13 @@ public class HUDTable extends Table {
         }
     }
 
+    /** The total. What was just picked up only joins it once its number has flown here, and then it turns gold for a
+     *  moment and hops. */
     private static class MidasiumLabel extends Label {
+        private static final float FLASH = 0.8f, HOP = 5; //in seconds, and pixels
+        private final Array<Gain> gains = new Array<Gain>(); //the last one may still be growing
+        private float flash;
+
         MidasiumLabel(Skin skin) {
             super(": " + ShortNumber.format(DataService.getMidasium()), skin);
         }
@@ -121,7 +134,86 @@ public class HUDTable extends Table {
         @Override
         public void act(float delta) {
             super.act(delta);
-            setText(": " + ShortNumber.format(DataService.getMidasium()));
+            long amount = GoldFlecks.takeCounted();
+            if(amount > 0) {
+                Gain last = gains.size == 0 ? null : gains.peek();
+                if(last == null || last.isFlying()) {
+                    last = new Gain(GdxGame.getUiService().getSkin(), this);
+                    gains.add(last);
+                    getStage().addActor(last);
+                }
+                last.add(amount);
+            }
+            long total = DataService.getMidasium();
+            for(int i = gains.size - 1; i >= 0; i--)
+                if(gains.get(i).hasLanded()) {
+                    gains.removeIndex(i).remove();
+                    flash = FLASH;
+                } else total -= gains.get(i).amount;
+            flash = Math.max(0, flash - delta);
+            setText(": " + ShortNumber.format(total));
+            setColor(flash > 0 ? GoldFlecks.GOLD : Color.WHITE);
+        }
+
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            float hop = Math.round(HOP * flash / FLASH);
+            moveBy(0, hop);
+            super.draw(batch, parentAlpha);
+            moveBy(0, -hop);
+        }
+    }
+
+    /** How much was just picked up. It waits over the player while there's more coming, then flies to the total. */
+    private static class Gain extends Label {
+        private static final float WAIT = 0.45f, LONGEST_WAIT = 1.5f, FLIGHT = 0.5f; //in seconds
+        private final MidasiumLabel total;
+        private final Vector2 from = new Vector2(), to = new Vector2();
+        private long amount;
+        private float wait = WAIT, age, flown;
+
+        Gain(Skin skin, MidasiumLabel total) {
+            super("", skin);
+            this.total = total;
+            setColor(GoldFlecks.GOLD);
+            setTouchable(Touchable.disabled);
+        }
+
+        void add(long more) {
+            amount += more;
+            wait = WAIT;
+            setText("+" + ShortNumber.format(amount));
+            pack();
+            placeOverPlayer();
+        }
+
+        boolean isFlying() { return flown > 0; }
+
+        boolean hasLanded() { return flown >= FLIGHT; }
+
+        private void placeOverPlayer() {
+            if(Player.CURRENT == null || total.getStage() == null) return;
+            GameCamera.CURRENT.toWindow(Player.CURRENT.getCenterX(), Player.CURRENT.getTop() + 6, from);
+            total.getStage().screenToStageCoordinates(from);
+            from.x -= getWidth() / 2;
+            setPosition(Math.round(from.x), Math.round(from.y));
+        }
+
+        @Override
+        public void act(float delta) {
+            super.act(delta);
+            age += delta;
+            wait -= delta;
+            if(flown == 0 && wait > 0 && age < LONGEST_WAIT) {
+                placeOverPlayer();
+                return;
+            }
+            //slow at first, so the eye can follow, then faster and faster
+            flown += delta;
+            float part = Math.min(1, flown / FLIGHT);
+            part *= part;
+            total.localToStageCoordinates(to.set(0, 0));
+            setPosition(Math.round(from.x + (to.x - from.x) * part), Math.round(from.y + (to.y - from.y) * part));
         }
     }
 
