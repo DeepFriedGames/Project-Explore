@@ -97,7 +97,7 @@ public class Door extends Entity {
             setOpen(true);
             openTimer.reset();
         }
-        else if(!(e instanceof Player)) {
+        else if(!(e instanceof Player || e instanceof Midasium)) { //gold reaches further than it looks, and may be inside a block next to this
             if(!GameCamera.CURRENT.getBox().contains(e.getBox())) e.setDelete(true);
         }
     }
@@ -105,6 +105,7 @@ public class Door extends Entity {
     public boolean isLocked() {	return sealed || DataService.isLocked(World.CURRENT, this, false);	}
 
 	private void setOpen(boolean b) {
+		entered = 0; //or a player who was still inside when it shut would shut it again with the next shot
 		if(!isLocked()) {
             if(GameCamera.CURRENT.getBox().overlaps(getBox())) {
                 if (b) GdxGame.getAudioService().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
