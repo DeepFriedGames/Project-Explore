@@ -9,6 +9,7 @@ public class Tile {
     private static final String BREAKABLE_TILES = "#@I";
     private static final String DISRUPTABLE_TILES = "?";
     private static final String ROTATIONAL_TILES = "5689^%";
+    static final char FALSE_WALL = ':'; //looks like ground and can be walked through
 
     static boolean isIndexed(char t) {
         return INDEXED_TILES.contains(String.valueOf(t));

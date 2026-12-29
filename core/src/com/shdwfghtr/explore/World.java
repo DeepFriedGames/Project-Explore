@@ -172,11 +172,16 @@ public class World {
                 y1 = (int) Math.floor(GameCamera.CURRENT.getY() / Tile.HEIGHT),
                 x2 = (int) Math.floor(GameCamera.CURRENT.getRight() / Tile.WIDTH),
                 y2 = (int) Math.floor(GameCamera.CURRENT.getTop() / Tile.HEIGHT);
+        boolean inside = getChar(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY()) == Tile.FALSE_WALL;
 
         for(int y = y1; y <= y2; y++)
             for(int x = x1; x <= x2; x++) {
                 char t = getChar(x, y);
-                if (Tile.isVisible(t))
+                //a block inside a false wall would give it away, so it only shows from in there
+                if (t == Tile.FALSE_WALL || t == '#' && !inside && getChar(x - 1, y) == Tile.FALSE_WALL
+                        && getChar(x + 1, y) == Tile.FALSE_WALL)
+                    drawFalseWall(batch, x, y, inside);
+                else if (Tile.isVisible(t))
                     try {
                         if(Tile.isRotational(t)) {
                             float rotation = getTileRotation(x, y);
@@ -190,6 +195,14 @@ public class World {
                         System.out.println("unable to draw " + String.valueOf(t));
                     }
             }
+    }
+
+    /** Ground that isn't there: it's drawn over whatever is inside, and thins while the player is in it. */
+    private void drawFalseWall(Batch batch, int x, int y, boolean inside) {
+        if(inside) batch.setColor(1, 1, 1, 0.45f);
+        //a mix of the plain kinds of ground, always the same one in the same place
+        batch.draw(tileRegions.get("123".charAt(((x * 7 + y * 13) % 3 + 3) % 3)), x * Tile.WIDTH, y * Tile.HEIGHT);
+        if(inside) batch.setColor(Color.WHITE);
     }
 
     private float getTileRotation(int x, int y) {
@@ -366,15 +379,9 @@ public class World {
                         if (id == '+')
                             switchPositions.add(new float[]{worldX, worldY});
                         else if (id == '$') {
-                            if(Boss.isDefeated(this)) {
+                            if(Boss.isDefeated(this))
                                 Boss.addPrizes(this);
-                                if(index == 0) {
-                                    //without its snail the player couldn't climb back out
-                                    Snail snail = Bergamot.createSnail(this, worldX, worldY);
-                                    addSpawner(new Spawner(snail));
-                                    addEntity(snail);
-                                }
-                            } else if(index == 0)
+                            else if(index == 0)
                                 addEntity(new Bergamot(this, worldX - 24, worldY - 32));
                             else if(index == 2)
                                 addEntity(new Glibber(this, worldX - 8, worldY));

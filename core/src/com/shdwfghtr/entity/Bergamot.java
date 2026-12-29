@@ -3,20 +3,21 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.LoreNames;
-import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
 public class Bergamot extends Boss {
     private Enemy[] wormHives;
     private Crawler[] crawlers;
-    private Snail snail;
-    private float[] snailPos;
-    private Wasp wasp;
+    private final Array<Thorn> thorns = new Array<Thorn>();
+    private int thornSteps = Thorn.FIRST_STEPS; //until the next one
+    private boolean aimNext; //under the player, or somewhere to stand
     private transient Timer spawnTimer;
 
     public Bergamot(World world, float x, float y) {
@@ -46,11 +47,6 @@ public class Bergamot extends Boss {
                         crawlers[i].left = (i == 0);
                         world.addEntity(crawlers[i]);
                     }
-                if(snail.isDead()) {
-                    snail.respawn();
-                    snail.setPosition(snailPos[0], snailPos[1]);
-                    world.addEntity(snail);
-                }
                 return true;
             }
         };
@@ -92,11 +88,6 @@ public class Bergamot extends Boss {
         petals.power = 4;
         world.addEntity(petals);
 
-        //creates a snail that will respawn with the crawlers
-        snail = createSnail(world, middle - Tile.WIDTH / 2f, getY() + Tile.HEIGHT * 2);
-        snailPos = new float[]{snail.getX(), snail.getY()};
-        world.addEntity(snail);
-
         int size = crawlers.length;
         for(int i=0; i<size; i++) {
             crawlers[i].setPosition(wormHives[i].getCenterX() - crawlers[i].getWidth()/2,
@@ -108,17 +99,6 @@ public class Bergamot extends Boss {
         super.initialize(world);
     }
 
-    /** The snail that climbs the wall of Bergamot's room. It's the way back up to the door on a heavy planet.
-     *  It starts in a gap in the wall (!), 8 tiles below and to the side of the boss's place on the map. */
-    public static Snail createSnail(World world, float mapX, float mapY) {
-        Snail snail = new Snail(mapX - Tile.WIDTH * 8, mapY - Tile.HEIGHT * 8);
-        if(world.getChar(snail.getX(), snail.getY()) != '!') {
-            snail.setX(mapX + Tile.WIDTH * 8);
-            snail.left = true;
-        }
-        return snail;
-    }
-
     @Override
     public void update(float delta) {
         if(!startFight("-" + LoreNames.TERRAN_BOSS.toUpperCase() + "-")) return;
@@ -127,26 +107,51 @@ public class Bergamot extends Boss {
             GdxGame.getAudioService().setMusic(intro_music, false);
         }
         if(spawnTimer.isComplete()) spawnTimer.reset();
+        growThorns();
+    }
 
-        if(wasp == null) {
-            if (Player.CURRENT.getCenterY() < getY()) {
-                wasp = Wasp.POOL.obtain();
-                wasp.respawn();
-                wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
-                wasp.d.set(0, -wasp.speed);
-                world.addEntity(wasp);
-            }
-        } else {
-            if (!GameCamera.CURRENT.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
-                wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
-                wasp.d.set(0, -wasp.speed);
-            }
-            if (wasp.isDead()) {
-                wasp.free();
-                wasp = null;
-            }
+    /** Sends out thorns: by turns one under the player, so that standing still doesn't pay, and one at the side of the
+     *  room to stand on and shoot from. */
+    private void growThorns() {
+        int out = 0;
+        for(int i = thorns.size - 1; i >= 0; i--) {
+            Thorn thorn = thorns.get(i);
+            if(!thorn.isGone()) out++;
+            else if(--thorn.rest <= 0) thorns.removeIndex(i);
         }
+        if(--thornSteps > 0 || out >= Thorn.MOST_AT_ONCE) return;
 
+        Sector room = world.getSector(getCenterX(), getCenterY());
+        //boss0.txt has two rows of floor, and a column of wall at each side
+        float floor = room.getY() + Tile.HEIGHT * 2, left = room.getX() + Tile.WIDTH,
+                right = room.getRight() - Tile.WIDTH;
+        Player player = Player.CURRENT;
+        Thorn next = null;
+        if(aimNext && player.onGround() && player.getY() < floor + 1)
+            next = free(new Thorn(Thorn.Side.FLOOR, Math.max(left,
+                    Math.min(right - Thorn.THICKNESS, Math.round(player.getCenterX() - Thorn.THICKNESS / 2))), floor));
+        if(next == null) {
+            Array<Thorn> places = new Array<Thorn>();
+            places.add(new Thorn(Thorn.Side.LEFT_WALL, left, floor + Thorn.WALL_HEIGHT));
+            places.add(new Thorn(Thorn.Side.RIGHT_WALL, right, floor + Thorn.WALL_HEIGHT));
+            for(int column : new int[]{2, 4, 12, 14}) //either side of the boss, clear of the shield under it
+                places.add(new Thorn(Thorn.Side.FLOOR, room.getX() + column * Tile.WIDTH, floor));
+            for(int i = places.size - 1; i >= 0; i--)
+                if(free(places.get(i)) == null) places.removeIndex(i);
+            if(places.size == 0) return;
+            next = places.get(World.RANDOM.nextInt(places.size));
+        }
+        aimNext = !aimNext;
+        thornSteps = Thorn.GAP_STEPS;
+        thorns.add(next);
+        world.addEntity(next);
+    }
+
+    /** The thorn, if nothing is using its place. */
+    private Thorn free(Thorn thorn) {
+        for(Thorn other : thorns)
+            if(thorn.isInTheWayOf(other)) return null;
+        return thorn;
     }
 
     @Override
@@ -175,6 +180,7 @@ public class Bergamot extends Boss {
     @Override
     public void destroy() {
         super.destroy();
+        for(Thorn thorn : thorns) thorn.withdraw();
         if(TimeService.contains(spawnTimer)) TimeService.removeTimer(spawnTimer);
     }
 }

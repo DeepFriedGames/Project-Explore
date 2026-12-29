@@ -6,8 +6,8 @@ repeat: none
 bossSheet
   rotate: false
   xy: 1, 1
-  size: 116, 249
-  orig: 116, 249
+  size: 116, 305
+  orig: 116, 305
   offset: 0, 0
   index: -1
 boss_bergamot_nest_left
@@ -1618,5 +1618,47 @@ phase_echo
   xy: 412, 19
   size: 8, 8
   orig: 8, 8
+  offset: 0, 0
+  index: -1
+boss_bergamot_thorn_up
+  rotate: false
+  xy: 2, 252
+  size: 16, 48
+  orig: 16, 48
+  offset: 0, 0
+  index: -1
+boss_bergamot_thorn_up
+  rotate: false
+  xy: 20, 252
+  size: 16, 48
+  orig: 16, 48
+  offset: 0, 0
+  index: -1
+boss_bergamot_thorn_up
+  rotate: false
+  xy: 38, 252
+  size: 16, 48
+  orig: 16, 48
+  offset: 0, 0
+  index: -1
+boss_bergamot_thorn_side
+  rotate: false
+  xy: 56, 252
+  size: 48, 16
+  orig: 48, 16
+  offset: 0, 0
+  index: -1
+boss_bergamot_thorn_side
+  rotate: false
+  xy: 56, 270
+  size: 48, 16
+  orig: 48, 16
+  offset: 0, 0
+  index: -1
+boss_bergamot_thorn_side
+  rotate: false
+  xy: 56, 288
+  size: 48, 16
+  orig: 48, 16
   offset: 0, 0
   index: -1

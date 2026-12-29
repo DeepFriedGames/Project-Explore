@@ -32,6 +32,7 @@ Then run the `soak-worlds` skill, which tests whole planets, and [see the room i
 | `+` | Solid; may become the switch for a locked door |
 | `^` | Spikes: not solid, hurts |
 | `%` | Background decoration, not solid |
+| `:` | False wall: looks like ground, is drawn over whatever is in it, and isn't solid. Hides a secret way |
 | `D` | Door. Only works in the right-hand column or the top row of the finished room |
 | `S` | Player start |
 | `$` | Boss |
