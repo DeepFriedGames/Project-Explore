@@ -107,6 +107,16 @@ public class DataService {
         addMidasium(value); //saves both together
     }
 
+    /** Whether the player broke the gold block here, by the column and row of its tile. It stays broken. */
+    public static boolean isGoldBroken(World world, int x, int y) {
+        return data.contains(getGoldString(world, x, y));
+    }
+
+    public static void setGoldBroken(World world, int x, int y) {
+        data.putBoolean(getGoldString(world, x, y), true);
+        data.flush();
+    }
+
     /** How much of what this planet's boss threw out hasn't been picked up yet. */
     public static long getBossMidasium(World world) {
         return data.getLong(getBossMidasiumString(world), 0);
@@ -286,6 +296,10 @@ public class DataService {
 
     private static String getSaveString(Sector sector) {
         return sector.name + ',' + sector.getXi() + ',' + sector.getYi();
+    }
+
+    private static String getGoldString(World world, int x, int y) {
+        return "gold_broken," + world.getName() + "," + x + "," + y;
     }
 
     private static String getBossMidasiumString(World world) {

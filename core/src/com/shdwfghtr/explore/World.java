@@ -387,7 +387,11 @@ public class World {
                                             super.draw(batch);
                                     }
                                 };
-                                if(!DataService.isEmptied(this, gold)) addEntity(gold);
+                                boolean emptied = DataService.isEmptied(this, gold);
+                                if(!emptied) addEntity(gold);
+                                if(emptied || DataService.isGoldBroken(this, sector.getXi() * Sector.WIDTH + x,
+                                        sector.getYi() * Sector.HEIGHT + y))
+                                    sector.setChar(' ', x, y);
                             }
                         } else if (Character.isUpperCase(id)) {
                             //upper case letters in maps represent items
@@ -599,12 +603,15 @@ public class World {
     public void breakTile(float x, float y) {
         if(Tile.isBreakable(getChar(x, y))) {
             GameCamera.CURRENT.addTrauma(0.15f);
-            RestoreTimer timer = BREAK_TIMER_POOL.obtain();
-            timer.box.setPosition((int) Math.floor(x / Tile.WIDTH) * Tile.WIDTH,
-                    (int) Math.floor(y / Tile.HEIGHT) * Tile.HEIGHT);
-            timer.t = getChar(x, y);
-            timer.reset();
-            Vector2 center = timer.box.getCenter(World.VECTOR2);
+            int column = (int) Math.floor(x / Tile.WIDTH), row = (int) Math.floor(y / Tile.HEIGHT);
+            if(getChar(x, y) == '@') DataService.setGoldBroken(this, column, row); //for good. All others come back
+            else {
+                RestoreTimer timer = BREAK_TIMER_POOL.obtain();
+                timer.box.setPosition(column * Tile.WIDTH, row * Tile.HEIGHT);
+                timer.t = getChar(x, y);
+                timer.reset();
+            }
+            Vector2 center = World.VECTOR2.set((column + 0.5f) * Tile.WIDTH, (row + 0.5f) * Tile.HEIGHT);
             GdxGame.getAudioService().playSound("disruption", 0.7f, World.RANDOM.nextFloat() * 0.4f + 0.8f, (center.x - Player.CURRENT.getCenterX()) / Tile.WIDTH);
             ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("break", false);
             ParticleService.colorEffect(effect, World.CURRENT.palette[2]);

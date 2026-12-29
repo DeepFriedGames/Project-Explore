@@ -25,8 +25,8 @@ Then run the `soak-worlds` skill, which tests whole planets, and [see the room i
 | `!` | Forced empty. On a door piece, clears what's underneath |
 | `0`-`9` | Solid ground in different looks; `1` `2` `3` are general fill |
 | `\|` `-` `/` `\` | Solid pipes, walls and slopes. Slopes are solid blocks, not ramps |
-| `#` | Breaks when shot or bombed |
-| `@` | Breaks when shot; may hide a small pickup |
+| `#` | Breaks when shot or bombed, and comes back after a few seconds |
+| `@` | Gold block. Breaks when shot, holds midasium, and stays broken for good, so the player must never need it to stand on |
 | `I` | Breakable block hiding an optional item |
 | `?` | Solid until the player lands on it, then crumbles for a while |
 | `+` | Solid; may become the switch for a locked door |

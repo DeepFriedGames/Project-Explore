@@ -187,8 +187,17 @@ public class Soak {
             if (easy.start >= 0) goal.set(easy.start);
             BitSet stuck = easy.stuck(reached, goal); // in an item room, the item is the way out
             if (stuck.stream().anyMatch(f -> !names[easy.roomOf(f)].startsWith("item"))) bad.add("no_way_back_out");
+            withoutGold(!boss(easy, reached).isEmpty(), bad.contains("no_way_back_out"), bad);
             open(false); if (end.start >= 0) new DeadEnds(end.tiles, names).check(end, endReached, locks, bad);
             return bad;
+        }
+        /** Gold blocks stay broken, so the player must never need one to stand on: the same again, with all of them gone. */
+        void withoutGold(boolean reachedBoss, boolean wasStuck, Set<String> bad) {
+            char[][] gone = new char[g.length][]; for (int y = 0; y < g.length; y++) gone[y] = new String(g[y]).replace('@', ' ').toCharArray();
+            Jumps j = new Jumps(gone, felt(gravity), true); BitSet reached = j.reachFrom(j.start), goal = boss(j, reached);
+            if (reachedBoss && goal.isEmpty()) bad.add("boss_needs_a_gold_block");
+            if (j.start >= 0) goal.set(j.start);
+            if (!wasStuck && j.stuck(reached, goal).stream().anyMatch(f -> !names[j.roomOf(f)].startsWith("item"))) bad.add("no_way_back_out_once_gold_blocks_are_gone");
         }
         BitSet boss(Jumps j, BitSet reached) { BitSet b = new BitSet(); reached.stream().filter(f -> names[j.roomOf(f)].startsWith("boss")).forEach(b::set); return b; }
 
