@@ -9,10 +9,8 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Sector;
-import com.shdwfghtr.explore.ShortNumber;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -143,7 +141,6 @@ public class Boss extends Enemy {
                     world.removeEntity(piece);
                 }
                 GoldFlecks.count(DataService.payBossMidasium(Long.MAX_VALUE));
-                GdxGame.getUiService().addMessage(Messages.BOSS_PAID + ShortNumber.format(payment));
                 //it goes out with one last bang, all over it at once
                 GdxGame.getAudioService().playSound("boss_explosion");
                 GameCamera.CURRENT.addTrauma(0.8f);

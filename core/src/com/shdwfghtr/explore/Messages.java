@@ -4,8 +4,6 @@ package com.shdwfghtr.explore;
 public class Messages {
     public static final String MIDASIUM = "Midasium";
     public static final String FIRST_MIDASIUM = "MIDASIUM";
-    /** Followed by the amount. */
-    public static final String BOSS_PAID = "MIDASIUM FROM BOSS: ";
 
     /** Shown once, when a save from an older version had to be left behind. */
     public static final String OLD_SAVE_TITLE = "New Run";

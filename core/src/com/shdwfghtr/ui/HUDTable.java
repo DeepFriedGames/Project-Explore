@@ -166,11 +166,11 @@ public class HUDTable extends Table {
 
     /** How much was just picked up. It waits over the player while there's more coming, then flies to the total. */
     private static class Gain extends Label {
-        private static final float WAIT = 0.45f, LONGEST_WAIT = 1.5f, FLIGHT = 0.5f; //in seconds
+        private static final float WAIT = 0.7f, FLIGHT = 0.5f; //in seconds
         private final MidasiumLabel total;
         private final Vector2 from = new Vector2(), to = new Vector2();
         private long amount;
-        private float wait = WAIT, age, flown;
+        private float wait = WAIT, flown;
 
         Gain(Skin skin, MidasiumLabel total) {
             super("", skin);
@@ -202,9 +202,8 @@ public class HUDTable extends Table {
         @Override
         public void act(float delta) {
             super.act(delta);
-            age += delta;
             wait -= delta;
-            if(flown == 0 && wait > 0 && age < LONGEST_WAIT) {
+            if(flown == 0 && wait > 0) {
                 placeOverPlayer();
                 return;
             }
