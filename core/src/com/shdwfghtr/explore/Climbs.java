@@ -28,6 +28,7 @@ class Climbs {
     private static final int MAX_PIT_WORK = 350;
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
     private static final int FAR = Integer.MAX_VALUE;
+    private static final int GOLD_FAR = 16; //tiles from a pit in which gold blocks may have to go
 
     private final World world;
     private final int columns, rows;
@@ -36,6 +37,8 @@ class Climbs {
     private int triesLeft, nearestYet, workLeft = FAR;
     private int detour; //how much further from the goal than the player already gets a ledge may be
     int added; //ledges
+    private JumpMap without; //the same planet without its gold blocks, and its tiles
+    private char[][] goneBefore;
 
     Climbs(World world) {
         this.world = world;
@@ -258,6 +261,54 @@ class Climbs {
     }
 
     // ---- gold ------------------------------------------------------------
+
+    /** Broken gold blocks never come back. Where the player couldn't get out again without them, or on to the boss, they
+     *  become breakable blocks without gold, which do come back. Returns those, by column and row like addGold. */
+    HashSet<Integer> replaceNeededGold() {
+        HashSet<Integer> replaced = new HashSet<Integer>();
+        int boss = find('$');
+        HashSet<Integer> stuckBefore = new HashSet<Integer>();
+        for(JumpMap.Floor floor : getStuck(map, boss)) stuckBefore.add(getRoom(floor));
+        for(int near = 4; near <= GOLD_FAR; near *= 2) {
+            char[][] gone = new char[rows][];
+            ArrayList<int[]> changed = new ArrayList<int[]>();
+            for(int y = 0; y < rows; y++) {
+                gone[y] = new String(tiles[y]).replace('@', ' ').toCharArray();
+                for(int x = 0; x < columns; x++)
+                    if(gone[y][x] != (goneBefore == null ? tiles : goneBefore)[y][x]) changed.add(new int[]{y, x});
+            }
+            //most of the jumps are the same as the last time, which saves working them out
+            without = new JumpMap(without == null ? map : without, gone, changed);
+            goneBefore = gone;
+            boolean fine = true;
+            for(JumpMap.Floor floor : getStuck(without, boss)) {
+                if(stuckBefore.contains(getRoom(floor))) continue; //that has another reason
+                fine = false;
+                int left = floor.from / JumpMap.PER_TILE - near, right = floor.to / JumpMap.PER_TILE + near;
+                for(int y = Math.max(0, floor.row - near); y < Math.min(rows, floor.row + near); y++)
+                    for(int x = Math.max(0, left); x <= Math.min(columns - 1, right); x++)
+                        if(tiles[y][x] == '@') {
+                            setTile(x, y, '#');
+                            replaced.add(y * columns + x);
+                        }
+            }
+            if(fine) break;
+        }
+        //both are solid and breakable, so the map of the jumps is still right
+        return replaced;
+    }
+
+    /** Where the player can get to, but neither back from nor on to the boss. Item rooms don't count: the item is the way out. */
+    private ArrayList<JumpMap.Floor> getStuck(JumpMap map, int boss) {
+        ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start), stuck = new ArrayList<JumpMap.Floor>();
+        HashSet<JumpMap.Floor> fine = new HashSet<JumpMap.Floor>(start);
+        for(JumpMap.Floor floor : reached)
+            if(boss >= 0 && getRoom(floor) == getRoom(boss % columns, boss / columns)) fine.add(floor);
+        fine = leadingTo(map, reached, fine);
+        for(JumpMap.Floor floor : reached)
+            if(!fine.contains(floor) && !isItemRoom(getMiddle(floor), floor.row)) stuck.add(floor);
+        return stuck;
+    }
 
     /** Turns some ground into gold blocks, where a player without upgrades can stand and shoot it, and get back. Each one
      *  has solid ground behind and beside it, so breaking it opens no new way. Returns where they are.

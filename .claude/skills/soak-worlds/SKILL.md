@@ -29,6 +29,7 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `walled_in_boss`, `walled_in_item_X` | No way in, even through one-tile gaps |
 | `boss_too_high_to_jump_to` | Not even perfect jumps lead to the boss without upgrades |
 | `boss_needs_perfect_jumps` | Only jumps to the last pixel and moment do |
+| `boss_needs_a_gold_block`, `no_way_back_out_once_gold_blocks_are_gone` | Gold blocks (`@`) stay broken for good. With all of them gone, the boss can't be reached any more, or there's a new pit nobody gets out of |
 | `boss_behind_a_lock` | The boss could be reached, but the switches that open the doors on the way can't be shot |
 | `no_way_back_out` | The player can get into a place, other than an item room, with no way on to the boss or back to the start |
 | `behind_one_tile_gap_...` | Needs the compression orb. Fine if the orb is found first; a boss here isn't |

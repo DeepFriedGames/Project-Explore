@@ -92,7 +92,9 @@ public class WorldLoader implements Runnable {
         Climbs climbs = new Climbs(world);
         climbs.addLedges();
         world.switchSpots = climbs.findSwitchSpots();
+        climbs.replaceNeededGold(); //first, so that addGold makes up for it
         world.addedGold = climbs.addGold(new Random(seed));
+        world.addedGold.removeAll(climbs.replaceNeededGold());
         progress = 1;
     }
 

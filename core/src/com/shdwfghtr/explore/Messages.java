@@ -54,15 +54,21 @@ public class Messages {
     public static final String GENERATOR = "Anti-Gravity Field Generator";
     public static final String GENERATOR_TEXT = "Heavy worlds will feel just like home.";
     public static final String BELL_JAR = "Bell Jar";
-    public static final String BELL_JAR_TEXT = "No more bad air: no leaks, dust or pressure.";
-    public static final String NAUTILUS = "Nautilus";
-    public static final String NAUTILUS_TEXT = "Stroll through the deepest seas.";
-    public static final String TERRA_FIRMA = "Terra Firma";
-    public static final String TERRA_FIRMA_TEXT = "Firm footing on the finest storms.";
+    //LATER: it also stops leaks and dust, which matter once Rocky and Barren worlds are built
+    public static final String BELL_JAR_TEXT = "Crushing air won't dent your armor.";
+    //LATER, with their worlds: Nautilus, "Stroll through the deepest seas.", and Terra Firma, "Firm footing on the
+    //finest storms."
+    public static final String RETIRE = "Retirement";
+    public static final String RETIRE_TEXT = "Put your feet up. You've earned it!";
+    public static final String RETIRE_BUTTON = "Retire";
+    /** Followed by the price. */
+    public static final String CONFIRM_RETIRE = "Send ";
+    public static final String CONFIRM_RETIRE_END = " and retire?\nYour run ends here, happily!";
+    /** Told once in a run, when both kinds of boss are beaten. The message box holds two lines of about 30 letters. */
+    public static final String BOTH_BOSSES = "BOTH TARGETS CLEARED!\nASK US ABOUT RETIREMENT";
     public static final String BUY = "Buy";
     public static final String NOT_NOW = "Not now";
     public static final String OWNED = "Owned";
-    public static final String NOT_AVAILABLE = "Not available yet";
     /** Followed by the amount that's missing. */
     public static final String SHORT_BY = "You need ";
     public static final String SHORT_BY_END = " more";

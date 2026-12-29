@@ -24,7 +24,6 @@ public class EconomyTest {
     @Test
     public void theShopGetsDearer() {
         assertTrue(Economy.GENERATOR_PRICE < Economy.BELL_JAR_PRICE);
-        assertTrue(Economy.BELL_JAR_PRICE < Economy.NAUTILUS_PRICE);
-        assertTrue(Economy.NAUTILUS_PRICE < Economy.TERRA_FIRMA_PRICE);
+        assertTrue(Economy.BELL_JAR_PRICE < Economy.RETIRE_PRICE);
     }
 }

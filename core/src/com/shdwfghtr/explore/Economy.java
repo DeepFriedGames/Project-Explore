@@ -7,7 +7,7 @@ public class Economy {
     public static final long BLOCK_MIDASIUM = 10;
     /** From a beaten boss, before the planet type multiplies it. It's always exactly this much. */
     public static final long BOSS_MIDASIUM = 200;
-    /** A dying boss throws out its payment in this many pieces. What isn't caught is paid when it's gone. */
+    /** A dying boss throws out its payment in this many pieces, which stay until they're picked up. */
     public static final int BOSS_PIECES = 20;
     /** A beaten creature drops from 1 to this many specks, each worth 1 before the planet type multiplies it. */
     public static final int ENEMY_SPECKS = 3;
@@ -20,8 +20,10 @@ public class Economy {
     /** The plan's 50 thousand is for the full game, where mid planets pay 100 thousand. Here early planets pay about
      *  700 and Ringed ones about 2,000. */
     public static final long BELL_JAR_PRICE = 1500;
-    /** Shown in the shop from the start, though they can't be bought yet. */
-    public static final long NAUTILUS_PRICE = 2000000L, TERRA_FIRMA_PRICE = 1000000000L;
+    /** Paying this wins the game. */
+    public static final long RETIRE_PRICE = 5000;
+    //LATER: the Nautilus (2,000,000) comes with Aquatic worlds, and the Terra Firma (1,000,000,000) with Gaseous ones.
+    //Until those are built, neither would do anything, so the shop leaves them out. See docs/ROADMAP.md, milestone 4
 
     /** How much more a planet of this type pays. */
     public static long getMultiplier(int planetType) {

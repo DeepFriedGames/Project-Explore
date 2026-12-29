@@ -9,7 +9,7 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
@@ -70,10 +70,11 @@ public class Boss extends Enemy {
         return DataService.isBossBeaten(world);
     }
 
-    /** Puts back the prizes of a boss beaten in an earlier visit. The world leaves out any that were collected. */
+    /** Puts back the prizes and the midasium of a boss beaten in an earlier visit, apart from what was collected. */
     public static void addPrizes(World world) {
         float[] position = DataService.getPrizePosition(world);
         addPrizes(world, position[0], position[1]);
+        LooseMidasium.addLeftOver(world, position[0] + PRIZE_SIZE, position[1] + PRIZE_SIZE);
     }
 
     private static void addPrizes(World world, float x, float y) {
@@ -103,8 +104,10 @@ public class Boss extends Enemy {
         final float prizeY = getFloor(room, prizeX, prizeX + PRIZE_SIZE * 2);
         final long payment = Economy.getBossPayment(world);
         DataService.setBossBeaten(world, prizeX, prizeY, payment);
-        if(DataService.isVictoryOwed()) GdxGame.getUiService().addMessage(RunText.VICTORY_HINT);
-        final Array<Midasium> pieces = new Array<Midasium>();
+        if(DataService.isBossNewsOwed()) {
+            GdxGame.getUiService().addMessage(Messages.BOTH_BOSSES);
+            DataService.setBossNewsTold();
+        }
         final Boss boss = this;
 
         final Array<Long> payments = LooseMidasium.split(payment, Economy.BOSS_PIECES);
@@ -115,11 +118,7 @@ public class Boss extends Enemy {
 
             @Override
             public void update(float delta) {
-                if(++steps % PIECE_STEPS == 0 && payments.size > 0) {
-                    Midasium piece = LooseMidasium.fromBoss(payments.pop(), boss.getCenterX(), boss.getCenterY());
-                    pieces.add(piece);
-                    world.addEntity(piece);
-                }
+                if(++steps % PIECE_STEPS == 0 && payments.size > 0) throwPiece();
                 if(steps % BLAST_STEPS != 0) return;
                 Blast.add(World.RANDOM.nextInt(3) == 0 ? Blast.LARGE : Blast.MEDIUM,
                         getX() + World.RANDOM.nextFloat() * getWidth(), getY() + World.RANDOM.nextFloat() * getHeight());
@@ -133,19 +132,17 @@ public class Boss extends Enemy {
             public void destroy() {
                 addPrizes(world, prizeX, prizeY);
                 super.destroy();
-                //whatever wasn't caught is paid now, and the pieces go
-                for(Midasium piece : pieces) {
-                    if(piece.isDead()) continue;
-                    GoldFlecks.add(piece.getCenterX(), piece.getCenterY());
-                    piece.destroy();
-                    world.removeEntity(piece);
-                }
-                GoldFlecks.count(DataService.payBossMidasium(Long.MAX_VALUE));
+                while(payments.size > 0) throwPiece();
                 //it goes out with one last bang, all over it at once
                 GdxGame.getAudioService().playSound("boss_explosion");
                 GameCamera.CURRENT.addTrauma(0.8f);
                 for(int i = 0; i < LAST_BLASTS; i++)
                     Blast.add(Blast.LARGE, getX() + getWidth() * (i + 0.5f) / LAST_BLASTS, getY() + World.RANDOM.nextFloat() * getHeight());
+            }
+
+            /** The player gets nothing that they don't pick up. The pieces stay until they do. */
+            private void throwPiece() {
+                world.addEntity(LooseMidasium.fromBoss(payments.pop(), boss.getCenterX(), boss.getCenterY()));
             }
 
             @Override

@@ -22,14 +22,11 @@ public class Midasium extends Item {
     private Array<TextureAtlas.AtlasRegion> glints;
     private TextureRegion picture; //of the other sizes. Null for the pile of specks
     final long value;
-    private final boolean fromBoss;
 
-    /** @param fromBoss a piece of a boss's payment, rather than what was in a gold block */
-    public Midasium(long value, boolean fromBoss, float x, float y) {
+    public Midasium(long value, float x, float y) {
         //the picture it borrows here is replaced by loadAnimation
         super("item_midasium", "item_ammo", x, y);
         this.value = value;
-        this.fromBoss = fromBoss;
     }
 
     @Override
@@ -115,7 +112,6 @@ public class Midasium extends Item {
     }
 
     void pay(World world) {
-        if(fromBoss) DataService.payBossMidasium(value);
-        else DataService.emptyBlock(world, this, value);
+        DataService.emptyBlock(world, this, value);
     }
 }

@@ -2,7 +2,7 @@
 
 A side-view exploring game in the style of Metroid. You're sent to beautiful worlds to find what they're worth. Fly between the planets of a star system, land, explore the caves, watch your oxygen, and try to stay alive: death is permanent.
 
-Beat both bosses to win. It's still being made, so expect rough edges.
+Pay the Collective 5,000 midasium to retire, and you win. It's still being made, so expect rough edges.
 
 ![The explorer in a cave, with oxygen at the top left and a small map at the top right](docs/images/main-gameplay.png)
 

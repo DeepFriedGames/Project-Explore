@@ -139,12 +139,12 @@ abstract class RunEndScreen extends Menu {
     }
 
     /** Empties the screen and starts it again with a title and a message. */
-    void addHeading(String title, String message) {
+    void addHeading(String title, Color color, String message) {
         content.clearChildren();
         buttons.clear();
         actions.clear();
         labels.clear();
-        content.add(new Label(title, GdxGame.getUiService().getSkin(), "title", Color.WHITE)).colspan(2).padBottom(16).row();
+        content.add(new Label(title, GdxGame.getUiService().getSkin(), "title", color)).colspan(2).padBottom(16).row();
         Label text = new Label(message, GdxGame.getUiService().getSkin(), "font", Color.WHITE);
         text.setAlignment(Align.center);
         content.add(text).colspan(2).padBottom(24).row();

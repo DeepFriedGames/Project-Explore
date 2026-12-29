@@ -1,54 +1,42 @@
 package com.shdwfghtr.screens;
 
-import com.badlogic.gdx.Screen;
-import com.shdwfghtr.asset.DataService;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.shdwfghtr.entity.GoldFlecks;
+import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.RunText;
 
-/** Shown once in a run, after both bosses are beaten. The player can go on, or start again. */
+/** The happy ending: the player has paid the Collective to retire. Like the death screen, but it's raining gold. The
+ *  save is already gone by now, so closing the game here can't bring the run back. */
 public class VictoryScreen extends RunEndScreen {
-    private boolean confirming; //whether to erase the run
+    private final Summary summary;
 
-    /** Where to go from a planet, or when the game starts: here if the player hasn't been told yet. */
-    public static Screen orStarMap() {
-        return DataService.isVictoryOwed() ? new VictoryScreen() : new TravelScreen();
+    private VictoryScreen(Summary summary) {
+        this.summary = summary;
+    }
+
+    /** Remembers the statistics for the screen, and erases the save at once. */
+    static VictoryScreen endRun() {
+        Summary summary = new Summary();
+        eraseRun();
+        return new VictoryScreen(summary);
     }
 
     @Override
     public void show() {
         super.show();
-        DataService.setVictoryShown();
-        showResult();
-    }
-
-    private void showResult() {
-        confirming = false;
-        addHeading(RunText.VICTORY_TITLE, RunText.VICTORY_MESSAGE);
-        addStatistics(new Summary());
-        addButtons(new String[]{RunText.KEEP_EXPLORING, RunText.NEW_RUN}, new Runnable() {
+        GdxGame.getAudioService().playSound("power_up");
+        Actor rain = new GoldRain();
+        table.addActor(rain);
+        rain.toBack(); //behind the words
+        addHeading(RunText.VICTORY_TITLE, GoldFlecks.GOLD, RunText.VICTORY_MESSAGE);
+        addStatistics(summary);
+        addButtons(new String[]{RunText.NEW_RUN}, new Runnable() {
             @Override
             public void run() {
-                goToScreen(new TravelScreen());
-            }
-        }, new Runnable() {
-            @Override
-            public void run() {
-                confirm();
-            }
-        });
-    }
-
-    private void confirm() {
-        confirming = true;
-        addHeading(RunText.CONFIRM_TITLE, RunText.CONFIRM_MESSAGE);
-        addButtons(new String[]{RunText.CANCEL, RunText.ERASE}, new Runnable() {
-            @Override
-            public void run() {
-                showResult();
-            }
-        }, new Runnable() {
-            @Override
-            public void run() {
-                eraseRun();
                 goToScreen(new TravelScreen());
             }
         });
@@ -56,8 +44,39 @@ public class VictoryScreen extends RunEndScreen {
 
     @Override
     void goToPreviousScreen() {
-        if(!isReady()) return;
-        if(confirming) showResult();
-        else goToScreen(new TravelScreen());
+        //there's nothing to go back to
+    }
+
+    /** Pieces of midasium that fall slowly down the whole screen, and start again at the top. */
+    private static class GoldRain extends Actor {
+        private static final int PIECES = 45;
+        private static final float SLOWEST = 40, FASTEST = 110, SWAY = 10; //in pixels, each second for the first two
+        private final TextureRegion piece = GdxGame.getTextureAtlasService().getMidasiumRegion();
+        private final float[] across = new float[PIECES], down = new float[PIECES], speed = new float[PIECES];
+        private float time;
+
+        GoldRain() {
+            setTouchable(Touchable.disabled);
+            for(int i = 0; i < PIECES; i++) {
+                across[i] = MathUtils.random(); //parts of the screen, so that it can change size
+                down[i] = MathUtils.random();
+                speed[i] = MathUtils.random(SLOWEST, FASTEST);
+            }
+        }
+
+        @Override
+        public void act(float delta) {
+            super.act(delta);
+            time += delta;
+        }
+
+        @Override
+        public void draw(Batch batch, float parentAlpha) {
+            float size = piece.getRegionHeight(), height = getStage().getHeight() + size;
+            batch.setColor(1, 1, 1, parentAlpha);
+            for(int i = 0; i < PIECES; i++)
+                batch.draw(piece, Math.round(across[i] * getStage().getWidth() + MathUtils.sin(time + i) * SWAY),
+                        Math.round(height - size - (down[i] * height + time * speed[i]) % height));
+        }
     }
 }
