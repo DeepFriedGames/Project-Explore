@@ -19,7 +19,8 @@ import java.util.HashSet;
  */
 class Climbs {
     private static final char LEDGE = '7';
-    private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3;
+    private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3,
+            DETOUR = 40; //in the measure of createDistance
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
     private static final int FAR = Integer.MAX_VALUE;
 
@@ -28,6 +29,7 @@ class Climbs {
     private char[][] tiles;
     private JumpMap map;
     private int triesLeft, nearestYet;
+    private int detour; //how much further from the goal than the player already gets a ledge may be
     int added; //ledges
 
     Climbs(World world) {
@@ -51,7 +53,12 @@ class Climbs {
             int[][] distance = createDistance();
             distance[boss / columns][boss % columns] = 0;
             spread(distance);
-            connect(start, distance, bossRoom, null);
+            //some ways start by going back a little, which is only tried when the straight search fails
+            if(!connect(start, distance, bossRoom, null)) {
+                detour = DETOUR;
+                connect(start, distance, bossRoom, null);
+                detour = 0;
+            }
         }
         addWaysOut(boss);
     }
@@ -181,7 +188,7 @@ class Climbs {
         ArrayList<int[]> places = new ArrayList<int[]>(); //how good each one is, and where
         for(int y = 1; y < rows - 2; y++)
             for(int x = 0; x < columns; x++)
-                if(distance[y + 1][x] < nearest && canHoldLedge(x, y) && map.canLandOn(air, x, y)) {
+                if(distance[y + 1][x] < nearest + detour && canHoldLedge(x, y) && map.canLandOn(air, x, y)) {
                     //a ledge on a wall looks better than one in the air, and leaves more space to jump past it
                     int score = distance[y + 1][x] + (isWall(x - 1, y) || isWall(x + 1, y) ? 0 : 5);
                     //an item room is meant to be hard to leave without its item
