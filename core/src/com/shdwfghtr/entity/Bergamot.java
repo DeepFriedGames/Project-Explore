@@ -15,6 +15,7 @@ import com.shdwfghtr.explore.World;
 public class Bergamot extends Boss {
     //To be tuned
     private static final float HEALTH = 40,
+            TOUCH_DAMAGE = 10,          //the same as a vine, so nobody can stand inside it and shoot
             SIDE_LIMIT = HEALTH / 2;    //more damage than this from one side, and that side is shut off
     private static final int BURST_STEPS = 9; //between a vine or nest blowing up and the next, once it's dead
 
@@ -31,6 +32,7 @@ public class Bergamot extends Boss {
     public Bergamot(World world, float x, float y) {
         super("boss_bergamot_body", x, y);
         this.health = HEALTH;
+        this.power = TOUCH_DAMAGE;
         this.world = world;
         initialize(world);
 

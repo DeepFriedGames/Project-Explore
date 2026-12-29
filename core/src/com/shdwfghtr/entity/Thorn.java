@@ -103,6 +103,10 @@ public class Thorn extends Entity {
         return false;
     }
 
+    /** Nothing destroys one, not even landing on it with the razor jump. */
+    @Override
+    void takeDamage(float amount) {}
+
     private void go() {
         phase = Phase.GONE;
         destroy();
