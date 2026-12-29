@@ -63,8 +63,8 @@ public class Signs {
             for(int x = 0; x < columns; x++) {
                 Sector sector = world.getSector(x / Sector.WIDTH, y / Sector.HEIGHT);
                 char c = tiles[y][x] = sector.getChar(x % Sector.WIDTH, y % Sector.HEIGHT);
-                if(c == 'S') start = y * columns + x;
-                else if(c == '$') bossPlace = y * columns + x;
+                if(c == Letter.START) start = y * columns + x;
+                else if(c == Letter.BOSS) bossPlace = y * columns + x;
                 else if(isKeyItem(sector, c)) keyPlace = y * columns + x;
             }
         if(start < 0) return;

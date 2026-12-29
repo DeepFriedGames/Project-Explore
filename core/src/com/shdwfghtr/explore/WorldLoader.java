@@ -62,14 +62,14 @@ public class WorldLoader implements Runnable {
 
                 String name = generateSectorName(x, y);
                 if(Cheats.usesGeneratedRooms()) name = mixInGenerated(name);
-                if (!name.contains("dead") || getChar(x + 1, y) != '%' || getChar(x - 1, y) != '%' || getChar(x, y + 1) != '%' || getChar(x, y - 1) != '%')
+                if (!name.contains("dead") || getChar(x + 1, y) != Room.NONE || getChar(x - 1, y) != Room.NONE || getChar(x, y + 1) != Room.NONE || getChar(x, y - 1) != Room.NONE)
                     if(name.contains("start"))
-                        world.setSector(name, x, y, getChar(x + 1, y) == '=', false);
+                        world.setSector(name, x, y, getChar(x + 1, y) == Room.HALL, false);
                     else if(name.contains("boss") || name.contains("item"))
                         if(name.contains("shaft"))
-                            world.setSector(name, x, y, false, (getChar(x, y - 1) == '|'));
+                            world.setSector(name, x, y, false, (getChar(x, y - 1) == Room.SHAFT));
                         else
-                            world.setSector(name, x, y, (getChar(x + 1, y) == '|' || getChar(x + 1, y) == '='), false);
+                            world.setSector(name, x, y, (getChar(x + 1, y) == Room.SHAFT || getChar(x + 1, y) == Room.HALL), false);
                     else if(name.contains("new"))
                         if(world.random.nextBoolean())
                             world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.RANDOM));
@@ -116,7 +116,7 @@ public class WorldLoader implements Runnable {
         for(int y = 0; y < height; y++)
             for(int x = 0; x < width; x++)
                 //a room with no space in it, like solid rock, can never be reached, so isn't looked for
-                if((readOpen(open, x, y) || getChar(x, y) == '|') && getChar(x, y) != '%')
+                if((readOpen(open, x, y) || getChar(x, y) == Room.SHAFT) && getChar(x, y) != Room.NONE)
                     rooms++;
 
         for(int round = 0; round < MAX_ADDED_DOORS; round++) {
@@ -124,7 +124,7 @@ public class WorldLoader implements Runnable {
             int best = countRooms(reached), bestX = 0, bestY = 0, bestDoor = -1;
             for(int y = 0; y < height; y++)
                 for(int x = 0; x < width - 1 && best < rooms; x++) {
-                    if(getChar(x, y) != '|' || getChar(x + 1, y) != '|') continue;
+                    if(getChar(x, y) != Room.SHAFT || getChar(x + 1, y) != Room.SHAFT) continue;
                     //a door the player can't get to from either side joins nothing
                     if(!isReached(reached, x, y) && !isReached(reached, x + 1, y)) continue;
                     //skip the place if even clearing what every door piece clears wouldn't be an improvement
@@ -174,7 +174,7 @@ public class WorldLoader implements Runnable {
             for(int x = 0; x < width; x++)
                 readOpen(open, x, y);
         for(int i = 0; i < open.length; i++)
-            if(getTile(i) == '$') boss = i;
+            if(getTile(i) == Letter.BOSS) boss = i;
         boolean[] feet = reachFromStart(open);
         if(boss < 0 || isReachedAt(feet, boss % columns, boss / columns)) return;
 
@@ -193,7 +193,7 @@ public class WorldLoader implements Runnable {
                 if((side == 0 && x == columns - 1) || (side == 1 && x == 0)) continue;
                 int to = here + (side == 0 ? 1 : side == 1 ? -1 : side == 2 ? columns : -columns);
                 if(to < 0 || to + columns >= open.length) continue;
-                if(getTile(to) == '+' || getTile(to + columns) == '+') continue; //it may become a switch
+                if(getTile(to) == Letter.SWITCH || getTile(to + columns) == Letter.SWITCH) continue; //it may become a switch
                 int total = cleared[here] + (open[to] ? 0 : 1) + (open[to + columns] ? 0 : 1);
                 if(total >= cleared[to]) continue;
                 cleared[to] = total;
@@ -235,7 +235,7 @@ public class WorldLoader implements Runnable {
 
     private static int doorRow(Sector sector) {
         for(int y = 0; y < Sector.HEIGHT; y++)
-            if(sector.getChar(Sector.WIDTH - 1, y) == 'D') return y;
+            if(sector.getChar(Sector.WIDTH - 1, y) == Letter.DOOR) return y;
         return -1;
     }
 
@@ -278,11 +278,11 @@ public class WorldLoader implements Runnable {
         int columns = width * Sector.WIDTH;
         for(int y = 0; y < height; y++)
             for(int x = 0; x < width; x++) {
-                if(getChar(x, y) != 'S') continue;
+                if(getChar(x, y) != Room.START) continue;
                 Sector sector = world.getSector(x, y);
                 for(int ty = 0; ty < Sector.HEIGHT; ty++)
                     for(int tx = 0; tx < Sector.WIDTH; tx++)
-                        if(sector.getChar(tx, ty) == 'S') {
+                        if(sector.getChar(tx, ty) == Letter.START) {
                             int start = (y * Sector.HEIGHT + ty) * columns + x * Sector.WIDTH + tx;
                             feet[start] = true;
                             todo.add(start);
@@ -347,7 +347,7 @@ public class WorldLoader implements Runnable {
         int count = 0;
         for(int y = 0; y < height; y++)
             for(int x = 0; x < width; x++)
-                if(getChar(x, y) != '%' && isReached(feet, x, y))
+                if(getChar(x, y) != Room.NONE && isReached(feet, x, y))
                     count++;
         return count;
     }
@@ -359,21 +359,21 @@ public class WorldLoader implements Runnable {
         String name;
         char c = getChar(x, y);
         //determine from this table look up which type of txt map to use
-        if(c == 'S')
+        if(c == Room.START)
             name = "start";
         else if(Character.isLetter(c))
             name = "item" + c;
-        else if(c == '$')
+        else if(c == Room.BOSS)
             name = "boss" + world.index;
-        else if(c == '|') {
+        else if(c == Room.SHAFT) {
             name = "shaft";
-            if(getChar(x + 1, y) == '%' && getChar(x - 1, y) == '%'
-                    && (getChar(x, y + 1) == '%' || getChar(x, y - 1) == '%'))
+            if(getChar(x + 1, y) == Room.NONE && getChar(x - 1, y) == Room.NONE
+                    && (getChar(x, y + 1) == Room.NONE || getChar(x, y - 1) == Room.NONE))
                 name = name.concat("_new");
-        } else if(c == '=') {
+        } else if(c == Room.HALL) {
             name = "hall";
-            if(getChar(x, y + 1) != '|' && getChar(x, y - 1) != '|'
-                    && (getChar(x + 1, y) == '%' || getChar(x - 1, y) == '%'))
+            if(getChar(x, y + 1) != Room.SHAFT && getChar(x, y - 1) != Room.SHAFT
+                    && (getChar(x + 1, y) == Room.NONE || getChar(x - 1, y) == Room.NONE))
                 name = name.concat("_new");
         } else
             name = "dead";
@@ -410,64 +410,64 @@ public class WorldLoader implements Runnable {
             for(int x=0; x<width; x++) {
                 sector = world.getSector(x, y);
                 c = getChar(x, y);
-                if(c == '|') {
-                    if(getChar(x+1, y) == '=' || getChar(x+1, y) == 'I' || getChar(x+1, y) == '$') {
+                if(c == Room.SHAFT) {
+                    if(getChar(x+1, y) == Room.HALL || getChar(x+1, y) == Room.MYSTERY || getChar(x+1, y) == Room.BOSS) {
                         //addToInventory a door to the right hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, false, x+1, y);
-                    } if(getChar(x-1, y) == '=' || getChar(x-1, y) == 'I' || getChar(x-1, y) == '$') {
+                    } if(getChar(x-1, y) == Room.HALL || getChar(x-1, y) == Room.MYSTERY || getChar(x-1, y) == Room.BOSS) {
                         //addToInventory a door to the left hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, true, x-1, y);
-                    } if(getChar(x, y+1) == '=') {
+                    } if(getChar(x, y+1) == Room.HALL) {
                         //addToInventory a door to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, true);
-                    } if(getChar(x, y-1) == '=') {
+                    } if(getChar(x, y-1) == Room.HALL) {
                         //addToInventory a door to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, false);
-                    } if(getChar(x, y+1) == '%' || getChar(x, y+1) == 'I') {
+                    } if(getChar(x, y+1) == Room.NONE || getChar(x, y+1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("deadD"));
                         sector.addTiles("deadD" + var, false, true);
-                    } if(getChar(x, y-1) == '%' || getChar(x, y-1) == 'I') {
+                    } if(getChar(x, y-1) == Room.NONE || getChar(x, y-1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("deadD"));
                         sector.addTiles("deadD" + var, false, false);
                     }
-                } else if(c == '=') {
-                    if(getChar(x+1, y) == '|' || getChar(x+1, y) == 'I' || getChar(x+1, y) == '$') {
+                } else if(c == Room.HALL) {
+                    if(getChar(x+1, y) == Room.SHAFT || getChar(x+1, y) == Room.MYSTERY || getChar(x+1, y) == Room.BOSS) {
                         //addToInventory a door to the right hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, false, x+1, y);
-                    } if(getChar(x-1, y) == '|' || getChar(x-1, y) == 'I' || getChar(x-1, y) == '$') {
+                    } if(getChar(x-1, y) == Room.SHAFT || getChar(x-1, y) == Room.MYSTERY || getChar(x-1, y) == Room.BOSS) {
                         //addToInventory a door to the left hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, true, x-1, y);
-                    } if(getChar(x+1, y) == '%') {
+                    } if(getChar(x+1, y) == Room.NONE) {
                         //addToInventory a dead end to the right hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("deadR"));
                         sector.addTiles("deadR" + var, false, false);
-                    } if(getChar(x-1, y) == '%') {
+                    } if(getChar(x-1, y) == Room.NONE) {
                         //addToInventory a dead end to the left hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("deadR"));
                         sector.addTiles("deadR" + var, true, false);
-                    } if(getChar(x, y+1) == '|') {
+                    } if(getChar(x, y+1) == Room.SHAFT) {
                         //addToInventory a door to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, true);
-                    } if(getChar(x, y-1) == '|') {
+                    } if(getChar(x, y-1) == Room.SHAFT) {
                         //addToInventory a door to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, false);
                     }
-                } else if(c == 'I') {
-                    if(getChar(x+1, y) == '|' || getChar(x+1, y) == '=') {
+                } else if(c == Room.MYSTERY) {
+                    if(getChar(x+1, y) == Room.SHAFT || getChar(x+1, y) == Room.HALL) {
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         sector.addTiles("doorR" + var, false, false);
                     }
-                    if(getChar(x-1, y) == '|' || getChar(x-1, y) == '=') {
+                    if(getChar(x-1, y) == Room.SHAFT || getChar(x-1, y) == Room.HALL) {
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         sector.addTiles("doorR" + var, true, false);
                     }
@@ -479,7 +479,7 @@ public class WorldLoader implements Runnable {
     private void generateCharacterMap() {
         //make each sector a dead end (denoted by an index of %)
         for(int y=0; y<height; y++)
-            Arrays.fill(charMap[y], '%');
+            Arrays.fill(charMap[y], Room.NONE);
 
 //        printCharacterMap();
 
@@ -544,20 +544,17 @@ public class WorldLoader implements Runnable {
 
 //        printCharacterMap();
 
-        //Add special rooms to each world, such as item pick ups and the like.
-        //Main items include Generic Items, Compression Orb, Bombs, Wall Jump, Gravity Suit, Space Jump, Mach Boots, Phase Shot
-        //Optional item rooms, generic items, and missile/O2/Health upgrades can be added to any world.
-        //Optional items include: Long Shot, Speed boots, Charge Missile, Charge Shot, Wide Shot, Charge Bomb, Seeking Missile,
-        //Razor Jump.        
+        //Adds the special rooms: the start, one key item, one to three smaller upgrades, and the boss. Room says which
+        //letter is which.
         Array<Character> special = new Array<Character>();
         //One of the eight places used to be an empty room. The planet's seed picks what takes that place, because removing
         //it, or drawing another random number, would change planets that players already know.
-        char[] extra_items = {'C', 'B', 'W', 'G', 'J', 'P'};
+        char[] extra_items = {Room.BALL, Room.BOMBS, Room.WALL_JUMP, Room.MIDASIUM, Room.DOUBLE_JUMP, Room.PHASE_SHOT};
         char extra = extra_items[(int) (seed % extra_items.length)];
-        char[] main_items = {'I', 'C', 'B', 'W', 'G', 'J', extra, 'P'};
-        char[] opt_items = {'O', 'M', 'A'};
-        char[] other = {'$'};
-        special.addAll('S');
+        char[] main_items = {Room.MYSTERY, Room.BALL, Room.BOMBS, Room.WALL_JUMP, Room.MIDASIUM, Room.DOUBLE_JUMP, extra, Room.PHASE_SHOT};
+        char[] opt_items = {Room.OXYGEN_TANK, Room.MISSILES, Room.ARMOR};
+        char[] other = {Room.BOSS};
+        special.addAll(Room.START);
         int num_main_items = 1;
         int num_opt_items = world.random.nextInt(3) + 1;
         float prob_other = 1.0f;
@@ -608,15 +605,15 @@ public class WorldLoader implements Runnable {
                 createHall(x1, x2, y);
                 oflow = 0;
 
-            } else if(getChar(x1, y1) == '=' && c != 'I' && c != '$' && c != 'S') {
-                if(getChar(x1, y1+1) != '|' && getChar(x1, y1-1) != '|' && getChar(x1+1, y1) != '|' && getChar(x1-1, y1) != '|') {
+            } else if(getChar(x1, y1) == Room.HALL && c != Room.MYSTERY && c != Room.BOSS && c != Room.START) {
+                if(getChar(x1, y1+1) != Room.SHAFT && getChar(x1, y1-1) != Room.SHAFT && getChar(x1+1, y1) != Room.SHAFT && getChar(x1-1, y1) != Room.SHAFT) {
                     charMap[y1][x1] = special.pop();
                 }
-            } else if(getChar(x1, y1) == '%' && (getChar(x1-1, y1) == '=' || getChar(x1+1, y1) == '=')) {
-                if(c == 'S') charMap[y1][x1] = special.pop();
-            } else if(getChar(x1, y1) == '%' && (getChar(x1+1, y1) == '=' ^ getChar(x1-1, y1) == '=' ^ getChar(x1+1, y1) == '|' ^ getChar(x1-1, y1) == '|')) {
-                if(c == 'I') charMap[y1][x1] = special.pop();
-                else if(c == '$') charMap[y1][x1] = special.pop();
+            } else if(getChar(x1, y1) == Room.NONE && (getChar(x1-1, y1) == Room.HALL || getChar(x1+1, y1) == Room.HALL)) {
+                if(c == Room.START) charMap[y1][x1] = special.pop();
+            } else if(getChar(x1, y1) == Room.NONE && (getChar(x1+1, y1) == Room.HALL ^ getChar(x1-1, y1) == Room.HALL ^ getChar(x1+1, y1) == Room.SHAFT ^ getChar(x1-1, y1) == Room.SHAFT)) {
+                if(c == Room.MYSTERY) charMap[y1][x1] = special.pop();
+                else if(c == Room.BOSS) charMap[y1][x1] = special.pop();
             } else
                 oflow++;  //every time a search fails oflow is increased by one
         }
@@ -629,33 +626,33 @@ public class WorldLoader implements Runnable {
         int bossX = -1, bossY = -1;
         for(int y = 0; y < height; y++)
             for(int x = 0; x < width; x++)
-                if(charMap[y][x] == '$') {
+                if(charMap[y][x] == Room.BOSS) {
                     bossX = x;
                     bossY = y;
                 }
         if(bossX < 0) return;
 
         int around = countLinkedPlaces();
-        charMap[bossY][bossX] = '=';
+        charMap[bossY][bossX] = Room.HALL;
         if(countLinkedPlaces() <= around + 1) { //only its own place is new
-            charMap[bossY][bossX] = '$';
+            charMap[bossY][bossX] = Room.BOSS;
             return;
         }
 
         IntArray places = new IntArray();
         for(int y = 1; y < height - 1; y++)
             for(int x = 1; x < width - 1; x++) {
-                if(getChar(x, y) != '%') continue;
+                if(getChar(x, y) != Room.NONE) continue;
                 char left = getChar(x - 1, y), right = getChar(x + 1, y);
-                if((left == '%' && (right == '=' || right == '|')) || (right == '%' && (left == '=' || left == '|')))
+                if((left == Room.NONE && (right == Room.HALL || right == Room.SHAFT)) || (right == Room.NONE && (left == Room.HALL || left == Room.SHAFT)))
                     places.add(y * width + x);
             }
         if(places.size == 0) { //not known to happen
-            charMap[bossY][bossX] = '$';
+            charMap[bossY][bossX] = Room.BOSS;
             return;
         }
         int place = places.get(world.random.nextInt(places.size));
-        charMap[place / width][place % width] = '$';
+        charMap[place / width][place % width] = Room.BOSS;
     }
 
     /** How many places on the map can be reached from the start without going through the boss room. */
@@ -664,7 +661,7 @@ public class WorldLoader implements Runnable {
         IntArray todo = new IntArray();
         for(int y = 0; y < height; y++)
             for(int x = 0; x < width; x++)
-                if(getChar(x, y) == 'S') {
+                if(getChar(x, y) == Room.START) {
                     linked[y * width + x] = true;
                     todo.add(y * width + x);
                 }
@@ -676,10 +673,10 @@ public class WorldLoader implements Runnable {
             for(int side = 0; side < 4; side++) {
                 int nextX = x + (side == 0 ? 1 : side == 1 ? -1 : 0), nextY = y + (side == 2 ? 1 : side == 3 ? -1 : 0);
                 char here = getChar(x, y), next = getChar(nextX, nextY);
-                if(next == '%' || next == '$' || linked[nextY * width + nextX]) continue;
+                if(next == Room.NONE || next == Room.BOSS || linked[nextY * width + nextX]) continue;
                 //the start has no door to a shaft, and only shafts lead up and down
-                if(side < 2 && ((here == 'S' && next == '|') || (here == '|' && next == 'S'))) continue;
-                if(side >= 2 && !((here == '|' && (next == '|' || next == '=')) || (here == '=' && next == '|'))) continue;
+                if(side < 2 && ((here == Room.START && next == Room.SHAFT) || (here == Room.SHAFT && next == Room.START))) continue;
+                if(side >= 2 && !((here == Room.SHAFT && (next == Room.SHAFT || next == Room.HALL)) || (here == Room.HALL && next == Room.SHAFT))) continue;
                 linked[nextY * width + nextX] = true;
                 todo.add(nextY * width + nextX);
             }
@@ -692,8 +689,8 @@ public class WorldLoader implements Runnable {
         int minX = Math.min(xi, xt);
         int maxX = Math.max(xi, xt);
         for(int x=minX; x<=maxX; x++) {
-            if(getChar(x, y) == '%') {
-                charMap[y][x] = '=';
+            if(getChar(x, y) == Room.NONE) {
+                charMap[y][x] = Room.HALL;
                 sectorCount++;
             }
         }
@@ -704,8 +701,8 @@ public class WorldLoader implements Runnable {
         int minY = Math.min(yi, yt);
         int maxY = Math.max(yi, yt);
         for(int y=minY; y<=maxY; y++) {
-            if (getChar(x, y) == '%') {
-                charMap[y][x] = '|';
+            if (getChar(x, y) == Room.NONE) {
+                charMap[y][x] = Room.SHAFT;
                 sectorCount++;
             }
         }
@@ -857,22 +854,22 @@ public class WorldLoader implements Runnable {
         //only the outermost column, because the space in front of a door can be the way past it
         int edge = left ? 0 : Sector.WIDTH - 1;
         for(int ty = 0; ty < Sector.HEIGHT; ty++)
-            if(sector.getChar(edge, ty) == 'D' || sector.getChar(edge, ty) == '!')
+            if(sector.getChar(edge, ty) == Letter.DOOR || sector.getChar(edge, ty) == '!')
                 sector.setChar('1', edge, ty);
     }
 
     /** True for the place of a boss room that has no map. */
     private boolean isLostBoss(int x, int y) {
-        return bossRoomMissing && getChar(x, y) == '$';
+        return bossRoomMissing && getChar(x, y) == Room.BOSS;
     }
 
     /** How many sides the rooms next door leave open: halls and shafts to the sides, shafts above and below. */
     private int waysInto(int x, int y) {
         int ways = 0;
-        if(getChar(x - 1, y) == '=' || getChar(x - 1, y) == '|') ways++;
-        if(getChar(x + 1, y) == '=' || getChar(x + 1, y) == '|') ways++;
-        if(getChar(x, y - 1) == '|') ways++;
-        if(getChar(x, y + 1) == '|') ways++;
+        if(getChar(x - 1, y) == Room.HALL || getChar(x - 1, y) == Room.SHAFT) ways++;
+        if(getChar(x + 1, y) == Room.HALL || getChar(x + 1, y) == Room.SHAFT) ways++;
+        if(getChar(x, y - 1) == Room.SHAFT) ways++;
+        if(getChar(x, y + 1) == Room.SHAFT) ways++;
         return ways;
     }
 
@@ -882,10 +879,10 @@ public class WorldLoader implements Runnable {
         Sector sector = new Sector(x, y);
         if(waysInto(x, y) <= 1) return sector;
 
-        boolean left = getChar(x - 1, y) == '=' || getChar(x - 1, y) == '|',
-                right = getChar(x + 1, y) == '=' || getChar(x + 1, y) == '|',
-                down = getChar(x, y - 1) == '|',
-                up = getChar(x, y + 1) == '|';
+        boolean left = getChar(x - 1, y) == Room.HALL || getChar(x - 1, y) == Room.SHAFT,
+                right = getChar(x + 1, y) == Room.HALL || getChar(x + 1, y) == Room.SHAFT,
+                down = getChar(x, y - 1) == Room.SHAFT,
+                up = getChar(x, y + 1) == Room.SHAFT;
         for(int ty = 0; ty < Sector.HEIGHT; ty++)
             for(int tx = 0; tx < Sector.WIDTH; tx++) {
                 boolean solid = (tx == 0 && !left) || (tx == Sector.WIDTH - 1 && !right)
@@ -902,7 +899,7 @@ public class WorldLoader implements Runnable {
         if(x >= 0 && y >= 0 && x < width && y < height)
             return charMap[y][x];
         else
-            return '%';
+            return Room.NONE;
     }
 
     public float getProgress() {

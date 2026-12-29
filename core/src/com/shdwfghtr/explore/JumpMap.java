@@ -1,5 +1,7 @@
 package com.shdwfghtr.explore;
 
+import com.shdwfghtr.entity.Player;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -7,8 +9,8 @@ import java.util.HashSet;
 
 /**
  * Finds out where a player without upgrades can walk, jump and fall on a finished planet, so that WorldLoader can add
- * the ledges that are missing. It uses the numbers of Player and InputHandler; change them here too when they change
- * there. The soak-worlds skill has a stricter copy of its own, to check this one.
+ * the ledges that are missing. It uses the numbers of Player, so they only have to be changed there. The
+ * soak-worlds skill has a stricter copy of its own, to check this one.
  *
  * A place to stand is a floor. From each one every jump is tried at once: for each step of the game it keeps all the
  * positions the player could be in, half a pixel apart, as the bits of a row of numbers. Jumps are easy ones: a little
@@ -16,10 +18,14 @@ import java.util.HashSet;
  */
 class JumpMap {
     static final int PER_TILE = 32; //half pixels
-    static final int BODY = 20; //the player's width in half pixels
-    //pixels per step, upwards as a jump starts: a little below the 4.44 from standing and the 4.17 of a spin jump
-    private static final float STANDING_JUMP = 4.35f, SPIN_JUMP = 4.05f, HEIGHT = 24.5f; //and the height in the air
-    private static final int STEP = 3, STANDING_STEP = 2; //half pixels to the side in a step, spinning or walking off
+    static final int BODY = Math.round(2 * Player.WIDTH); //the player's width in half pixels
+    //pixels per step, upwards as a jump starts: a little less than the player can, so nobody needs a perfect jump
+    private static final float STANDING_JUMP = Math.round((Player.JUMP_SPEED - 0.09f) * 100) / 100f,
+            SPIN_JUMP = Math.round((Player.JUMP_SPEED * Player.RUNNING_JUMP - 0.12f) * 100) / 100f;
+    private static final float HEIGHT = 24.5f; //of the player in the air
+    //half pixels to the side in a step, spinning or walking off
+    private static final int STEP = Math.round(2 * Player.WALK_SPEED),
+            STANDING_STEP = Math.round(2 * Player.WALK_SPEED * Player.STANDING_JUMP_PACE);
     private static final int HOLD = 8, FOOT = 8, LONGEST = 220; //half pixels, steps, half pixels, steps
     private static final int REACH = 22 * PER_TILE;
 

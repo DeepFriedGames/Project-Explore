@@ -12,6 +12,9 @@ import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 
 public class Enemy extends Entity {
+	/** The most specks of midasium that a beaten creature drops. The fewest is 1, and all are as likely. */
+	private static final int MOST_MIDASIUM = 3;
+
     private static final float MAX_FALL = 9; //as fast as a falling Dropper
     boolean falling; //a crawler that has lost its hold
 
@@ -218,13 +221,16 @@ public class Enemy extends Entity {
         GdxGame.getAudioService().playSound("explosion", 1, World.RANDOM.nextFloat() *0.4f + 0.8f, 0);
 		if(!isDead()) Blast.add(this);
 		if(!isDead()) {
-			dropItem(getCenterX(), getCenterY());
-			if(!(this instanceof Boss)) LooseMidasium.dropFrom(this);
+			dropItem();
 		}
 		super.destroy();
 	}
 
-	private static void dropItem(float x, float y) {
+	/** Everything a beaten creature drops: always some midasium, and maybe something to refill what the player is
+	 *  short of. A boss throws out its own midasium. */
+	private void dropItem() {
+		if(!(this instanceof Boss)) LooseMidasium.dropFrom(this, 1 + World.RANDOM.nextInt(MOST_MIDASIUM));
+
 		float rand = World.RANDOM.nextFloat();
 		double probArmor = Math.exp(((double) -3 * Player.CURRENT.armor / Player.CURRENT.maxArmor));
 		double probBigHealth = Math.exp(((double) -3 * Player.CURRENT.health / Player.CURRENT.maxHealth));
@@ -242,7 +248,7 @@ public class Enemy extends Entity {
         else return;
 
         PooledItem item = PooledItem.POOL.obtain();
-        item.set("item_" + name, x, y);
+        item.set("item_" + name, getCenterX(), getCenterY());
         item.setDelete(false);
 		((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).world.addEntity(item);
 	}
