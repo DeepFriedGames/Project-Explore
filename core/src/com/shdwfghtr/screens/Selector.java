@@ -39,6 +39,7 @@ class Selector extends Actor {
     }
 
     private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2, LOW = 20;
+    private static final float SIDEWAYS = 2; //how much more a distance to the side counts, for what's spread out
     private static final float SLIDER_STEP = 0.1f; //the part of a slider that one press moves it
 
     private final Screen screen;
@@ -70,8 +71,8 @@ class Selector extends Actor {
             //arrows come first: with jump on an arrow, that arrow still has to move, and never click
             if(keycode == Input.Keys.LEFT) side(-1);
             else if(keycode == Input.Keys.RIGHT) side(1);
-            else if(keycode == Input.Keys.UP) move(-1);
-            else if(keycode == Input.Keys.DOWN) move(1);
+            else if(keycode == Input.Keys.UP) upOrDown(-1);
+            else if(keycode == Input.Keys.DOWN) upOrDown(1);
             else if(isConfirm(keycode)) {
                 swallow = true; //or it would be typed into a box that this click opens
                 confirm();
@@ -122,8 +123,9 @@ class Selector extends Actor {
 
     private final ControllerAdapter gamepad = new ControllerAdapter() {
         @Override
-        public boolean buttonDown(Controller controller, int button) {
+        public boolean buttonDown(Controller controller, int pressed) {
             if(paused) return false;
+            int button = ControllerService.isGamepad() ? ControllerService.getGamepadButton(pressed) : pressed;
             if(button == getButton(controller, "jump", controller.getMapping().buttonA)
                     || button == getButton(controller, "start", controller.getMapping().buttonStart))
                 confirm();
@@ -135,9 +137,9 @@ class Selector extends Actor {
             else if(button == getButton(controller, "right", controller.getMapping().buttonDpadRight))
                 side(1);
             else if(button == getButton(controller, "up", controller.getMapping().buttonDpadUp))
-                move(-1);
+                upOrDown(-1);
             else if(button == getButton(controller, "down", controller.getMapping().buttonDpadDown))
-                move(1);
+                upOrDown(1);
             else return false;
             return true;
         }
@@ -156,7 +158,7 @@ class Selector extends Actor {
             if(Math.abs(value) < STICK_ZONE) return false;
             if(!pushed) {
                 if(sideways) side(value < 0 ? -1 : 1);
-                else move(value < 0 ? -1 : 1);
+                else upOrDown(value < 0 ? -1 : 1);
             }
             return true;
         }
@@ -276,13 +278,56 @@ class Selector extends Actor {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         if(!shown) shown = true; //the first press only shows where the player is
-        else if(choices.size > 1) {
-            current = choices.get((choices.indexOf(current, true) + step + choices.size) % choices.size);
-            if(dialog != null) dialogChoice = current;
-            else choice = current;
-        }
+        else if(choices.size > 1)
+            current = take(choices.get((choices.indexOf(current, true) + step + choices.size) % choices.size));
         //a box keeps the keyboard only while it's the one that's framed
         if(current != stage.getKeyboardFocus()) stopTyping();
+    }
+
+    private Actor take(Actor actor) {
+        if(dialog != null) dialogChoice = actor;
+        else choice = actor;
+        return actor;
+    }
+
+    /** Whether the screen's choices are spread out, so that a direction goes to what lies that way, instead of to the
+     *  next one in order. */
+    boolean isSpreadOut() {
+        return false;
+    }
+
+    /** Chooses the nearest one in a direction, preferring what's straight ahead. With nothing that way it stays put. */
+    private void moveToward(int x, int y) {
+        Actor current = update();
+        if(current == null || GdxGame.isLeaving()) return;
+        if(!shown) {
+            shown = true; //the first press only shows where the player is
+            return;
+        }
+        Vector2 from = getMiddle(current);
+        Actor best = null;
+        float least = 0;
+        for(Actor other : choices) {
+            Vector2 way = getMiddle(other).sub(from);
+            float ahead = way.x * x + way.y * y, aside = Math.abs(way.x * y) + Math.abs(way.y * x);
+            float far = ahead + aside * SIDEWAYS;
+            if(other != current && ahead >= 1 && (best == null || far < least)) {
+                best = other;
+                least = far;
+            }
+        }
+        if(best != null) take(best);
+    }
+
+    private static Vector2 getMiddle(Actor actor) {
+        return actor.localToStageCoordinates(new Vector2(actor.getWidth() / 2, actor.getHeight() / 2));
+    }
+
+    /** -1 is up. */
+    private void upOrDown(int step) {
+        update();
+        if(dialog == null && isSpreadOut()) moveToward(0, -step);
+        else move(step);
     }
 
     /** Left or right: moves the chosen slider, or else chooses like up or down. */
@@ -291,7 +336,8 @@ class Selector extends Actor {
         if(shown && current instanceof Slider && !GdxGame.isLeaving()) {
             Slider slider = (Slider) current;
             slider.setValue(slider.getValue() + step * SLIDER_STEP * (slider.getMaxValue() - slider.getMinValue()));
-        } else move(step);
+        } else if(dialog == null && isSpreadOut()) moveToward(step, 0);
+        else move(step);
     }
 
     void confirm() {

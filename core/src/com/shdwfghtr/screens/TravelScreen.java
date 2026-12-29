@@ -102,7 +102,12 @@ public class TravelScreen extends Menu implements Selector.Screen {
 
         createStarSystem();
         createButtons();
-        selector = new Selector(this); //for keyboard and gamepad
+        selector = new Selector(this) { //for keyboard and gamepad
+            @Override
+            boolean isSpreadOut() {
+                return !menu.hasParent(); //the Information page is a list
+            }
+        };
         if(DataService.hasSaveNotice()) showSaveNotice();
     }
 

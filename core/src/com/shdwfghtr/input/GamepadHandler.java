@@ -2,6 +2,7 @@ package com.shdwfghtr.input;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerListener;
 import com.badlogic.gdx.controllers.Controllers;
@@ -69,12 +70,19 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public boolean buttonDown(Controller controller, int buttonCode) {
-		return !isClosed() && super.inputDown(new InputEvent(), buttonCode);
+		return !isClosed() && super.inputDown(new InputEvent(), ControllerService.getGamepadButton(buttonCode));
 	}
 
 	@Override
 	public boolean buttonUp(Controller controller, int buttonCode) {
-		return !isClosed() && super.inputUp(new InputEvent(), buttonCode);
+		return !isClosed() && super.inputUp(new InputEvent(), ControllerService.getGamepadButton(buttonCode));
+	}
+
+	/** A phone's own Back key doesn't belong to the gamepad, so it arrives as a key, as Escape does on a computer. */
+	@Override
+	public boolean keyUp(InputEvent event, int keycode) {
+		if(keycode != Input.Keys.BACK && keycode != Input.Keys.ESCAPE) return false;
+		return !isClosed() && super.inputUp(event, ControllerService.getInput("back"));
 	}
 
 	@Override

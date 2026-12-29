@@ -152,6 +152,12 @@ public class ControllerService {
         return CONTROLS.getInteger(input);
     }
 
+    /** The number to go by for a gamepad's button. Android calls its own Back key a gamepad's back button, but most
+     *  gamepads there have a Select button instead, so that does the same unless the player gave it another use. */
+    public static int getGamepadButton(int button) {
+        return button == Keys.BUTTON_SELECT && !isButtonUsed(button) ? getInput("back") : button;
+    }
+
     public static boolean hasInput(String input) {
         return CONTROLS.contains(input);
     }
