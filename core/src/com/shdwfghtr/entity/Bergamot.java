@@ -3,27 +3,38 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.LoreNames;
-import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
 public class Bergamot extends Boss {
-    private Enemy[] wormHives;
+    //To be tuned
+    private static final float HEALTH = 40,
+            TOUCH_DAMAGE = 10,          //the same as a vine, so nobody can stand inside it and shoot
+            SIDE_LIMIT = HEALTH / 2;    //more damage than this from one side, and that side is shut off
+    private static final int BURST_STEPS = 9; //between a vine or nest blowing up and the next, once it's dead
+
+    private Enemy[] wormHives, vines;
     private Crawler[] crawlers;
-    private Snail snail;
-    private float[] snailPos;
-    private Wasp wasp;
+    private final Array<Thorn> thorns = new Array<Thorn>();
+    private int thornSteps = Thorn.FIRST_STEPS; //until the next one
+    private boolean aimNext; //under the player, or somewhere to stand
     private transient Timer spawnTimer;
+    private float leftDamage, rightDamage; //taken from each side so far
+    private float hitX = Float.NaN; //where the shot is that's hitting it now
+    private Thorn blocker; //shuts off a side for the rest of the fight
 
     public Bergamot(World world, float x, float y) {
         super("boss_bergamot_body", x, y);
-        this.health = 40;
-        initialize(world);
+        this.health = HEALTH;
+        this.power = TOUCH_DAMAGE;
         this.world = world;
+        initialize(world);
 
     }
 
@@ -32,7 +43,7 @@ public class Bergamot extends Boss {
         intro_music = GdxGame.getAssetService().getResource("audio/Bergamot_Intro.ogg", Music.class);
         main_music = GdxGame.getAssetService().getResource("audio/Bergamot.ogg", Music.class);
         wormHives = new Enemy[2];
-        Enemy[] vines = new Enemy[4];
+        vines = new Enemy[4];
         crawlers = new Crawler[]{new Crawler(), new Crawler()};
         spawnTimer = new Timer(2) {
             @Override
@@ -46,11 +57,6 @@ public class Bergamot extends Boss {
                         crawlers[i].left = (i == 0);
                         world.addEntity(crawlers[i]);
                     }
-                if(snail.isDead()) {
-                    snail.respawn();
-                    snail.setPosition(snailPos[0], snailPos[1]);
-                    world.addEntity(snail);
-                }
                 return true;
             }
         };
@@ -87,15 +93,9 @@ public class Bergamot extends Boss {
         Entity petals = new Entity();
         petals.setBounds(getX(), getY() + 2, 64, 16);
         //sets the petal shield tiles to be solid, all the way across so Bergamot can't be shot from below
-        for(int i=-2; i<=2; i++)
-            world.setChar('=', middle + Tile.WIDTH * i, petals.getCenterY());
+        setShield('=');
         petals.power = 4;
         world.addEntity(petals);
-
-        //creates a snail that will respawn with the crawlers
-        snail = createSnail(world, middle - Tile.WIDTH / 2f, getY() + Tile.HEIGHT * 2);
-        snailPos = new float[]{snail.getX(), snail.getY()};
-        world.addEntity(snail);
 
         int size = crawlers.length;
         for(int i=0; i<size; i++) {
@@ -108,17 +108,6 @@ public class Bergamot extends Boss {
         super.initialize(world);
     }
 
-    /** The snail that climbs the wall of Bergamot's room. It's the way back up to the door on a heavy planet.
-     *  It starts in a gap in the wall (!), 8 tiles below and to the side of the boss's place on the map. */
-    public static Snail createSnail(World world, float mapX, float mapY) {
-        Snail snail = new Snail(mapX - Tile.WIDTH * 8, mapY - Tile.HEIGHT * 8);
-        if(world.getChar(snail.getX(), snail.getY()) != '!') {
-            snail.setX(mapX + Tile.WIDTH * 8);
-            snail.left = true;
-        }
-        return snail;
-    }
-
     @Override
     public void update(float delta) {
         if(!startFight("-" + LoreNames.TERRAN_BOSS.toUpperCase() + "-")) return;
@@ -127,26 +116,56 @@ public class Bergamot extends Boss {
             GdxGame.getAudioService().setMusic(intro_music, false);
         }
         if(spawnTimer.isComplete()) spawnTimer.reset();
+        growThorns();
+    }
 
-        if(wasp == null) {
-            if (Player.CURRENT.getCenterY() < getY()) {
-                wasp = Wasp.POOL.obtain();
-                wasp.respawn();
-                wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
-                wasp.d.set(0, -wasp.speed);
-                world.addEntity(wasp);
-            }
-        } else {
-            if (!GameCamera.CURRENT.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
-                wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
-                wasp.d.set(0, -wasp.speed);
-            }
-            if (wasp.isDead()) {
-                wasp.free();
-                wasp = null;
-            }
+    /** Sends out thorns: by turns one under the player, so that standing still doesn't pay, and one at the side of the
+     *  room to stand on and shoot from. */
+    private void growThorns() {
+        int out = 0;
+        for(int i = thorns.size - 1; i >= 0; i--) {
+            Thorn thorn = thorns.get(i);
+            if(!thorn.isGone()) out++;
+            else if(--thorn.rest <= 0) thorns.removeIndex(i);
         }
+        if(--thornSteps > 0 || out >= Thorn.MOST_AT_ONCE) return;
 
+        Sector room = world.getSector(getCenterX(), getCenterY());
+        //boss0.txt has two rows of floor, and a column of wall at each side
+        float floor = room.getY() + Tile.HEIGHT * 2, left = room.getX() + Tile.WIDTH,
+                right = room.getRight() - Tile.WIDTH;
+        Player player = Player.CURRENT;
+        Thorn next = null;
+        if(aimNext && player.onGround() && player.getY() < floor + 1)
+            next = free(new Thorn(Thorn.Side.FLOOR, Math.max(left,
+                    Math.min(right - Thorn.THICKNESS, Math.round(player.getCenterX() - Thorn.THICKNESS / 2))), floor));
+        if(next == null) {
+            Array<Thorn> places = new Array<Thorn>();
+            places.add(new Thorn(Thorn.Side.LEFT_WALL, left, floor + Thorn.WALL_HEIGHT));
+            places.add(new Thorn(Thorn.Side.RIGHT_WALL, right, floor + Thorn.WALL_HEIGHT));
+            for(int column : new int[]{2, 4, 12, 14}) //either side of the boss, clear of the shield under it
+                places.add(new Thorn(Thorn.Side.FLOOR, room.getX() + column * Tile.WIDTH, floor));
+            for(int i = places.size - 1; i >= 0; i--)
+                if(free(places.get(i)) == null || isShutOff(places.get(i))) places.removeIndex(i);
+            if(places.size == 0) return;
+            next = places.get(World.RANDOM.nextInt(places.size));
+        }
+        aimNext = !aimNext;
+        thornSteps = Thorn.GAP_STEPS;
+        thorns.add(next);
+        world.addEntity(next);
+    }
+
+    /** Whether it's on the side that has been shut off, where there's nothing left to climb it for. */
+    private boolean isShutOff(Thorn thorn) {
+        return blocker != null && thorn.getCenterX() < getCenterX() == blocker.getCenterX() < getCenterX();
+    }
+
+    /** The thorn, if nothing is using its place. */
+    private Thorn free(Thorn thorn) {
+        for(Thorn other : thorns)
+            if(thorn.isInTheWayOf(other)) return null;
+        return thorn;
     }
 
     @Override
@@ -167,14 +186,63 @@ public class Bergamot extends Boss {
     }
 
     @Override
+    public void collideWith(Entity entity) {
+        hitX = entity.getCenterX();
+        super.collideWith(entity);
+        hitX = Float.NaN;
+    }
+
+    @Override
     public void takeDamage(float amount) {
         if(!hurt) GdxGame.getAudioService().playSound("boss_damage", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+        float before = health;
         super.takeDamage(amount);
+        //a razor jump isn't a shot, so it counts from where the player is
+        boolean fromLeft = (Float.isNaN(hitX) ? Player.CURRENT.getCenterX() : hitX) < getCenterX();
+        if(fromLeft) leftDamage += before - health;
+        else rightDamage += before - health;
+        if(blocker == null && !isDead() && (fromLeft ? leftDamage : rightDamage) > SIDE_LIMIT) shutOff(fromLeft);
+    }
+
+    private void setShield(char tile) {
+        for(int i = -2; i <= 2; i++)
+            world.setChar(tile, getCenterX() + Tile.WIDTH * i, getY() + Tile.HEIGHT / 2f);
+    }
+
+    /** Sends a thorn down from the ceiling beside it, which meets the shield, so the player has to attack from the
+     *  other side. The two sides can't both take more than half, so this happens once at most. */
+    private void shutOff(boolean leftSide) {
+        GdxGame.getAudioService().playSound("enemy");
+        blocker = new Thorn(Thorn.Side.CEILING, leftSide ? getX() - Tile.WIDTH * 1.5f : getRight() + Tile.WIDTH / 2f, getTop());
+        world.addEntity(blocker);
     }
 
     @Override
     public void destroy() {
         super.destroy();
         if(TimeService.contains(spawnTimer)) TimeService.removeTimer(spawnTimer);
+        for(Thorn thorn : thorns) thorn.burst();
+        if(blocker != null) blocker.burst();
+        setShield(' '); //or what drops would lie on it, in the air
+
+        final Array<Enemy> growths = new Array<Enemy>(vines);
+        growths.addAll(wormHives);
+        Entity burster = new Entity() {
+            private int steps;
+
+            @Override
+            public void update(float delta) {
+                if(++steps % BURST_STEPS != 0) return;
+                while(growths.size > 0) {
+                    Enemy next = growths.removeIndex(0);
+                    if(next.isDead()) continue;
+                    next.destroy();
+                    return;
+                }
+                destroy();
+            }
+        };
+        burster.setBounds(getX(), getY(), getWidth(), getHeight());
+        world.addEntity(burster);
     }
 }

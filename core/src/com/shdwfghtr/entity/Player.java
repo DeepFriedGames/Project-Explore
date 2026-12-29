@@ -65,7 +65,7 @@ public class Player extends Entity {
     private int heldSteps; //how long the button was held for that press
     private boolean letGo; //of the button, before the jump happened
     private int hopSteps; //above 0 while a jump from an early press still has to rise, even if the button was let go of
-    private Entity ride; //the snail or dropper the player last stood on
+    private Entity ride; //the snail, dropper or thorn the player last stood on
     private int rideFrames; //above 0 while standing on it
     private boolean sliding; //on slime
     private boolean fallen; //out of oxygen. There's no way back from this
@@ -519,7 +519,8 @@ public class Player extends Entity {
             final String message = itemName.replace("item_", "").toUpperCase().replace('_', ' ');
             GdxGame.getUiService().addMessage(message);
             addToInventory(item);
-        } if (e instanceof Snail || e instanceof Dropper) {
+        } if (e instanceof Snail || e instanceof Dropper
+                || e instanceof Thorn && ((Thorn) e).isStandable()) {
             if (hasHeadroom(getX(), e.getTop()) && d.y <= 0
                     //the ride may have moved away too since the last frame, for example up a wall
                     && Math.abs(getY() - e.getTop()) <= Math.abs(d.y) + Math.abs(e.d.y) + 0.5f
@@ -543,15 +544,19 @@ public class Player extends Entity {
         } else if(e instanceof Enemy && !hurt && e.power > 0) {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
-            else if(!Cheats.noDamage) {
-                takeDamage(e.power, RunText.cause(e.getName()));
-                World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
-                World.VECTOR2.limit(1.8f);
-                d.set(World.VECTOR2);
-                walking = false; //thrown
-                hopSteps = 0; //a short hop doesn't cut this off
-            }
+            else hit(e, e.power, RunText.cause(e.getName()));
         }
+    }
+
+    /** Hurts the player and throws them away from what did it, unless they were hurt just now. */
+    void hit(Entity e, float amount, String cause) {
+        if(hurt || Cheats.noDamage) return;
+        takeDamage(amount, cause);
+        World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
+        World.VECTOR2.limit(1.8f);
+        d.set(World.VECTOR2);
+        walking = false; //thrown
+        hopSteps = 0; //a short hop doesn't cut this off
     }
 
     @Override

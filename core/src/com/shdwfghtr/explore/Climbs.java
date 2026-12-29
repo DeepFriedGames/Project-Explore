@@ -411,7 +411,8 @@ class Climbs {
         int[][] distance = createDistance();
         for(int y = 0; y < rows; y++)
             for(int x = 0; x < columns; x++)
-                if(old[y][x] == 0 && isOpen(x, y)) distance[y][x] = 0;
+                //the boss may hang from a ceiling, where the player wouldn't fit
+                if(old[y][x] == 0 && (isOpen(x, y) || tiles[y][x] == '$')) distance[y][x] = 0;
         spread(distance);
         return distance;
     }
