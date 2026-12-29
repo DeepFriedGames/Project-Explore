@@ -28,7 +28,7 @@ public class Crawler extends Enemy {
 
     @Override
     void checkCollisions() {
-        Enemy.geemerCollisionAI(this);
+        Enemy.crawl(this);
     }
 
     @Override

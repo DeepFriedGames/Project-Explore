@@ -19,6 +19,7 @@ public class ExitGameDialog extends Dialog {
     public Dialog show(Stage stage) {
         setPosition((stage.getWidth() - getWidth()) / 2, (stage.getHeight() - getHeight()) / 2);
         stage.addActor(this);
+        TapOutside.closes(this);
         return this;
     }
 

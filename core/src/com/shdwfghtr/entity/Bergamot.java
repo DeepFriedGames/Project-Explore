@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
@@ -120,7 +121,7 @@ public class Bergamot extends Boss {
 
     @Override
     public void update(float delta) {
-        if(!startFight("-BERGAMOT-")) return;
+        if(!startFight("-" + LoreNames.TERRAN_BOSS.toUpperCase() + "-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
             GdxGame.getAudioService().setVolume(1);
             GdxGame.getAudioService().setMusic(intro_music, false);

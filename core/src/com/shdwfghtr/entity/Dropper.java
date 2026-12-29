@@ -28,6 +28,10 @@ public class Dropper extends Enemy {
         if(FALL) {
             if(d.y > -9) d.y -= World.CURRENT.getGravity();
             d.x = Math.copySign(speed, Player.CURRENT.getCenterX() - getCenterX());
+            //it mustn't drift into a wall, or it would land inside it and spin there for good
+            float side = getCenterX() + d.x + Math.copySign(getWidth() / 2, d.x);
+            if(World.CURRENT.isBlocked(side, getY() + d.y) || World.CURRENT.isBlocked(side, getTop() + d.y))
+                d.x = 0;
             
             if(World.CURRENT.isBlocked(getCenterX(), getY() + d.y)) {
                 Rectangle box = World.getTileBox(getCenterX(), getY() + d.y);
@@ -43,7 +47,8 @@ public class Dropper extends Enemy {
                         World.CURRENT.addEntity(rock);
                     }
             }
-        } else if(World.CURRENT.isBlocked(getCenterX(), getTop() + World.CURRENT.getGravity()) &&
+        } else if(!falling && d.y == 0 && //only from a ceiling: dropping off a wall could start it inside the wall
+                World.CURRENT.isBlocked(getCenterX(), getTop() + World.CURRENT.getGravity()) &&
                 Player.CURRENT.getTop() < getY() && Math.abs(Player.CURRENT.getCenterX() - getCenterX()) < 48)
             FALL = true;
     }
@@ -67,7 +72,8 @@ public class Dropper extends Enemy {
 	
 	@Override
 	public void checkCollisions() {
-        Enemy.geemerCollisionAI(this);
+        //while it falls there's no surface to follow
+        if(!FALL) Enemy.crawl(this);
 	}
     
     @Override

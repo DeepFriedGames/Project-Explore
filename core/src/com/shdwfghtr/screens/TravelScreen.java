@@ -34,11 +34,14 @@ import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.LoreNames;
+import com.shdwfghtr.explore.PlanetNames;
 import com.shdwfghtr.explore.StarType;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 import com.shdwfghtr.ui.ExitGameDialog;
 import com.shdwfghtr.ui.PauseMenuTable;
+import com.shdwfghtr.ui.TapOutside;
 
 import java.util.Comparator;
 import java.util.Random;
@@ -62,6 +65,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private Actor menuCloseButton;
     private ImageButton buttonNew, buttonCollective, buttonSettings, buttonStats;
     private WorldLoader[] loaders;
+    private WorldLoader[] byOrbit; //the same planets, the closest to the star first
     private WorldLoader loading;
     private static final int BUTTON_WIDTH = 150, BUTTON_HEIGHT = 48, BAR_HEIGHT = BUTTON_HEIGHT + 8, TITLE_HEIGHT = 40;
     private static final int STAR_SIZE = 256;
@@ -110,6 +114,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         };
         dialog.text(Messages.OLD_SAVE).button("OK", 0).key(Input.Keys.ENTER, 0);
         dialog.show(GdxGame.getUiService().getStage());
+        TapOutside.closes(dialog);
     }
 
     @Override
@@ -138,6 +143,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         int num_worlds = RANDOM.nextInt(4) + 3;
         loaders = new WorldLoader[num_worlds];
         IntArray types = new IntArray();
+        final int[] radii = new int[num_worlds];
         for(int i = 0; i < num_worlds; i++) {
             final WorldLoader loader = new WorldLoader();
 
@@ -163,6 +169,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             loaders[i] = loader;
 
             final int r = RANDOM.nextInt(Math.round(UserInterfaceService.UI_HEIGHT/2)) + STAR_SIZE/2; //radius of rotation
+            radii[i] = r;
             final double a = RANDOM.nextFloat() * 2 * Math.PI; //starting angle
             final float s = RANDOM.nextFloat() / 50; //speed at which planets orbit
 
@@ -190,7 +197,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     super.clicked(event, x, y);
-                    Dialog dialog = new Dialog(planet.getName(), GdxGame.getUiService().getSkin()) {
+                    Dialog dialog = new Dialog(loader.world.getDesignation(), GdxGame.getUiService().getSkin()) {
                         @Override
                         protected void result(Object object) {
                             if(object.equals(0)){
@@ -215,11 +222,12 @@ public class TravelScreen extends Menu implements Selector.Screen {
 
                     Atmosphere air = loader.world.getAtmosphere();
                     String text =
-                            "Type:  " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
+                            "Type:  " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
                                     "Gravity:  " + loader.world.getGravityLabel() + '\n' +
                                     "Atmosphere:  " + air + (air.effect == null ? "" : "\n" + air.effect);
                     dialog.text(text).button("Travel", 0).button("Return", 1);
                     GdxGame.getUiService().getStage().addActor(dialog);
+                    TapOutside.closes(dialog);
                 }
             });
             float variance = 1 - loader.area / World.AVG_AREA;
@@ -229,6 +237,15 @@ public class TravelScreen extends Menu implements Selector.Screen {
             world.setName(ConversionService.toString(loader.seed));
             planet.setName("Planet " + world.getName());
             system.addActor(planet);
+        }
+
+        //the planets are named after their star, from the inside out
+        byOrbit = new WorldLoader[num_worlds];
+        String[] designations = PlanetNames.of(DataService.getSeed(), num_worlds);
+        int[] places = PlanetNames.places(radii);
+        for(int i = 0; i < num_worlds; i++) {
+            loaders[i].world.setDesignation(designations[places[i]]);
+            byOrbit[places[i]] = loaders[i];
         }
 
         star = new Actor() {
@@ -395,11 +412,11 @@ public class TravelScreen extends Menu implements Selector.Screen {
         final float labelHeight = GdxGame.getUiService().getBodyFont().getLineHeight() * lines;
         final int rows = Math.max(1, (int) (menuHeader.getY() / labelHeight)); //the rest goes into the next column
         for(int i = 0; i< loaders.length; i++) {
-            WorldLoader loader = loaders[i];
-            final String name = "Planet " + loader.world.getName();
+            WorldLoader loader = byOrbit[i];
+            final String name = "Planet " + loader.world.getName(); //what its picture is called
             Atmosphere air = loader.world.getAtmosphere();
-            Label label = new Label(name + '\n' +
-                    "  Type: " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
+            Label label = new Label(loader.world.getDesignation() + '\n' +
+                    "  Type: " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
                     "  Gravity: " + loader.world.getGravityLabel() + '\n' +
                     "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect), style);
             float x = menuHeader.getX() + i / rows * (menu.getBreak() + 2 * PauseMenuTable.BORDER),

@@ -19,6 +19,7 @@ import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.World;
@@ -81,9 +82,8 @@ abstract class RunEndScreen extends Menu {
             StringBuilder names = new StringBuilder();
             for(int type = 0; type < World.NUM_INDICES; type++)
                 if(DataService.isBossTypeBeaten(type)) {
-                    String name = World.getType(type).replace("planet_", "");
                     if(names.length() > 0) names.append(", ");
-                    names.append(Character.toUpperCase(name.charAt(0))).append(name.substring(1));
+                    names.append(LoreNames.planetType(type));
                 }
             bosses = names.length() > 0 ? names.toString() : RunText.NO_BOSSES;
         }

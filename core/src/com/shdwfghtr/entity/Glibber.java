@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Tile;
@@ -83,7 +84,7 @@ public class Glibber extends Boss {
 
     @Override
     public void update(float delta) {
-        if(!startFight("-GLIBBER-")) return;
+        if(!startFight("-" + LoreNames.RINGED_BOSS.toUpperCase() + "-")) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
             GdxGame.getAudioService().setVolume(1);
             GdxGame.getAudioService().setMusic(intro_music, false);

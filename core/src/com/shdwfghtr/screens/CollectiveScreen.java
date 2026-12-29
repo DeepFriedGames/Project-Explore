@@ -15,6 +15,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.ui.TapOutside;
 import com.shdwfghtr.explore.Messages;
 
 import java.util.Locale;
@@ -131,6 +132,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         dialog.getButtonTable().getCell(yes).size(120, 44).pad(8);
         dialog.getButtonTable().getCell(no).size(120, 44).pad(8);
         dialog.show(GdxGame.getUiService().getStage());
+        TapOutside.closes(dialog);
         selector.chooseInDialog(no); //so that pressing jump twice by habit doesn't spend anything
     }
 
