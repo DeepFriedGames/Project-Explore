@@ -108,6 +108,7 @@ public class World {
 
         entityThread.delta = delta;
         entityThread.run();
+        GoldFlecks.step();
     }
 
     public char getChar(float x, float y) {
@@ -150,6 +151,7 @@ public class World {
         signs.draw(batch);
         drawEntities(batch, blend);
         drawTiles(batch);
+        GoldFlecks.draw(batch, blend, entityAtlas.findRegions("midasium_flake"));
         drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, getAtmosphere().fog), 1.0f, TimeService.getTime());
         float storm = air.getStorm();
         if(storm > 0) drawStorm(batch, storm, blend);
@@ -614,6 +616,7 @@ public class World {
     }
 
     public void dispose() {
+        GoldFlecks.clear();
         entityAtlas.dispose();
         sectorAtlas.dispose();
         tileAtlas.dispose();
