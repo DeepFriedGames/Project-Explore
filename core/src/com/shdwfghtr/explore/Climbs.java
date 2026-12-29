@@ -19,16 +19,12 @@ import java.util.HashSet;
  */
 class Climbs {
     private static final char LEDGE = '7';
-<<<<<<< ours
     private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3,
             DETOUR = 40; //in the measure of createDistance
-=======
-    private static final int MAX_LEDGES = 80, MAX_TRIES = 60, MAX_BRANCHES = 3, MAX_PIT = 3;
     /** How many times the pits of one planet may be worked on: each pit that's looked at and each ledge that's tried
      *  counts as one. It's counted and not timed, so the same seed gives the same planet on every device. The way to the
      *  boss has no such limit. */
     private static final int MAX_PIT_WORK = 100;
->>>>>>> theirs
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
     private static final int FAR = Integer.MAX_VALUE;
 
@@ -36,12 +32,8 @@ class Climbs {
     private final int columns, rows;
     private char[][] tiles;
     private JumpMap map;
-<<<<<<< ours
-    private int triesLeft, nearestYet;
-    private int detour; //how much further from the goal than the player already gets a ledge may be
-=======
     private int triesLeft, nearestYet, workLeft = FAR;
->>>>>>> theirs
+    private int detour; //how much further from the goal than the player already gets a ledge may be
     int added; //ledges
 
     Climbs(World world) {
