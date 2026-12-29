@@ -2,10 +2,8 @@ package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
@@ -218,10 +216,7 @@ public class Enemy extends Entity {
 	@Override
     void destroy() {
         GdxGame.getAudioService().playSound("explosion", 1, World.RANDOM.nextFloat() *0.4f + 0.8f, 0);
-		ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
-		ParticleService.colorEffect(effect, World.CURRENT.palette[8]);
-		effect.setPosition(getCenterX(), getCenterY());
-        GdxGame.getParticleService().add(effect);
+		if(!isDead()) Blast.add(this);
 		if(!isDead()) {
 			dropItem(getCenterX(), getCenterY());
 			if(!(this instanceof Boss)) LooseMidasium.dropFrom(this);

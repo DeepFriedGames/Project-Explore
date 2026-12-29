@@ -2,12 +2,12 @@ package com.shdwfghtr.entity;
 
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Economy;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.RunText;
@@ -17,7 +17,8 @@ import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
 public class Boss extends Enemy {
-    private static final int PRIZE_SIZE = 18, PIECE_STEPS = 6; //between two pieces of its payment
+    private static final int PRIZE_SIZE = 18, PIECE_STEPS = 6, //between two pieces of its payment
+            BLAST_STEPS = 5, LAST_BLASTS = 5; //the explosions while it dies
     private final Array<Door> doors = new Array<Door>(); //the ones locked for the fight
     Music intro_music;
     Music main_music;
@@ -106,14 +107,7 @@ public class Boss extends Enemy {
         DataService.setBossBeaten(world, prizeX, prizeY, payment);
         if(DataService.isVictoryOwed()) GdxGame.getUiService().addMessage(RunText.VICTORY_HINT);
         final Array<Midasium> pieces = new Array<Midasium>();
-        int size = 3;
         final Boss boss = this;
-        final ParticleEffectPool.PooledEffect[] effects = new ParticleEffectPool.PooledEffect[size];
-        for(int i=0; i<size; i++) {
-            final ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
-            effect.setPosition(World.RANDOM.nextInt((int) getWidth()) + getX(), World.RANDOM.nextInt((int) getHeight()) + getY());
-            effects[i] = effect;
-        }
 
         final Array<Long> payments = LooseMidasium.split(payment, Economy.BOSS_PIECES);
         payments.shuffle();
@@ -128,14 +122,12 @@ public class Boss extends Enemy {
                     pieces.add(piece);
                     world.addEntity(piece);
                 }
-                for(ParticleEffectPool.PooledEffect effect : effects) {
-                    if(World.RANDOM.nextFloat() < 0.05f) {
-                        GdxGame.getParticleService().add(effect);
-                        GdxGame.getAudioService().playSound("explosion");
-                        float rx = World.RANDOM.nextInt((int) this.getWidth()) + this.getX();
-                        float ry = World.RANDOM.nextInt((int) this.getHeight()) + this.getY();
-                        effect.setPosition(rx, ry);
-                    }
+                if(steps % BLAST_STEPS != 0) return;
+                Blast.add(World.RANDOM.nextInt(3) == 0 ? Blast.LARGE : Blast.MEDIUM,
+                        getX() + World.RANDOM.nextFloat() * getWidth(), getY() + World.RANDOM.nextFloat() * getHeight());
+                if(steps % (BLAST_STEPS * 3) == 0) {
+                    GdxGame.getAudioService().playSound("explosion", 0.8f, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+                    GameCamera.CURRENT.addTrauma(0.3f);
                 }
             }
 
@@ -152,8 +144,11 @@ public class Boss extends Enemy {
                 }
                 GoldFlecks.count(DataService.payBossMidasium(Long.MAX_VALUE));
                 GdxGame.getUiService().addMessage(Messages.BOSS_PAID + ShortNumber.format(payment));
-                for(ParticleEffectPool.PooledEffect effect : effects)
-                    GdxGame.getParticleService().remove(effect);
+                //it goes out with one last bang, all over it at once
+                GdxGame.getAudioService().playSound("boss_explosion");
+                GameCamera.CURRENT.addTrauma(0.8f);
+                for(int i = 0; i < LAST_BLASTS; i++)
+                    Blast.add(Blast.LARGE, getX() + getWidth() * (i + 0.5f) / LAST_BLASTS, getY() + World.RANDOM.nextFloat() * getHeight());
             }
 
             @Override

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
@@ -15,6 +16,7 @@ public class Door extends Entity {
 	private boolean open = false;
 	private boolean sealed = false;  //shut by a boss fight, which is never saved
 	private float animationTime;
+	private int entered;  //the side the player came in from, while they're in it: -1 or 1
 	final Timer openTimer = new Timer(5) {
         @Override
         public boolean onCompletion() {
@@ -60,6 +62,7 @@ public class Door extends Entity {
 		if(open) animationTime += delta;
 		else animationTime -= delta;
 		if(animationTime < 0) animationTime = 0;
+		if(open) closeBehind();
 
         for(float x = getX(); x < getRight(); x += Tile.WIDTH)
             for(float y = getY(); y < getTop(); y += Tile.HEIGHT)
@@ -67,6 +70,21 @@ public class Door extends Entity {
                 else World.CURRENT.setChar('=', x, y);
 	}
 	
+	/** Shuts as soon as the player has walked through. One who turns back leaves it open for the rest of its time. */
+	private void closeBehind() {
+		boolean across = name.contains("horizontal");
+		int side = (across ? Player.CURRENT.getCenterX() < getCenterX() : Player.CURRENT.getCenterY() < getCenterY()) ? -1 : 1;
+		if(getBox().overlaps(Player.CURRENT.getBox())) {
+			if(entered == 0) entered = side;
+		} else {
+			if(entered == -side) {
+				TimeService.removeTimer(openTimer);
+				setOpen(false);
+			}
+			entered = 0;
+		}
+	}
+
 	@Override
 	public void draw(Batch batch) {
             batch.draw(getAnimation().getKeyFrame(animationTime), getX(), getY());

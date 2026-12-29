@@ -81,10 +81,7 @@ public class Thorn extends Entity {
     void burst() {
         if(isGone()) return;
         if(side == Side.CEILING) fill(' ');
-        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
-        ParticleService.colorEffect(effect, World.CURRENT.palette[8]);
-        effect.setPosition(getCenterX(), getCenterY());
-        GdxGame.getParticleService().add(effect);
+        Blast.add(this);
         go();
     }
 
