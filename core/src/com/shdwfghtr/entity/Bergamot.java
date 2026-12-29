@@ -31,8 +31,8 @@ public class Bergamot extends Boss {
     public Bergamot(World world, float x, float y) {
         super("boss_bergamot_body", x, y);
         this.health = HEALTH;
-        initialize(world);
         this.world = world;
+        initialize(world);
 
     }
 
@@ -91,8 +91,7 @@ public class Bergamot extends Boss {
         Entity petals = new Entity();
         petals.setBounds(getX(), getY() + 2, 64, 16);
         //sets the petal shield tiles to be solid, all the way across so Bergamot can't be shot from below
-        for(int i=-2; i<=2; i++)
-            world.setChar('=', middle + Tile.WIDTH * i, petals.getCenterY());
+        setShield('=');
         petals.power = 4;
         world.addEntity(petals);
 
@@ -203,6 +202,11 @@ public class Bergamot extends Boss {
         if(blocker == null && !isDead() && (fromLeft ? leftDamage : rightDamage) > SIDE_LIMIT) shutOff(fromLeft);
     }
 
+    private void setShield(char tile) {
+        for(int i = -2; i <= 2; i++)
+            world.setChar(tile, getCenterX() + Tile.WIDTH * i, getY() + Tile.HEIGHT / 2f);
+    }
+
     /** Sends a thorn down from the ceiling beside it, which meets the shield, so the player has to attack from the
      *  other side. The two sides can't both take more than half, so this happens once at most. */
     private void shutOff(boolean leftSide) {
@@ -217,6 +221,7 @@ public class Bergamot extends Boss {
         if(TimeService.contains(spawnTimer)) TimeService.removeTimer(spawnTimer);
         for(Thorn thorn : thorns) thorn.burst();
         if(blocker != null) blocker.burst();
+        setShield(' '); //or what drops would lie on it, in the air
 
         final Array<Enemy> growths = new Array<Enemy>(vines);
         growths.addAll(wormHives);
