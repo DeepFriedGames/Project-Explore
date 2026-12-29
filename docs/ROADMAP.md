@@ -1,6 +1,6 @@
 # Project-Explore: Roadmap
 
-*December 2026. **Approved by the project owner.** The order of work, from today to a finished game. On 27 December 2026 it took in what was still current from the [development plan](archive/DEVELOPMENT_PLAN.md), now archived. Progress was marked the same day from GitHub and the code. GitHub always has the latest [open issues](https://github.com/DeepFriedGames/Project-Explore/issues).*
+*December 2026. **Approved by the project owner.** The order of work, from today to a finished game. On 27 December 2026 it took in what was still current from the [development plan](archive/DEVELOPMENT_PLAN.md), now archived. Progress was last checked against GitHub and the code on 29 December 2026. GitHub always has the latest [open issues](https://github.com/DeepFriedGames/Project-Explore/issues).*
 
 **The strategy:** make a small game that can be won, then make it bigger.
 
@@ -8,10 +8,10 @@
 
 | Milestone | You'll have | Your time | State |
 |---|---|---|---|
-| **[0. It builds](#milestone-0-it-builds)** | A clean project anyone can build | 5 to 10 hours | Partly done |
-| **[1. It plays](#milestone-1-it-plays)** | One solid branch, no known crashes | 15 to 25 hours | Nearly done |
-| **[2. It can be won](#milestone-2-it-can-be-won)** | A full run with a victory and a defeat | 20 to 35 hours | Bug fixes done, new features not started |
-| **[3. It's fun](#milestone-3-its-fun-release-1)** | Release 1, tested by new players | 25 to 40 hours | Some fixes done early |
+| **[0. It builds](#milestone-0-it-builds)** | A clean project anyone can build | 5 to 10 hours | Done |
+| **[1. It plays](#milestone-1-it-plays)** | One solid branch, no known crashes | 15 to 25 hours | Done, except one decision for you |
+| **[2. It can be won](#milestone-2-it-can-be-won)** | A full run with a victory and a defeat | 20 to 35 hours | Nearly all built. Needs your text, the licence and a test win |
+| **[3. It's fun](#milestone-3-its-fun-release-1)** | Release 1, tested by new players | 25 to 40 hours | Mostly built. Needs balance and new players |
 | **[4. It's bigger](#milestone-4-its-bigger)** | More planets, bosses and paths | 80 to 150 hours | |
 | **[5. It shines](#milestone-5-it-shines)** | The same game, looking and sounding its best | Not estimated yet | |
 | **[6. It's finished](#milestone-6-its-finished)** | Version 1.0 on sale or free to download | 30 to 50 hours | |
@@ -24,9 +24,19 @@ These count **your** time: deciding, playing, reviewing and approving. Agents do
 
 ## Next steps
 
-1. Check that the game builds on your own computer, then close [#23](https://github.com/DeepFriedGames/Project-Explore/issues/23).
-2. Approve removing the 1,150 generated files that Git still tracks.
-3. Add a README and an automatic build.
+**For you to decide or try:**
+
+1. Write the text for the Collective's message screen and the victory screen.
+2. Choose the timing of forgiving jumps ([#124](https://github.com/DeepFriedGames/Project-Explore/issues/124)). Both kinds are now set to a tenth of a second.
+3. Try the gamepad, and up and down on your phone, then close [#17](https://github.com/DeepFriedGames/Project-Explore/issues/17).
+4. Decide whether the 20 [generated rooms](images/generated-rooms.png) are fun.
+5. Decide the licence, and list where all art and audio came from.
+
+**For agents to build:**
+
+1. Make the leading vines more varied and natural ([#138](https://github.com/DeepFriedGames/Project-Explore/issues/138)).
+2. Give planets sensible names ([#142](https://github.com/DeepFriedGames/Project-Explore/issues/142)), and match other names to [LORE.md](LORE.md) ([#144](https://github.com/DeepFriedGames/Project-Explore/issues/144)).
+3. Offer options for enemy and oxygen balance.
 
 ## How each week works
 
@@ -49,9 +59,9 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Fix the build wrapper and remove the computer-specific Java folder (#34) | Builder |
 | ✅ | Create the `run-game` and `soak-worlds` skills | Builder |
 | ✅ | Ignore generated files (#112) | Builder |
-| ☐ | Remove `local.properties`, which names one computer's Android folder | Builder |
-| ☐ | Add a README and an automatic build on GitHub | Builder |
-| ☐ | Confirm the build works on your own computer (#23) | You |
+| ✅ | Remove `local.properties`, which names one computer's Android folder | Builder |
+| ✅ | Add a README and an automatic build on GitHub | Builder |
+| ✅ | Confirm the build works on your own computer (#23) | You |
 
 **Done when:** GitHub builds `main` automatically, and you can start the game from a fresh download.
 
@@ -91,7 +101,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
 | ✅ | Test 1,000 planets for reachable bosses | World engineer |
 | ✅ | Save version number: start fresh when it changes, because items are saved by position | Builder |
-| ◐ | Move to newer libraries, [one step at a time](#library-upgrades): up to libGDX 1.11.0 is built, waiting for you to try it (#122) | You |
+| ◐ | Move to newer libraries, [one step at a time](#library-upgrades): up to libGDX 1.11.0 is done, and 1.14.x is left (#122) | Builder |
 | ☐ | Decide the licence, and list where all art and audio came from | You |
 
 **Done when:** someone who didn't build the game wins a run without help, both bosses can be beaten ten times in a row without a crash, and the 1,000-planet test passes.
@@ -103,12 +113,14 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | | Task | Who |
 |---|---|---|
 | ✅ | Default volume (#16), door artwork (#14), memory leaks (#19), log errors (#20) | Builder |
-| ◐ | Gamepad (#17) and screen shake (#54): fixed, waiting for you to try them | You |
-| ◐ | Forgiving jumps: just after leaving a ledge, or just before landing: built, waiting for you to choose the timing | You |
+| ✅ | Screen shake (#54) | Builder |
+| ◐ | Gamepad (#17): fixed, waiting for you to try it | You |
+| ◐ | Forgiving jumps: just after leaving a ledge, or just before landing: built, waiting for you to choose the timing (#124) | You |
 | ☐ | Enemy and oxygen balance | Builder makes options; you choose |
 | ✅ | Separate music and effects volume | Builder |
 | ✅ | Controls and oxygen hint at the start | Builder |
-| ◐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds: built, with simple pieces waiting for your check and your art | World engineer; you check the look |
+| ◐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds: built (#125), with simple pieces until your art is ready. Next, vines that hint at the path instead of drawing it (#138) | World engineer; you check the look |
+| ☐ | Sensible planet names (#142), and names that match [LORE.md](LORE.md) (#144) | Builder; you approve the names |
 | ☐ | Watch five new players, without helping them | You |
 | ☐ | Free test release on a site such as itch.io | You publish; Release engineer prepares |
 
@@ -162,6 +174,8 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 | Room-sized background pieces that lead the eye | Artist; World engineer places them |
 | Late worlds that troll the player now and then, following the [rules](WORLDS.md#rules-for-trolling) | World engineer; you judge whether it's funny |
 | Lighting, fog, lightning, and small animations | Builder and Artist |
+| Midasium that glimmers, and gets sucked in when collected (#139) | Artist and Builder |
+| Added ledges that look like the hand-made rooms (#135) | World engineer |
 | Sound for every action, and music that suits each world | Composer |
 | Menus, the message screen and settlements look finished | Builder and Artist |
 | Balance the climb from singles to billions | You; Builder makes it easy to adjust |
@@ -186,7 +200,7 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 - No known bug can end a run or damage a save.
 - Every asset has a confirmed source and licence.
 
-**Android comes after 1.0.** Touch controls, new Google Play requirements and testing on real phones make it a separate project.
+**Android comes after 1.0.** Touch controls, new Google Play requirements and testing on real phones make it a separate project. A few planets may also take too long to make on a cheap phone (#133).
 
 ---
 
@@ -208,18 +222,16 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 | Now | Move to | Why | When |
 |---|---|---|---|
-| No tests or automatic checks | JUnit plus GitHub Actions | Nothing catches a broken build | First |
-| LWJGL 2 desktop | LWJGL 3 | libGDX's default since 1.11 | Release 1 |
-| Java 7 language level | Java 8 for `core`, JDK 17 to build | LWJGL 3 backend needs Java 8 or later | Release 1 |
-| libGDX 1.10.0 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
-| Gradle 7.3.1, Android plugin 7.0.4 | Versions that support Android 16 | Needed for the next row | With Android |
+| libGDX 1.11.0 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
 | Android target 30, minimum 16 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21 | With Android |
+
+**Already done:** JUnit tests and an automatic build on GitHub, the LWJGL 3 desktop, Java 8 language level with JDK 17 to build, Gradle 8.14.9 and Android plugin 8.9.3.
 
 **Not recommended:** switching engine, or rewriting everything as an entity-component system. Neither fixes a problem players have.
 
 ### Code to improve as you go
 
-- **Global state.** 31 files reach into `Player.CURRENT` or `World.CURRENT`, so little can be tested alone. Pass in what a class needs, starting with the generator.
+- **Global state.** 36 files reach into `Player.CURRENT` or `World.CURRENT`, so little can be tested alone. Pass in what a class needs, starting with the generator.
 - **Hidden errors.** `Entity.draw` catches every exception and carries on. Fail loudly in development.
 - **Names as plain text.** Several crashes came from asset names that don't match a file. Check at startup that every name exists.
 - **Rules inside big methods.** Move item, enemy and planet values into data files, one area at a time.
