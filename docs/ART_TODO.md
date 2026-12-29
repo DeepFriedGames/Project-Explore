@@ -6,6 +6,7 @@
 
 - Tiles are 16 by 16 pixels, in `android/assets/atlas/Environment.png`. Each planet type has one row. Backgrounds are in `BG.png`.
 - **Use only the nine colours in `palette/environment.pal`.** The game swaps the first seven for each planet's own colours, from `palette/planet/`. The two golds, and any other colour, stay the same on every planet.
+- **Yellow-green means "this is alive".** The two shades, 207 207 99 and 158 158 66, look the same on every planet on purpose. Put some on every living creature and boss, and none on machines, rocks or nests. The rest of a creature takes on the planet's colours.
 - Gold means midasium, and nothing else. The one exception is the anglerfish on Aquatic worlds, whose lure is meant to fool the player.
 - Hint at the dark side of the story. Never spell it out.
 - Draw everything from scratch. Take ideas from other games, never pictures.

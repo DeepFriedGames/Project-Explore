@@ -14,7 +14,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.HashMap;
 
-/** The lists of colors the pictures are drawn with, and swapping them for a planet's own colors. */
+/** The lists of colors the pictures are drawn with, and swapping them for a planet's own colors. The yellow-green of
+ *  living things isn't in the environment palette on purpose: it's the same on every planet, to show what's alive. */
 public class PaletteService {
     private static final int VARIANTS = 2; //palette files for each type of planet
     private static final int TINTED = 7; //the colors from here on are midasium, which always looks the same
@@ -123,20 +124,17 @@ public class PaletteService {
         return data.consumePixmap();
     }
 
-    /** See-through pixels change color too, and stay as see-through as they were. */
     private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color[] oldPalette, Color[] newPalette) {
-        pixmap.setBlending(Pixmap.Blending.None); //or a see-through color would be mixed with the old one
         int length = Math.min(oldPalette.length, newPalette.length);
         //each pixel changes once, so a new color that happens to be another old color isn't changed again
         int y1 = region.getRegionY() - 1, x1 = region.getRegionX() - 1;
         int y2 = y1 + region.getRegionHeight() + 2, x2 = x1 + region.getRegionWidth() + 2;
         for (int y = y1; y < y2; y++) {
             for (int x = x1; x < x2; x++) {
-                int pixel = pixmap.getPixel(x, y), alpha = pixel & 0xff;
-                if(alpha == 0) continue;
+                int pixel = pixmap.getPixel(x, y);
                 for(int i = 0; i < length; i++)
-                    if((pixel | 0xff) == Color.rgba8888(oldPalette[i])) {
-                        pixmap.drawPixel(x, y, Color.rgba8888(newPalette[i]) & ~0xff | alpha);
+                    if(pixel == Color.rgba8888(oldPalette[i])) {
+                        pixmap.drawPixel(x, y, Color.rgba8888(newPalette[i]));
                         break;
                     }
             }

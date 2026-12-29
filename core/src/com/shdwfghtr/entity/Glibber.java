@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pool;
-import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.GameCamera;
@@ -59,7 +58,6 @@ public class Glibber extends Boss {
             @Override
             public void reset() {
                 ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("glibber", true);
-                ParticleService.colorEffect(effect, world.palette[1]);
                 effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
                 super.reset();
             }
@@ -69,7 +67,6 @@ public class Glibber extends Boss {
         body = new Body(spawnX + (Tile.WIDTH - 42)/2, spawnY + (Tile.HEIGHT - 42)/2);
         body.setDelete(true);
         ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("glibber", true);
-        ParticleService.colorEffect(effect, world.palette[1]);
         effect.setPosition(spawnX + (Tile.WIDTH - EFFECT_WIDTH)/2, spawnY - 3*Tile.HEIGHT);
         world.addEntity(body);
 
@@ -151,7 +148,7 @@ public class Glibber extends Boss {
             batch.draw(tr, getX(), getY(), getWidth()/2, getHeight()/2, getWidth(), getHeight(), 1, 1, angle);
 
             if(body.isDead()) {
-                tr = world.entityAtlas.findRegion("boss_glibber_regroup"); //in the planet's colors
+                tr = GdxGame.getTextureAtlasService().findEntityRegion("boss_glibber_regroup");
                 float p = (TimeService.getPlanetTime() - spawnTimer.start) / spawnTimer.duration;
                 if(p > 1) p = 0;
                 batch.draw(tr, spawnX + (Tile.WIDTH - p*tr.getRegionWidth())/2, spawnY + (Tile.HEIGHT - p*tr.getRegionHeight())/2,

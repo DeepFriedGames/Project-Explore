@@ -51,9 +51,10 @@ Ask Gemini for a new pose only when moving parts can't make it, such as a creatu
 
 - World art uses only `android/assets/palette/environment.pal`, creatures and items `entity.pal`, the interface `ui.pal`. Count the colours to prove it. A few old tiles also contain white; new ones shouldn't.
 - **Gold is only for midasium**, and for the lure in `docs/ART_TODO.md`. Those pictures may use the two golds, 255 191 0 and 191 142 17, whichever palette they use. The scripts leave gold out unless you give `--gold`.
-- **Some colours change with the planet.** The game swaps the nine `environment.pal` colours by exact match, so a colour one step off never changes. It does this only inside two rectangles named in the `.atlas` files: `tileSheet` in `Environment.atlas` and `enemySheet` in `Entity.atlas`.
-  - On creatures, these shift: 182 0 0, 126 69 42, 77 43 26, 140 197 197, 121 130 134, 84 91 95, and both golds. Every other `entity.pal` colour stays as drawn, so a creature that mixes the two kinds is only partly tinted. Choose on purpose.
-  - Items, doors, the player and, for now, bosses keep their drawn colours.
+- **Some colours change with the planet.** The game swaps the nine `environment.pal` colours by exact match, so a colour one step off never changes. It does this only inside three rectangles named in the `.atlas` files: `tileSheet` in `Environment.atlas`, and `enemySheet` and `bossSheet` in `Entity.atlas`.
+  - On creatures and bosses, these shift: 182 0 0, 126 69 42, 77 43 26, 140 197 197, 121 130 134, 84 91 95, and both golds. Every other `entity.pal` colour stays as drawn, so a creature that mixes the two kinds is only partly tinted. Choose on purpose.
+  - **Yellow-green, 207 207 99 and 158 158 66, shows that something is alive,** so it never changes. Every living creature and boss has some, and machines, rocks and nests have none.
+  - Items, doors and the player keep their drawn colours.
   - Show tile and creature drafts with the skill's `preview.py`.
 - Every pixel is fully solid or fully clear, except in backgrounds. Glibber's see-through body is a deliberate exception, so ask before making another.
 - **Backgrounds** are drawn in blacks and greys, partly see-through, and the game multiplies the whole picture by one strong planet colour. Other hues turn into shades of that one, so a background in several colours needs code. Use `preview.py --background`, then check it in the game.
