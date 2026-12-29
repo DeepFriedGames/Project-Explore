@@ -9,7 +9,7 @@ import java.util.concurrent.*;
 
 /**
  * Generates many planets inside the running game and checks each one.
- * Called through the run-game driver: run Soak COUNT [FIRST_SEED]   or   run Soak land SEED
+ * Called through the run-game driver: run Soak COUNT [FIRST_SEED],   run Soak time COUNT FIRST_SEED   or   run Soak land SEED
  * Planet n uses seed FIRST_SEED + n, so any failure can be repeated alone.
  */
 public class Soak {
@@ -187,16 +187,19 @@ public class Soak {
             if (easy.start >= 0) goal.set(easy.start);
             BitSet stuck = easy.stuck(reached, goal); // in an item room, the item is the way out
             if (stuck.stream().anyMatch(f -> !names[easy.roomOf(f)].startsWith("item"))) bad.add("no_way_back_out");
+            open(false); if (end.start >= 0) new DeadEnds(end.tiles, names).check(end, endReached, locks, bad);
             return bad;
         }
         BitSet boss(Jumps j, BitSet reached) { BitSet b = new BitSet(); reached.stream().filter(f -> names[j.roomOf(f)].startsWith("boss")).forEach(b::set); return b; }
 
         /** Shoots every switch that can be got at, goes through the doors that opens, and so on until the boss. */
-        boolean unlocks() {
+        boolean unlocks() { return open(true); }
+        Jumps end; BitSet endReached; // when no more switches can be shot
+        boolean open(boolean stopAtBoss) {
             for (List<int[]> left = new ArrayList<>(locks); ; ) {
                 char[][] now = new char[g.length][]; for (int y = 0; y < g.length; y++) now[y] = g[y].clone();
                 for (int[] k : left) for (int y = k[1]; y < k[1] + 3; y++) for (int x = k[0]; x < k[0] + 2; x++) now[y][x] = '='; // a side door is 2 tiles wide and 3 high
-                Jumps j = new Jumps(now, felt(gravity), true); BitSet r = j.reachFrom(j.start); if (!boss(j, r).isEmpty()) return true;
+                Jumps j = new Jumps(now, felt(gravity), true); BitSet r = j.reachFrom(j.start); end = j; endReached = r; if (stopAtBoss && !boss(j, r).isEmpty()) return true;
                 if (!left.removeIf(k -> isShot(now, j, r, k[2], k[3]))) return false;
             }
         }
@@ -214,10 +217,11 @@ public class Soak {
 
     public static void run(String[] a) throws Exception {
         if (a[0].equals("land")) { land(Long.parseLong(a[1])); return; }
+        if (a[0].equals("time")) { time(Integer.parseInt(a[1]), Long.parseLong(a[2])); return; }
         int count = Integer.parseInt(a[0]); long first = a.length > 1 ? Long.parseLong(a[1]) : 1000;
         World world = World.CURRENT; Player player = Player.CURRENT; PrintStream out = System.out, err = System.err;
         PrintStream quiet = new PrintStream(new OutputStream() { public void write(int b) { } });
-        Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); SignCheck.reset(); long slowest = 0, total = 0;
+        Map<String, List<Long>> problems = new TreeMap<>(); int clean = 0, repeats = 0; suspects.clear(); SignCheck.reset(); DeadEnds.reset(); long slowest = 0, total = 0;
         ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, Runtime.getRuntime().availableProcessors() - 1)); List<Future<Set<String>>> climbs = new ArrayList<>(); List<Set<String>> found = new ArrayList<>(); List<Integer> types = new ArrayList<>(); Arrays.fill(heavy, 0);
         for (int i = 0; i < count; i++) {
             if (i % 25 == 24) { System.gc(); Thread.sleep(50); } // the game leaves room files open; this lets Java close them
@@ -259,8 +263,25 @@ public class Soak {
             GameDriver.say("SOAK type=" + t.getKey() + " planets=" + c[0] + " boss reached by jumping: at least " + c[1] + " (easy jumps), at most " + c[2] + " (perfect jumps). Boss locked in: " + c[3] + ". With a pit nobody gets out of: " + c[4]); }
         if (heavy[0] > 0) GameDriver.say("SOAK of " + heavy[0] + " HEAVY planets, " + heavy[1] + " bosses can be reached without the generator, by easy jumps");
         SignCheck.report();
+        DeadEnds.report();
         if (!suspects.isEmpty()) { List<Map.Entry<String, Integer>> top = new ArrayList<>(suspects.entrySet()); top.sort((x, y) -> y.getValue() - x.getValue());
             StringBuilder b = new StringBuilder("SOAK rooms most often where a sealed area ends:"); for (int i = 0; i < Math.min(6, top.size()); i++) b.append(" ").append(top.get(i).getKey()).append("=").append(top.get(i).getValue()); GameDriver.say(b.toString()); }
+    }
+
+    /** Only makes the planets, one at a time and with nothing else going on, to see how long that takes. Each counts at its best of two. */
+    static void time(int count, long first) throws Exception {
+        PrintStream out = System.out; World world = World.CURRENT; long[] times = new long[count]; long slowest = 0;
+        for (int i = -20; i < count; i++) {
+            if (i % 25 == 24) { System.gc(); Thread.sleep(50); }
+            long best = Long.MAX_VALUE;
+            for (int n = 0; n < 2; n++) {
+                WorldLoader l = loader(first + Math.max(0, i)); World.CURRENT = l.world; System.setOut(new PrintStream(new OutputStream() { public void write(int b) { } }));
+                try { long t = System.nanoTime(); generate(l); best = Math.min(best, System.nanoTime() - t); } finally { System.setOut(out); dispose(l); }
+            }
+            if (i >= 0) { times[i] = best; if (best > times[(int) slowest]) slowest = i; }
+        }
+        World.CURRENT = world; long worst = first + slowest; Arrays.sort(times);
+        GameDriver.say(String.format("SOAK time planets=%d median_ms=%.0f 99th_percentile_ms=%.0f worst_ms=%.0f worst_seed=%d", count, times[count / 2] / 1e6, times[count * 99 / 100] / 1e6, times[count - 1] / 1e6, worst));
     }
 
     /** Draws the start room and its neighbours. ~ marks everywhere the player can get to. */
