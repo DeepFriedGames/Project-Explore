@@ -3,13 +3,16 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
 /** One of Gorgebloom's thorns, which pushes up out of a floor or sideways out of a wall. It hurts only while it shoots
- *  out. After that it can be stood on, from above only, so it never traps or crushes anyone. */
+ *  out. After that it can be stood on, from above only, so it never traps or crushes anyone.
+ *  The one from the ceiling is different: it stays, and it's solid, so only a phase shot gets past it. */
 public class Thorn extends Entity {
     //To be tuned. Times are in steps of the game, of which there are 60 in a second
     static final int WARN_STEPS = 30,   //the tip pokes out and dirt flies, before anything can hurt
@@ -25,13 +28,14 @@ public class Thorn extends Entity {
             LENGTH = 48,                //how far it comes out: a floor thorn's height. A jump is 68
             THICKNESS = 16,
             WALL_HEIGHT = 48;           //how far above the floor the top of a wall thorn is
+    private static final char SOLID = '='; //can't be seen
     private static final float PEEK = 5; //how much shows as a warning
 
-    enum Side { FLOOR, LEFT_WALL, RIGHT_WALL }
+    enum Side { FLOOR, LEFT_WALL, RIGHT_WALL, CEILING }
     private enum Phase { WARN, RISE, OUT, SHAKE, RETRACT, GONE }
 
     private final Side side;
-    private final float rootX, rootY; //the left end of a floor thorn's foot, or where a wall thorn's top meets the wall
+    private final float rootX, rootY; //the left end of a floor or ceiling thorn's foot, or where a wall thorn's top meets the wall
     private final TextureRegion shown = new TextureRegion();
     private Phase phase = Phase.WARN;
     private int step;
@@ -39,7 +43,7 @@ public class Thorn extends Entity {
     int rest = REST_STEPS; //counted down by the boss once it has gone
 
     Thorn(Side side, float x, float y) {
-        super(side == Side.FLOOR ? "boss_bergamot_thorn_up" : "boss_bergamot_thorn_side");
+        super(side == Side.FLOOR || side == Side.CEILING ? "boss_bergamot_thorn_up" : "boss_bergamot_thorn_side");
         this.side = side;
         this.rootX = x;
         this.rootY = y;
@@ -49,6 +53,7 @@ public class Thorn extends Entity {
     private void stretch(float length) {
         this.length = length;
         if(side == Side.FLOOR) setBounds(rootX, rootY, THICKNESS, length);
+        else if(side == Side.CEILING) setBounds(rootX, rootY - length, THICKNESS, length);
         else setBounds(side == Side.LEFT_WALL ? rootX : rootX - length, rootY - THICKNESS, length, THICKNESS);
     }
 
@@ -69,16 +74,33 @@ public class Thorn extends Entity {
 
     /** It can be landed on once it's out, and rides down with whoever is on it as it pulls back. */
     boolean isStandable() {
-        return phase == Phase.OUT || phase == Phase.SHAKE || phase == Phase.RETRACT;
+        return side != Side.CEILING && (phase == Phase.OUT || phase == Phase.SHAKE || phase == Phase.RETRACT);
     }
 
-    /** Pulls back early, as the boss dies. One that hasn't come out yet just goes. */
-    void withdraw() {
-        if(phase == Phase.WARN) go();
-        else if(phase != Phase.RETRACT && phase != Phase.GONE) {
-            phase = Phase.RETRACT;
-            step = 0;
-        }
+    /** Blows up, as the boss dies. */
+    void burst() {
+        if(isGone()) return;
+        if(side == Side.CEILING) fill(' ');
+        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("explosion", false);
+        ParticleService.colorEffect(effect, World.CURRENT.palette[8]);
+        effect.setPosition(getCenterX(), getCenterY());
+        GdxGame.getParticleService().add(effect);
+        go();
+    }
+
+    /** Makes the tiles behind a ceiling thorn solid or empty. One with somebody in it waits, so nobody gets stuck. */
+    private void fill(char tile) {
+        float x = rootX + THICKNESS / 2;
+        for(float y = rootY - Tile.HEIGHT / 2f; y > rootY - LENGTH; y -= Tile.HEIGHT)
+            if(tile == ' ' || !World.CURRENT.isBlocked(x, y) && !isOccupied(World.getTileBox(x, y)))
+                World.CURRENT.setChar(tile, x, y);
+    }
+
+    private static boolean isOccupied(Rectangle box) {
+        if(Player.CURRENT.getBox().overlaps(box)) return true;
+        for(Entity e : World.CURRENT.getActiveEntities())
+            if(e instanceof Crawler && e.getBox().overlaps(box)) return true;
+        return false;
     }
 
     private void go() {
@@ -104,7 +126,8 @@ public class Thorn extends Entity {
                 if(step >= RISE_STEPS) next(Phase.OUT);
                 break;
             case OUT:
-                if(step >= OUT_STEPS) next(Phase.SHAKE);
+                if(side == Side.CEILING) fill(SOLID);
+                else if(step >= OUT_STEPS) next(Phase.SHAKE);
                 break;
             case SHAKE:
                 if(step >= SHAKE_STEPS) next(Phase.RETRACT);
@@ -132,6 +155,7 @@ public class Thorn extends Entity {
         if(effect == null) return;
         ParticleService.colorEffect(effect, World.CURRENT.palette[2]);
         if(side == Side.FLOOR) effect.setPosition(rootX + THICKNESS / 2, rootY + 1);
+        else if(side == Side.CEILING) effect.setPosition(rootX + THICKNESS / 2, rootY - 1);
         else effect.setPosition(rootX + (side == Side.LEFT_WALL ? 2 : -2), rootY - THICKNESS / 2);
     }
 
@@ -148,11 +172,12 @@ public class Thorn extends Entity {
         TextureRegion picture = getAnimation().getKeyFrame((frame + 0.5f) * getAnimation().getFrameDuration());
         int pixels = Math.max(1, Math.round(length));
         //only the end nearest the tip shows: the rest is still inside
-        if(side == Side.FLOOR) shown.setRegion(picture, 0, 0, (int) THICKNESS, pixels);
+        boolean upright = side == Side.FLOOR || side == Side.CEILING;
+        if(upright) shown.setRegion(picture, 0, 0, (int) THICKNESS, pixels);
         else shown.setRegion(picture, (int) LENGTH - pixels, 0, pixels, (int) THICKNESS);
-        shown.flip(side == Side.RIGHT_WALL, false);
+        shown.flip(side == Side.RIGHT_WALL, side == Side.CEILING);
         float shake = (phase == Phase.WARN || phase == Phase.SHAKE) && step / 3 % 2 == 0 ? 1 : 0;
-        batch.draw(shown, getX() + (side == Side.FLOOR ? shake : 0), getY() + (side == Side.FLOOR ? 0 : shake),
+        batch.draw(shown, getX() + (upright ? shake : 0), getY() + (upright ? 0 : shake),
                 getWidth(), getHeight());
     }
 }

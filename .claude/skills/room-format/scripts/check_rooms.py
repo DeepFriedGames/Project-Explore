@@ -10,7 +10,7 @@ import argparse, collections, itertools, os, re, sys
 W, H = 17, 14
 SOLID = set("0123456789\\/|-=+#@I?")
 OPENABLE = set("#@I?")  # by shooting, or for ? by landing on it
-KNOWN = set(" !0123456789\\/|-+=#@I?^%:$DScdghstwABCGHJMOPW")
+KNOWN = set(" !0123456789\\/|-+=#@I?^%$DScdghstwABCGHJMOPW")
 DEAD_SYMBOLS = {"T": "creates nothing (#11)", ">": "does nothing yet (#10)", "*": "does nothing",
                 "A": "gives mach boots, which do not work yet (#10)"}
 KINDS = r"(hall|shaft|start|boss|item[A-Z]|doorR|doorD|deadR|deadD|dead)(\d+)$"
