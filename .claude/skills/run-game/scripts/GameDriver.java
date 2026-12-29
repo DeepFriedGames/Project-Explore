@@ -304,7 +304,6 @@ public class GameDriver {
                         try { return m.invoke(in, a); } catch (InvocationTargetException e) { throw e.getCause(); }
                     });
                 }
-                //a saved game that's owed its victory starts on that screen instead of the star map
                 if (!ready && screenName().equals("TravelScreen")) { ready = true; say("READY"); }
                 if (ready) try { step(); } catch (Exception e) { say("ERROR " + e); }
                 super.render();
