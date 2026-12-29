@@ -24,7 +24,7 @@ class Climbs {
     /** How many times the pits of one planet may be worked on: each pit that's looked at and each ledge that's tried
      *  counts as one. It's counted and not timed, so the same seed gives the same planet on every device. The way to the
      *  boss has no such limit. */
-    private static final int MAX_PIT_WORK = 100;
+    private static final int MAX_PIT_WORK = 350;
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
     private static final int FAR = Integer.MAX_VALUE;
 
