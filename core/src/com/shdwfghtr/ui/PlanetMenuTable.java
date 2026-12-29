@@ -16,6 +16,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.MenuTimer;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
@@ -56,7 +57,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         if(Cheats.available) addCheats(buttonResume);
 
         Atmosphere air = world.getAtmosphere();
-        Label label = new Label("  Type: " + World.getType(world.index).replace("planet_", "").toUpperCase() + '\n' +
+        Label label = new Label("  Type: " + LoreNames.planetType(world.index).toUpperCase() + '\n' +
                 "  Gravity: " + world.getGravityLabel() + '\n' +
                 "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));

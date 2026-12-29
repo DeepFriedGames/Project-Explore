@@ -34,6 +34,7 @@ import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.PlanetNames;
 import com.shdwfghtr.explore.StarType;
 import com.shdwfghtr.explore.World;
@@ -219,7 +220,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
 
                     Atmosphere air = loader.world.getAtmosphere();
                     String text =
-                            "Type:  " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
+                            "Type:  " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
                                     "Gravity:  " + loader.world.getGravityLabel() + '\n' +
                                     "Atmosphere:  " + air + (air.effect == null ? "" : "\n" + air.effect);
                     dialog.text(text).button("Travel", 0).button("Return", 1);
@@ -412,7 +413,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             final String name = "Planet " + loader.world.getName(); //what its picture is called
             Atmosphere air = loader.world.getAtmosphere();
             Label label = new Label(loader.world.getDesignation() + '\n' +
-                    "  Type: " + World.getType(loader.world.index).replace("planet_", "").toUpperCase() + '\n' +
+                    "  Type: " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
                     "  Gravity: " + loader.world.getGravityLabel() + '\n' +
                     "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect), style);
             float x = menuHeader.getX() + i / rows * (menu.getBreak() + 2 * PauseMenuTable.BORDER),

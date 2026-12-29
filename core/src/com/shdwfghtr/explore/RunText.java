@@ -39,9 +39,9 @@ public class RunText {
         if(name.equals("enemy_gnats")) return "Swarmed by gnats";
         if(name.equals("enemy_turret_bullet")) return "Shot by a turret";
         if(name.startsWith("enemy_burrower")) return "Caught by a burrower";
-        if(name.startsWith("boss_bergamot")) return "Lashed by Bergamot";
-        if(name.equals("boss_glibber_piece")) return "Splashed by Glibber";
-        if(name.startsWith("boss_glibber")) return "Engulfed by Glibber";
+        if(name.startsWith("boss_bergamot")) return "Lashed by " + LoreNames.TERRAN_BOSS;
+        if(name.equals("boss_glibber_piece")) return "Splashed by " + LoreNames.RINGED_BOSS;
+        if(name.startsWith("boss_glibber")) return "Engulfed by " + LoreNames.RINGED_BOSS;
         return CAUSE_UNKNOWN;
     }
 }
