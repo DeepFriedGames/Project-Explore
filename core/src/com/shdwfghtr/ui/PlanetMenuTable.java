@@ -44,7 +44,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     /** Makes the menu again for the size of the stage. */
     public void build(Stage stage) {
         reset(0, 0, stage.getWidth(), stage.getHeight() - HUDTable.HEIGHT - 1);
-        Label header = addHeader("Planet " + world.getName());
+        Label header = addHeader(world.getDesignation());
 
         buttonResume = addCloseButton("Resume");
         buttonResume.addListener(new ChangeListener() {

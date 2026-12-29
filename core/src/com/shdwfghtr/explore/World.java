@@ -80,6 +80,7 @@ public class World {
     public TextureAtlas sectorAtlas;
     private TextureAtlas tileAtlas;
     public String name;
+    private String designation;
     public int index = 0;
     public float gravity;
     /** What the planet's air does to the player, and their oxygen. */
@@ -534,7 +535,15 @@ public class World {
         this.name = name;
     }
 
+    /** The code made from the planet's seed. Things on it are saved under this, so it has to stay as it is. */
     public String getName() { return this.name; }
+
+    public void setDesignation(String designation) {
+        this.designation = designation;
+    }
+
+    /** What the player calls the planet. PlanetNames makes it, for the whole star system at once. */
+    public String getDesignation() { return designation == null ? name : designation; }
 
     public float getGravity() { return World.GRAVITY * gravity; }
 
