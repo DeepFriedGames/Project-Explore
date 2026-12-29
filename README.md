@@ -50,6 +50,14 @@ The file is `android/build/outputs/apk/debug/android-debug.apk`. The command nee
 
 **To update the game already on your phone, build it on the same computer as before.** Android only accepts an update signed with the same key, and each computer has its own. Uninstalling the old game first erases its save.
 
+### Build it from your phone
+
+1. On github.com, signed in, open **Actions**, then **Build**, then **Run workflow**. Choose a branch and run it.
+2. When the run has finished, open it and download **project-explore-android** under **Artifacts**.
+3. Unzip it, and tap the `.apk` to install it.
+
+Updates install over the old game only if the repository has the `ANDROID_KEYSTORE_BASE64` secret: a keystore in base64, with the alias `androiddebugkey` and the password `android`.
+
 ## Controls
 
 Use the mouse in menus and on the star map. These are the usual keys and gamepad buttons, and you can change them in the game's options.

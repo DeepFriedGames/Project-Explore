@@ -40,8 +40,8 @@ jobs:
           path: desktop/build/libs/desktop-*.jar
           if-no-files-found: error
 
-  # Only shows that the phone version still builds. The app is not kept: it is signed with a key made
-  # for this run alone, so it could not update the game already on a phone.
+  # Shows that the phone version still builds. Run by hand (Actions, Build, Run workflow), it also keeps
+  # the app for downloading. Other runs don't, and never see the signing key.
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -55,5 +55,26 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
+      # An update only installs over the game on a phone if both are signed with the same key
+      - name: Get the signing key
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret, so this app cannot update one already installed."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/app.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/app.keystore" >> "$GITHUB_ENV"
+
       - name: Build the phone version
         run: ./gradlew :android:assembleDebug
+
+      - name: Keep the app
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v6
+        with:
+          name: project-explore-android
+          path: android/build/outputs/apk/debug/android-debug.apk
+          if-no-files-found: error
