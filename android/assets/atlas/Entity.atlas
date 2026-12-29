@@ -1585,3 +1585,38 @@ midasium_flake
   orig: 2, 2
   offset: 0, 0
   index: -1
+phase_orb
+  rotate: false
+  xy: 376, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_orb
+  rotate: false
+  xy: 385, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_orb
+  rotate: false
+  xy: 394, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_orb
+  rotate: false
+  xy: 403, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1
+phase_echo
+  rotate: false
+  xy: 412, 19
+  size: 8, 8
+  orig: 8, 8
+  offset: 0, 0
+  index: -1

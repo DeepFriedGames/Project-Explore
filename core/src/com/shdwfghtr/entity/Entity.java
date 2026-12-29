@@ -72,6 +72,11 @@ public class Entity extends Sprite {
         setAnimation(new Animation<TextureRegion>(0.2f, regions, Animation.PlayMode.LOOP_PINGPONG));
     }
 
+    /** Whether it's drawn in front of the ground, instead of behind it. */
+    public boolean drawsOverTiles() {
+        return false;
+    }
+
 	public void draw(Batch batch) {
         //some have no picture, such as the shield around Bergamot's petals
         if(hasAnimation() && animation.getAnimationDuration() == 0) return;
