@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **[0. It builds](#milestone-0-it-builds)** | A clean project anyone can build | 5 to 10 hours | Done |
 | **[1. It plays](#milestone-1-it-plays)** | One solid branch, no known crashes | 15 to 25 hours | Done, except one decision for you |
-| **[2. It can be won](#milestone-2-it-can-be-won)** | A full run with a victory and a defeat | 20 to 35 hours | Nearly all built. Needs your text, the licence and a test win |
+| **[2. It can be won](#milestone-2-it-can-be-won)** | A full run with a victory and a defeat | 20 to 35 hours | Mostly built. Needs the "Retire" victory, your text, the licence and a test win |
 | **[3. It's fun](#milestone-3-its-fun-release-1)** | Release 1, tested by new players | 25 to 40 hours | Mostly built. Needs balance and new players |
 | **[4. It's bigger](#milestone-4-its-bigger)** | More planets, bosses and paths | 80 to 150 hours | |
 | **[5. It shines](#milestone-5-it-shines)** | The same game, looking and sounding its best | Not estimated yet | |
@@ -34,9 +34,10 @@ These count **your** time: deciding, playing, reviewing and approving. Agents do
 
 **For agents to build:**
 
-1. Make the leading vines more varied and natural ([#138](https://github.com/DeepFriedGames/Project-Explore/issues/138)).
-2. Give planets sensible names ([#142](https://github.com/DeepFriedGames/Project-Explore/issues/142)), and match other names to [LORE.md](LORE.md) ([#144](https://github.com/DeepFriedGames/Project-Explore/issues/144)).
-3. Offer options for enemy and oxygen balance.
+1. Let the player win by paying the Collective 5,000 midasium to "Retire" ([milestone 2](#milestone-2-it-can-be-won)).
+2. Make the leading vines more varied and natural ([#138](https://github.com/DeepFriedGames/Project-Explore/issues/138)).
+3. Give planets sensible names ([#142](https://github.com/DeepFriedGames/Project-Explore/issues/142)), and match other names to [LORE.md](LORE.md) ([#144](https://github.com/DeepFriedGames/Project-Explore/issues/144)).
+4. Offer options for enemy and oxygen balance.
 
 ## How each week works
 
@@ -97,7 +98,8 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Give each planet type [its own air](WORLDS.md#air-for-each-planet-type), and drain oxygen by armor alone | Builder |
 | ✅ | Collect midasium instead of the four small boosts, and save the total | Builder |
 | ◐ | The Collective's message screen, selling the generator and the [Bell Jar](ECONOMY.md#the-collectives-four-items) (workshopping): built, with draft text | You write the text |
-| ◐ | Victory screen after both bosses: built, with draft text | You write the text |
+| ☐ | **The victory:** the Collective offers "Retire" for 5,000 midasium. Buying it leads to a victory screen like the death screen, but happier | Builder; you write the text |
+| ◐ | Victory screen after both bosses: built, with draft text. Decide whether "Retire" replaces it | You |
 | ✅ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
 | ✅ | Test 1,000 planets for reachable bosses | World engineer |
 | ✅ | Save version number: start fresh when it changes, because items are saved by position | Builder |
