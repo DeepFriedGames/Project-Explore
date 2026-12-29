@@ -39,14 +39,13 @@ class Selector extends Actor {
     }
 
     private static final float STICK_ZONE = 0.5f, LINE = 3, GAP = 2, LOW = 20;
-    private static final float SIDEWAYS = 2; //how much more a distance to the side counts, for what's spread out
     private static final float SLIDER_STEP = 0.1f; //the part of a slider that one press moves it
 
     private final Screen screen;
     private final Stage stage;
     private final Texture white;
     private final Array<Actor> choices = new Array<Actor>();
-    private Actor choice, dialogChoice;
+    private Actor choice, dialogChoice, lastSpreadOut;
     private Dialog dialog, answered;
     //a mouse or touch screen has no use for the frame. This is remembered from one screen to the next
     private static boolean shown;
@@ -290,28 +289,43 @@ class Selector extends Actor {
         return actor;
     }
 
-    /** Whether the screen's choices are spread out, so that a direction goes to what lies that way, instead of to the
-     *  next one in order. */
-    boolean isSpreadOut() {
+    /** Whether this is one of the things spread out over the screen, above a row of buttons. Left and right go through
+     *  those from one side of the screen to the other, down goes to the buttons, and up from there goes back. */
+    boolean isSpreadOut(Actor actor) {
         return false;
     }
 
-    /** Chooses the nearest one in a direction, preferring what's straight ahead. With nothing that way it stays put. */
-    private void moveToward(int x, int y) {
+    private boolean hasSpreadOut() {
+        if(dialog != null) return false;
+        for(Actor actor : choices)
+            if(isSpreadOut(actor)) return true;
+        return false;
+    }
+
+    /** Moves over a screen with things spread out over it. With nothing that way it stays put. */
+    private void moveOver(int x, int y) {
         Actor current = update();
         if(current == null || GdxGame.isLeaving()) return;
         if(!shown) {
             shown = true; //the first press only shows where the player is
             return;
         }
+        boolean above = isSpreadOut(current);
+        if(above) lastSpreadOut = current;
+        if(y > 0 && above || y < 0 && !above) return;
+        if(y > 0 && choices.contains(lastSpreadOut, true)) {
+            take(lastSpreadOut);
+            return;
+        }
         Vector2 from = getMiddle(current);
         Actor best = null;
         float least = 0;
         for(Actor other : choices) {
+            if(other == current || isSpreadOut(other) != (y == 0 ? above : !above)) continue;
             Vector2 way = getMiddle(other).sub(from);
-            float ahead = way.x * x + way.y * y, aside = Math.abs(way.x * y) + Math.abs(way.y * x);
-            float far = ahead + aside * SIDEWAYS;
-            if(other != current && ahead >= 1 && (best == null || far < least)) {
+            //one straight above another counts as a little further right, or it would be skipped
+            float far = y != 0 ? Math.abs(way.x) : (way.x + way.y / 10000) * x;
+            if((y != 0 || far > 0) && (best == null || far < least)) {
                 best = other;
                 least = far;
             }
@@ -326,7 +340,7 @@ class Selector extends Actor {
     /** -1 is up. */
     private void upOrDown(int step) {
         update();
-        if(dialog == null && isSpreadOut()) moveToward(0, -step);
+        if(hasSpreadOut()) moveOver(0, -step);
         else move(step);
     }
 
@@ -336,7 +350,7 @@ class Selector extends Actor {
         if(shown && current instanceof Slider && !GdxGame.isLeaving()) {
             Slider slider = (Slider) current;
             slider.setValue(slider.getValue() + step * SLIDER_STEP * (slider.getMaxValue() - slider.getMinValue()));
-        } else if(dialog == null && isSpreadOut()) moveToward(step, 0);
+        } else if(hasSpreadOut()) moveOver(step, 0);
         else move(step);
     }
 
