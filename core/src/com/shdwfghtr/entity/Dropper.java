@@ -47,7 +47,7 @@ public class Dropper extends Enemy {
                         World.CURRENT.addEntity(rock);
                     }
             }
-        } else if(d.y == 0 && //only from a ceiling: dropping off a wall could start it inside the wall
+        } else if(!falling && d.y == 0 && //only from a ceiling: dropping off a wall could start it inside the wall
                 World.CURRENT.isBlocked(getCenterX(), getTop() + World.CURRENT.getGravity()) &&
                 Player.CURRENT.getTop() < getY() && Math.abs(Player.CURRENT.getCenterX() - getCenterX()) < 48)
             FALL = true;
@@ -73,10 +73,7 @@ public class Dropper extends Enemy {
 	@Override
 	public void checkCollisions() {
         //while it falls there's no surface to follow
-        if(!FALL) {
-            Enemy.geemerCollisionAI(this);
-            Enemy.turnAtDoors(this);
-        }
+        if(!FALL) Enemy.crawl(this);
 	}
     
     @Override

@@ -36,9 +36,8 @@ public class Snail extends Enemy {
 
     @Override
     public void checkCollisions() {
-        Enemy.geemerCollisionAI(this);
-        Enemy.turnAtDoors(this);
-        leaveSlime();
+        Enemy.crawl(this);
+        if(!falling) leaveSlime();
     }
 
     /** Leaves slime on each tile the snail has covered completely, on the side that it crawls on. */
@@ -58,23 +57,24 @@ public class Snail extends Enemy {
     public void collideWith(Entity entity) {
         if (entity instanceof Bullet || entity instanceof Bomb.Explosion) {
             Rectangle hitBox = World.RECTANGLE;
+            float angle = falling ? (left ? 180 : 0) : d.angle(); //it falls upright
             if(left) {
-                if (d.angle() == 0)
+                if (angle == 0)
                     hitBox.set(getCenterX(), getCenterY(), getWidth() / 2, getHeight() / 2);
-                else if (d.angle() == 90)
+                else if (angle == 90)
                     hitBox.set(getX(), getCenterY(), getWidth(), getHeight() / 2);
-                else if (d.angle() == 180)
+                else if (angle == 180)
                     hitBox.set(getX(), getY(), getWidth() / 2, getHeight() / 2);
-                else if (d.angle() == 270)
+                else if (angle == 270)
                     hitBox.set(getCenterX(), getY(), getWidth() / 2, getHeight() / 2);
             } else {
-                if (d.angle() == 0)
+                if (angle == 0)
                     hitBox.set(getCenterX(), getY(), getWidth() / 2, getHeight() / 2);
-                else if (d.angle() == 90)
+                else if (angle == 90)
                     hitBox.set(getCenterX(), getCenterY(), getWidth(), getHeight() / 2);
-                else if (d.angle() == 180)
+                else if (angle == 180)
                     hitBox.set(getX(), getCenterY(), getWidth() / 2, getHeight() / 2);
-                else if (d.angle() == 270)
+                else if (angle == 270)
                     hitBox.set(getX(), getY(), getWidth() / 2, getHeight() / 2);
             }
             if (hitBox.overlaps(entity.getBox())) takeDamage(entity.power);

@@ -112,9 +112,9 @@ public class World {
     }
 
     public char getChar(float x, float y) {
-        if(x >= 0 && y >= 0)
-            return getSector(World.VECTOR2.set(x, y)).getChar(x, y);
-        return ' ';
+        if(x < 0 || y < 0) return ' ';
+        Sector sector = getSector(World.VECTOR2.set(x, y)); //none past the edge of the planet
+        return sector == null ? ' ' : sector.getChar(x, y);
     }
 
     public void setChar(char c, float x, float y) {
