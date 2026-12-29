@@ -20,7 +20,7 @@ public class WorldLoaderTest {
     }
 
     /** Sets a planet up as TravelScreen does, and makes it. */
-    private static World make(long seed, int type) {
+    static World make(long seed, int type) {
         Random random = new Random(seed);
         WorldLoader loader = new WorldLoader();
         loader.seed = seed;

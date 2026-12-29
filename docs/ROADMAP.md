@@ -119,7 +119,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ☐ | Enemy and oxygen balance | Builder makes options; you choose |
 | ✅ | Separate music and effects volume | Builder |
 | ✅ | Controls and oxygen hint at the start | Builder |
-| ◐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds: built (#125), with simple pieces until your art is ready. Next, vines that hint at the path instead of drawing it (#138) | World engineer; you check the look |
+| ◐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds: built (#125), with simple pieces until your art is ready. They hint at the path instead of drawing it (#138) | World engineer; you check the look |
 | ☐ | Sensible planet names (#142), and names that match [LORE.md](LORE.md) (#144) | Builder; you approve the names |
 | ☐ | Watch five new players, without helping them | You |
 | ☐ | Free test release on a site such as itch.io | You publish; Release engineer prepares |

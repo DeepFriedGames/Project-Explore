@@ -108,7 +108,6 @@ public class World {
 
         entityThread.delta = delta;
         entityThread.run();
-        signs.step();
     }
 
     public char getChar(float x, float y) {

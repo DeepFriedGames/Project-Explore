@@ -39,6 +39,13 @@ end
   orig: 16, 16
   offset: 0, 0
   index: 0
+start
+  rotate: false
+  xy: 74, 2
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: 0
 straight
   rotate: false
   xy: 2, 38

@@ -4,19 +4,21 @@ import java.util.*;
 
 /**
  * Checks the signs that lead the player (docs/WORLDS.md, "Leading the player"). It takes nothing from the game but the
- * signs and the goals: whether they tell the truth is found out here, from the tiles, with the soak's own idea of where
- * a player fits. A sign is wrong if whoever follows it can't get to the goal without coming back the same way, or
- * doesn't end up where the next sign starts. Like the rest of the soak, it can't judge jumps.
+ * signs, the line that they follow and the goals: whether they tell the truth is found out here, from the tiles, with the
+ * soak's own idea of where a player fits. The line has to lead to the goal without a break, through places where a player
+ * fits. On early planets every sign has to be on it and point along it, apart from short side shoots, and no gap in it
+ * may be longer than MAX_GAP. On mid planets the signs stand beside it. Like the rest of the soak, it can't judge jumps.
  */
 class SignCheck {
     static final int W = Soak.W, H = Soak.H, BLOCKED = -1;
     static final int[][] DIRS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}}; // as in the game: right, up, left, down
-    static int planets, planetsWithSigns, signs, trails, toItem, toBoss, tooFar, twice, turned, caught, lockedOut, walledIn, changes, gaps;
+    static int planets, planetsWithSigns, signs, trails, toItem, toBoss, tooFar, turned, caught, lockedOut, walledIn, gaps, longest, midLongest, shoots; static long wayTiles, gapTiles;
+    static final int MAX_GAP = 8, MAX_SHOOT = 4; // tiles, on early planets (#138)
     static final List<Long> UNNOTICED = new ArrayList<>(); // where the way back leads to the goal as well
     static boolean[] open; // the tiles of this planet that don't stop a player
     static boolean hasSigns, crawl; // crawl: the player has found the compression orb, so one tile is high enough
 
-    static void reset() { planets = planetsWithSigns = signs = trails = toItem = toBoss = tooFar = twice = turned = caught = lockedOut = walledIn = changes = gaps = 0; hasSigns = false; UNNOTICED.clear(); }
+    static void reset() { planets = planetsWithSigns = signs = trails = toItem = toBoss = tooFar = turned = caught = lockedOut = walledIn = gaps = longest = midLongest = shoots = 0; wayTiles = gapTiles = 0; hasSigns = false; UNNOTICED.clear(); }
 
     /** Called after the planet has its entities. */
     static void check(World w, long seed, Set<String> bad) throws Exception {
@@ -47,8 +49,8 @@ class SignCheck {
         bad.addAll(new TreeSet<>(wrong));
         // the check checks itself: one trail of this planet is turned round, which has to be noticed
         if (all.length > 0 && wrong.isEmpty()) {
-            int number = all[new Random(seed).nextInt(all.length)][1]; List<int[]> turnedSigns = new ArrayList<>(), part = new ArrayList<>();
-            for (int[] a : all) if (a[1] != number || a[2] == 4) turnedSigns.add(a[1] == number ? turn(a) : a);
+            int number; Random r = new Random(seed); int[] pick; do pick = all[r.nextInt(all.length)]; while (pick[7] == 1); number = pick[1]; List<int[]> turnedSigns = new ArrayList<>(), part = new ArrayList<>();
+            for (int[] a : all) if (a[1] != number || a[2] == 4 || a[7] == 1) turnedSigns.add(a[1] == number && a[7] == 0 ? turn(a) : a);
                 else part.add(0, a);
             for (int[] a : part) turnedSigns.add(turn(a));
             turnedSigns.sort(Comparator.comparingInt(a -> a[1])); // stable, so each trail stays in order
@@ -56,55 +58,35 @@ class SignCheck {
         }
     }
 
-    static int[] turn(int[] a) { return new int[]{a[0], a[1], a[2], a[3], (a[5] + 2) % 4, (a[4] + 2) % 4, a[6]}; }
+    static int[] turn(int[] a) { return new int[]{a[0], a[1], a[2], a[3], (a[5] + 2) % 4, (a[4] + 2) % 4, a[6], a[7]}; }
 
     static List<String> problems(char[][] g, boolean[] shut, World w, int[][] legs, int[][] all, boolean early, boolean count) throws Exception {
         crawl = false; List<String> wrong = new ArrayList<>(); int cols = g[0].length, i = 0;
         for (int leg = 0; leg < legs.length; leg++) {
-            int goal = legs[leg][1], at = legs[leg][3], out = -1, cursor = 0; int[] path = (int[]) World.class.getField("signs").get(w).getClass().getMethod("describePath", int.class).invoke(World.class.getField("signs").get(w), leg); Set<Integer> rooms = new HashSet<>();
-            if (!reaches(g, shut, at, goal, null, -1)) wrong.add("signs_to_a_goal_out_of_reach");
+            int goal = legs[leg][1], cursor = 0; int[] path = line(w, "describePath", leg), way = line(w, "describeWay", leg);
+            if (!reaches(g, shut, legs[leg][3], goal, null, -1)) wrong.add("signs_to_a_goal_out_of_reach");
+            follow(g, shut, way, legs[leg], goal, cols, wrong);
+            Map<Integer, Integer> at = new HashMap<>(); for (int k = 0; k < way.length; k++) at.put(way[k], k); // a tile that it crosses twice counts for the later time
             while (i < all.length && all[i][0] == leg) {
                 if (!count && !wrong.isEmpty()) return wrong; // one is enough to notice
-                int number = all[i][1], room = room(all[i][3], cols); int[] exit = null; 
-                if (count) { trails++; if (!rooms.add(room)) twice++; }
-                if (!early) { // cracks along the surfaces and flowers, both beside the way
-                    List<int[]> part = new ArrayList<>(); for (; i < all.length && all[i][1] == number; i++) part.add(all[i]);
-                    while (cursor < path.length && room(path[cursor], cols) != room) cursor++;
-                    int to = cursor; for (int k = cursor; k < path.length && k <= to + 11; k++) if (room(path[k], cols) == room) to = k; // it may swing through the next room for a moment
-                    cursor = to + 1; beside(g, shut, part, room, to, path, goal, cols, wrong); continue;
-                }
-                // after a room change the line has to go on at the very next tile, and come in from the side where the last
-                // room's line went out. Otherwise the two pictures don't meet
-                if ((out < 0 ? !near(all[i][3], at, cols) : all[i][3] != at || all[i][5] != out)) { wrong.add("signs_have_a_gap"); if (count) gaps++; }
-                if (count && out >= 0) changes++;
-                for (; i < all.length && all[i][1] == number; i++) {
-                    int[] a = all[i];
-                    if (exit != null && (step(exit[3], exit[4], cols) != a[3] || a[5] != exit[4])) { wrong.add("signs_do_not_join_up"); }
-                    if (Math.abs(a[4] - a[5]) == 2) { wrong.add("signs_turn_right_round"); } // no piece looks like that
-                    if (!Soak.passable(g[a[3] / cols][a[3] % cols])) { wrong.add("signs_inside_a_wall"); }
-                    if (room(a[3], cols) != room) { wrong.add("signs_do_not_join_up"); }
-                    exit = a;
-                }
-                if (exit == null) { wrong.add("signs_do_not_join_up"); continue; }
-                int x = exit[3] % cols, to = step(exit[3], exit[4], cols);
-                if (to >= 0 && room(to, cols) == room) for (int k = 0; k < 2 && room(to, cols) == room && Soak.passable(g[to / cols][to % cols]); k++) to = step(to, exit[4], cols); // it stops right in front of a door
-                boolean arrived = Math.abs(x - goal % cols) + Math.abs(exit[3] / cols - goal / cols) <= 4 && (legs[leg][0] == 1 || room(goal, cols) == room); // a switch can be shot from the next room
-                out = arrived ? -1 : exit[4];
-                if (arrived) at = goal;
-                else if (to < 0 || room(to, cols) == room) wrong.add("signs_end_in_the_middle_of_a_room");
-                else {
-                    // from the next room, the goal has to be within reach without this doorway. Now and then the only
-                    // ledge to jump from is in the next room, and the signs lead there and back. Every step of that is
-                    // followed here, so it's fine if they do come back
-                    boolean back = false; for (int k = i; k < all.length && all[k][0] == leg; k++) back |= room(all[k][3], cols) == room;
-                    if (!back && !reaches(g, shut, to, goal, room, exit[4])) wrong.add("signs_point_the_wrong_way");
-                    at = to;
-                }
+                int number = all[i][1], room = room(all[i][3], cols); List<int[]> part = new ArrayList<>(), side = new ArrayList<>();
+                for (; i < all.length && all[i][1] == number; i++) (all[i][7] == 1 ? side : part).add(all[i]);
+                if (count) trails++;
+                if (early) { onTheWay(g, part, way, at, cols, wrong); shoots(g, side, part, room, cols, wrong, count); continue; }
+                while (cursor < path.length && room(path[cursor], cols) != room) cursor++;
+                int to = cursor; for (int k = cursor; k < path.length && k <= to + 11; k++) if (room(path[k], cols) == room) to = k; // it may swing through the next room for a moment
+                cursor = to + 1; beside(g, shut, part, room, to, path, goal, cols, wrong);
             }
-            // the last sign has to lead right to the goal, or into the room of the boss
-            if (early && at != goal && room(at, cols) != room(goal, cols)) wrong.add("signs_stop_too_early");
+            // how long the player has to do without a sign. The signs of other legs count: they all show at once
+            Set<Integer> near = new HashSet<>(); for (int[] a : all) for (int d = early ? 0 : 6, y = -d; y <= d; y++) for (int x = -d; x <= d; x++) if (room(a[3], cols) == room(a[3] + y * cols + x, cols)) near.add(a[3] + y * cols + x);
+            int gap = 0; for (int k = 0; k < way.length; k++) {
+                boolean door = early && k > 0 && behindDoor(g, way[k], way[k - 1], cols); // nobody could see a sign there
+                if (near.contains(way[k])) gap = 0; else if (!door) gap++;
+                if (count) { wayTiles++; if (gap > 0) gapTiles++; if (early) longest = Math.max(longest, gap); else midLongest = Math.max(midLongest, gap); }
+                if (early && gap == MAX_GAP + 1) { wrong.add("signs_have_too_long_a_gap"); if (count) gaps++; }
+            }
             if (!early) for (int f : forks(g, shut, path, goal, cols)) {
-                boolean has = false; for (int[] a : all) has |= a[0] == leg && room(a[3], cols) == f;
+                boolean has = false; for (int[] a : all) has |= room(a[3], cols) == f;
                 if (!has) wrong.add("fork_without_a_sign");
             }
             crawl |= g[goal / cols][goal % cols] == 'C';
@@ -112,6 +94,54 @@ class SignCheck {
                 boolean[] own = new boolean[shut.length]; cover(e, own, cols, true); if (own[legs[leg][2]]) cover(e, shut, cols, false); }
         }
         return wrong;
+    }
+
+    static int[] line(World w, String name, int leg) throws Exception { Object signs = World.class.getField("signs").get(w); return (int[]) signs.getClass().getMethod(name, int.class).invoke(signs, leg); }
+
+    /** The line goes from one tile to the next, only where a player fits, from where the leg starts to its goal, or to the
+     *  door of the boss. */
+    static void follow(char[][] g, boolean[] shut, int[] way, int[] leg, int goal, int cols, List<String> wrong) {
+        if (way.length == 0) return; // the player starts right at the goal
+        if (!near(way[0], leg[3], cols)) wrong.add("signs_start_somewhere_else");
+        for (int k = 0; k < way.length; k++) {
+            if (k > 0 && Math.abs(way[k] % cols - way[k - 1] % cols) + Math.abs(way[k] / cols - way[k - 1] / cols) != 1) wrong.add("signs_do_not_join_up");
+            if (!Soak.passable(g[way[k] / cols][way[k] % cols]) || !fits(g, null, way[k]) && !fits(g, null, way[k] - cols)) wrong.add("signs_inside_a_wall");
+            if (shut[way[k]]) wrong.add("signs_through_a_locked_door");
+        }
+        int end = way[way.length - 1]; boolean there = Math.abs(end % cols - goal % cols) + Math.abs(end / cols - goal / cols) <= 4;
+        if (leg[0] == 2) for (int d = 0; d < 4; d++) { int n = step(end, d, cols); there |= n >= 0 && room(n, cols) == room(goal, cols) && fits(g, null, n); }
+        if (!there) wrong.add("signs_stop_too_early");
+    }
+
+    /** Every sign lies on the line and points along it: a start (5) only to where it goes, an end (3) only from where it comes. */
+    static void onTheWay(char[][] g, List<int[]> part, int[] way, Map<Integer, Integer> at, int cols, List<String> wrong) {
+        for (int[] a : part) {
+            Integer k = at.get(a[3]);
+            if (k == null) { wrong.add("signs_beside_the_line"); continue; }
+            boolean good = false;
+            for (; k >= 0; k--) if (way[k] == a[3]) good |= (a[2] == 5 || k == 0 || a[5] == direction(way[k - 1], way[k], cols)) && (a[2] == 3 || k == way.length - 1 || a[4] == direction(way[k], way[k + 1], cols));
+            if (!good) wrong.add("signs_point_the_wrong_way");
+            if (a[2] != 5 && a[2] != 3 && Math.abs(a[4] - a[5]) == 2) wrong.add("signs_turn_right_round"); // no piece looks like that
+        }
+    }
+
+    /** Side shoots start on the line, are a few tiles long, and end in the open. */
+    static void shoots(char[][] g, List<int[]> side, List<int[]> part, int room, int cols, List<String> wrong, boolean count) {
+        Set<Integer> line = new HashSet<>(); for (int[] a : part) line.add(a[3]);
+        for (int i = 0; i < side.size(); i++) {
+            if (!line.contains(side.get(i)[3])) wrong.add("side_shoot_in_the_air");
+            int length = 0; while (side.get(i)[2] != 3) { int[] a = side.get(i), b = i + 1 < side.size() ? side.get(++i) : null; length++;
+                if (b == null || step(a[3], a[4], cols) != b[3] || b[5] != a[4] || room(b[3], cols) != room || Tile.isSolid(g[b[3] / cols][b[3] % cols])) { wrong.add("side_shoot_broken"); return; } }
+            if (length > MAX_SHOOT) wrong.add("side_shoot_too_long");
+            if (count) shoots++;
+        }
+    }
+
+    /** Whether the line leaves the room here through a door, which would hide a sign on this tile. */
+    static boolean behindDoor(char[][] g, int i, int before, int cols) {
+        int x = i % cols; if (i / cols != before / cols || x % W != 0 && x % W != W - 1) return false;
+        for (int y = i / cols, n = 0; n < 3 && y >= 0; n++, y--) if (g[y][x % W == 0 ? Math.max(0, x - 1) : x] == 'D') return true;
+        return false;
     }
 
     /** Signs that only stand beside the way. The way leaves the room after path[to], which has to be right, and every sign
@@ -216,7 +246,8 @@ class SignCheck {
     static void report() {
         if (!hasSigns) return;
         GameDriver.say("SOAK signs: planets_with_signs=" + planetsWithSigns + " of " + planets + " signs=" + signs + " rooms=" + trails + " lead_to_key_item=" + toItem + " lead_to_boss=" + toBoss
-                + " legs_with_a_climb_too_high=" + tooFar + " rooms_crossed_twice=" + twice + " room_changes=" + changes + " where_the_line_breaks=" + gaps);
+                + " legs_with_a_climb_too_high=" + tooFar + " side_shoots=" + shoots + " gaps_too_long=" + gaps
+                + " longest_gap=" + longest + " (early) " + midLongest + " (mid) part_without_signs=" + Math.round(100f * gapTiles / Math.max(1, wayTiles)) + "%");
         GameDriver.say("SOAK signs, goals left out because there is no way there: behind_a_door_that_cannot_be_unlocked=" + lockedOut + " walled_in=" + walledIn);
         GameDriver.say("SOAK signs, testing the check itself: turned round on purpose=" + turned + " noticed=" + caught + (UNNOTICED.isEmpty() ? "" : " not_noticed=" + UNNOTICED));
     }

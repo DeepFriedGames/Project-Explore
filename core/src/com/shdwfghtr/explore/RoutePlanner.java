@@ -4,13 +4,14 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IntArray;
 
 import java.util.Arrays;
+import java.util.Random;
 
 /** Finds the quickest way over a finished planet, for the signs that lead the player. It only reads a copy of the
  *  tiles, and draws no random numbers. Jumps are counted in whole tiles, so it's a good guess and no proof that
  *  somebody can climb there. Where nobody could, it still finds the way through, but only if there's no better one.
  *  Places are counted along the rows of the whole planet, and a player is where their feet are. */
 class RoutePlanner {
-    static final int ITEM = 0, SWITCH = 1, BOSS = 2;
+    static final int ITEM = 0, SWITCH = 1, BOSS = 2, NOWHERE = 3; //the last is a false goal, on late worlds
     static final int RIGHT = 0, UP = 1, LEFT = 2, DOWN = 3;
     //what a step costs, in about a twentieth of a second each
     private static final int ACROSS = 3, RISE = 3, FALL = 2, BLOCK = 8, SPIKES = 30, CRAWL = 6, ROOM = 12;
@@ -42,7 +43,7 @@ class RoutePlanner {
 
     /** The way to one goal. The next leg starts where this one ends. */
     static class Leg {
-        final int kind, goal; //the tile of the item, switch or boss
+        final int kind, goal; //the tile of the item, switch or boss, or any other for a false goal
         final Lock lock; //what the switch opens
         final IntArray path;
         final int jumpsTooFar;
@@ -150,6 +151,28 @@ class RoutePlanner {
         return to < 0 || to >= numbers.length ? -1 : to;
     }
 
+    /** The direction from one tile to another next to it, or -1 if they aren't neighbours. */
+    int getDirection(int from, int to) {
+        for(int direction = 0; direction < 4; direction++)
+            if(next(from, direction) == to) return direction;
+        return -1;
+    }
+
+    /** Whether a tile touches no wall, floor or ceiling. */
+    boolean isInTheOpen(int i) {
+        for(int direction = 0; direction < 4; direction++)
+            if(isSolid(next(i, direction))) return false;
+        return true;
+    }
+
+    /** Somewhere the player could stand. */
+    int getRandomPlace(Random random) {
+        while(true) {
+            int number = random.nextInt(places.length);
+            if(ground[number]) return places[number];
+        }
+    }
+
     /** Adds the way to a goal, with the switches that have to be shot first. Returns false, and adds nothing, if the
      *  player can't get there. */
     boolean plan(int from, int kind, int goal, Lock lock, Array<Leg> legs) {
@@ -208,6 +231,8 @@ class RoutePlanner {
         } else if(kind == ITEM) {
             setGoal(goals, goal);
             setGoal(goals, goal - columns);
+        } else if(kind == NOWHERE) {
+            setGoal(goals, goal);
         } else {
             setGoal(goals, next(goal, UP)); //jump, and shoot down
             for(int i = goal - columns; i >= goal - SHOT * columns && isClear(i); i -= columns) setGoal(goals, i - columns);
