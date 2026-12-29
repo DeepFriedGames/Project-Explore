@@ -23,10 +23,9 @@ public class LooseMidasium extends Midasium {
         d.set(dx, dy);
     }
 
-    /** What a beaten creature drops. */
-    static void dropFrom(Entity creature) {
+    /** Throws this many specks out of a beaten creature, each worth 1 before the planet type multiplies it. */
+    static void dropFrom(Entity creature, int specks) {
         World world = World.CURRENT;
-        int specks = 1 + World.RANDOM.nextInt(Economy.ENEMY_SPECKS);
         for(int i = 0; i < specks; i++)
             world.addEntity(new LooseMidasium(Economy.getMultiplier(world.index), false, creature.getCenterX(), creature.getCenterY(),
                     World.RANDOM.nextFloat() * 2 - 1, 1.6f + World.RANDOM.nextFloat()));
