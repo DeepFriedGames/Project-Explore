@@ -14,7 +14,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.HashMap;
 
-/** The lists of colors the pictures are drawn with, and swapping them for a planet's own colors. */
+/** The lists of colors the pictures are drawn with, and swapping them for a planet's own colors. The yellow-green of
+ *  living things isn't in the environment palette on purpose: it's the same on every planet, to show what's alive. */
 public class PaletteService {
     private static final int VARIANTS = 2; //palette files for each type of planet
     private static final int TINTED = 7; //the colors from here on are midasium, which always looks the same
@@ -87,42 +88,44 @@ public class PaletteService {
         return 0.2126f * r + 0.7152f * g + 0.0722f * b;
     }
 
+    /** Swaps the colors in some of the atlas's pictures. The atlas gets one new texture, for all of its pictures. */
     public static void recolorAtlasByRegion(Color[] oldPalette, Color[] newPalette, TextureAtlas atlas, String... regionNames) {
-        //get the original texture of the atlas
-        Texture first = atlas.getTextures().first();
-        Texture texture = first;
+        Texture original = atlas.getTextures().first();
+        Pixmap pixmap = getRecoloredPixels(oldPalette, newPalette, atlas, regionNames);
+        Texture texture = new Texture(pixmap);
+        pixmap.dispose();
 
-        //recolor the texture
-        for(String name : regionNames) {
-            if(texture != first) texture.dispose(); //each region starts from the original texture again
-            recolorTextureRegion(atlas.findRegion(name), oldPalette, newPalette);
-            texture = atlas.findRegion(name).getTexture();
-        }
-
-        //assign the texture to the texture regions
-        TextureRegion[] regions = atlas.getRegions().toArray(TextureRegion.class);
-        for(TextureRegion tr : regions)
-            tr.setTexture(texture);
+        for(TextureRegion region : atlas.getRegions())
+            region.setTexture(texture);
         atlas.getTextures().add(texture);
-        atlas.getTextures().remove(first);
-        first.dispose();
-
+        atlas.getTextures().remove(original);
+        original.dispose();
     }
 
-    public static void recolorTextureRegion(TextureRegion region, Color oldPalette[], Color newPalette[]) {
+    static Pixmap getRecoloredPixels(Color[] oldPalette, Color[] newPalette, TextureAtlas atlas, String... regionNames) {
+        Pixmap pixmap = getPixels(atlas.getTextures().first());
+        for(String name : regionNames)
+            recolorPixmap(pixmap, atlas.findRegion(name), oldPalette, newPalette);
+        return pixmap;
+    }
+
+    public static void recolorTextureRegion(TextureRegion region, Color[] oldPalette, Color[] newPalette) {
         //gives the region a new texture, which has to be disposed when the region is no longer used
         //the old texture is left as it was, because it can be shared
-        int length = Math.min(oldPalette.length, newPalette.length);
-        TextureData texData = region.getTexture().getTextureData();
-        if(!texData.isPrepared()) texData.prepare();
-        Pixmap pixmap = texData.consumePixmap();
-
-        recolorPixmap(pixmap, region, oldPalette, newPalette, length);
+        Pixmap pixmap = getPixels(region.getTexture());
+        recolorPixmap(pixmap, region, oldPalette, newPalette);
         region.setTexture(new Texture(pixmap));
         pixmap.dispose();
     }
 
-    private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color[] oldPalette, Color[] newPalette, int length) {
+    private static Pixmap getPixels(Texture texture) {
+        TextureData data = texture.getTextureData();
+        if(!data.isPrepared()) data.prepare();
+        return data.consumePixmap();
+    }
+
+    private static void recolorPixmap(Pixmap pixmap, TextureRegion region, Color[] oldPalette, Color[] newPalette) {
+        int length = Math.min(oldPalette.length, newPalette.length);
         //each pixel changes once, so a new color that happens to be another old color isn't changed again
         int y1 = region.getRegionY() - 1, x1 = region.getRegionX() - 1;
         int y2 = y1 + region.getRegionHeight() + 2, x2 = x1 + region.getRegionWidth() + 2;

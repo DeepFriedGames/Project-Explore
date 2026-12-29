@@ -50,7 +50,7 @@ It borrows the Dropper enemy at three times its size. Scaling up a normal enemy 
 | Step | Where | Watch out for |
 |---|---|---|
 | Behaviour | Your new class | One `State` at a time. Add a state rather than another true/false flag |
-| Pictures | `atlas/Entity.atlas`, `Entity.png` | The name must exist, and the picture must not be blank. `atlas/Charger-Sheet.png` has an unused four-picture creature, which you could copy into empty space in `Entity.png` |
+| Pictures | `atlas/Entity.atlas`, `Entity.png` | The name must exist, and the picture must not be blank. `atlas/Charger-Sheet.png` has an unused four-picture creature, which you could copy into empty space in `Entity.png`. Draw inside `bossSheet`: there, solid pixels in the colours of `palette/environment.pal` are swapped for the planet's own. If the boss is alive, give it some yellow-green (207 207 99 and 158 158 66), which means "alive" and is the same on every planet |
 | Room | `map/bossN.txt`, N = planet type | One `$`, door on the left. Keep the floor level with the bottom of the door, because a player on a HEAVY planet can jump only about 3 tiles. The camera shows the whole height of the room. Use the `room-format` skill |
 | Spawn | At `'$'` in `createEntities`: `World.java`, or `WorldLoader.java` on `refactor` | Check the planet type, and skip it if already defeated |
 | Music | Load it in `AssetManagerService.java` | Using a file that wasn't loaded crashes. Reusing Bergamot's is fine for now; say so |
