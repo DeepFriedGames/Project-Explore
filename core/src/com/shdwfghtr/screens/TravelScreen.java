@@ -63,6 +63,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private Table buttonBar;
     private Selector selector;
     private Actor menuCloseButton;
+    private final Array<Actor> planetLabels = new Array<Actor>(); //on the Information page
     private ImageButton buttonNew, buttonCollective, buttonSettings, buttonStats;
     private WorldLoader[] loaders;
     private WorldLoader[] byOrbit; //the same planets, the closest to the star first
@@ -313,6 +314,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
                     GdxGame.getAudioService().playSound("select");
                     GdxGame.getAudioService().setVolume(1f);
                     menu.remove();
+                    selector.choose(buttonStats); //rather than what was chosen on the page
                     GdxGame.getUiService().getStage().setKeyboardFocus(table);
                 } else {
                     menu.setTouchable(Touchable.childrenOnly);
@@ -360,6 +362,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         if(loading != null) return;
         if(menu.hasParent()) {
             choices.add(menuCloseButton);
+            choices.addAll(planetLabels);
             return;
         }
         for(WorldLoader loader : loaders)
@@ -373,6 +376,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     @Override
     public void goBack() {
         if(menu.hasParent()) buttonStats.toggle();
+        else if(loading == null) goToPreviousScreen(); //asks whether to exit, as Escape does
     }
 
     @Override
@@ -394,6 +398,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private void createPauseMenu() {
         menu.reset(8, BAR_HEIGHT, GdxGame.getUiService().getStage().getWidth() - 16, GdxGame.getUiService().getStage().getHeight() - BAR_HEIGHT);
         menu.setLayoutEnabled(false);
+        planetLabels.clear();
         if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
 
         Label menuHeader = menu.addHeader("System " + ConversionService.toString(DataService.getSeed()));
@@ -430,11 +435,13 @@ public class TravelScreen extends Menu implements Selector.Screen {
                     Vector2 center = GdxGame.getUiService().getStage().stageToScreenCoordinates(
                             new Vector2(planet.getX() + planet.getWidth()/2, planet.getY() + planet.getHeight()/2));
                     Gdx.input.setCursorPosition(Math.round(center.x), Math.round(center.y));
+                    selector.choose(planet); //the frame, for a keyboard or gamepad
                 }
 
             });
             label.setPosition(x, y);
             menu.addActor(label);
+            planetLabels.add(label);
         }
 
         menu.addPlayer();
