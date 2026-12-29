@@ -41,6 +41,7 @@ import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 import com.shdwfghtr.ui.ExitGameDialog;
 import com.shdwfghtr.ui.PauseMenuTable;
+import com.shdwfghtr.ui.TapOutside;
 
 import java.util.Comparator;
 import java.util.Random;
@@ -113,6 +114,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         };
         dialog.text(Messages.OLD_SAVE).button("OK", 0).key(Input.Keys.ENTER, 0);
         dialog.show(GdxGame.getUiService().getStage());
+        TapOutside.closes(dialog);
     }
 
     @Override
@@ -225,6 +227,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
                                     "Atmosphere:  " + air + (air.effect == null ? "" : "\n" + air.effect);
                     dialog.text(text).button("Travel", 0).button("Return", 1);
                     GdxGame.getUiService().getStage().addActor(dialog);
+                    TapOutside.closes(dialog);
                 }
             });
             float variance = 1 - loader.area / World.AVG_AREA;

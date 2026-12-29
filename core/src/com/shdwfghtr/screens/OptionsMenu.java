@@ -17,6 +17,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.ui.TapOutside;
 import com.shdwfghtr.explore.RunText;
 
 public class OptionsMenu extends Menu {
@@ -206,6 +207,7 @@ public class OptionsMenu extends Menu {
         dialog.getButtonTable().getCell(erase).size(150, 44).pad(8);
         dialog.getButtonTable().getCell(cancel).size(150, 44).pad(8);
         dialog.show(GdxGame.getUiService().getStage());
+        TapOutside.closes(dialog);
         selector.chooseInDialog(cancel);
     }
 

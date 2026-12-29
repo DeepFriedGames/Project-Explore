@@ -26,6 +26,7 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.ui.TapOutside;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.input.TouchHandler;
 
@@ -369,6 +370,7 @@ public class ControlsMenu extends Menu {
 						});
 						inputDialog.row();
 						inputDialog.add(buttonCancel).size(96, 40).pad(5);
+						TapOutside.closes(inputDialog, buttonCancel);
 						placeInputDialog();
 					}
 				}

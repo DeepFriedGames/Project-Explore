@@ -1,5 +1,6 @@
 package com.shdwfghtr.ui;
 
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.screens.VictoryScreen;
@@ -10,6 +11,13 @@ public class LeavePlanetDialog extends Dialog {
         text("Are you sure you want\nto leave this Planet?")
                 .button("Yes", 1)
                 .button("No", 0);
+    }
+
+    @Override
+    public Dialog show(Stage stage) {
+        super.show(stage);
+        TapOutside.closes(this);
+        return this;
     }
 
     @Override
