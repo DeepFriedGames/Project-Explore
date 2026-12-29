@@ -68,7 +68,8 @@ public class Signs {
                 else if(isKeyItem(sector, c)) keyPlace = y * columns + x;
             }
         if(start < 0) return;
-        float speed = Player.CURRENT.jump_speed;
+        //without any jump_up, or a planet's trail would change after one
+        float speed = Player.JUMP_SPEED;
         int height = (int) (speed * speed / (2 * World.GRAVITY * world.gravity) / Tile.HEIGHT);
         SignPlan plan = new SignPlan(tiles, createLocks(), start, keyPlace, bossPlace, height, style, seed);
         plan.make();
