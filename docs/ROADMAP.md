@@ -226,7 +226,7 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 | Now | Move to | Why | When |
 |---|---|---|---|
 | libGDX 1.12.1 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
-| Android target 30, minimum 16 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21 | With Android |
+| Android target 30, minimum 19 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21 | With Android |
 
 **Already done:** JUnit tests and an automatic build on GitHub, the LWJGL 3 desktop, Java 8 language level with JDK 17 to build, Gradle 8.14.9 and Android plugin 8.9.3.
 
