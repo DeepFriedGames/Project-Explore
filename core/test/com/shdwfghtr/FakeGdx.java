@@ -72,7 +72,8 @@ public class FakeGdx {
                 if(name.equals("contains")) return values.containsKey(args[0]);
                 if(name.equals("remove")) unsaved.put((String) args[0], null);
                 else if(name.equals("clear")) {
-                    for(String key : values.keySet()) unsaved.put(key, null);
+                    for(String key : values.keySet())
+                        if(!unsaved.containsKey(key)) unsaved.put(key, null); //it goes first, whatever the order
                 } else if(name.equals("flush")) {
                     for(Map.Entry<String, Object> change : unsaved.entrySet())
                         if(change.getValue() == null) values.remove(change.getKey());

@@ -6,6 +6,7 @@ import com.badlogic.gdx.Input.Peripheral;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.controllers.Controllers;
+import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 
 /** Which device the player uses, and which button does what. On Android a setting can't be read back until it's flushed,
@@ -116,6 +117,10 @@ public class ControllerService {
         for(int i=0; i<INPUT_LIST.length; i++) {
             filled[i] = CONTROLS.contains(INPUT_LIST[i]);
             buttons[i] = CONTROLS.getInteger(INPUT_LIST[i]);
+            if(controller.equals("gamepad") && i < BUTTON_INPUTS && filled[i] && buttons[i] != getGamepadButton(buttons[i])) {
+                buttons[i] = getGamepadButton(buttons[i]);
+                CONTROLS.putInteger(INPUT_LIST[i], buttons[i]);
+            }
         }
         for(int i=0; i<BUTTON_INPUTS; i++)
             for(int j=0; j<i; j++)
@@ -136,12 +141,6 @@ public class ControllerService {
     private static boolean isTaken(int button, int[] buttons, boolean[] filled) {
         for(int i=0; i<BUTTON_INPUTS; i++)
             if(filled[i] && buttons[i] == button) return true;
-        return false;
-    }
-
-    private static boolean isButtonUsed(int button) {
-        for(int i=0; i<BUTTON_INPUTS; i++)
-            if(CONTROLS.contains(INPUT_LIST[i]) && CONTROLS.getInteger(INPUT_LIST[i]) == button) return true;
         return false;
     }
 
@@ -179,10 +178,11 @@ public class ControllerService {
         return CONTROLS.getInteger(input);
     }
 
-    /** The number to go by for a gamepad's button. Android calls its own Back key a gamepad's back button, but most
-     *  gamepads there have a Select button instead, so that does the same unless the player gave it another use. */
+    /** The number that a gamepad's button is saved under. Select and Android's own Back key share one, or two actions
+     *  could be on what the player sees as the same button. */
     public static int getGamepadButton(int button) {
-        return button == Keys.BUTTON_SELECT && !isButtonUsed(button) ? getInput("back") : button;
+        ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
+        return GamepadButtons.isBack(mapping, button) ? mapping.buttonBack : button;
     }
 
     public static boolean hasInput(String input) {
@@ -193,6 +193,7 @@ public class ControllerService {
      *  disable one of them. */
     public static void swapInput(String input, int button) {
         int old = getInput(input);
+        if(isGamepad() && !input.endsWith("axis")) button = getGamepadButton(button);
         if(!input.endsWith("axis"))
             for(int i=0; i<BUTTON_INPUTS; i++)
                 if(!INPUT_LIST[i].equals(input) && getInput(INPUT_LIST[i]) == button)

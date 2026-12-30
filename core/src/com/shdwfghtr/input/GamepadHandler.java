@@ -19,6 +19,13 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	public static Controller GAMEPAD;
 	private boolean pushedX, pushedY; //the left stick, for menus
 
+    /** Whether the button for this is down. Select is saved as the back button, but goes by its own number here. */
+    private static boolean isButtonDown(String input) {
+        int button = ControllerService.getInput(input);
+        return GAMEPAD.getButton(button)
+                || button == GAMEPAD.getMapping().buttonBack && GAMEPAD.getButton(Input.Keys.BUTTON_SELECT);
+    }
+
     @Override
     public boolean isInputDown(String input) {
         if(ControllerService.isUsingAxis()) {
@@ -26,12 +33,12 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
             //the d-pad works too, but at its own pace, so it's looked at separately
             if(input.equals("left") || input.equals("right")) return false;
         }
-        return GAMEPAD.getButton(ControllerService.getInput(input));
+        return isButtonDown(input);
     }
 
     @Override
     boolean isHeld(String input) {
-        return GAMEPAD.getButton(ControllerService.getInput(input)) || input.equals("back") && isBackKeyDown();
+        return isButtonDown(input) || input.equals("back") && isBackKeyDown();
     }
 
 	@Override
@@ -39,8 +46,8 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 		int direction = super.getDirection();
 		if(direction != 0) return direction;
 		//the d-pad, when the stick is at rest
-		if(GAMEPAD.getButton(ControllerService.getInput("left"))) return -1;
-		return GAMEPAD.getButton(ControllerService.getInput("right")) ? 1 : 0;
+		if(isButtonDown("left")) return -1;
+		return isButtonDown("right") ? 1 : 0;
 	}
 
 	@Override
@@ -57,7 +64,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 			moveStick(GAMEPAD.getAxis(ControllerService.getInput("x-axis")), -GAMEPAD.getAxis(ControllerService.getInput("y-axis")), DEAD_ZONE, AIM_ZONE);
 		super.act(delta);
 		if(player != null && gameScreen.getState() == GameState.PLAY) {
-			if(GAMEPAD.getButton(ControllerService.getInput("shoot")))  {	
+			if(isButtonDown("shoot"))  {	
 				if(getPlayer().charge >= Player.MAX_CHARGE) 	
 					getPlayer().charge = Player.MAX_CHARGE;
 				else if((getPlayer().MISSILE && !getPlayer().MORPH && getPlayer().itemActive("charge_missile"))

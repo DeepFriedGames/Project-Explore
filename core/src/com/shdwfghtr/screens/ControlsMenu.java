@@ -137,11 +137,11 @@ public class ControlsMenu extends Menu {
 				if(!listening) return false;
 				//waiting for a key or a touch, the pad can still get out. It may be the only thing in the player's hands
 				if(!ControllerService.isGamepad()) {
-					if(button != controller.getMapping().buttonBack && button != controller.getMapping().buttonB) return false;
+					if(!GamepadButtons.isBack(controller.getMapping(), button) && button != controller.getMapping().buttonB) return false;
 					return backButtonPressed = true;
 				}
-				//the pad's own Back button is its way out, as Escape is on a keyboard
-				if(button == controller.getMapping().buttonBack && !inputKey.equals("back"))
+				//the pad's own Back or Select button is its way out, as Escape is on a keyboard
+				if(GamepadButtons.isBack(controller.getMapping(), button) && !inputKey.equals("back"))
 					return backButtonPressed = true;
 				return !inputKey.endsWith("axis") && replaceInput(button);
 			}

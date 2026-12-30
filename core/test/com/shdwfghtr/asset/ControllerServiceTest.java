@@ -86,6 +86,34 @@ public class ControllerServiceTest {
     }
 
     @Test
+    public void selectIsTheBackButton() {
+        ControllerService.setController("gamepad");
+        ControllerService.swapInput("jump", Keys.BUTTON_SELECT);
+        assertEquals("jump is on Select", ControllerService.getGamepadButton(Keys.BUTTON_SELECT), ControllerService.getInput("jump"));
+        assertEquals("back gets jump's button", Keys.BUTTON_A, ControllerService.getInput("back"));
+        assertNothingShared();
+    }
+
+    @Test
+    public void whatSwapsWithBackIsOnSelect() {
+        ControllerService.setController("gamepad");
+        ControllerService.swapInput("back", Keys.BUTTON_Y);
+        assertEquals(ControllerService.getGamepadButton(Keys.BUTTON_SELECT), ControllerService.getInput("switch"));
+        assertEquals(Keys.BUTTON_Y, ControllerService.getInput("back"));
+    }
+
+    @Test
+    public void repairsSelectSharedWithBack() {
+        controls.putInteger("gamepad.jump", Keys.BUTTON_SELECT);
+        controls.putInteger("gamepad.back", Keys.BACK);
+        controls.flush();
+        ControllerService.setController("gamepad");
+        assertEquals(Keys.BUTTON_A, ControllerService.getInput("jump"));
+        assertEquals(Keys.BACK, ControllerService.getInput("back"));
+        assertNothingShared();
+    }
+
+    @Test
     public void restoresTheUsualButtons() {
         ControllerService.setController("gamepad");
         ControllerService.swapInput("jump", Keys.BUTTON_X);

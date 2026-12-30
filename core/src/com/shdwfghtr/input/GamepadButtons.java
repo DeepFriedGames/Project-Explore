@@ -12,15 +12,19 @@ public class GamepadButtons {
     /** START is apart from CONFIRM because it closes the pause page. */
     public enum MenuAction {CONFIRM, START, CANCEL, LEFT, RIGHT, UP, DOWN}
 
+    /** Whether this is the gamepad's own back button. Android calls its own Back key that, but most gamepads there have a
+     *  Select button instead, so the two count as one. */
+    public static boolean isBack(ControllerMapping mapping, int button) {
+        return button != ControllerMapping.UNDEFINED && (button == mapping.buttonBack || button == Input.Keys.BUTTON_SELECT);
+    }
+
     /** What a button does in every menu, or null for nothing. The player's own controls never change this, so that
      *  there's always a way to choose something and to go back. */
     public static MenuAction getMenuAction(ControllerMapping mapping, int button) {
         if(button == ControllerMapping.UNDEFINED) return null;
         if(button == mapping.buttonA) return MenuAction.CONFIRM;
         if(button == mapping.buttonStart) return MenuAction.START;
-        //Android calls its own Back key a gamepad's back button. Most gamepads there have a Select button instead
-        if(button == mapping.buttonB || button == mapping.buttonBack || button == Input.Keys.BUTTON_SELECT)
-            return MenuAction.CANCEL;
+        if(button == mapping.buttonB || isBack(mapping, button)) return MenuAction.CANCEL;
         if(button == mapping.buttonDpadLeft) return MenuAction.LEFT;
         if(button == mapping.buttonDpadRight) return MenuAction.RIGHT;
         if(button == mapping.buttonDpadUp) return MenuAction.UP;
