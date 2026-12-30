@@ -19,13 +19,6 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	public static Controller GAMEPAD;
 	private boolean pushedX, pushedY; //the left stick, for menus
 
-    /** Whether the button for this is down. Select is saved as the back button, but goes by its own number here. */
-    private static boolean isButtonDown(String input) {
-        int button = ControllerService.getInput(input);
-        return GAMEPAD.getButton(button)
-                || button == GAMEPAD.getMapping().buttonBack && GAMEPAD.getButton(Input.Keys.BUTTON_SELECT);
-    }
-
     @Override
     public boolean isInputDown(String input) {
         if(ControllerService.isUsingAxis()) {
@@ -33,12 +26,12 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
             //the d-pad works too, but at its own pace, so it's looked at separately
             if(input.equals("left") || input.equals("right")) return false;
         }
-        return isButtonDown(input);
+        return GAMEPAD.getButton(ControllerService.getInput(input));
     }
 
     @Override
     boolean isHeld(String input) {
-        return isButtonDown(input) || input.equals("back") && isBackKeyDown();
+        return GAMEPAD.getButton(ControllerService.getInput(input)) || input.equals("back") && isBackKeyDown();
     }
 
 	@Override
@@ -46,8 +39,8 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 		int direction = super.getDirection();
 		if(direction != 0) return direction;
 		//the d-pad, when the stick is at rest
-		if(isButtonDown("left")) return -1;
-		return isButtonDown("right") ? 1 : 0;
+		if(GAMEPAD.getButton(ControllerService.getInput("left"))) return -1;
+		return GAMEPAD.getButton(ControllerService.getInput("right")) ? 1 : 0;
 	}
 
 	@Override
@@ -64,7 +57,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 			moveStick(GAMEPAD.getAxis(ControllerService.getInput("x-axis")), -GAMEPAD.getAxis(ControllerService.getInput("y-axis")), DEAD_ZONE, AIM_ZONE);
 		super.act(delta);
 		if(player != null && gameScreen.getState() == GameState.PLAY) {
-			if(isButtonDown("shoot"))  {	
+			if(GAMEPAD.getButton(ControllerService.getInput("shoot")))  {	
 				if(getPlayer().charge >= Player.MAX_CHARGE) 	
 					getPlayer().charge = Player.MAX_CHARGE;
 				else if((getPlayer().MISSILE && !getPlayer().MORPH && getPlayer().itemActive("charge_missile"))
@@ -84,10 +77,10 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	public boolean buttonDown(Controller controller, int buttonCode) {
 		if(isClosed()) return false;
 		if(player != null && isMenuOpen()) {
-			pressInMenu(GamepadButtons.getMenuAction(controller.getMapping(), buttonCode), ControllerService.getGamepadButton(buttonCode));
+			pressInMenu(GamepadButtons.getMenuAction(controller.getMapping(), buttonCode), buttonCode);
 			return true;
 		}
-		return super.inputDown(new InputEvent(), ControllerService.getGamepadButton(buttonCode));
+		return super.inputDown(new InputEvent(), buttonCode);
 	}
 
 	/** In a menu every button has its usual meaning, whatever the player uses it for during play. */
@@ -110,7 +103,7 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public boolean buttonUp(Controller controller, int buttonCode) {
-		return !isClosed() && super.inputUp(new InputEvent(), ControllerService.getGamepadButton(buttonCode));
+		return !isClosed() && super.inputUp(new InputEvent(), buttonCode);
 	}
 
 	/** A phone's own Back key doesn't belong to the gamepad, so it arrives as a key, as Escape does on a computer. */

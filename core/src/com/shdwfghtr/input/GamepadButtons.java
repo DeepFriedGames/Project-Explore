@@ -1,7 +1,5 @@
 package com.shdwfghtr.input;
 
-import com.badlogic.gdx.Application;
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.shdwfghtr.explore.Messages;
@@ -12,10 +10,15 @@ public class GamepadButtons {
     /** START is apart from CONFIRM because it closes the pause page. */
     public enum MenuAction {CONFIRM, START, CANCEL, LEFT, RIGHT, UP, DOWN}
 
-    /** Whether this is the gamepad's own back button. Android calls its own Back key that, but most gamepads there have a
-     *  Select button instead, so the two count as one. */
-    public static boolean isBack(ControllerMapping mapping, int button) {
-        return button != ControllerMapping.UNDEFINED && (button == mapping.buttonBack || button == Input.Keys.BUTTON_SELECT);
+    /** Android has its own Back key, which isn't on the gamepad and always goes back. Select is a button of its own there.
+     *  The mapping calls that key the gamepad's back button, so this tells the two kinds of mapping apart. */
+    public static boolean isAndroid(ControllerMapping mapping) {
+        return mapping.buttonA == Input.Keys.BUTTON_A;
+    }
+
+    /** The button that leaves a planet in a new game: Select on Android, and Back on a computer. */
+    public static int getLeaveButton(ControllerMapping mapping) {
+        return isAndroid(mapping) ? Input.Keys.BUTTON_SELECT : mapping.buttonBack;
     }
 
     /** What a button does in every menu, or null for nothing. The player's own controls never change this, so that
@@ -24,7 +27,9 @@ public class GamepadButtons {
         if(button == ControllerMapping.UNDEFINED) return null;
         if(button == mapping.buttonA) return MenuAction.CONFIRM;
         if(button == mapping.buttonStart) return MenuAction.START;
-        if(button == mapping.buttonB || isBack(mapping, button)) return MenuAction.CANCEL;
+        //both Back and Select, whichever the gamepad has
+        if(button == mapping.buttonB || button == mapping.buttonBack || button == Input.Keys.BUTTON_SELECT)
+            return MenuAction.CANCEL;
         if(button == mapping.buttonDpadLeft) return MenuAction.LEFT;
         if(button == mapping.buttonDpadRight) return MenuAction.RIGHT;
         if(button == mapping.buttonDpadUp) return MenuAction.UP;
@@ -50,8 +55,7 @@ public class GamepadButtons {
     }
 
     private static String getName(ControllerMapping mapping, int button, String[] names, String select, String other) {
-        if(button == Input.Keys.BUTTON_SELECT
-                || button == mapping.buttonBack && Gdx.app.getType() == Application.ApplicationType.Android) return select;
+        if(button == Input.Keys.BUTTON_SELECT) return select;
         int[] codes = {mapping.buttonA, mapping.buttonB, mapping.buttonX, mapping.buttonY,
                 mapping.buttonL1, mapping.buttonR1, mapping.buttonL2, mapping.buttonR2,
                 mapping.buttonLeftStick, mapping.buttonRightStick, mapping.buttonStart, mapping.buttonBack,

@@ -37,7 +37,6 @@ public class LoadingScreen extends Menu {
         public boolean buttonDown(Controller controller, int button) {
             int back = controller.getMapping().buttonBack;
             if(ControllerService.isGamepad()) {
-                button = ControllerService.getGamepadButton(button);
                 back = ControllerService.getInput("back");
             }
             if(button != back) skip();

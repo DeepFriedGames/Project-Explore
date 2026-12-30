@@ -98,7 +98,7 @@ public class ControllerService {
             ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
             return new int[]{mapping.buttonDpadUp, mapping.buttonDpadDown, mapping.buttonDpadLeft, mapping.buttonDpadRight,
                     mapping.buttonA, mapping.buttonB, mapping.buttonX, mapping.buttonY,
-                    mapping.buttonStart, mapping.buttonBack, mapping.axisLeftX, mapping.axisLeftY};
+                    mapping.buttonStart, GamepadButtons.getLeaveButton(mapping), mapping.axisLeftX, mapping.axisLeftY};
         } else if(controller.equals("keyboard"))
             return new int[]{Keys.UP, Keys.DOWN, Keys.LEFT, Keys.RIGHT, Keys.Z, Keys.X, Keys.CONTROL_LEFT, Keys.ALT_LEFT,
                     Keys.ENTER, Keys.ESCAPE, 0, 0};
@@ -117,24 +117,29 @@ public class ControllerService {
         for(int i=0; i<INPUT_LIST.length; i++) {
             filled[i] = CONTROLS.contains(INPUT_LIST[i]);
             buttons[i] = CONTROLS.getInteger(INPUT_LIST[i]);
-            if(controller.equals("gamepad") && i < BUTTON_INPUTS && filled[i] && buttons[i] != getGamepadButton(buttons[i])) {
-                buttons[i] = getGamepadButton(buttons[i]);
-                CONTROLS.putInteger(INPUT_LIST[i], buttons[i]);
-            }
+            //earlier versions saved Android's own Back key for leaving, but that key always goes back
+            if(controller.equals("gamepad") && i < BUTTON_INPUTS && buttons[i] == Keys.BACK
+                    && GamepadButtons.isAndroid(GamepadHandler.GAMEPAD.getMapping())) filled[i] = false;
         }
         for(int i=0; i<BUTTON_INPUTS; i++)
             for(int j=0; j<i; j++)
                 if(filled[i] && filled[j] && buttons[i] == buttons[j])
                     filled[buttons[i] == defaults[i] ? j : i] = false;
 
-        for(int i=0; i<INPUT_LIST.length; i++) {
-            if(filled[i]) continue;
-            buttons[i] = defaults[i];
-            for(int j=0; j<BUTTON_INPUTS && i<BUTTON_INPUTS && isTaken(buttons[i], buttons, filled); j++)
-                buttons[i] = defaults[j];
-            filled[i] = true;
-            CONTROLS.putInteger(INPUT_LIST[i], buttons[i]);
-        }
+        //first those whose usual button is free, so that nobody else takes it
+        for(boolean usual : new boolean[]{true, false})
+            for(int i=0; i<INPUT_LIST.length; i++) {
+                if(filled[i]) continue;
+                int button = defaults[i];
+                if(i < BUTTON_INPUTS) {
+                    if(usual && isTaken(button, buttons, filled)) continue;
+                    for(int j=0; j<BUTTON_INPUTS && isTaken(button, buttons, filled); j++)
+                        button = defaults[j];
+                }
+                buttons[i] = button;
+                filled[i] = true;
+                CONTROLS.putInteger(INPUT_LIST[i], button);
+            }
         CONTROLS.flush();
     }
 
@@ -178,13 +183,6 @@ public class ControllerService {
         return CONTROLS.getInteger(input);
     }
 
-    /** The number that a gamepad's button is saved under. Select and Android's own Back key share one, or two actions
-     *  could be on what the player sees as the same button. */
-    public static int getGamepadButton(int button) {
-        ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
-        return GamepadButtons.isBack(mapping, button) ? mapping.buttonBack : button;
-    }
-
     public static boolean hasInput(String input) {
         return CONTROLS.contains(input);
     }
@@ -193,7 +191,6 @@ public class ControllerService {
      *  disable one of them. */
     public static void swapInput(String input, int button) {
         int old = getInput(input);
-        if(isGamepad() && !input.endsWith("axis")) button = getGamepadButton(button);
         if(!input.endsWith("axis"))
             for(int i=0; i<BUTTON_INPUTS; i++)
                 if(!INPUT_LIST[i].equals(input) && getInput(INPUT_LIST[i]) == button)

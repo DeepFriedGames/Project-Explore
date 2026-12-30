@@ -137,11 +137,11 @@ public class ControlsMenu extends Menu {
 				if(!listening) return false;
 				//waiting for a key or a touch, the pad can still get out. It may be the only thing in the player's hands
 				if(!ControllerService.isGamepad()) {
-					if(!GamepadButtons.isBack(controller.getMapping(), button) && button != controller.getMapping().buttonB) return false;
+					if(GamepadButtons.getMenuAction(controller.getMapping(), button) != GamepadButtons.MenuAction.CANCEL) return false;
 					return backButtonPressed = true;
 				}
-				//the pad's own Back or Select button is its way out, as Escape is on a keyboard
-				if(GamepadButtons.isBack(controller.getMapping(), button) && !inputKey.equals("back"))
+				//the pad's own Back button is its way out, as Escape is on a keyboard
+				if(button == controller.getMapping().buttonBack && !inputKey.equals("back"))
 					return backButtonPressed = true;
 				return !inputKey.endsWith("axis") && replaceInput(button);
 			}
@@ -327,7 +327,7 @@ public class ControlsMenu extends Menu {
 
 		for(final String key : ControllerService.INPUT_LIST) {
 			//along with all of the buttons used to change the input values
-			Label buttonLabel = new Label(key.toUpperCase().concat(": "), GdxGame.getUiService().getSkin());
+			Label buttonLabel = new Label(getLabel(key).concat(": "), GdxGame.getUiService().getSkin());
 			buttonLabel.setName(key + " label");
 			final TextButton button = new TextButton("", GdxGame.getUiService().getSkin());
 			showInput(button, key);
@@ -352,7 +352,7 @@ public class ControlsMenu extends Menu {
 						inputDialog.add(inputDialog.getContentTable()).row();
 						boolean onlyFree = ControllerService.isKeyboard() && ControllerService.getInput(key) == Input.Keys.ESCAPE;
 						inputDialog.text((onlyFree ? "Press a key that nothing uses \n" : "Press the desired input \n")
-								+ "for " + key.toUpperCase() + " now.");
+								+ "for " + getLabel(key) + " now.");
 						table.addActor(inputDialog);
 						Controllers.addListener(adapter); //for every device, so that a pad can always cancel
 
@@ -459,6 +459,11 @@ public class ControlsMenu extends Menu {
 		else
 			inputDialog.setSize(width / 3, height / 3);
 		inputDialog.setPosition((width - inputDialog.getWidth()) / 2, (height - inputDialog.getHeight()) / 2);
+	}
+
+	/** What an action is called here. "back" is only the name it's saved under: it leaves the planet. */
+	private static String getLabel(String key) {
+		return key.equals("back") ? Messages.LEAVE : key.toUpperCase();
 	}
 
 	/** Shows the button of every action, since a change can move more than one. */

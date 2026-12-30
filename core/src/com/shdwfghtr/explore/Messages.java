@@ -66,6 +66,8 @@ public class Messages {
     public static final String PAD_BUTTON = "Button ";
     public static final String PAD_AXIS = "Axis ";
     public static final String[] PAD_AXES = {"Left stick X", "Left stick Y", "Right stick X", "Right stick Y"};
+    /** What the button for leaving a planet is called on the controls page. */
+    public static final String LEAVE = "LEAVE";
     public static final String RESET_BUTTONS = "Reset buttons";
 
     //the Collective's message screen. It's cheerful, polite and the same to everyone

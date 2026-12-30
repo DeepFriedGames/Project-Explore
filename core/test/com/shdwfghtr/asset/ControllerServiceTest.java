@@ -27,7 +27,10 @@ public class ControllerServiceTest {
             Keys.BUTTON_A, Keys.BUTTON_B, Keys.BUTTON_X, Keys.BUTTON_Y, Keys.BACK, Keys.BUTTON_START,
             Keys.BUTTON_L1, Keys.BUTTON_L2, Keys.BUTTON_R1, Keys.BUTTON_R2, Keys.BUTTON_THUMBL, Keys.BUTTON_THUMBR,
             Keys.DPAD_UP, Keys.DPAD_DOWN, Keys.DPAD_LEFT, Keys.DPAD_RIGHT) {};
+    private static final ControllerMapping COMPUTER = new ControllerMapping(0, 1, 2, 3,
+            0, 1, 2, 3, 4, 6, 9, -1, 10, -1, 7, 8, 11, 12, 13, 14) {};
     private Preferences controls;
+    private ControllerMapping mapping = ANDROID;
 
     @Before
     public void setUp() {
@@ -39,7 +42,7 @@ public class ControllerServiceTest {
                 new InvocationHandler() {
             @Override
             public Object invoke(Object proxy, Method method, Object[] args) {
-                if(method.getName().equals("getMapping")) return ANDROID;
+                if(method.getName().equals("getMapping")) return mapping;
                 throw new UnsupportedOperationException(method.getName());
             }
         });
@@ -86,31 +89,47 @@ public class ControllerServiceTest {
     }
 
     @Test
-    public void selectIsTheBackButton() {
+    public void selectIsAButtonLikeAnyOther() {
         ControllerService.setController("gamepad");
+        assertEquals("leave", Keys.BUTTON_SELECT, ControllerService.getInput("back"));
         ControllerService.swapInput("jump", Keys.BUTTON_SELECT);
-        assertEquals("jump is on Select", ControllerService.getGamepadButton(Keys.BUTTON_SELECT), ControllerService.getInput("jump"));
-        assertEquals("back gets jump's button", Keys.BUTTON_A, ControllerService.getInput("back"));
+        assertEquals(Keys.BUTTON_SELECT, ControllerService.getInput("jump"));
+        assertEquals(Keys.BUTTON_A, ControllerService.getInput("back"));
         assertNothingShared();
     }
 
+    /** Earlier versions saved Android's Back key for leaving, and could swap it with another action. */
     @Test
-    public void whatSwapsWithBackIsOnSelect() {
-        ControllerService.setController("gamepad");
-        ControllerService.swapInput("back", Keys.BUTTON_Y);
-        assertEquals(ControllerService.getGamepadButton(Keys.BUTTON_SELECT), ControllerService.getInput("switch"));
-        assertEquals(Keys.BUTTON_Y, ControllerService.getInput("back"));
+    public void noActionKeepsAndroidsBackKey() {
+        int[][] saves = {{Keys.BUTTON_A, Keys.BUTTON_Y, Keys.BACK}, {Keys.BUTTON_SELECT, Keys.BUTTON_Y, Keys.BACK},
+                {Keys.BUTTON_A, Keys.BACK, Keys.BUTTON_Y}};
+        int[][] repaired = {{Keys.BUTTON_A, Keys.BUTTON_Y, Keys.BUTTON_SELECT}, {Keys.BUTTON_SELECT, Keys.BUTTON_Y, Keys.BUTTON_A},
+                {Keys.BUTTON_A, Keys.BUTTON_SELECT, Keys.BUTTON_Y}};
+        String[] actions = {"jump", "switch", "back"};
+        for(int save = 0; save < saves.length; save++) {
+            controls.clear();
+            controls.flush();
+            for(int i = 0; i < actions.length; i++) controls.putInteger("gamepad." + actions[i], saves[save][i]);
+            controls.flush();
+            ControllerService.setController("gamepad");
+            for(int i = 0; i < actions.length; i++)
+                assertEquals("save " + save + ", " + actions[i], repaired[save][i], ControllerService.getInput(actions[i]));
+            assertNothingShared();
+        }
     }
 
+    /** A computer's number for Back happens to be the same as that of Android's Back key. */
     @Test
-    public void repairsSelectSharedWithBack() {
-        controls.putInteger("gamepad.jump", Keys.BUTTON_SELECT);
-        controls.putInteger("gamepad.back", Keys.BACK);
-        controls.flush();
+    public void aComputersBackButtonIsKept() {
+        mapping = COMPUTER;
         ControllerService.setController("gamepad");
-        assertEquals(Keys.BUTTON_A, ControllerService.getInput("jump"));
-        assertEquals(Keys.BACK, ControllerService.getInput("back"));
-        assertNothingShared();
+        assertEquals(4, ControllerService.getInput("back"));
+        ControllerService.swapInput("jump", 4);
+        ControllerService.setController("touch");
+        ControllerService.setController("gamepad");
+        assertEquals(4, ControllerService.getInput("jump"));
+        assertEquals(0, ControllerService.getInput("back"));
+        assertEquals("Back", GamepadButtons.getName(COMPUTER, 4));
     }
 
     @Test
