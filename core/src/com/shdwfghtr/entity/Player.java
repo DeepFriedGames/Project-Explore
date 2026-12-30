@@ -699,7 +699,8 @@ public class Player extends Entity {
         //set the width and height of the bullet
         float w = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionWidth(),
                 h = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionHeight();
-        if(name.equals("wide_shot")) w = h = Bullet.SIZE; //its picture is longer, and only drawn
+        //the base bullet's picture is too small to see at its own size, and the wide shot's is only drawn
+        if(name.equals("bullet") || name.equals("wide_shot")) w = h = Bullet.SIZE;
         w += charge - 1;
         h += charge - 1;
         bullet.power = power * charge + (MISSILE ? 2 : 0);

@@ -26,7 +26,7 @@ public class Bullet extends Entity  implements Pool.Poolable {
     };
     private static final float TRAUMA_RATIO = 0.1f / 6; //0.1 trauma for every 3 power
     static final float SPEED = 6f;
-    static final float SIZE = 4; //width and height of a wide shot's hit box, before any charge
+    static final float SIZE = 4; //width and height of a plain or wide shot's hit box, before any charge
     static final float SPREAD = 10; //degrees between the middle bullet of a wide shot and each of the other two
     private static final float TURN_RATE = 5; //degrees a homing missile can turn in a frame
     private static final float HOMING_TIME = 1.2f; //in seconds, enough for a full turn. Then it stops circling a target it can't reach
