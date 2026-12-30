@@ -81,7 +81,7 @@ public class Thorn extends Entity {
     void burst() {
         if(isGone()) return;
         if(side == Side.CEILING) fill(' ');
-        Blast.add(this);
+        Blast.add(Blast.MEDIUM, getCenterX(), getCenterY()); //the same whichever way it grows
         go();
     }
 
