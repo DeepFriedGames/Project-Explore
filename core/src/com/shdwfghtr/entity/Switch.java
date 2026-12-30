@@ -37,9 +37,11 @@ public abstract class Switch extends Entity {
 	@Override
 	public void collideWith(Entity e) {
 		if(e instanceof Bullet) {
-			GdxGame.getAudioService().playSound("switch");
+			if(((Bullet) e).isFirstToHit(this)) {
+				GdxGame.getAudioService().playSound("switch");
+				trigger();
+			}
 			e.destroy();
-			trigger();
 		}
 	}
 }

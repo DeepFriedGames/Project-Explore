@@ -92,10 +92,15 @@ public class Door extends Entity {
 	
 	@Override
 	public void collideWith(Entity e) {
-        if ((e instanceof Bullet || e instanceof Bomb.Explosion) && !open) {
+        //the rest of a wide shot stops at the door that one of them opened, as a single shot would
+        boolean sameShot = e instanceof Bullet && ((Bullet) e).shotHasHit(this);
+        if ((e instanceof Bullet || e instanceof Bomb.Explosion) && (!open || sameShot)) {
             e.destroy();
-            setOpen(true);
-            openTimer.reset();
+            if(!open) {
+                if(e instanceof Bullet) ((Bullet) e).isFirstToHit(this);
+                setOpen(true);
+                openTimer.reset();
+            }
         }
         else if(!(e instanceof Player || e instanceof Midasium)) { //gold reaches further than it looks, and may be inside a block next to this
             if(!GameCamera.CURRENT.getBox().contains(e.getBox())) e.setDelete(true);
