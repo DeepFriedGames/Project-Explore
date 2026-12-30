@@ -4,11 +4,13 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.OptionsService;
+import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.entity.Player;
 
 /** The player's oxygen, and what a planet's air does to them. Everything is counted in game steps, so it's the same
@@ -23,7 +25,7 @@ public class Air {
     private boolean toldOfLeak, toldOfPressure;
     private Texture white; //made when the first storm is drawn
     private final float[] vertices = new float[20];
-    private final SuitSparks sparks = new SuitSparks();
+    private final ArmorSparks sparks = new ArmorSparks(); //when the pressure takes armor
     private Array<TextureAtlas.AtlasRegion> sparkPictures;
 
     Air(World world) {
@@ -32,13 +34,13 @@ public class Air {
 
     /** Called once for each step of play. */
     public void step(Player player) {
+        sparks.step();
         breathe(player);
 
         Atmosphere air = world.getAtmosphere();
         boolean sealed = isSealed(player);
         if(air == Atmosphere.NONE && !sealed) leak(player);
         else leakLeft = leakSteps = 0;
-        sparks.step(isLeaking());
 
         if(air == Atmosphere.THIN) stormSteps = (stormSteps + 1) % Atmosphere.STORM_EVERY;
 
@@ -57,14 +59,14 @@ public class Air {
         if(breath < 1 - 1e-9) return;
         breath -= 1;
         if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_OXYGEN);
-        sparks.puff();
+        player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
     }
 
     /** A hit that reaches the player's armor or oxygen. Where there is no air, it tears the suit. */
     public void hit(Player player) {
         if(world.getAtmosphere() != Atmosphere.NONE || isSealed(player)) return;
         leakLeft = Atmosphere.LEAK_STEPS; //a new hit starts the time again
-        sparks.burst();
+        puff(player);
         if(!toldOfLeak) GdxGame.getUiService().addMessage(Messages.SUIT_LEAK);
         toldOfLeak = true;
     }
@@ -80,8 +82,17 @@ public class Air {
         if(++leakSteps >= Atmosphere.LEAK_STEPS_PER_UNIT) {
             leakSteps = 0;
             if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_LEAK);
+            player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
+            puff(player);
         }
         if(leakLeft == 0) leakSteps = 0;
+    }
+
+    private void puff(Player player) {
+        if(!OptionsService.areParticlesEnabled()) return;
+        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("dust", true);
+        ParticleService.colorEffect(effect, Color.WHITE);
+        effect.setPosition(player.getCenterX(), player.getCenterY());
     }
 
     private void press(Player player) {
@@ -89,14 +100,13 @@ public class Air {
         pressureSteps = 0;
         player.armor--;
         GdxGame.getAudioService().playSound("armor");
-        if(OptionsService.areParticlesEnabled())
-            GdxGame.getParticleService().obtain("spark", true).setPosition(player.getCenterX(), player.getCenterY());
+        sparks.crackle();
         if(!toldOfPressure) GdxGame.getUiService().addMessage(Messages.PRESSURE);
         toldOfPressure = true;
     }
 
-    /** The electricity over the suit, in front of the player. */
-    public void drawLeak(Batch batch, float blend, TextureAtlas atlas) {
+    /** The electricity over the armor that the pressure damages, in front of the player. */
+    public void drawSparks(Batch batch, float blend, TextureAtlas atlas) {
         if(sparkPictures == null) sparkPictures = atlas.findRegions("suit_spark");
         sparks.draw(batch, Player.CURRENT, sparkPictures, blend);
     }

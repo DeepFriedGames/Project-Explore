@@ -1,4 +1,4 @@
-"""Draws the sparks of a torn suit (9 x 9, four shapes of two frames each) and puts them into Entity.png and .atlas
+"""Draws the sparks of armor that crushing air damages (9 x 9, four shapes of two frames each) and puts them into Entity.png and .atlas
 (run from the repository). The first frame of a shape is the strike, white hot with blue beside it, and the second is
 what is left of it, broken up and blue. White and bright blue stay as they are on every planet. Running it
 again repaints the same places."""

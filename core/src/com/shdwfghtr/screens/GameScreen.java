@@ -221,7 +221,7 @@ public class GameScreen implements Screen {
         world.draw(batch, blend);
         if(getState() == GameState.PLAY && OptionsService.areParticlesEnabled()) {
             GdxGame.getParticleService().draw(batch);
-            world.air.drawLeak(batch, blend, world.entityAtlas);
+            world.air.drawSparks(batch, blend, world.entityAtlas);
         }
         batch.end();
         GameCamera.CURRENT.endView();
