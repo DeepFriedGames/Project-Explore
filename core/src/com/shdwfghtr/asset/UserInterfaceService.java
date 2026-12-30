@@ -100,6 +100,11 @@ public class UserInterfaceService implements Disposable {
         messages.add(message);
     }
 
+    /** How many are waiting, with the one that's shown now. */
+    public int getMessageCount() {
+        return messages.size;
+    }
+
     public boolean hasMessage() {
         return messages.size > 0;
     }
