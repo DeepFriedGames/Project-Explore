@@ -229,7 +229,7 @@ public class Glibber extends Boss {
 
         @Override
         public void collideWith(Entity other) {
-            if(other instanceof Bullet) {
+            if(other instanceof Bullet && ((Bullet) other).isFirstToHit(this)) { //one goop for each shot
                 System.out.println(other.toString());
                 System.out.println(this.toString());
                 float angle = World.RANDOM.nextFloat() * 60 + 60;
