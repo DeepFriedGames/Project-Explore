@@ -18,6 +18,8 @@
 
 The first estimate, at five steady hours a week, was 3 to 5 months to release 1 and 9 to 14 months to version 1.0. **Both are too short now.** They came before the midasium economy, the water and lighting work, and the polish milestone. Estimate again after milestone 1.
 
+Each is also a [milestone on GitHub](https://github.com/DeepFriedGames/Project-Explore/milestones), for attaching issues to.
+
 These count **your** time: deciding, playing, reviewing and approving. Agents do most of the coding, so your review time sets the pace.
 
 **Release 1** is a desktop game with two planet types, two bosses and the existing rooms, where you can win, lose, understand why, and start again. It leaves out Android, new rooms, a tutorial planet and new bosses.
@@ -148,6 +150,7 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 **Also in this milestone,** from [ECONOMY.md](ECONOMY.md), and not yet in the time estimates:
 
+- **Oxygen and armor changes** ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193), decided by the owner): armor blocks a share of oxygen damage, hits drain it as a suit leak, and the air drains at new rates. Tune each planet type's air as it's built.
 - **Upgrades become keys.** In milestone 2 they're rewards (decided by the owner): nothing major needs one, apart from the Bombs, which need the Ball. Here, Mid planets get places that only an upgrade opens.
 - Settlements, where midasium is traded for upgrades, including the four small boosts.
 - **Put back what was taken out of the Collective's shop**, once the worlds that need it are ready:
