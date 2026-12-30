@@ -219,7 +219,10 @@ public class GameScreen implements Screen {
         batch.setProjectionMatrix(GameCamera.CURRENT.combined);
         batch.begin();
         world.draw(batch, blend);
-        if(getState() == GameState.PLAY && OptionsService.areParticlesEnabled()) GdxGame.getParticleService().draw(batch);
+        if(getState() == GameState.PLAY && OptionsService.areParticlesEnabled()) {
+            GdxGame.getParticleService().draw(batch);
+            world.air.drawSparks(batch, blend, world.entityAtlas);
+        }
         batch.end();
         GameCamera.CURRENT.endView();
         GameCamera.CURRENT.endDraw();
