@@ -28,6 +28,8 @@ import com.shdwfghtr.explore.ShortNumber;
  *  left, and a title and a button to close the menu on the right. */
 public class PauseMenuTable extends Table {
     public static final float BORDER = 15;
+    private static final float LINE = 4, //between the left part and the rest
+            BUTTON_WIDTH = 96;
 
     private final Array<Actor> items = new Array<Actor>();
     private Actor inventory;
@@ -57,20 +59,30 @@ public class PauseMenuTable extends Table {
         return header;
     }
 
-    /** The menu covers the touch controls, so it needs its own way out. */
+    /** The menu covers the touch controls, so it needs its own way out. Add the header first. */
     public TextButton addCloseButton(String text) {
         TextButton button = new TextButton(text, GdxGame.getUiService().getSkin());
-        button.setSize(96, 48);
-        button.setPosition(getWidth() - button.getWidth() - BORDER, getHeight() - button.getHeight() - BORDER);
+        //on a small screen the button would hide the end of a long title, so that moves left, and the button gets narrower
+        float right = getWidth() - BORDER, room = right - header.getWidth() - LINE;
+        header.setX(Math.max(getBreak() + LINE, Math.min(header.getX(), room - BUTTON_WIDTH)));
+        button.setSize(Math.min(BUTTON_WIDTH, right - header.getRight() - LINE), 48);
+        button.setPosition(right - button.getWidth(), getHeight() - button.getHeight() - BORDER);
         addActor(button);
         return button;
     }
 
     /** Adds the player's picture, the statistics, and the title of the inventory. */
     public void addPlayer() {
+        for(String key : InventoryService.getItems())
+            addItem(key);
+        float textHeight = GdxGame.getUiService().getBodyFont().getLineHeight() * 7; //statistics, and the inventory's title
+        for(Actor item : items) textHeight += item.getHeight();
+
         TextureRegion tr = GdxGame.getTextureAtlasService().findEntityRegion("player_stand_front");
         Image player = new Image(tr);
-        player.setSize(tr.getRegionWidth() * 3, tr.getRegionHeight() * 3);
+        //smaller when a small screen needs the room for a long list of items
+        int zoom = tr.getRegionHeight() * 3 + BORDER * 3 + textHeight > getHeight() ? 2 : 3;
+        player.setSize(tr.getRegionWidth() * zoom, tr.getRegionHeight() * zoom);
         player.setPosition(getBreak()/2 - player.getWidth()/2, getHeight() - player.getHeight() - BORDER);
         player.setTouchable(Touchable.disabled);
         addActor(player);
@@ -93,9 +105,6 @@ public class PauseMenuTable extends Table {
         inventory.setPosition(BORDER, statistics.getY() - GdxGame.getUiService().getBodyFont().getLineHeight() * 6);
         inventory.setTouchable(Touchable.disabled);
         addActor(inventory);
-
-        for(String key : InventoryService.getItems())
-            addItem(key);
     }
 
     /** Remembers an item for the inventory. It's visible after showItems. */
@@ -134,7 +143,7 @@ public class PauseMenuTable extends Table {
 
     /** How wide the name of an item can be before it reaches the line that ends the left part. */
     private float getNameWidth() {
-        return getBreak() - BORDER - 4;
+        return getBreak() - BORDER - LINE;
     }
 
     private static class Statistics extends Actor {
