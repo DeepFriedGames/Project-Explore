@@ -106,8 +106,13 @@ public class Midasium extends Item {
         GdxGame.getAudioService().playSound("item", 0.6f);
         if(first) GdxGame.getUiService().addMessage(Messages.FIRST_MIDASIUM);
         Rectangle box = getBoundingRectangle();
-        for(int[] speck : SPECKS)
-            if(value >= 10 || speck[0] % 4 == 3) GoldFlecks.add(box.x + speck[0], box.y + speck[1]);
+        int size = GoldFlecks.sizeOfFind(value);
+        for(int i = 0; i < GoldFlecks.COUNTS[size]; i++) {
+            //from all over the pile, the first from the middle of it
+            int[] speck = SPECKS[(3 + i * 5) % SPECKS.length];
+            GoldFlecks.add(box.x + speck[0], box.y + speck[1],
+                    i < GoldFlecks.LARGE[size] ? GoldFlecks.LARGE_PIXELS : GoldFlecks.PIXELS[size]);
+        }
         destroy();
     }
 
