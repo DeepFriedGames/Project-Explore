@@ -21,6 +21,10 @@ public class WorldLoaderTest {
 
     /** Sets a planet up as TravelScreen does, and makes it. */
     static World make(long seed, int type) {
+        return make(seed, type, null);
+    }
+
+    static World make(long seed, int type, Upgrade[] upgrades) {
         Random random = new Random(seed);
         WorldLoader loader = new WorldLoader();
         loader.seed = seed;
@@ -31,6 +35,7 @@ public class WorldLoaderTest {
         loader.maxSectors = Math.round(loader.area * World.DENSITY);
         World world = new World(loader.width, loader.height);
         world.index = type;
+        world.upgrades = upgrades;
         loader.world = world;
         loader.run();
         return world;

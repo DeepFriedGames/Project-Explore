@@ -55,20 +55,37 @@ class Climbs {
         ArrayList<JumpMap.Floor> start = getStart(map);
         if(start.isEmpty()) return;
         int boss = find(Letter.BOSS);
-        if(boss >= 0) {
-            HashSet<Integer> bossRoom = new HashSet<Integer>();
-            bossRoom.add(getRoom(boss % columns, boss / columns));
-            int[][] distance = createDistance();
-            distance[boss / columns][boss % columns] = 0;
-            spread(distance);
-            //some ways start by going back a little, which is only tried when the straight search fails
-            if(!connect(start, distance, bossRoom, null)) {
-                detour = DETOUR;
-                connect(start, distance, bossRoom, null);
-                detour = 0;
-            }
-        }
+        if(boss >= 0) connectTo(start, boss);
+        if(world.upgrades != null) //the star map shows these, so they have to be there for the taking
+            for(int y = 0; y < rows; y++)
+                for(int x = 0; x < columns; x++)
+                    if(isMajorUpgrade(x, y) && !isRoomReached(map.reachFrom(getStart(map)), y * columns + x))
+                        connectTo(getStart(map), y * columns + x);
         addWaysOut(boss);
+    }
+
+    /** Adds ledges until the player can get to the room of this tile, if that's possible. */
+    private void connectTo(ArrayList<JumpMap.Floor> start, int goal) {
+        HashSet<Integer> room = new HashSet<Integer>();
+        room.add(getRoom(goal % columns, goal / columns));
+        int[][] distance = createDistance();
+        distance[goal / columns][goal % columns] = 0;
+        spread(distance);
+        //some ways start by going back a little, which is only tried when the straight search fails
+        if(!connect(start, distance, room, null)) {
+            detour = DETOUR;
+            connect(start, distance, room, null);
+            detour = 0;
+        }
+    }
+
+    /** Not the bombs: they're behind a gap that only the ball fits through, and are of no use without it. */
+    private boolean isMajorUpgrade(int x, int y) {
+        char tile = tiles[y][x];
+        for(Upgrade upgrade : world.upgrades)
+            if(upgrade.isMajor() && upgrade != Upgrade.BOMBS && upgrade.room == tile
+                    && getSector(x, y).getName().startsWith("item" + upgrade.room)) return true;
+        return false;
     }
 
     /** Wherever the player can get to, except for item rooms, they must be able to get on to the boss or back to the

@@ -545,7 +545,7 @@ public class WorldLoader implements Runnable {
 //        printCharacterMap();
 
         //Adds the special rooms: the start, one key item, one to three smaller upgrades, and the boss. Room says which
-        //letter is which.
+        //letter is which. The lists are only for star systems from before StarDeal.
         Array<Character> special = new Array<Character>();
         //One of the eight places used to be an empty room. The planet's seed picks what takes that place, because removing
         //it, or drawing another random number, would change planets that players already know.
@@ -559,20 +559,24 @@ public class WorldLoader implements Runnable {
         int num_opt_items = world.random.nextInt(3) + 1;
         float prob_other = 1.0f;
 
-        //adds main items to the world by choosing at random
-        int i=0;
-        while(i < num_main_items) {
-            char choice = main_items[world.random.nextInt(main_items.length)];
-            if(special.contains(choice, false)) continue; //this avoids duplicates
-            special.add(choice);
-            i++;
-        }
+        if(world.upgrades != null)
+            for(Upgrade upgrade : world.upgrades) special.add(upgrade.room); //the star system decided
+        else {
+            //adds main items to the world by choosing at random
+            int i=0;
+            while(i < num_main_items) {
+                char choice = main_items[world.random.nextInt(main_items.length)];
+                if(special.contains(choice, false)) continue; //this avoids duplicates
+                special.add(choice);
+                i++;
+            }
 
-        //adds optional items to the world by choosing randomly, allows duplicates
-        i=0;
-        while(i<num_opt_items) {
-            special.add(opt_items[world.random.nextInt(opt_items.length)]);
-            i++;
+            //adds optional items to the world by choosing randomly, allows duplicates
+            i=0;
+            while(i<num_opt_items) {
+                special.add(opt_items[world.random.nextInt(opt_items.length)]);
+                i++;
+            }
         }
 
         //if the probability for a non-item special sector is met, add one at random

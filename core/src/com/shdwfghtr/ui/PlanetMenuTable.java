@@ -32,6 +32,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     private final GameScreen gameScreen;
     private final World world;
     private Image[][] mapImages;
+    private UpgradeList upgrades;
     private Actor route; //only in a test build
     private boolean open = false;
     private TextButton buttonResume, buttonCheats; //no cheats button unless this is a test build
@@ -64,6 +65,9 @@ public class PlanetMenuTable extends PauseMenuTable {
         //at the bottom, because a tall planet's map reaches up to where there's room for only three lines
         label.setPosition(header.getX(), getY() + BORDER);
         addActor(label);
+        upgrades = new UpgradeList(world, true);
+        upgrades.setPosition(header.getX() + 215, label.getY()); //low, so that it's under the map
+        addActor(upgrades);
 
         //adds an image representation of each sector
         mapImages = new Image[world.getHeight()][world.getWidth()];
@@ -121,6 +125,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         //the player's place on the map blinks
         getPlayerImage().addAction(Actions.forever(Actions.sequence(Actions.fadeOut(0.3f), Actions.fadeIn(0.2f))));
         showItems();
+        upgrades.refresh();
     }
 
     /** The room on the map that the player is in. */

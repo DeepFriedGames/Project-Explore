@@ -37,6 +37,11 @@ import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.PlanetNames;
 import com.shdwfghtr.explore.StarType;
+import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.explore.Economy;
+import com.shdwfghtr.explore.StarDeal;
+import com.shdwfghtr.explore.Upgrade;
+import com.shdwfghtr.ui.UpgradeList;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.explore.WorldLoader;
 import com.shdwfghtr.ui.ExitGameDialog;
@@ -44,7 +49,9 @@ import com.shdwfghtr.ui.PauseMenuTable;
 import com.shdwfghtr.ui.TapOutside;
 
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * This screen allows the player to move a ship about a galaxy and chose star systems to explore.
@@ -53,6 +60,7 @@ import java.util.Random;
 public class TravelScreen extends Menu implements Selector.Screen {
     private static final Random RANDOM = new Random(DataService.getSeed());
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
+    private static final float COLUMN_WIDTH = 312; //of the Information page
 
     private final PauseMenuTable menu = new PauseMenuTable();
     private final Array<Texture> planetTextures = new Array<Texture>();
@@ -68,6 +76,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private WorldLoader[] loaders;
     private WorldLoader[] byOrbit; //the same planets, the closest to the star first
     private WorldLoader loading;
+    private boolean newSystem; //made just now
     private static final int BUTTON_WIDTH = 150, BUTTON_HEIGHT = 48, BAR_HEIGHT = BUTTON_HEIGHT + 8, TITLE_HEIGHT = 40;
     private static final int STAR_SIZE = 256;
 
@@ -84,6 +93,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             long seed = World.RANDOM.nextLong();
             RANDOM.setSeed(seed);
             DataService.setSeed(seed);
+            newSystem = true;
         }
 
         GdxGame.getAudioService().setMusic("Intro");
@@ -211,17 +221,20 @@ public class TravelScreen extends Menu implements Selector.Screen {
                             remove();
                         }
                     };
-                    dialog.setBounds(
-                            MathUtils.clamp(planet.getX() + planet.getWidth() / 2, 0, table.getWidth() - DIALOG_WIDTH),
-                            Math.max(planet.getY() + planet.getHeight() / 2 - DIALOG_HEIGHT, 0),
-                            DIALOG_WIDTH, DIALOG_HEIGHT);
 
                     Atmosphere air = loader.world.getAtmosphere();
                     String text =
                             "Type:  " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
                                     "Gravity:  " + loader.world.getGravityLabel() + '\n' +
                                     "Atmosphere:  " + air + (air.effect == null ? "" : "\n" + air.effect);
-                    dialog.text(text).button("Travel", 0).button("Return", 1);
+                    dialog.text(text);
+                    dialog.getContentTable().add(new UpgradeList(loader.world, true)).top().padLeft(12);
+                    dialog.button("Travel", 0).button("Return", 1);
+                    float width = Math.max(DIALOG_WIDTH, dialog.getPrefWidth() + 24), height = Math.max(DIALOG_HEIGHT, dialog.getPrefHeight());
+                    dialog.setBounds(
+                            MathUtils.clamp(planet.getX() + planet.getWidth() / 2, 0, table.getWidth() - width),
+                            Math.max(planet.getY() + planet.getHeight() / 2 - height, 0),
+                            width, height);
                     GdxGame.getUiService().getStage().addActor(dialog);
                     TapOutside.closes(dialog);
                 }
@@ -234,6 +247,8 @@ public class TravelScreen extends Menu implements Selector.Screen {
             planet.setName("Planet " + world.getName());
             system.addActor(planet);
         }
+
+        dealUpgrades();
 
         //the planets are named after their star, from the inside out
         byOrbit = new WorldLoader[num_worlds];
@@ -260,6 +275,22 @@ public class TravelScreen extends Menu implements Selector.Screen {
         system.addActor(star);
 
         GdxGame.fadeColor = starType.picture;
+    }
+
+    /** Says which upgrades are on which planet. A star system that the player already knew from before they were dealt
+     *  stays as it was. */
+    private void dealUpgrades() {
+        if(DataService.getDeal().isEmpty()) {
+            if(!newSystem && DataService.getPlanetsVisited() > 0) return;
+            Upgrade.Stage[] stages = new Upgrade.Stage[loaders.length];
+            for(int i = 0; i < stages.length; i++) stages[i] = Economy.getStage(loaders[i].world.index);
+            Set<Upgrade> owned = EnumSet.noneOf(Upgrade.class);
+            for(Upgrade upgrade : Upgrade.values())
+                if(InventoryService.knows(upgrade)) owned.add(upgrade);
+            DataService.setDeal(StarDeal.write(StarDeal.deal(DataService.getSeed(), stages, owned)));
+        }
+        Upgrade[][] deal = StarDeal.read(DataService.getDeal());
+        for(int i = 0; i < loaders.length && i < deal.length; i++) loaders[i].world.upgrades = deal[i];
     }
 
     private void travel(WorldLoader loader) {
@@ -410,19 +441,21 @@ public class TravelScreen extends Menu implements Selector.Screen {
         });
 
         Label.LabelStyle style = new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE);
-        final int lines = 6;
+        int lines = 5;
+        for(WorldLoader loader : loaders)
+            if(loader.world.upgrades != null) lines = Math.max(lines, loader.world.upgrades.length + 1);
+        float factsWidth = 0;
         final float labelHeight = GdxGame.getUiService().getBodyFont().getLineHeight() * lines;
         final int rows = Math.max(1, (int) (menuHeader.getY() / labelHeight)); //the rest goes into the next column
         for(int i = 0; i< loaders.length; i++) {
             WorldLoader loader = byOrbit[i];
             final String name = "Planet " + loader.world.getName(); //what its picture is called
-            Atmosphere air = loader.world.getAtmosphere();
             Label label = new Label(loader.world.getDesignation() + '\n' +
                     "  Type: " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
                     "  Gravity: " + loader.world.getGravityLabel() + '\n' +
-                    "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect), style);
-            float x = menuHeader.getX() + i / rows * (menu.getBreak() + 2 * PauseMenuTable.BORDER),
-                    y = menuHeader.getY() - labelHeight * (i % rows + 1);
+                    "  Air: " + loader.world.getAtmosphere(), style); //what it does is in the planet's own window
+            float x = menuHeader.getX() + i / rows * COLUMN_WIDTH,
+                    y = menuHeader.getY() - labelHeight * (i % rows) - 4;
             label.addListener(new ClickListener(){
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -436,9 +469,17 @@ public class TravelScreen extends Menu implements Selector.Screen {
                 }
 
             });
-            label.setPosition(x, y);
+            label.setPosition(x, y - label.getHeight());
             menu.addActor(label);
             planetLabels.add(label);
+            factsWidth = Math.max(factsWidth, label.getWidth());
+        }
+
+        for(int i = 0; i < loaders.length; i++) {
+            UpgradeList upgrades = new UpgradeList(byOrbit[i].world, false);
+            Actor label = planetLabels.get(i);
+            upgrades.setPosition(label.getX() + factsWidth + 10, label.getY() + label.getHeight() - upgrades.getHeight());
+            menu.addActor(upgrades);
         }
 
         menu.addPlayer();

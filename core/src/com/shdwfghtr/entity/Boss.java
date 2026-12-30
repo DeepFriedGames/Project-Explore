@@ -15,6 +15,7 @@ import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
 public class Boss extends Enemy {
+    private static final String ARMOR = "item_armor_up", OXYGEN_TANK = "item_oxygen_tank"; //its prizes
     private static final int PRIZE_SIZE = 18, PIECE_STEPS = 6, //between two pieces of its payment
             BLAST_STEPS = 5, LAST_BLASTS = 5; //the explosions while it dies
     private final Array<Door> doors = new Array<Door>(); //the ones locked for the fight
@@ -78,8 +79,16 @@ public class Boss extends Enemy {
     }
 
     private static void addPrizes(World world, float x, float y) {
-        world.addEntity(new Item("item_armor_up", x, y));
-        world.addEntity(new Item("item_oxygen_tank", x + PRIZE_SIZE, y));
+        world.addEntity(new Item(ARMOR, x, y));
+        world.addEntity(new Item(OXYGEN_TANK, x + PRIZE_SIZE, y));
+    }
+
+    /** Whether this was, or still is, one of the prizes of this planet's boss, by the name it's saved under. */
+    public static boolean isPrize(World world, String saveString) {
+        if(!DataService.isBossBeaten(world)) return false;
+        float[] position = DataService.getPrizePosition(world);
+        return saveString.equals(DataService.getSaveString(world, new Item(ARMOR, position[0], position[1])))
+                || saveString.equals(DataService.getSaveString(world, new Item(OXYGEN_TANK, position[0] + PRIZE_SIZE, position[1])));
     }
 
     /** The top of the room's floor between two points. It's searched for from the bottom of the room up, because

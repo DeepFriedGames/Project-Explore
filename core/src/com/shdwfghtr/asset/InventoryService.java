@@ -2,8 +2,10 @@ package com.shdwfghtr.asset;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
+import com.shdwfghtr.entity.Boss;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Item;
+import com.shdwfghtr.explore.Upgrade;
 import com.shdwfghtr.explore.World;
 
 import java.util.Collections;
@@ -71,6 +73,22 @@ public class InventoryService {
     public static void toggle(String key) {
         inventory.putBoolean(key, !isSwitchedOn(key));
         inventory.flush();
+    }
+
+    /** Whether the player has found one of these in this run, on any planet. */
+    public static boolean knows(Upgrade upgrade) {
+        for(String key : getItems())
+            if(key.startsWith(upgrade.getItemName() + ",")) return true;
+        return false;
+    }
+
+    /** How many of these the player has taken from the rooms of this planet, kept or sold. What its boss left isn't one. */
+    public static int countTaken(World world, Upgrade upgrade) {
+        String start = upgrade.getItemName() + "," + world.getName() + ",";
+        int count = DataService.isSoldFrom(world, upgrade) ? 1 : 0;
+        for(String key : getItems())
+            if(key.startsWith(start) && !Boss.isPrize(world, key)) count++;
+        return count;
     }
 
     /** Whether the player already took this from its place on this planet. */
