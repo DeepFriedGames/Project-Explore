@@ -24,10 +24,11 @@ class Blast extends Entity {
 
     /** One that suits the size of what blows up. */
     static void add(Entity entity) {
-        add(sizeFor(entity.getHeight()), entity.getCenterX(), entity.getCenterY());
+        //a creature that crawls up a wall is turned, and then its height is its length. Its picture isn't
+        add(sizeFor(Math.min(entity.getHeight(), entity.getRegionHeight())), entity.getCenterX(), entity.getCenterY());
     }
 
-    /** The size for something this many pixels high. One on a wall is turned, so its height is its length there. */
+    /** The size for something this many pixels high. */
     static String sizeFor(float height) {
         if(height < 10) return TINY;
         return height < 20 ? SMALL : MEDIUM;
