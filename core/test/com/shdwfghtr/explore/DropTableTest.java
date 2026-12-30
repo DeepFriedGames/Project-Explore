@@ -37,8 +37,8 @@ public class DropTableTest {
         creature("ChainEnemy"); //only Burrower is made from it
         creature("FixedChainEntity"); //nothing makes one
         creature("Burrower", "enemy_burrower_head", "enemy_burrower_tail");
-        creature("Glibber$Body"); //boss parts, whose pictures start "boss_"
-        creature("Glibber$Goop");
+        creature("Glibber$Body", "boss_glibber_body");
+        creature("Glibber$Goop", "boss_glibber_piece");
     }
 
     private static void creature(String type, String... pictures) {
@@ -67,6 +67,23 @@ public class DropTableTest {
             for(String picture : CREATURES.get(type))
                 for(String planet : new String[]{"planet_terran", "planet_ringed"})
                     assertNotNull(picture + " has no row", table.getRow(picture, planet));
+        }
+    }
+
+    /** No midasium, and about the oxygen that a kill gave a player with half a tank before there were tables. */
+    @Test
+    public void bossFightsGiveRefillsOnly() throws IOException {
+        DropTable table = read();
+        for(String picture : new String[]{"bergamot crawler", "boss_bergamot_nest_left", "boss_bergamot_nest_right",
+                "boss_bergamot_vine", "boss_glibber_body", "boss_glibber_piece"}) {
+            DropTable.Row row = table.getRow(picture, "planet_ringed");
+            assertEquals(picture, 0, row.most);
+            double oxygen = 0;
+            for(int roll = 0; roll < 100; roll++) {
+                String item = row.getRefill(roll, 0, 0);
+                if(item != null) oxygen += item.equals("item_O2_large") ? 0.25 : 0.10;
+            }
+            assertEquals(picture, 7.8, oxygen, 0.5);
         }
     }
 

@@ -19,7 +19,7 @@ public class DropTable {
 
     /** One creature's line. */
     public static class Row {
-        /** How many pieces of midasium, and what each is worth. All zero for one that drops nothing. */
+        /** How many pieces of midasium, and what each is worth. All zero for one that drops no midasium. */
         public int fewest, most;
         public long value = 1;
         /** The chance of each refill, in percent, by the name of its item. */
@@ -76,9 +76,10 @@ public class DropTable {
         return result;
     }
 
-    /** The row for a creature, by the name of its picture, on a planet of this type. Null if it has no row. */
+    /** The row for a creature, by the name of its picture or of its row, on a planet of this type. Null if it has no row. */
     public Row getRow(String picture, String planetType) {
-        String creature = picture.replaceFirst("^enemy_", "").replace("smart_", "").replace('_', ' ');
+        String creature = picture.replaceFirst("^(enemy|boss)_", "").replaceFirst("_(left|right)$", "")
+                .replace("smart_", "").replace('_', ' ');
         Row row = rows.get(creature + " on " + planetType.replaceFirst("^planet_", ""));
         return row != null ? row : rows.get(creature);
     }

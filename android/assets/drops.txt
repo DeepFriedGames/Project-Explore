@@ -7,8 +7,8 @@
 #   nothing   it drops nothing at all
 # A beaten creature drops no more than one refill, so its percentages can't add up to more than 100.
 # The refills are: small oxygen, large oxygen, missile, armor. Missiles and armor only drop once you can carry them.
-# Bosses and the parts of a boss aren't listed here: a boss pays on its own (see docs/ECONOMY.md), and its parts
-# drop nothing. Neither do the creatures that a boss keeps making.
+# Bosses aren't listed here: a boss pays on its own (see docs/ECONOMY.md). What fights beside a boss, or is part
+# of one, is listed: it gives no midasium ("midasium 0"), only refills to keep the player going through the fight.
 
 crawler                midasium 1-2,  small oxygen 50%
 crawler on ringed      midasium 1-2 of 3,  small oxygen 50%
@@ -24,6 +24,12 @@ wasp nest              midasium 3-5,  large oxygen 100%
 wasp nest on ringed    midasium 3-5 of 3,  large oxygen 100%
 turret                 midasium 2-4,  missile 50%
 turret on ringed       midasium 2-4 of 3,  missile 50%
+
+bergamot crawler       midasium 0,  large oxygen 22%,  small oxygen 23%
+bergamot nest          midasium 0,  large oxygen 22%,  small oxygen 23%
+bergamot vine          midasium 0,  large oxygen 22%,  small oxygen 23%
+glibber body           midasium 0,  large oxygen 22%,  small oxygen 23%
+glibber piece          midasium 0,  large oxygen 22%,  small oxygen 23%    # splashes off the body when it's shot
 
 wasp                   nothing    # its nest never stops making them
 rock                   nothing    # thrown out by a dropper

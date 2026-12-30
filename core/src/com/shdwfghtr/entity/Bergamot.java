@@ -45,7 +45,7 @@ public class Bergamot extends Boss {
         wormHives = new Enemy[2];
         vines = new Enemy[4];
         crawlers = new Crawler[]{new Crawler(), new Crawler()};
-        for(Crawler crawler : crawlers) crawler.dropsNothing = true; //the nests never stop making them
+        for(Crawler crawler : crawlers) crawler.dropsAs = "bergamot crawler"; //the nests never stop making them, so no midasium
         spawnTimer = new Timer(2) {
             @Override
             public boolean onCompletion() {

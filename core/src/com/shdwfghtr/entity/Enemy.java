@@ -15,7 +15,7 @@ import com.shdwfghtr.screens.GameScreen;
 public class Enemy extends Entity {
     private static final float MAX_FALL = 9; //as fast as a falling Dropper
     boolean falling; //a crawler that has lost its hold
-    boolean dropsNothing; //one that's made again and again, so it can't be farmed
+    String dropsAs; //its row in drops.txt, if that isn't the one for its picture
 
 	Enemy(String name) {
 		super(name);
@@ -231,8 +231,7 @@ public class Enemy extends Entity {
 			dropBossRefill();
 			return;
 		}
-		if(dropsNothing || getName().startsWith("boss_")) return; //the parts of a boss
-		DropTable.Row row = DropTable.get().getRow(getName(), World.getType(World.CURRENT.index));
+		DropTable.Row row = DropTable.get().getRow(dropsAs != null ? dropsAs : getName(), World.getType(World.CURRENT.index));
 		if(row == null) return;
 		LooseMidasium.dropFrom(this, row.fewest + World.RANDOM.nextInt(row.most - row.fewest + 1), row.value);
 		String refill = row.getRefill(World.RANDOM.nextFloat() * 100, Player.CURRENT.maxMissiles, Player.CURRENT.maxArmor);
