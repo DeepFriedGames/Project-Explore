@@ -657,6 +657,12 @@ public class Player extends Entity {
         return InventoryService.isActive(itemName);
     }
 
+    /** The shoot button was let go of, which fires a charged shot. */
+    public void releaseShot() {
+        if(charge > 1.2f) fire();
+        charge = 1;
+    }
+
     public void fire() {
         SPIN = false;
         if(!MORPH) {

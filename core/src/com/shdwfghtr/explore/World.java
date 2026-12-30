@@ -112,6 +112,14 @@ public class World {
         GoldFlecks.step();
     }
 
+    /** Brings out whatever the camera can see, without moving anything, for a view that moves while the game is frozen. */
+    public void wakeView() {
+        Rectangle view = GameCamera.CURRENT.getBox();
+        for(Entity e : getInactiveEntities())
+            if(view.overlaps(e.getBox()) || view.overlaps(getSector(e.getCenterX(), e.getCenterY()).getBox()))
+                setActive(e, true);
+    }
+
     public char getChar(float x, float y) {
         if(x < 0 || y < 0) return ' ';
         Sector sector = getSector(World.VECTOR2.set(x, y)); //none past the edge of the planet

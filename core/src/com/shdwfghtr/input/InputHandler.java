@@ -134,9 +134,12 @@ public class InputHandler extends InputListener {
         else if(inputCode == ControllerService.getInput("jump")) {
             if(!forMenu) player.releaseJump(); //a press that clicked something doesn't cut a jump short
         } else if(inputCode == ControllerService.getInput("shoot")) {
+            if(gameScreen.isCrossing() && !isMenuOpen()) {
+                if(!forMenu) gameScreen.shootAfterCrossing(); //a press during the freeze was ignored
+                return true;
+            }
             //a charged shot that's let go of behind a menu is dropped
-            if(!isMenuOpen() && !forMenu && player.charge > 1.2f)
-                player.fire();
+            if(!isMenuOpen() && !forMenu) player.releaseShot();
             player.charge = 1;
         }
         return true;
@@ -148,6 +151,16 @@ public class InputHandler extends InputListener {
         if(isMenuOpen()) {
             pressInMenu(inputCode);
             return true;
+        }
+        //nothing jumps or fires while the game is frozen in a door. A jump counts just after, as one pressed early does
+        if (gameScreen.isCrossing()) {
+            if (inputCode == ControllerService.getInput("jump")) {
+                player.bufferJump();
+                return true;
+            } else if (inputCode == ControllerService.getInput("shoot") || inputCode == ControllerService.getInput("switch")) {
+                taken.add(inputCode);
+                return true;
+            }
         }
         if (gameScreen.getState() == GameState.PLAY) {
             if (inputCode == ControllerService.getInput("up")) {
