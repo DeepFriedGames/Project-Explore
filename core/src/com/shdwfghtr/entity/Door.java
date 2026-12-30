@@ -9,6 +9,7 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -70,6 +71,27 @@ public class Door extends Entity {
                 else World.CURRENT.setChar('=', x, y);
 	}
 	
+	/** Whether this is the open door between these two rooms, with the player in it. */
+	public boolean isDoorway(Sector from, Sector to) {
+		boolean sideways = from.getXi() != to.getXi();
+		return open && sideways == isSideways() && getBox().overlaps(from.getBox()) && getBox().overlaps(to.getBox())
+				&& getBox().overlaps(Player.CURRENT.getBox());
+	}
+
+	/** Whether it's gone through to the left or right, and not up or down. */
+	public boolean isSideways() {
+		return name.contains("horizontal");
+	}
+
+	/** Draws the door this far open, from 0 to 1, while the game is frozen. It stays open for everything else. */
+	public void showOpening(float part) {
+		animationTime = part * getAnimation().getFrameDuration() * 3;
+	}
+
+	public void playSound(boolean opening) {
+		GdxGame.getAudioService().playSound(opening ? "door_open" : "door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+	}
+
 	/** Shuts as soon as the player has walked through. One who turns back leaves it open for the rest of its time. */
 	private void closeBehind() {
 		boolean across = name.contains("horizontal");
@@ -108,8 +130,7 @@ public class Door extends Entity {
 		entered = 0; //or a player who was still inside when it shut would shut it again with the next shot
 		if(!isLocked()) {
             if(GameCamera.CURRENT.getBox().overlaps(getBox())) {
-                if (b) GdxGame.getAudioService().playSound("door_open", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
-                else GdxGame.getAudioService().playSound("door_close", 1, 1, (getCenterX() - Player.CURRENT.getCenterX()) / 16f);
+                playSound(b);
             }
 			if(b) animationTime = 0;
 			else animationTime = getAnimation().getFrameDuration() * 3;

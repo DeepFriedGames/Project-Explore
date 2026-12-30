@@ -149,6 +149,16 @@ public class InputHandler extends InputListener {
             pressInMenu(inputCode);
             return true;
         }
+        //nothing jumps or fires while the game is frozen in a door. A jump counts just after, as one pressed early does
+        if (gameScreen.isCrossing()) {
+            if (inputCode == ControllerService.getInput("jump")) {
+                player.bufferJump();
+                return true;
+            } else if (inputCode == ControllerService.getInput("shoot") || inputCode == ControllerService.getInput("switch")) {
+                taken.add(inputCode);
+                return true;
+            }
+        }
         if (gameScreen.getState() == GameState.PLAY) {
             if (inputCode == ControllerService.getInput("up")) {
                 if (player.MORPH && !gameScreen.world.isBlocked(player.getX(), player.getTop() + 3)

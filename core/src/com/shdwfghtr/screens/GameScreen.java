@@ -5,6 +5,8 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -14,8 +16,10 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.entity.Door;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.explore.DoorCrossing;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
@@ -41,6 +45,8 @@ public class GameScreen implements Screen {
     private Selector selector; //for keyboard and gamepad, in the menus that open during play
     private GameState state;
     public final World world;
+    private DoorCrossing crossing; //while the game is frozen for the view to move through a door
+    private Door crossed;
     public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
 
 
@@ -124,7 +130,13 @@ public class GameScreen implements Screen {
             Player.CURRENT.getBox().setPosition(Player.CURRENT.getBox().getPosition(World.VECTOR2).add(Player.CURRENT.d));
             Player.CURRENT.checkCollisions();
 
+        } else if(getState() == GameState.PLAY && !stopped && crossing != null) {
+            //nothing drains, moves or counts down meanwhile
+            stepCrossing();
+            return;
+
         } else if(getState() == GameState.PLAY && !stopped) {
+            Sector room = world.getSector(player.getCenterX(), player.getCenterY());
             //Oxygen is running out slowly, and the air does what it does
             world.air.step(player);
 
@@ -134,7 +146,8 @@ public class GameScreen implements Screen {
             GameCamera.CURRENT.update();
             world.update(GdxGame.STEP);
             if(OptionsService.areParticlesEnabled()) GdxGame.getParticleService().update(GdxGame.STEP);
-        } else if(getState() == GameState.PLAY) {
+            if(!player.hasFallen()) startCrossing(room);
+        } else if(getState() == GameState.PLAY && crossing == null) {
             GameCamera.CURRENT.update(); //behind a dialog, a shaking view still settles
         }
 
@@ -149,6 +162,36 @@ public class GameScreen implements Screen {
         //behind a dialog the player keeps their picture, and can't kick up more dust. The pause page has its own
         if(!stopped || getState() == GameState.PAUSE) player.pose();
         input.act(GdxGame.STEP);
+    }
+
+    /** Freezes the game if the player has just gone from one room into the next through a door. */
+    private void startCrossing(Sector from) {
+        Player player = Player.CURRENT;
+        Sector to = world.getSector(player.getCenterX(), player.getCenterY());
+        if(from == null || to == null || from == to) return;
+        for(Entity e : world.getActiveEntities())
+            if(e instanceof Door && ((Door) e).isDoorway(from, to)) {
+                crossed = (Door) e;
+                Vector3 view = GameCamera.CURRENT.position, aim = GameCamera.CURRENT.aim();
+                crossing = new DoorCrossing(crossed.isSideways(), view.x, view.y, aim.x, aim.y);
+                crossed.playSound(false);
+                return;
+            }
+    }
+
+    private void stepCrossing() {
+        crossing.step();
+        Vector2 view = crossing.getView(World.VECTOR2);
+        GameCamera.CURRENT.position.set(view.x, view.y, 0);
+        world.wakeView();
+        crossed.showOpening(crossing.getOpening());
+        if(crossing.isOpening()) crossed.playSound(true);
+        if(crossing.isDone()) crossing = null;
+    }
+
+    /** Whether the game is frozen while the player goes through a door. */
+    public boolean isCrossing() {
+        return crossing != null;
     }
 
     private void countStep() {
