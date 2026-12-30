@@ -14,6 +14,8 @@ public class Economy {
     //what a beaten creature drops is in assets/drops.txt, and the planet type doesn't multiply it
     /** Blocks are added where the player can get to until a planet has this many, and always at least MORE_BLOCKS. */
     static final int GOLD_BLOCKS = 50, MORE_BLOCKS = 15;
+    /** So many of these are at the end of each branch that has no upgrade the player can carry out (#153). */
+    static final int BRANCH_BLOCKS = 8;
     public static final long EARLY = 1, MID = 3, LATE = 3;
 
     //what the Collective charges. None of it is paid back

@@ -11,6 +11,8 @@ import java.util.Random;
 public class WorldLoader implements Runnable {
     private static final int OVERFLOW_LIMIT = 800;
     private static final int MAX_ADDED_DOORS = 6;
+    private static final int MAX_PLANS = 60, MAX_ADDED_HALLS = 20, GOLD_ROUNDS = 4;
+    private static final float MIN_LEFT = 0.9f; //of maxSectors
     private static final HashMap<String, Integer> VARIATIONS = new HashMap<String, Integer>();
     //each planet starts with its own, because symmetric rooms keep the middle column of the room before them
     private int[][] noise = new int[Sector.HEIGHT][Sector.WIDTH];
@@ -24,6 +26,7 @@ public class WorldLoader implements Runnable {
     public World world;
     private Random trialRandom; //only for the trial of generated rooms
     private int nextTrialHall, nextTrialShaft;
+    private final Array<Character> rewards = new Array<Character>(); //a letter of Room for each upgrade
 
     private static int getNumberOfMapVariations(String name) {
         if(VARIATIONS.containsKey(name))
@@ -43,12 +46,10 @@ public class WorldLoader implements Runnable {
         world.random.setSeed(seed);
         world.signs.setSeed(seed);
 
-        generateCharacterMap();
-
         //a planet type with no map for its boss doesn't get a boss room
         String boss = "boss" + world.index;
         bossRoomMissing = !Gdx.files.internal("map/" + boss + ".txt").exists() && getNumberOfMapVariations(boss) == 0;
-        if(!bossRoomMissing) clearWayPastBoss();
+        Branches branches = generatePlan();
 
         //each sector's identity is procedurally generated.
         for (int y = height - 1; y >= 0; y--)
@@ -90,12 +91,34 @@ public class WorldLoader implements Runnable {
         connectCutOffRooms();
         openWayToBoss();
         Climbs climbs = new Climbs(world);
-        climbs.addLedges();
+        climbs.addLedges(branches);
         world.switchSpots = climbs.findSwitchSpots();
         climbs.replaceNeededGold(); //first, so that addGold makes up for it
-        world.addedGold = climbs.addGold(new Random(seed));
-        world.addedGold.removeAll(climbs.replaceNeededGold());
+        Random random = new Random(seed);
+        for(int i = 0; i < GOLD_ROUNDS; i++) {
+            world.addedGold = climbs.addGold(random, branches);
+            if(climbs.replaceNeededGold().isEmpty()) break; //or else there's less gold again
+        }
         progress = 1;
+    }
+
+    /** Draws plans until one has enough rooms left once its long dead ends are cut off, or else takes the largest, and adds
+     *  short branches with the rewards. */
+    private Branches generatePlan() {
+        char[][] largest = new char[height][];
+        int most = -1;
+        for(int i = 0; i < MAX_PLANS && most < maxSectors * MIN_LEFT; i++) {
+            generateCharacterMap();
+            if(!bossRoomMissing) clearWayPastBoss();
+            int rooms = new Branches(charMap).trim();
+            if(rooms <= most) continue;
+            most = rooms;
+            for(int y = 0; y < height; y++) largest[y] = charMap[y].clone();
+        }
+        for(int y = 0; y < height; y++) charMap[y] = largest[y];
+        Branches branches = new Branches(charMap);
+        branches.add(rewards, world.random);
+        return branches;
     }
 
     /** Shafts side by side get no door between them, which can cut off part of the planet. Where rooms can't be
@@ -477,6 +500,8 @@ public class WorldLoader implements Runnable {
     }
 
     private void generateCharacterMap() {
+        sectorCount = 0;
+        rewards.clear();
         //make each sector a dead end (denoted by an index of %)
         for(int y=0; y<height; y++)
             Arrays.fill(charMap[y], Room.NONE);
@@ -532,7 +557,8 @@ public class WorldLoader implements Runnable {
         }
 //        printCharacterMap();
         //now from each shaft we'll make some more halls at random
-        while(sectorCount < maxSectors) {
+        //now and then the shafts leave no space for that many, and then the plan stays smaller
+        for(int tries = 0; sectorCount < maxSectors && tries < OVERFLOW_LIMIT; tries++) {
             int n = world.random.nextInt(numShafts);
             x1 = shafts[n][0];
             x2 = 0;
@@ -544,8 +570,8 @@ public class WorldLoader implements Runnable {
 
 //        printCharacterMap();
 
-        //Adds the special rooms: the start, one key item, one to three smaller upgrades, and the boss. Room says which
-        //letter is which. The lists are only for star systems from before StarDeal.
+        //Adds the start and the boss, and chooses one key item and one to three smaller upgrades, which Branches finds
+        //places for. Room says which letter is which. The lists are only for star systems from before StarDeal.
         Array<Character> special = new Array<Character>();
         //One of the eight places used to be an empty room. The planet's seed picks what takes that place, because removing
         //it, or drawing another random number, would change planets that players already know.
@@ -560,21 +586,21 @@ public class WorldLoader implements Runnable {
         float prob_other = 1.0f;
 
         if(world.upgrades != null)
-            for(Upgrade upgrade : world.upgrades) special.add(upgrade.room); //the star system decided
+            for(Upgrade upgrade : world.upgrades) rewards.add(upgrade.room); //the star system decided
         else {
             //adds main items to the world by choosing at random
             int i=0;
             while(i < num_main_items) {
                 char choice = main_items[world.random.nextInt(main_items.length)];
-                if(special.contains(choice, false)) continue; //this avoids duplicates
-                special.add(choice);
+                if(rewards.contains(choice, false)) continue; //this avoids duplicates
+                rewards.add(choice);
                 i++;
             }
 
             //adds optional items to the world by choosing randomly, allows duplicates
             i=0;
             while(i<num_opt_items) {
-                special.add(opt_items[world.random.nextInt(opt_items.length)]);
+                rewards.add(opt_items[world.random.nextInt(opt_items.length)]);
                 i++;
             }
         }
@@ -584,11 +610,13 @@ public class WorldLoader implements Runnable {
             special.add(other[world.random.nextInt(other.length)]);
 
         int oflow = 0; //this overflow variable helps prevent searching for too long
+        int addedHalls = 0;
         while(special.size > 0) {
             y1 = world.random.nextInt(height - 2) + 1;
             x1 = world.random.nextInt(width - 2) + 1;
             char c = special.peek();
             if(oflow > OVERFLOW_LIMIT) {
+                if(addedHalls++ > MAX_ADDED_HALLS) return; //there's no place for it, so generatePlan draws another plan
                 System.out.println(c);
 //                printCharacterMap();
                 //if we have overstayed our welcome (not enough sectors to addToInventory specials)
@@ -609,15 +637,10 @@ public class WorldLoader implements Runnable {
                 createHall(x1, x2, y);
                 oflow = 0;
 
-            } else if(getChar(x1, y1) == Room.HALL && c != Room.MYSTERY && c != Room.BOSS && c != Room.START) {
-                if(getChar(x1, y1+1) != Room.SHAFT && getChar(x1, y1-1) != Room.SHAFT && getChar(x1+1, y1) != Room.SHAFT && getChar(x1-1, y1) != Room.SHAFT) {
-                    charMap[y1][x1] = special.pop();
-                }
-            } else if(getChar(x1, y1) == Room.NONE && (getChar(x1-1, y1) == Room.HALL || getChar(x1+1, y1) == Room.HALL)) {
-                if(c == Room.START) charMap[y1][x1] = special.pop();
-            } else if(getChar(x1, y1) == Room.NONE && (getChar(x1+1, y1) == Room.HALL ^ getChar(x1-1, y1) == Room.HALL ^ getChar(x1+1, y1) == Room.SHAFT ^ getChar(x1-1, y1) == Room.SHAFT)) {
-                if(c == Room.MYSTERY) charMap[y1][x1] = special.pop();
-                else if(c == Room.BOSS) charMap[y1][x1] = special.pop();
+            } else if(getChar(x1, y1) == Room.NONE && c == Room.START && (getChar(x1-1, y1) == Room.HALL || getChar(x1+1, y1) == Room.HALL)) {
+                charMap[y1][x1] = special.pop();
+            } else if(getChar(x1, y1) == Room.NONE && c == Room.BOSS && (getChar(x1+1, y1) == Room.HALL ^ getChar(x1-1, y1) == Room.HALL ^ getChar(x1+1, y1) == Room.SHAFT ^ getChar(x1-1, y1) == Room.SHAFT)) {
+                charMap[y1][x1] = special.pop();
             } else
                 oflow++;  //every time a search fails oflow is increased by one
         }
@@ -678,9 +701,7 @@ public class WorldLoader implements Runnable {
                 int nextX = x + (side == 0 ? 1 : side == 1 ? -1 : 0), nextY = y + (side == 2 ? 1 : side == 3 ? -1 : 0);
                 char here = getChar(x, y), next = getChar(nextX, nextY);
                 if(next == Room.NONE || next == Room.BOSS || linked[nextY * width + nextX]) continue;
-                //the start has no door to a shaft, and only shafts lead up and down
-                if(side < 2 && ((here == Room.START && next == Room.SHAFT) || (here == Room.SHAFT && next == Room.START))) continue;
-                if(side >= 2 && !((here == Room.SHAFT && (next == Room.SHAFT || next == Room.HALL)) || (here == Room.HALL && next == Room.SHAFT))) continue;
+                if(!Branches.isLinked(here, next, side >= 2)) continue;
                 linked[nextY * width + nextX] = true;
                 todo.add(nextY * width + nextX);
             }

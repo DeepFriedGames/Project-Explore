@@ -12,7 +12,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
-import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.entity.GoldFlecks;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GameCamera;
@@ -53,10 +52,7 @@ public class HUDTable extends Table {
     /** Has to be called whenever the size of the stage changes. */
     public void resize(float stageWidth, float stageHeight) {
         setBounds(0, stageHeight - HEIGHT, stageWidth, HEIGHT);
-        //a third of the screen, but on a small one the messages still need their usual room
-        float width = Math.max(stageWidth / 3, UserInterfaceService.UI_WIDTH / 3);
-        messages.setX(Math.round((stageWidth - width) / 2));
-        messages.setWidth(width);
+        messages.fit();
     }
 
     private static TextureRegionDrawable getDrawable(String name) {
