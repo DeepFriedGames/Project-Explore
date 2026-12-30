@@ -39,4 +39,12 @@ public class MessageSlideTest {
         until(slide, MessageSlide.Change.DONE, 1, 60);
         assertEquals(MessageSlide.SLIDE, until(slide, MessageSlide.Change.SHOW, 1, 60), 0.05f);
     }
+
+    @Test
+    public void aFreezeDoesNotCountAsReadingTime() {
+        MessageSlide slide = new MessageSlide();
+        until(slide, MessageSlide.Change.SHOW, 1, 60);
+        assertEquals(MessageSlide.Change.NONE, slide.step(10, 1));
+        assertEquals(MessageSlide.SLIDE + MessageSlide.HOLD, until(slide, MessageSlide.Change.DONE, 1, 60), 0.1f);
+    }
 }

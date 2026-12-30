@@ -4,6 +4,7 @@ package com.shdwfghtr.ui;
 class MessageSlide {
     //in seconds. HOLD is the time in full view, and the slides are on top of it
     static final float SLIDE = 0.5f, HOLD = 3;
+    private static final float LONGEST_FRAME = 4 / 60f; //a freeze isn't time to read in. The game's steps have the same limit
 
     /** SHOW: put the first message in the box. NEXT: drop the first message, and put the one after it in the box.
      *  DONE: drop the first message. The box takes its text away with it. */
@@ -15,7 +16,7 @@ class MessageSlide {
     private float time; //spent in this phase
 
     Change step(float seconds, int messages) {
-        time += seconds;
+        time += Math.min(seconds, LONGEST_FRAME);
         switch(phase) {
             case AWAY:
                 if(messages == 0) break;
