@@ -39,7 +39,7 @@ A seed gives the same planets again on the same code. `main` and `refactor` use 
 | Command | What it does |
 |---|---|
 | `planets` | List the star map: number, type, gravity |
-| `land N [TYPE]` | Land on planet N, optionally forcing type 0 to 6, with that type's gravity and colours |
+| `land N [TYPE]` | Land on planet N through the loading screen, optionally forcing type 0 to 6, with that type's gravity and colours |
 | `hold KEYS FRAMES` | Hold keys, e.g. `hold Right,Z 30`. 60 frames is one second |
 | `wait FRAMES` | Let the game run |
 | `auto Left\|Right FRAMES` | Simple autopilot; prints each room it enters. Good for passing time, but it gets stuck on hard climbs |
@@ -66,7 +66,7 @@ In `world`: `P` you, `S` start, `=` hall, `|` shaft, `$` boss, a letter for an i
 4. **Test at two frame rates** (`start --fps 60`, then `--fps 120`) for anything that moves. The game runs in fixed steps of a sixtieth of a second, so both must give the same speed *per second*. If they don't, something is counting drawn frames (issue #5).
 5. **Say what you didn't test.** Sound is off, and there is no gamepad or touch input. A computer drawing the screen in software also says nothing about real-world performance.
 
-To land the way a player does: `ui`, `click` the planet, `ui` again, `click` "Travel", then `wait 200`. `land` with a type, `goto`, `god` and `kill-boss` skip normal play. They're good for reaching a bug quickly, but a fix to something a player does should also be checked with real key presses.
+To land the way a player does: `ui`, `click` the planet, `ui` again, `click` "Travel", then `wait 240`. `land` with a type, `goto`, `god` and `kill-boss` skip normal play. They're good for reaching a bug quickly, but a fix to something a player does should also be checked with real key presses.
 
 Older branches such as `refactor` still have crashes that `main` has fixed: #1 (killing Bergamot, type 0), #2 (approaching Glibber, type 2), #3 (landing on type 0 or 2).
 

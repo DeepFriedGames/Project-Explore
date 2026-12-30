@@ -1,5 +1,6 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -94,6 +95,22 @@ public class InputHandler extends InputListener {
 
     boolean isInputDown(String input) {
         return false;
+    }
+
+    /** Call on arriving. A back or pause button that's already down was pressed for the screen before, so letting
+     *  go of it does nothing here. */
+    public void ignoreHeldButtons() {
+        for(String input : new String[]{"back", "start"})
+            if(isHeld(input)) taken.add(ControllerService.getInput(input));
+    }
+
+    boolean isHeld(String input) {
+        return isInputDown(input);
+    }
+
+    /** Whether Escape or a phone's own Back key is down. */
+    static boolean isBackKeyDown() {
+        return Gdx.input.isKeyPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyPressed(Input.Keys.BACK);
     }
 
     /** Letting go of pause or back does what they're for. Letting go of a direction, run or shoot always ends it,

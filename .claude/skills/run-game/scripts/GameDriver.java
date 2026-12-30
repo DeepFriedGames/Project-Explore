@@ -82,6 +82,10 @@ public class GameDriver {
     static void land(int i, Integer type) throws Exception {
         WorldLoader l = planets().get(i);
         if (type != null) { l.world.index = type; typeGravity(l.world); typeColours(l.world, i); }
+        landing = 1800;
+        for (Method m : screen().getClass().getDeclaredMethods()) if (m.getName().equals("travel")) {
+            m.setAccessible(true); m.invoke(screen(), l); return; // as the Travel button does, loading screen and all
+        }
         World.CURRENT = l.world;
         Field f = field(screen().getClass(), "loading");
         if (f != null) { // older code won't leave the map until its curtain is on the stage
@@ -94,7 +98,6 @@ public class GameDriver {
             f.set(screen(), l);
         }
         Thread t = new Thread(l); t.setDaemon(true); t.start();
-        landing = 900;
     }
 
     static float[] doorway(String prefix) {
