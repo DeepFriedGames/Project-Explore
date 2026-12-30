@@ -33,10 +33,16 @@ public class TapOutside {
                 }
                 if(isCovered(window) || !isOutside(window, event.getTarget(), event.getStageX(), event.getStageY()))
                     return false;
-                stage.getRoot().removeCaptureListener(this);
                 event.stop(); //what's behind isn't pressed
-                way.fire(new ChangeListener.ChangeEvent());
                 return true;
+            }
+
+            /** Like every way out, it closes the window when it's let go of. */
+            @Override
+            public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                if(event.isTouchFocusCancel()) return;
+                stage.getRoot().removeCaptureListener(this);
+                if(window.getStage() != null) way.fire(new ChangeListener.ChangeEvent());
             }
         });
     }

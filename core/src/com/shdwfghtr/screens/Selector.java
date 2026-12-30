@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
@@ -347,6 +348,12 @@ class Selector extends Actor {
             slider.setValue(slider.getValue() + step * SLIDER_STEP * (slider.getMaxValue() - slider.getMinValue()));
         } else if(hasSpreadOut()) moveOver(step, 0);
         else move(step);
+    }
+
+    /** Whether confirm would click a button. Every button in a dialog closes it, and so does the one on the pause page. */
+    boolean confirmCloses() {
+        Actor current = update();
+        return current instanceof Button && (shown || choices.size == 1);
     }
 
     void confirm() {

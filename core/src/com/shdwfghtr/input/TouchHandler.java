@@ -98,6 +98,12 @@ public class TouchHandler extends InputHandler {
 
     /** The phone's own back button pauses and resumes. It doesn't leave the planet, because it's easy to swipe by mistake. */
     @Override
+    public boolean keyDown(InputEvent event, int keycode) {
+        if(keycode == Input.Keys.BACK) return isMenuOpen() || inputDown(event, ControllerService.getInput("start"));
+        return super.keyDown(event, keycode);
+    }
+
+    @Override
     public boolean keyUp(InputEvent event, int keycode) {
         if(keycode == Input.Keys.BACK)
             return inputUp(event, ControllerService.getInput(isDialogOpen() ? "back" : "start"));

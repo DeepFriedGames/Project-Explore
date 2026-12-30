@@ -244,6 +244,11 @@ public class GameScreen implements Screen {
         selector.confirm();
     }
 
+    /** Whether menuConfirm would close the pause page or a dialog. */
+    public boolean menuConfirmCloses() {
+        return selector.confirmCloses();
+    }
+
     public void menuCancel() {
         selector.cancel();
     }

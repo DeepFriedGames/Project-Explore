@@ -18,9 +18,6 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
 	private static final float AIM_ZONE = 0.5f;  //a push this far can be for aiming or crouching
 	public static Controller GAMEPAD;
-	private static final int NONE = -1;
-	//Start, Back or Select, pressed to close a menu. That waits until it's let go of, so the player can get ready first
-	private int closing = NONE;
 	private boolean pushedX, pushedY; //the left stick, for menus
 
     @Override
@@ -95,15 +92,12 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 		take(button);
 		if(action == null) return;
 		switch(action) {
-			case CONFIRM: gameScreen.menuConfirm(); break;
+			case CONFIRM: confirm(button); break;
 			case START: //on the pause page it resumes
-				if(isDialogOpen()) gameScreen.menuConfirm();
-				else closing = button;
+				if(isDialogOpen()) confirm(button);
+				else closeOnRelease(button, false);
 				break;
-			case CANCEL:
-				if(button == mapping.buttonB) gameScreen.menuCancel();
-				else closing = button;
-				break;
+			case CANCEL: closeOnRelease(button, false); break;
 			case LEFT: case UP: gameScreen.menuMove(-1); break;
 			case RIGHT: case DOWN: gameScreen.menuMove(1); break;
 		}
@@ -111,15 +105,17 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public boolean buttonUp(Controller controller, int buttonCode) {
-		if(isClosed()) return false;
-		boolean closes = buttonCode == closing;
-		if(closes) closing = NONE;
-		boolean handled = super.inputUp(new InputEvent(), buttonCode);
-		if(closes && isMenuOpen()) gameScreen.menuCancel();
-		return handled || closes;
+		return !isClosed() && super.inputUp(new InputEvent(), buttonCode);
 	}
 
 	/** A phone's own Back key doesn't belong to the gamepad, so it arrives as a key, as Escape does on a computer. */
+	@Override
+	public boolean keyDown(InputEvent event, int keycode) {
+		if(keycode != Input.Keys.BACK && keycode != Input.Keys.ESCAPE || isClosed()) return false;
+		//in a menu it does nothing until it's let go of
+		return player != null && isMenuOpen() || super.inputDown(event, ControllerService.getInput("back"));
+	}
+
 	@Override
 	public boolean keyUp(InputEvent event, int keycode) {
 		if(keycode != Input.Keys.BACK && keycode != Input.Keys.ESCAPE) return false;
