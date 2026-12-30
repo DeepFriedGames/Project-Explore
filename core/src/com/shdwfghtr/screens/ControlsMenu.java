@@ -461,8 +461,9 @@ public class ControlsMenu extends Menu {
 		inputDialog.setPosition((width - inputDialog.getWidth()) / 2, (height - inputDialog.getHeight()) / 2);
 	}
 
-	/** What an action is called here. "back" is only the name it's saved under: it leaves the planet. */
+	/** What an action is called here. "start" and "back" are only the names they're saved under. */
 	private static String getLabel(String key) {
+		if(key.equals("start")) return Messages.PAUSE;
 		return key.equals("back") ? Messages.LEAVE : key.toUpperCase();
 	}
 
