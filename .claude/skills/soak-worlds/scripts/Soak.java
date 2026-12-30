@@ -44,8 +44,21 @@ public class Soak {
             float g = r.nextFloat(); // code without gravity per planet type picks LIGHT, STANDARD or HEAVY at random
             if (!GameDriver.typeGravity(w)) GameDriver.field(World.class, "gravity").setFloat(w, g < 1 / 3f ? 0.6f : g < 2 / 3f ? 1f : 1.4f);
             l.world = w;
+            deal(w, seed);
             return l;
         }
+    }
+
+    /** Upgrades as in a star system of three planets, where this one is the first, and the player has none yet. Does nothing in builds from before StarDeal. */
+    static void deal(World w, long seed) throws Exception {
+        Class<?> upgrade, stage;
+        try { upgrade = Class.forName("com.shdwfghtr.explore.Upgrade"); stage = Class.forName("com.shdwfghtr.explore.Upgrade$Stage"); }
+        catch (ClassNotFoundException older) { return; }
+        Object stages = java.lang.reflect.Array.newInstance(stage, 3);
+        java.lang.reflect.Array.set(stages, 0, Class.forName("com.shdwfghtr.explore.Economy").getMethod("getStage", int.class).invoke(null, w.index));
+        for (int i = 0; i < 2; i++) java.lang.reflect.Array.set(stages, i + 1, stage.getEnumConstants()[i]);
+        Object all = Class.forName("com.shdwfghtr.explore.StarDeal").getMethod("deal", long.class, stages.getClass(), Set.class).invoke(null, seed, stages, new HashSet<Object>());
+        World.class.getField("upgrades").set(w, java.lang.reflect.Array.get(all, 0));
     }
 
     /** The game's own choice of planet type. Each soak planet stands alone, so no type is still missing from its star system. */

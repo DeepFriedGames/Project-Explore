@@ -20,6 +20,9 @@ import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.Tile;
+import com.shdwfghtr.explore.Upgrade;
+import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 
@@ -29,10 +32,10 @@ public class Player extends Entity {
     //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
     public static final float JUMP_SPEED = 4.44f; //upwards as a jump starts. Each jump_up adds to it
     public static final float STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
-            WALK_SPEED = 1.5f;              //each speed_up adds to it
+            WALK_SPEED = 1.65f;             //each speed_up adds to it
     private static final float
-            WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed in 9 steps
-            WALK_DECEL = 0.3f,              //lost each step after letting go: stopped in 5 steps
+            WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed in 10 steps
+            WALK_DECEL = 0.3f,              //lost each step after letting go: stopped in 6 steps
             WALK_TURN = 0.45f;              //lost each step while still going the other way
     //JumpMap works out from the public ones what can be climbed, so changing one of those also changes planets. JumpCheck
     //in mapgeneration, and Jumps in the soak-worlds skill, have copies. Change those too
@@ -482,6 +485,11 @@ public class Player extends Entity {
         if(e instanceof Item && !World.CURRENT.isBlocked(e.getCenterX(), e.getCenterY())) {
             Item item = (Item) e;
             String itemName = item.getName();
+            Upgrade major = Upgrade.findMajor(itemName);
+            if(major != null && InventoryService.knows(major)) {
+                if(health > 0) sell(item, major);
+                return;
+            }
             if(itemName.contains("O2_large")) {
                 health += 25;
                 GdxGame.getAudioService().playSound("oxygen");
@@ -784,6 +792,16 @@ public class Player extends Entity {
         range = Math.round(range);
         range /= 100;
         return range;
+    }
+
+    /** The player has one already, so this one becomes midasium. */
+    private static void sell(Item item, Upgrade upgrade) {
+        long value = Economy.getDuplicateValue(World.CURRENT);
+        DataService.sell(World.CURRENT, item, value);
+        GoldFlecks.count(value);
+        GdxGame.getAudioService().playSound("item", 0.6f);
+        GdxGame.getUiService().addMessage(Messages.sold(upgrade.getTitle(), value));
+        item.destroy();
     }
 
     private void addToInventory(Item item) {

@@ -6,6 +6,7 @@ import com.shdwfghtr.entity.Door;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.Upgrade;
 import com.shdwfghtr.explore.World;
 
 /** The saved game: the star system, the player's strength, and what happened on each planet.
@@ -107,6 +108,19 @@ public class DataService {
         addMidasium(value); //saves both together
     }
 
+    /** Sells an upgrade that the player has already, from its place on this planet. */
+    public static void sell(World world, Entity item, long value) {
+        emptyBlock(world, item, value); //saved the same way
+    }
+
+    /** Whether the player sold this upgrade when they found it on this planet. */
+    public static boolean isSoldFrom(World world, Upgrade upgrade) {
+        String start = upgrade.getItemName() + "," + world.getName() + ",";
+        for(String key : data.get().keySet())
+            if(key.startsWith(start)) return true;
+        return false;
+    }
+
     /** Whether the player broke the gold block here, by the column and row of its tile. It stays broken. */
     public static boolean isGoldBroken(World world, int x, int y) {
         return data.contains(getGoldString(world, x, y));
@@ -144,8 +158,20 @@ public class DataService {
         data.flush();
     }
 
+    /** Which upgrades are on which planet of this star system, as StarDeal writes it. It's empty for a star system from
+     *  before they were handed out: there, each planet picks its own. */
+    public static String getDeal() {
+        return data.getString("deal", "");
+    }
+
+    public static void setDeal(String deal) {
+        data.putString("deal", deal);
+        data.flush();
+    }
+
     public static void clearSeed() {
         data.remove("seed");
+        data.remove("deal");
         data.flush();
     }
 
@@ -173,7 +199,7 @@ public class DataService {
     /** What was never saved stays as it is. The player always starts with full oxygen. */
     public static void load(Player player) {
         player.bullet_life = data.getFloat("bullet_life", player.bullet_life);
-        player.speed = data.getFloat("speed", player.speed);
+        player.speed = Math.max(player.speed, data.getFloat("speed", 0)); //a run from before the player got faster does too
         player.jump_speed = data.getFloat("jump_speed", player.jump_speed);
         player.power = data.getFloat("power", player.power);
 

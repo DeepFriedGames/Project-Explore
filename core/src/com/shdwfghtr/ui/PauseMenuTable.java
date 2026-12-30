@@ -13,9 +13,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
+import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
@@ -104,9 +106,13 @@ public class PauseMenuTable extends Table {
                 || id.contains("armor") || id.contains("small")
                 || id.contains("large") || id.length() <= 0)
             return;
-        Actor item = new InventoryItem(key);
+        Actor item = new InventoryItem(key, getNameWidth());
         item.setName(id.replace("item", "").replace("_", " ").toUpperCase());
-        item.setSize(getBreak() - BORDER * 2, GdxGame.getUiService().getBodyFont().getLineHeight());
+        //a name that's too long for the left part of a small screen goes on two lines
+        BitmapFont font = GdxGame.getUiService().getBodyFont();
+        UserInterfaceService.GLYPH.setText(font, item.getName(), Color.WHITE, getNameWidth(), Align.left, true);
+        float lines = UserInterfaceService.GLYPH.height > font.getLineHeight() ? 2 : 1;
+        item.setSize(getBreak() - BORDER * 2, font.getLineHeight() * lines);
         items.add(item);
     }
 
@@ -117,12 +123,18 @@ public class PauseMenuTable extends Table {
     }
 
     public void showItems() {
-        for(int n=0; n<items.size; n++) {
-            Actor item = items.get(n);
+        float y = inventory.getY() - GdxGame.getUiService().getBodyFont().getLineHeight();
+        for(Actor item : items) {
+            y -= item.getHeight();
             if(item.hasParent()) continue;
-            item.setPosition(inventory.getX(), inventory.getY() - item.getHeight() * (n+2));
+            item.setPosition(inventory.getX(), y);
             addActor(item);
         }
+    }
+
+    /** How wide the name of an item can be before it reaches the line that ends the left part. */
+    private float getNameWidth() {
+        return getBreak() - BORDER - 4;
     }
 
     private static class Statistics extends Actor {
@@ -151,9 +163,11 @@ public class PauseMenuTable extends Table {
     /** Touching an item switches it on or off. One that's off is darker. */
     private static class InventoryItem extends Actor {
         private final String key;
+        private final float nameWidth;
 
-        InventoryItem(String itemKey) {
+        InventoryItem(String itemKey, float nameWidth) {
             this.key = itemKey;
+            this.nameWidth = nameWidth;
             addListener(new ClickListener() {
                 @Override
                 public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
@@ -168,7 +182,7 @@ public class PauseMenuTable extends Table {
             BitmapFont font = GdxGame.getUiService().getBodyFont();
             float light = InventoryService.isSwitchedOn(key) ? 1 : 0.3f;
             font.setColor(light, light, light, parentAlpha);
-            font.draw(batch, getName(), getX(), getY() + getHeight());
+            font.draw(batch, getName(), getX(), getY() + getHeight(), nameWidth, Align.left, true);
             font.setColor(Color.WHITE);
         }
     }

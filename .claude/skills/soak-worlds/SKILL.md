@@ -32,6 +32,7 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `boss_needs_a_gold_block`, `no_way_back_out_once_gold_blocks_are_gone` | Gold blocks (`@`) stay broken for good. With all of them gone, the boss can't be reached any more, or there's a new pit nobody gets out of |
 | `boss_behind_a_lock` | The boss could be reached, but the switches that open the doors on the way can't be shot |
 | `no_way_back_out` | The player can get into a place, other than an item room, with no way on to the boss or back to the start |
+| `reward_unreachable_item...` | Can't be reached without upgrades. Never fine for C, W, J, P or I, which the star map promises. B needs the orb, and many of A, M and O need some upgrade |
 | `behind_one_tile_gap_...` | Needs the compression orb. Fine if the orb is found first; a boss here isn't |
 | `boss_file_missing` | The planet type has no boss room (#4). No type in `World.TYPES` should ever show this |
 | `landing_crash ...` | Landing there crashes; shows the file and line |

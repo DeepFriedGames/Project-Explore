@@ -101,7 +101,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
 | ✅ | Test 1,000 planets for reachable bosses | World engineer |
 | ✅ | Save version number: start fresh when it changes, because items are saved by position | Builder |
-| ◐ | Move to newer libraries, [one step at a time](#library-upgrades): up to libGDX 1.11.0 is done, and 1.14.x is left (#122) | Builder |
+| ◐ | Move to newer libraries, [one step at a time](#library-upgrades): up to libGDX 1.12.1 is done, and 1.14.x is left (#122) | Builder |
 | ☐ | Decide the licence, and list where all art and audio came from | You |
 
 **Done when:** someone who didn't build the game wins a run without help, both bosses can be beaten ten times in a row without a crash, and the 1,000-planet test passes.
@@ -148,6 +148,7 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 **Also in this milestone,** from [ECONOMY.md](ECONOMY.md), and not yet in the time estimates:
 
+- **Upgrades become keys.** In milestone 2 they're rewards (decided by the owner): nothing major needs one, apart from the Bombs, which need the Ball. Here, Mid planets get places that only an upgrade opens.
 - Settlements, where midasium is traded for upgrades, including the four small boosts.
 - **Put back what was taken out of the Collective's shop**, once the worlds that need it are ready:
   - The Nautilus (2 million), with Aquatic worlds, and the Terra Firma (1 billion), with Gaseous ones.
@@ -225,8 +226,8 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 | Now | Move to | Why | When |
 |---|---|---|---|
-| libGDX 1.11.0 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
-| Android target 30, minimum 16 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21 | With Android |
+| libGDX 1.12.1 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
+| Android target 30, minimum 19 | Target 36, minimum 21 | Google Play requires 36 for new apps; newer libGDX needs 21. **Decided by the owner:** anything below Android 11 (30) can be dropped, so the minimum never has to hold up an upgrade | With Android |
 
 **Already done:** JUnit tests and an automatic build on GitHub, the LWJGL 3 desktop, Java 8 language level with JDK 17 to build, Gradle 8.14.9 and Android plugin 8.9.3.
 
