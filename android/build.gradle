@@ -3,7 +3,7 @@ def nativesDir = layout.buildDirectory.dir("natives").get().asFile
 
 android {
     namespace "com.shdwfghtr.explore"
-    compileSdkVersion 30
+    compileSdkVersion 35   // the androidx library that libGDX uses asks for 35; the app still targets 30
     buildFeatures {
         buildConfig true    // AndroidLauncher asks BuildConfig.DEBUG whether cheats are on
     }
@@ -29,7 +29,7 @@ android {
     }
     defaultConfig {
         applicationId "com.shdwfghtr.explore"
-        minSdkVersion 19
+        minSdkVersion 21
         targetSdkVersion 30
         versionCode 1
         versionName "1.0"
