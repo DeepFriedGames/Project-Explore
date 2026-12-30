@@ -9,7 +9,7 @@ import com.shdwfghtr.explore.World;
 
 /** An explosion that's only a picture: it hurts nobody and breaks nothing. */
 class Blast extends Entity {
-    static final String SMALL = "small", MEDIUM = "medium", LARGE = "large"; //about 16, 48 and 64 pixels wide
+    static final String TINY = "tiny", SMALL = "small", MEDIUM = "medium", LARGE = "large"; //pictures 16, 32, 48 and 64 pixels wide
     private static final float FRAME = 0.05f; //in seconds
 
     private Blast(String size, float centerX, float centerY) {
@@ -24,7 +24,13 @@ class Blast extends Entity {
 
     /** One that suits the size of what blows up. */
     static void add(Entity entity) {
-        add(Math.max(entity.getWidth(), entity.getHeight()) < 10 ? SMALL : MEDIUM, entity.getCenterX(), entity.getCenterY());
+        add(sizeFor(entity.getHeight()), entity.getCenterX(), entity.getCenterY());
+    }
+
+    /** The size for something this many pixels high. One on a wall is turned, so its height is its length there. */
+    static String sizeFor(float height) {
+        if(height < 10) return TINY;
+        return height < 20 ? SMALL : MEDIUM;
     }
 
     @Override
