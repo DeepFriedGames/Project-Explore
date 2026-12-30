@@ -16,6 +16,8 @@
 | **[5. It shines](#milestone-5-it-shines)** | The same game, looking and sounding its best | Not estimated yet | |
 | **[6. It's finished](#milestone-6-its-finished)** | Version 1.0 on sale or free to download | 30 to 50 hours | |
 
+Each is also a [milestone on GitHub](https://github.com/DeepFriedGames/Project-Explore/milestones), for attaching issues to.
+
 The first estimate, at five steady hours a week, was 3 to 5 months to release 1 and 9 to 14 months to version 1.0. **Both are too short now.** They came before the midasium economy, the water and lighting work, and the polish milestone. Estimate again after milestone 1.
 
 These count **your** time: deciding, playing, reviewing and approving. Agents do most of the coding, so your review time sets the pace.
@@ -145,6 +147,8 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 5. A short playtest.
 
 **Aim for three cycles**, giving five planet types and five bosses. The ending needs four of them: Terran (early), Ringed (mid), Aquatic and Gaseous (late). **Suggested order:** Rocky, Aquatic, then Gaseous with Galvani and the ending. The other three are a bonus, not a requirement. During the first cycle, also build a fixed first planet that teaches move, jump, shoot and oxygen through its layout.
+
+**Oxygen and armor changes** ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193)) are also in this milestone. Armor blocks a share of oxygen damage, each hit's oxygen damage drains away quickly as a suit leak, and the air drains at new rates. This replaces the [rule in WORLDS.md](WORLDS.md#air-for-each-planet-type) that how fast oxygen drains depends on armor, not on the planet: the planet's air will matter too, and in STANDARD air oxygen will no longer run down by itself. The owner has decided these rules, but not yet most of the damage numbers. Tune each planet type's air as it's built.
 
 **Also in this milestone,** from [ECONOMY.md](ECONOMY.md), and not yet in the time estimates:
 
