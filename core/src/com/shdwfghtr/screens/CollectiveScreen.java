@@ -37,6 +37,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         super.show();
         GdxGame.getAudioService().setMusic("Intro");
         content.setFillParent(true);
+        content.pad(0, 16, 0, 16); //off the edges of a small screen
         table.addActor(content);
 
         back = new TextButton(Messages.BACK, GdxGame.getUiService().getSkin());
@@ -103,8 +104,9 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         item.left();
         item.add(label(name, "font", Color.WHITE)).left().row();
         item.add(label(description, "font", Color.LIGHT_GRAY)).left();
-        content.add(item).width(430).left();
-        content.add(label(format(price), "font", Color.WHITE)).width(150).right().padRight(20);
+        //these widths can give way, so that the columns also fit on a small screen
+        content.add(item).prefWidth(430).left();
+        content.add(label(format(price), "font", Color.WHITE)).prefWidth(150).right().padRight(20);
 
         long missing = price - DataService.getMidasium();
         Actor state;
@@ -125,7 +127,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         }
         Cell<Actor> cell = content.add(state);
         if(state instanceof TextButton) cell.size(120, 44);
-        else cell.width(180);
+        else cell.prefWidth(180);
         content.row().padTop(14);
     }
 

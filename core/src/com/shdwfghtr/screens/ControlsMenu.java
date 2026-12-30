@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.CheckBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -44,6 +45,7 @@ public class ControlsMenu extends Menu {
 	private ControllerAdapter adapter;
 	private Selector selector;
 	private boolean listening; //whether a gamepad's next press is the new setting
+	private Table selectionTable, inputTable; //the two columns of settings
 	private final InputListener touchListener = new InputListener() {
 		@Override
 		public boolean touchDown(InputEvent event, float screenX, float screenY, int pointer, int button) {
@@ -149,7 +151,7 @@ public class ControlsMenu extends Menu {
 		};
 
 		//a Table for the input selections
-		Table selectionTable = new Table(GdxGame.getUiService().getSkin());
+		selectionTable = new Table(GdxGame.getUiService().getSkin());
 
 		//first a list of possible input devices to choose from
 		Label selectLabel = new Label("Choose Input Device:", GdxGame.getUiService().getSkin());
@@ -306,7 +308,7 @@ public class ControlsMenu extends Menu {
 
 		//finally, all of the inputs received by the game
 		//these buttons have their own Table as well
-		final Table inputTable = new Table(GdxGame.getUiService().getSkin());
+		inputTable = new Table(GdxGame.getUiService().getSkin());
 
 		for(final String key : ControllerService.INPUT_LIST) {
 			//along with all of the buttons used to change the input values
@@ -413,8 +415,22 @@ public class ControlsMenu extends Menu {
 	@Override
 	public void resize(int width, int height) {
 		super.resize(width, height);
+		fitRows();
 		layoutControls();
 		if(inputDialog.hasParent()) placeInputDialog();
+	}
+
+	/** On a short screen the rows move closer together and start below the Back button. */
+	private void fitRows() {
+		boolean isShort = GdxGame.getUiService().getStage().getHeight() < UserInterfaceService.UI_HEIGHT;
+		for(Table column : new Table[]{selectionTable, inputTable}) {
+			for(Cell<?> cell : column.getCells())
+				cell.pad(isShort ? 2 : 5);
+			column.invalidate();
+		}
+		if(isShort) table.top().padTop(56);
+		else table.center().padTop(0);
+		table.invalidate();
 	}
 
 	private void layoutControls() {

@@ -26,13 +26,13 @@ public class UserInterfaceService implements Disposable {
     //How big the interface is: 1 looks as it does in the normal PC window, 1.2 is a fifth bigger
     private static final float UI_ZOOM = 1f;
     //The least space the interface has for its layout, which is the size of the normal PC window.
-    //This is scaled to fit the screen, and the longer side of the screen gets extra space.
+    //This is scaled to fit the screen, and the longer side of the screen gets extra space. See UiViewport for small screens.
     public static final float UI_WIDTH = CAM_WIDTH * 3 / UI_ZOOM;
     public static final float UI_HEIGHT = CAM_HEIGHT * 3 / UI_ZOOM;
     /** For measuring text. It's shared, so use the answer before measuring anything else. */
     public static final GlyphLayout GLYPH = new GlyphLayout();
 
-    private final Stage stage = new Stage(new ExtendViewport(UI_WIDTH, UI_HEIGHT));
+    private final Stage stage = new Stage(new UiViewport());
     private Skin skin; //only once everything is loaded
     private final Array<String> messages = new Array<String>();
     /** How many times larger than the camera the desktop window is. The desktop launcher raises it on dense screens. */
@@ -41,6 +41,21 @@ public class UserInterfaceService implements Disposable {
     private final HashMap<String, Cursor> cursors = new HashMap<String, Cursor>();
     private final Vector2 pointer = new Vector2();
     private String cursor = "";
+
+    /** Scales the interface up with the screen, but never below one screen pixel for each of its own, because
+     *  shrinking loses whole rows of the letters and maps. A screen that's too small gets less space instead. */
+    static class UiViewport extends ExtendViewport {
+        UiViewport() {
+            super(UI_WIDTH, UI_HEIGHT);
+        }
+
+        @Override
+        public void update(int screenWidth, int screenHeight, boolean centerCamera) {
+            setMinWorldWidth(Math.min(UI_WIDTH, screenWidth));
+            setMinWorldHeight(Math.min(UI_HEIGHT, screenHeight));
+            super.update(screenWidth, screenHeight, centerCamera);
+        }
+    }
 
     public UserInterfaceService() {
         Gdx.input.setInputProcessor(stage);

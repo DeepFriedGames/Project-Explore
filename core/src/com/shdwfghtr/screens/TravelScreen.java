@@ -421,7 +421,9 @@ public class TravelScreen extends Menu implements Selector.Screen {
                     "  Type: " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
                     "  Gravity: " + loader.world.getGravityLabel() + '\n' +
                     "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect), style);
-            float x = menuHeader.getX() + i / rows * (menu.getBreak() + 2 * PauseMenuTable.BORDER),
+            //a column is never narrower than in the smallest usual window, or the text of two would run together
+            float column = Math.max(menu.getBreak(), (UserInterfaceService.UI_WIDTH - 16) / 4) + 2 * PauseMenuTable.BORDER;
+            float x = menuHeader.getX() + i / rows * column,
                     y = menuHeader.getY() - labelHeight * (i % rows + 1);
             label.addListener(new ClickListener(){
                 @Override
