@@ -30,6 +30,7 @@ class DesktopLauncher {
 		UserInterfaceService.windowScale = chooseScale();
 		config.setWindowedMode(UserInterfaceService.CAM_WIDTH * UserInterfaceService.windowScale,
 				UserInterfaceService.CAM_HEIGHT * UserInterfaceService.windowScale);
+		config.setWindowSizeLimits(UserInterfaceService.SMALLEST_WIDTH, UserInterfaceService.SMALLEST_HEIGHT, -1, -1); //-1: no limit
 		//the saves stay where the game has always kept them: the .prefs folder in the player's own folder
 		new Lwjgl3Application(new GdxGame(new DesktopServices()), config);
 	}
