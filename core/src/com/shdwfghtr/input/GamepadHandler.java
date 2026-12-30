@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerListener;
+import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -17,6 +18,9 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
 	private static final float AIM_ZONE = 0.5f;  //a push this far can be for aiming or crouching
 	public static Controller GAMEPAD;
+	private static final int NONE = -1;
+	//Start, Back or Select, pressed to close a menu. That waits until it's let go of, so the player can get ready first
+	private int closing = NONE;
 	private boolean pushedX, pushedY; //the left stick, for menus
 
     @Override
@@ -77,25 +81,29 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 	public boolean buttonDown(Controller controller, int buttonCode) {
 		if(isClosed()) return false;
 		if(player != null && isMenuOpen()) {
-			pressInMenu(GamepadButtons.getMenuAction(controller.getMapping(), buttonCode), buttonCode);
+			pressInMenu(controller.getMapping(), buttonCode);
 			return true;
 		}
 		return super.inputDown(new InputEvent(), buttonCode);
 	}
 
 	/** In a menu every button has its usual meaning, whatever the player uses it for during play. */
-	private void pressInMenu(GamepadButtons.MenuAction action, int code) {
+	private void pressInMenu(ControllerMapping mapping, int button) {
+		GamepadButtons.MenuAction action = GamepadButtons.getMenuAction(mapping, button);
 		//the player's own pause and back buttons still close the menu, when they're let go of
-		if(action == null && (code == ControllerService.getInput("start") || code == ControllerService.getInput("back"))) return;
-		take(code);
+		if(action == null && (button == ControllerService.getInput("start") || button == ControllerService.getInput("back"))) return;
+		take(button);
 		if(action == null) return;
 		switch(action) {
 			case CONFIRM: gameScreen.menuConfirm(); break;
 			case START: //on the pause page it resumes
 				if(isDialogOpen()) gameScreen.menuConfirm();
-				else gameScreen.menuCancel();
+				else closing = button;
 				break;
-			case CANCEL: gameScreen.menuCancel(); break;
+			case CANCEL:
+				if(button == mapping.buttonB) gameScreen.menuCancel();
+				else closing = button;
+				break;
 			case LEFT: case UP: gameScreen.menuMove(-1); break;
 			case RIGHT: case DOWN: gameScreen.menuMove(1); break;
 		}
@@ -103,7 +111,12 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public boolean buttonUp(Controller controller, int buttonCode) {
-		return !isClosed() && super.inputUp(new InputEvent(), buttonCode);
+		if(isClosed()) return false;
+		boolean closes = buttonCode == closing;
+		if(closes) closing = NONE;
+		boolean handled = super.inputUp(new InputEvent(), buttonCode);
+		if(closes && isMenuOpen()) gameScreen.menuCancel();
+		return handled || closes;
 	}
 
 	/** A phone's own Back key doesn't belong to the gamepad, so it arrives as a key, as Escape does on a computer. */
