@@ -151,6 +151,14 @@ The game says "SUIT LEAK!" and "PRESSURE! ARMOR -1" the first time on each visit
    - An idea: if the player died by falling here in an earlier run, one of the suits is theirs. That would be a small record that survives death, but gives no advantage.
    - Metroid Fusion also has an enemy that copies the hero. Ours should stay clearly different: many suits, empty inside, with lightning jumping between them.
 
+## Dead ends
+
+A way that leads nowhere should be short and pay (#153). `Branches.java` sees to that before any room is chosen, on the plan of the planet:
+
+1. It cuts off every room that isn't on some way from the start to the boss. If too few rooms are left, another plan is drawn.
+2. It adds one branch for each upgrade, and more until there are 3 (`COUNT`). Each is 2 or 3 rooms long (`LONGEST`), and the upgrade's room, or a hall, is at its end. So upgrades aren't on the way to the boss.
+3. A branch without an upgrade that a new player can carry out gets 8 gold blocks (`Economy.BRANCH_BLOCKS`) instead. `Climbs.addGold` puts them at its end, or in the room before that if there's no space. They count towards the planet's usual gold.
+
 ## Leading the player
 
 **The owner's plan:** rooms use leading lines and strong contrast to guide the player. Tiles, background textures and world generation all help. Early worlds lead plainly to the key items and the boss. Later worlds can troll the player now and then.

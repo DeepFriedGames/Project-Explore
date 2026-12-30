@@ -198,8 +198,8 @@ public class Soak {
             if (isThere && goal.isEmpty()) { Jumps perfect = new Jumps(g, felt(gravity), false); bad.add(boss(perfect, perfect.reachFrom(perfect.start)).isEmpty() ? "boss_too_high_to_jump_to" : "boss_needs_perfect_jumps"); }
             else if (isThere && !unlocks()) bad.add("boss_behind_a_lock");
             if (easy.start >= 0) goal.set(easy.start);
-            BitSet stuck = easy.stuck(reached, goal); // in an item room, the item is the way out
-            if (stuck.stream().anyMatch(f -> !names[easy.roomOf(f)].startsWith("item"))) bad.add("no_way_back_out");
+            BitSet stuck = easy.stuck(reached, goal);
+            if (stuck.stream().anyMatch(f -> !wayOut(names[easy.roomOf(f)]))) bad.add("no_way_back_out");
             withoutGold(!boss(easy, reached).isEmpty(), bad.contains("no_way_back_out"), bad);
             open(false); if (end.start >= 0) new DeadEnds(end.tiles, names).check(end, endReached, locks, bad);
             return bad;
@@ -210,8 +210,10 @@ public class Soak {
             Jumps j = new Jumps(gone, felt(gravity), true); BitSet reached = j.reachFrom(j.start), goal = boss(j, reached);
             if (reachedBoss && goal.isEmpty()) bad.add("boss_needs_a_gold_block");
             if (j.start >= 0) goal.set(j.start);
-            if (!wasStuck && j.stuck(reached, goal).stream().anyMatch(f -> !names[j.roomOf(f)].startsWith("item"))) bad.add("no_way_back_out_once_gold_blocks_are_gone");
+            if (!wasStuck && j.stuck(reached, goal).stream().anyMatch(f -> !wayOut(names[j.roomOf(f)]))) bad.add("no_way_back_out_once_gold_blocks_are_gone");
         }
+        /** Where the item itself is the way out: the ball, the bombs, the wall jump and the double jump. */
+        static boolean wayOut(String room) { return room.startsWith("item") && "CBWJ".indexOf(room.charAt(4)) >= 0; }
         BitSet boss(Jumps j, BitSet reached) { BitSet b = new BitSet(); reached.stream().filter(f -> names[j.roomOf(f)].startsWith("boss")).forEach(b::set); return b; }
 
         /** Shoots every switch that can be got at, goes through the doors that opens, and so on until the boss. */

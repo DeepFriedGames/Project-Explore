@@ -19,6 +19,9 @@ public class WorldLoaderTest {
         FakeGdx.install();
     }
 
+    /** Of the planet that was made last. */
+    static char[][] plan;
+
     /** Sets a planet up as TravelScreen does, and makes it. */
     static World make(long seed, int type) {
         return make(seed, type, null);
@@ -37,6 +40,7 @@ public class WorldLoaderTest {
         world.index = type;
         world.upgrades = upgrades;
         loader.world = world;
+        plan = loader.charMap;
         loader.run();
         return world;
     }

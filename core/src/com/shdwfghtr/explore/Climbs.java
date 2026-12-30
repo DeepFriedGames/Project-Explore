@@ -25,10 +25,13 @@ class Climbs {
     /** How many times the pits of one planet may be worked on: each pit that's looked at and each ledge that's tried
      *  counts as one. It's counted and not timed, so the same seed gives the same planet on every device. The way to the
      *  boss has no such limit. */
-    private static final int MAX_PIT_WORK = 350;
+    private static final int MAX_PIT_WORK = 120, MAX_BRANCH_WORK = 25; //the same for ledges on the ways into branches
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
     private static final int FAR = Integer.MAX_VALUE;
+    private static final int REACH = 4; //rows above the player's feet that a jump surely gets to
     private static final int GOLD_FAR = 16; //tiles from a pit in which gold blocks may have to go
+
+    private static final int[][] SIDES = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
     private final World world;
     private final int columns, rows;
@@ -37,6 +40,9 @@ class Climbs {
     private int triesLeft, nearestYet, workLeft = FAR;
     private int detour; //how much further from the goal than the player already gets a ledge may be
     int added; //ledges
+    private int goldGoal; //how many blocks the planet should have
+    private final HashSet<Integer> gold = new HashSet<Integer>(); //the blocks that were added, by column and row
+    private final HashMap<Integer, Character> ground = new HashMap<Integer, Character>(); //what was there before each of them
     private JumpMap without; //the same planet without its gold blocks, and its tiles
     private char[][] goneBefore;
 
@@ -51,7 +57,8 @@ class Climbs {
         map = new JumpMap(tiles, World.GRAVITY * Math.min(world.gravity, World.STANDARD_GRAVITY));
     }
 
-    void addLedges() {
+    /** @param branches the player should get into these too */
+    void addLedges(Branches branches) {
         ArrayList<JumpMap.Floor> start = getStart(map);
         if(start.isEmpty()) return;
         int boss = find(Letter.BOSS);
@@ -61,15 +68,36 @@ class Climbs {
                 for(int x = 0; x < columns; x++)
                     if(isMajorUpgrade(x, y) && !isRoomReached(map.reachFrom(getStart(map)), y * columns + x))
                         connectTo(getStart(map), y * columns + x);
+        workLeft = MAX_BRANCH_WORK;
+        for(int i = 0; i < branches.ends.size; i++) {
+            connectToRoom(branches.before.get(i));
+            connectToRoom(branches.ends.get(i));
+        }
         addWaysOut(boss);
     }
 
     /** Adds ledges until the player can get to the room of this tile, if that's possible. */
     private void connectTo(ArrayList<JumpMap.Floor> start, int goal) {
-        HashSet<Integer> room = new HashSet<Integer>();
-        room.add(getRoom(goal % columns, goal / columns));
         int[][] distance = createDistance();
         distance[goal / columns][goal % columns] = 0;
+        connectTo(start, getRoom(goal % columns, goal / columns), distance);
+    }
+
+    /** The same for a room where any place will do. */
+    private void connectToRoom(int number) {
+        ArrayList<JumpMap.Floor> start = getStart(map);
+        int left = number % world.getWidth() * Sector.WIDTH, bottom = number / world.getWidth() * Sector.HEIGHT;
+        if(isRoomReached(map.reachFrom(start), bottom * columns + left)) return;
+        int[][] distance = createDistance();
+        for(int y = bottom; y < bottom + Sector.HEIGHT; y++)
+            for(int x = left; x < left + Sector.WIDTH; x++)
+                if(isOpen(x, y)) distance[y][x] = 0;
+        connectTo(start, number, distance);
+    }
+
+    private void connectTo(ArrayList<JumpMap.Floor> start, int number, int[][] distance) {
+        HashSet<Integer> room = new HashSet<Integer>();
+        room.add(number);
         spread(distance);
         //some ways start by going back a little, which is only tried when the straight search fails
         if(!connect(start, distance, room, null)) {
@@ -88,21 +116,18 @@ class Climbs {
         return false;
     }
 
-    /** Wherever the player can get to, except for item rooms, they must be able to get on to the boss or back to the
-     *  start. In item rooms the item is the way out. */
+    /** Wherever the player can get to, they must be able to get on to the boss or back to the start, except where an
+     *  item is the way out. */
     private void addWaysOut(int boss) {
         HashSet<Integer> givenUp = new HashSet<Integer>();
         workLeft = MAX_PIT_WORK;
         while(added < MAX_LEDGES && workLeft-- > 0) {
             ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start);
-            HashSet<JumpMap.Floor> fine = new HashSet<JumpMap.Floor>(start);
-            for(JumpMap.Floor floor : reached)
-                if(boss >= 0 && getRoom(floor) == getRoom(boss % columns, boss / columns)) fine.add(floor);
-            fine = leadingTo(map, reached, fine);
+            HashSet<JumpMap.Floor> fine = getFine(map, start, reached, boss);
 
             JumpMap.Floor stuck = null;
             for(JumpMap.Floor floor : reached)
-                if(!fine.contains(floor) && !givenUp.contains(getKey(floor)) && !isItemRoom(getMiddle(floor), floor.row))
+                if(!fine.contains(floor) && !givenUp.contains(getKey(floor)) && !isItemWayOut(getMiddle(floor), floor.row))
                     if(stuck == null || floor.row > stuck.row) stuck = floor; //from the top down, as others may lead there
             if(stuck == null) return;
 
@@ -280,13 +305,13 @@ class Climbs {
     // ---- gold ------------------------------------------------------------
 
     /** Broken gold blocks never come back. Where the player couldn't get out again without them, or on to the boss, they
-     *  become breakable blocks without gold, which do come back. Returns those, by column and row like addGold. */
+     *  become breakable blocks without gold, which do come back, or the ground that addGold made them from. Returns those, by column and row like addGold. */
     HashSet<Integer> replaceNeededGold() {
         HashSet<Integer> replaced = new HashSet<Integer>();
         int boss = find(Letter.BOSS);
         HashSet<Integer> stuckBefore = new HashSet<Integer>();
         for(JumpMap.Floor floor : getStuck(map, boss)) stuckBefore.add(getRoom(floor));
-        for(int near = 4; near <= GOLD_FAR; near *= 2) {
+        for(int near = 2; near <= GOLD_FAR; near *= 2) {
             char[][] gone = new char[rows][];
             ArrayList<int[]> changed = new ArrayList<int[]>();
             for(int y = 0; y < rows; y++) {
@@ -305,71 +330,170 @@ class Climbs {
                 for(int y = Math.max(0, floor.row - near); y < Math.min(rows, floor.row + near); y++)
                     for(int x = Math.max(0, left); x <= Math.min(columns - 1, right); x++)
                         if(tiles[y][x] == '@') {
-                            setTile(x, y, '#');
+                            Character before = ground.get(y * columns + x);
+                            setTile(x, y, before == null ? '#' : before); //what addGold added becomes ground again
                             replaced.add(y * columns + x);
                         }
             }
             if(fine) break;
         }
-        //both are solid and breakable, so the map of the jumps is still right
+        gold.removeAll(replaced);
+        //# is as solid and breakable as @, and the map of the jumps was made before addGold, so it's still right
         return replaced;
     }
 
-    /** Where the player can get to, but neither back from nor on to the boss. Item rooms don't count: the item is the way out. */
+    /** Where the player can get to, but neither back from nor on to the boss. Places where an item is the way out don't count. */
     private ArrayList<JumpMap.Floor> getStuck(JumpMap map, int boss) {
         ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start), stuck = new ArrayList<JumpMap.Floor>();
-        HashSet<JumpMap.Floor> fine = new HashSet<JumpMap.Floor>(start);
+        HashSet<JumpMap.Floor> fine = getFine(map, start, reached, boss);
         for(JumpMap.Floor floor : reached)
-            if(boss >= 0 && getRoom(floor) == getRoom(boss % columns, boss / columns)) fine.add(floor);
-        fine = leadingTo(map, reached, fine);
-        for(JumpMap.Floor floor : reached)
-            if(!fine.contains(floor) && !isItemRoom(getMiddle(floor), floor.row)) stuck.add(floor);
+            if(!fine.contains(floor) && !isItemWayOut(getMiddle(floor), floor.row)) stuck.add(floor);
         return stuck;
     }
 
-    /** Turns some ground into gold blocks, where a player without upgrades can stand and shoot it, and get back. Each one
-     *  has solid ground behind and beside it, so breaking it opens no new way. Returns where they are.
-     *  @param random its own numbers, so the rest of the planet stays the same */
-    HashSet<Integer> addGold(Random random) {
+    /** Of the floors that the player can get to, those with a way on to the boss or back to the start. */
+    private HashSet<JumpMap.Floor> getFine(JumpMap map, ArrayList<JumpMap.Floor> start, ArrayList<JumpMap.Floor> reached, int boss) {
+        HashSet<JumpMap.Floor> goals = new HashSet<JumpMap.Floor>(start);
+        for(JumpMap.Floor floor : reached)
+            if(boss >= 0 && getRoom(floor) == getRoom(boss % columns, boss / columns)) goals.add(floor);
+        return leadingTo(map, reached, goals);
+    }
+
+    /** Turns some ground into gold blocks, where a player without upgrades can stand and shoot it, and get away again. Each one
+     *  has solid ground behind and beside it, so breaking it opens no new way. Returns where they
+     *  are, with those from earlier calls. A later call makes up for the ones that replaceNeededGold took away.
+     *  @param random its own numbers, so the rest of the planet stays the same
+     *  @param branches get theirs first, unless the upgrade there is reward enough */
+    HashSet<Integer> addGold(Random random, Branches branches) {
         ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start);
         int boss = find(Letter.BOSS), blocks = 0;
         for(char[] row : tiles)
             for(char c : row)
-                if(c == '@') blocks++;
+                if(c == Letter.GOLD) blocks++;
+        if(goldGoal == 0) goldGoal = Math.max(blocks + Economy.MORE_BLOCKS, Economy.GOLD_BLOCKS);
         ArrayList<Integer> places = new ArrayList<Integer>();
-        for(JumpMap.Floor floor : leadingTo(map, reached, new HashSet<JumpMap.Floor>(start))) {
+        HashSet<JumpMap.Floor> fine = getFine(map, start, reached, boss);
+        for(JumpMap.Floor floor : fine) {
             if(boss >= 0 && getRoom(floor) == getRoom(boss % columns, boss / columns)) continue;
             for(int x = (floor.from + JumpMap.BODY / 2) / JumpMap.PER_TILE; x <= (floor.to + JumpMap.BODY / 2) / JumpMap.PER_TILE; x++) {
                 //a wall in front of the gun, or the floor, to jump and shoot down at
                 int[][] around = {{x - 1, floor.row + 1}, {x + 1, floor.row + 1}, {x, floor.row - 1}};
                 for(int[] place : around)
-                    if(canBeGold(place[0], place[1]) && !places.contains(place[1] * columns + place[0]))
+                    if(canBeGold(place[0], place[1], true) && !places.contains(place[1] * columns + place[0]))
                         places.add(place[1] * columns + place[0]);
             }
         }
         Collections.sort(places); //the floors come in no particular order
         Collections.shuffle(places, random);
-        HashSet<Integer> gold = new HashSet<Integer>();
-        int more = Math.max(Economy.MORE_BLOCKS, Economy.GOLD_BLOCKS - blocks);
-        for(int i = 0; i < places.size() && gold.size() < more; i++) {
-            int x = places.get(i) % columns, y = places.get(i) / columns;
-            if(!canBeGold(x, y)) continue; //the one before may be next to it
-            setTile(x, y, '@');
-            gold.add(places.get(i));
+        for(int i = 0; i < branches.ends.size; i++) {
+            if(hasReward(branches.ends.get(i), reached, fine)) continue;
+            int end = branches.ends.get(i), before = branches.before.get(i), left = Economy.BRANCH_BLOCKS;
+            for(int place : gold)
+                if(getRoom(place % columns, place / columns) == end || getRoom(place % columns, place / columns) == before) left--;
+            left = turnToGold(places, end, left);
+            left = turnToGold(places, before, left); //what doesn't fit
+            pileUpGold(fine, before, pileUpGold(fine, end, left));
         }
+        blocks = 0;
+        for(char[] row : tiles)
+            for(char c : row)
+                if(c == Letter.GOLD) blocks++;
+        turnToGold(places, -1, goldGoal - blocks);
         return gold;
     }
 
-    /** Whether it's plain ground, open on one side only. */
-    private boolean canBeGold(int x, int y) {
-        if(x < 1 || y < 1 || x >= columns - 1 || y >= rows - 1 || !Character.isDigit(tiles[y][x])) return false;
-        int open = 0;
-        for(int[] side : new int[][]{{x - 1, y}, {x + 1, y}, {x, y - 1}, {x, y + 1}}) {
-            if(isDoor(side[0], side[1])) return false;
-            if(!Tile.isSolid(tiles[side[1]][side[0]])) open++;
-            else if(JumpMap.isFragile(tiles[side[1]][side[0]])) return false;
+    /** Returns how many didn't fit.
+     *  @param room only there, or anywhere if it's -1 */
+    private int turnToGold(ArrayList<Integer> places, int room, int count) {
+        for(int i = 0; i < places.size() && count > 0; i++) {
+            int x = places.get(i) % columns, y = places.get(i) / columns;
+            if(room >= 0 && getRoom(x, y) != room) continue;
+            if(ground.containsKey(places.get(i))) continue; //already gold, or was and mustn't be
+            if(!canBeGold(x, y, room >= 0)) continue; //the one before may be next to it
+            ground.put(places.get(i), tiles[y][x]);
+            setTile(x, y, Letter.GOLD);
+            gold.add(places.get(i));
+            count--;
         }
-        return open == 1;
+        return count;
+    }
+
+    /** Puts gold blocks on the ground of a room, one or two high. Without them the room is as it was. Returns how many
+     *  didn't fit. */
+    private int pileUpGold(HashSet<JumpMap.Floor> fine, int room, int count) {
+        if(count == 0) return 0;
+        int left = room % world.getWidth() * Sector.WIDTH, bottom = room / world.getWidth() * Sector.HEIGHT;
+        for(int layer = 0; layer < 2; layer++)
+            for(int y = Math.max(1, bottom); y < bottom + Sector.HEIGHT - 3; y++)
+                for(int x = left + 2; x < left + Sector.WIDTH - 2 && count > 0; x++) {
+                    if(tiles[y + layer][x] != ' ' || isDoor(x, y + layer) || ground.containsKey((y + layer) * columns + x)) continue;
+                    if(layer == 0 ? !isWall(x, y - 1) || !isStoodOn(fine, x, y) : tiles[y][x] != Letter.GOLD || !gold.contains(y * columns + x)) continue;
+                    ground.put((y + layer) * columns + x, ' ');
+                    setTile(x, y + layer, Letter.GOLD);
+                    gold.add((y + layer) * columns + x);
+                    count--;
+                }
+        return count;
+    }
+
+    private static boolean isStoodOn(HashSet<JumpMap.Floor> floors, int x, int y) {
+        for(JumpMap.Floor floor : floors)
+            if(floor.row == y && floor.from < (x + 1) * JumpMap.PER_TILE && floor.to + JumpMap.BODY > x * JumpMap.PER_TILE) return true;
+        return false;
+    }
+
+    /** Whether this room has an upgrade that a player without any can take. They must be able to carry a smaller one back
+     *  out. A major one can be the way out itself.
+     *  @param fine the floors that lead back to the start or on to the boss */
+    private boolean hasReward(int room, ArrayList<JumpMap.Floor> reached, HashSet<JumpMap.Floor> fine) {
+        int left = room % world.getWidth() * Sector.WIDTH, bottom = room / world.getWidth() * Sector.HEIGHT;
+        String name = getSector(left, bottom).getName();
+        if(!name.startsWith("item")) return false;
+        for(int y = bottom; y < bottom + Sector.HEIGHT; y++)
+            for(int x = left; x < left + Sector.WIDTH; x++)
+                if(tiles[y][x] == name.charAt(4) || (tiles[y][x] == Letter.ARMOR && name.charAt(4) == Room.ARMOR)) {
+                    boolean small = name.charAt(4) == Room.OXYGEN_TANK || name.charAt(4) == Room.MISSILES || name.charAt(4) == Room.ARMOR;
+                    for(JumpMap.Floor floor : reached)
+                        if((!small || fine.contains(floor)) && touches(floor, x, y)) return true;
+                }
+        return false;
+    }
+
+    /** Whether the player touches this tile, standing on this floor or in a jump straight up. */
+    private boolean touches(JumpMap.Floor floor, int x, int y) {
+        if(floor.row > y || floor.row < y - REACH || floor.from >= (x + 1) * JumpMap.PER_TILE || floor.to + JumpMap.BODY <= x * JumpMap.PER_TILE) return false;
+        for(int row = floor.row; row < y; row++)
+            if(Tile.isSolid(tiles[row][x])) return false;
+        return true;
+    }
+
+    /** Whether it's plain ground, open on one side only.
+     *  @param inRows whether it may be a pipe too, and have other gold beside it that's open on the same side, which
+     *                leaves a shallow hollow. That's for branches, where many blocks have to fit into little space */
+    private boolean canBeGold(int x, int y, boolean inRows) {
+        if(x < 1 || y < 1 || x >= columns - 1 || y >= rows - 1) return false;
+        if(!Character.isDigit(tiles[y][x]) && !(inRows && "-|".indexOf(tiles[y][x]) >= 0)) return false;
+        int[] open = null;
+        for(int[] side : SIDES) {
+            if(isDoor(x + side[0], y + side[1])) return false;
+            if(Tile.isSolid(tiles[y + side[1]][x + side[0]])) continue;
+            if(open != null) return false;
+            open = side;
+        }
+        if(open == null) return false;
+        for(int[] side : SIDES) {
+            int nextX = x + side[0], nextY = y + side[1];
+            if(side == open || !JumpMap.isFragile(tiles[nextY][nextX])) continue;
+            boolean behind = side[0] == -open[0] && side[1] == -open[1];
+            if(!inRows || behind || tiles[nextY][nextX] != '@' || !isPlainGold(nextX, nextY, open)) return false;
+        }
+        return true;
+    }
+
+    /** Whether this gold is open on that side, with solid ground behind it. */
+    private boolean isPlainGold(int x, int y, int[] open) {
+        return x > 0 && y > 0 && x < columns - 1 && y < rows - 1
+                && !Tile.isSolid(tiles[y + open[1]][x + open[0]]) && isWall(x - open[0], y - open[1]);
     }
 
     // ---- the map ---------------------------------------------------------
@@ -456,6 +580,12 @@ class Climbs {
 
     private boolean isItemRoom(int x, int y) {
         return getSector(x, y).getName().contains("item");
+    }
+
+    /** In the rooms of the ball, the bombs, the wall jump and the double jump. The others don't help anyone out of a pit. */
+    private boolean isItemWayOut(int x, int y) {
+        String name = getSector(x, y).getName();
+        return name.startsWith("item") && "CBWJ".indexOf(name.charAt(4)) >= 0;
     }
 
     private int countRooms(ArrayList<JumpMap.Floor> floors) {
