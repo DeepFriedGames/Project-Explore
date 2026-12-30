@@ -68,6 +68,8 @@ public class UserInterfaceService implements Disposable {
     public void loadSkin() {
         skin = new Skin(Gdx.files.internal("skin/neutralizer-ui.json"));
 
+        //vis-ui 1.5.9 is made for libGDX 1.14.1 and would warn about 1.14.2, which only fixes bugs
+        VisUI.setSkipGdxVersionCheck(true);
         if(!VisUI.isLoaded()) VisUI.load(skin);
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);

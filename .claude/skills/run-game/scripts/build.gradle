@@ -5,7 +5,7 @@ repositories { mavenCentral() }
 java { sourceCompatibility = 8; targetCompatibility = 8 }
 sourceSets { main { java { srcDirs = ['core/src', 'driver'] } } }
 dependencies {
-    def gdx = '1.13.5' // keep in step with gdxVersion in the root build.gradle
+    def gdx = '1.14.2' // keep in step with gdxVersion in the root build.gradle
     implementation "com.badlogicgames.gdx:gdx:$gdx"
     implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdx"
     implementation "com.badlogicgames.gdx:gdx-platform:$gdx:natives-desktop"
@@ -14,7 +14,7 @@ dependencies {
     implementation 'com.badlogicgames.gdx-controllers:gdx-controllers-core:2.2.4'
     implementation 'com.badlogicgames.gdx:gdx-ai:1.8.2'
     implementation 'com.badlogicgames.ashley:ashley:1.7.3'
-    implementation 'com.kotcrab.vis:vis-ui:1.5.7'
+    implementation 'com.kotcrab.vis:vis-ui:1.5.9'
     implementation 'de.golfgl.gdxgamesvcs:gdx-gamesvcs-core:1.0.2'
 }
 compileJava.options.encoding = 'UTF-8'
