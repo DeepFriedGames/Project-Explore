@@ -255,6 +255,7 @@ public class InputHandler extends InputListener {
 
     /** Opens the pause page or asks about leaving. */
     private void openMenu(int code) {
+        closing = NONE; //one still held from the menu before has nothing to do with this one
         if(code == ControllerService.getInput("start")) {
             gameScreen.setState(GameState.PAUSE);
             return;
