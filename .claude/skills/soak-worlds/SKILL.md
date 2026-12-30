@@ -31,7 +31,7 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `boss_needs_perfect_jumps` | Only jumps to the last pixel and moment do |
 | `boss_needs_a_gold_block`, `no_way_back_out_once_gold_blocks_are_gone` | Gold blocks (`@`) stay broken for good. With all of them gone, the boss can't be reached any more, or there's a new pit nobody gets out of |
 | `boss_behind_a_lock` | The boss could be reached, but the switches that open the doors on the way can't be shot |
-| `no_way_back_out` | The player can get into a place, other than an item room, with no way on to the boss or back to the start |
+| `no_way_back_out` | The player can get into a place with no way on to the boss or back to the start. The rooms of the ball, the bombs, the wall jump and the double jump don't count, because the item is the way out |
 | `reward_unreachable_item...` | Can't be reached without upgrades. Never fine for C, W, J, P or I, which the star map promises. B needs the orb, and many of A, M and O need some upgrade |
 | `behind_one_tile_gap_...` | Needs the compression orb. Fine if the orb is found first; a boss here isn't |
 | `boss_file_missing` | The planet type has no boss room (#4). No type in `World.TYPES` should ever show this |
@@ -40,6 +40,11 @@ Each line is `SOAK problem NAME planets=HOW_MANY example_seeds=[...]`. A planet 
 | `room_cut_off`, `no_boss_room`, `start_rooms` | The planet's layout itself is wrong |
 | `same_seed_differs` | The same seed made two different planets, so saves and shared seeds break. Checked on every fifth planet only. One cause is that the generator keeps leftover numbers from the previous planet. The soak clears them, so its own seeds do repeat |
 | `signs_...`, `cracks_...`, `flowers_...`, `side_shoot_...`, `fork_without_a_sign` | A sign that leads the player ([the plan](../../../docs/WORLDS.md#leading-the-player)) points the wrong way, has too long a gap, or is missing. No planet should ever show one of these |
+| `dead_end_too_long`, `too_many_dead_ends` | A way off the route to the boss is over 3 rooms long, or there are more than 3. Those with a major upgrade don't count |
+| `dead_end_without_reward` | A dead end has neither an upgrade that a new player can take and carry out, nor 8 gold blocks that they can break in its last two rooms |
+| `reward_on_the_way` | An upgrade's room is on a route to the boss |
+| `reward_unreachable_itemX`, `reward_no_way_back_itemX` | A new player can't take what's in that room, or can't leave with it. Many rooms are meant to need another upgrade |
+| `door_to_nowhere` | A door opens onto a wall |
 | `checker_error` | A fault in this tool or its limits, not proof of a game bug |
 
 Item letters are listed in the `room-format` skill.
