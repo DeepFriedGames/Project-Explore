@@ -21,6 +21,7 @@ dependencies {
 
 test {
     systemProperty "assets", new File(rootDir, "android/assets").absolutePath
+    inputs.dir new File(rootDir, "android/assets")   // so the tests run again when only a room or a table changed
     testLogging {
         events "failed"
         exceptionFormat "full"

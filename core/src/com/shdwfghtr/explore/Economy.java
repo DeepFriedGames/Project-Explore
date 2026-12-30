@@ -9,7 +9,7 @@ public class Economy {
     public static final long BOSS_MIDASIUM = 200;
     /** A dying boss throws out its payment in this many pieces, which stay until they're picked up. */
     public static final int BOSS_PIECES = 20;
-    //what a beaten creature drops is in Enemy.dropItem
+    //what a beaten creature drops is in assets/drops.txt, and the planet type doesn't multiply it
     /** Blocks are added where the player can get to until a planet has this many, and always at least MORE_BLOCKS. */
     static final int GOLD_BLOCKS = 50, MORE_BLOCKS = 15;
     public static final long EARLY = 1, MID = 3, LATE = 3;

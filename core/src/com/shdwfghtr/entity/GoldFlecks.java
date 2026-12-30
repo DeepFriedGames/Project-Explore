@@ -23,14 +23,26 @@ public class GoldFlecks {
     private static final Random RANDOM = new Random(); //its own, so the planet's numbers stay as they are
 
     public static final Color GOLD = new Color(1, 0.75f, 0, 1);
+    //How a find looks when it's picked up, by what it's worth: under 10, under 100, under 500, and 500 or more.
+    //Each has this many flecks, this wide in pixels, and LARGE of them are LARGE_PIXELS wide instead
+    private static final long[] FROM = {0, 10, 100, 500};
+    static final int[] COUNTS = {1, 4, 8, 14}, PIXELS = {1, 1, 2, 2}, LARGE = {0, 0, 0, 4};
+    static final int LARGE_PIXELS = 3;
     private static long counted;
 
     private static class Fleck {
         float startX, startY, bendX, bendY, x, y, lastX, lastY, time, duration;
-        int picture;
+        int picture, pixels;
     }
 
-    static void add(float x, float y) {
+    /** Which of the four sizes of find this is, from 0 to 3. */
+    static int sizeOfFind(long value) {
+        int size = FROM.length - 1;
+        while(size > 0 && value < FROM[size]) size--;
+        return size;
+    }
+
+    static void add(float x, float y, int pixels) {
         if(!OptionsService.areParticlesEnabled()) return;
         Fleck f = POOL.obtain();
         f.startX = f.x = f.lastX = x;
@@ -41,6 +53,7 @@ public class GoldFlecks {
         f.time = 0;
         f.duration = 0.25f + RANDOM.nextFloat() * 0.18f;
         f.picture = RANDOM.nextInt(2);
+        f.pixels = pixels;
         ACTIVE.add(f);
     }
 
@@ -81,8 +94,9 @@ public class GoldFlecks {
             TextureRegion picture = pictures.get(f.picture);
             float x = MathUtils.lerp(f.lastX, f.x, blend), y = MathUtils.lerp(f.lastY, f.y, blend);
             //a short tail, halfway back to where it was
-            batch.draw(pictures.first(), (x + f.lastX) / 2 - 1, (y + f.lastY) / 2 - 1);
-            batch.draw(picture, x - 1, y - 1);
+            float half = f.pixels / 2f;
+            batch.draw(pictures.first(), (x + f.lastX) / 2 - half, (y + f.lastY) / 2 - half, f.pixels, f.pixels);
+            batch.draw(picture, x - half, y - half, f.pixels, f.pixels);
         }
     }
 
