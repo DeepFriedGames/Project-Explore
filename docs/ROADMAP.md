@@ -101,7 +101,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
 | ✅ | Test 1,000 planets for reachable bosses | World engineer |
 | ✅ | Save version number: start fresh when it changes, because items are saved by position | Builder |
-| ◐ | Move to newer libraries, [one step at a time](#library-upgrades): up to libGDX 1.13.5 is done, and 1.14.x is left (#122) | Builder |
+| ✅ | Move to newer libraries, [one step at a time](#library-upgrades): libGDX 1.14.2 is done (#122) | Builder |
 | ☐ | Decide the licence, and list where all art and audio came from | You |
 
 **Done when:** someone who didn't build the game wins a run without help, both bosses can be beaten ten times in a row without a crash, and the 1,000-planet test passes.
@@ -226,10 +226,9 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 | Now | Move to | Why | When |
 |---|---|---|---|
-| libGDX 1.13.5 | Current 1.14.x release | Years of fixes. Upgrade one version at a time | Release 1 |
 | Android target 30, minimum 21 | Target 36 | Google Play requires 36 for new apps. **Decided by the owner:** anything below Android 11 (30) can be dropped, so the minimum never has to hold up an upgrade | With Android |
 
-**Already done:** JUnit tests and an automatic build on GitHub, the LWJGL 3 desktop, Java 8 language level with JDK 17 to build, Gradle 8.14.9 and Android plugin 8.9.3.
+**Already done:** JUnit tests and an automatic build on GitHub, the LWJGL 3 desktop, libGDX 1.14.2 (one version at a time), Java 8 language level with JDK 17 to build, Gradle 8.14.9 and Android plugin 8.9.3.
 
 **Not recommended:** switching engine, or rewriting everything as an entity-component system. Neither fixes a problem players have.
 

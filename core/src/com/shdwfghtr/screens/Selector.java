@@ -213,7 +213,7 @@ class Selector extends Actor {
     /** Takes the keyboard away from a box that's being typed in, and puts the one on the screen away. */
     private void stopTyping() {
         if(!isTyping()) return;
-        ((TextField) stage.getKeyboardFocus()).getOnscreenKeyboard().show(false);
+        ((TextField) stage.getKeyboardFocus()).getOnscreenKeyboard().close();
         stage.setKeyboardFocus(home);
     }
 

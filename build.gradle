@@ -24,7 +24,7 @@ allprojects {
     version = '1.0'
     ext {
         appName = "Project Explore"
-        gdxVersion = '1.13.5'
+        gdxVersion = '1.14.2'
         roboVMVersion = '2.3.12'
         box2DLightsVersion = '1.5'
         ashleyVersion = '1.7.3'
@@ -92,7 +92,7 @@ project(":core") {
         api "com.badlogicgames.gdx:gdx-ai:$aiVersion"
         api "com.badlogicgames.ashley:ashley:$ashleyVersion"
         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
-        api "com.kotcrab.vis:vis-ui:1.5.7"
+        api "com.kotcrab.vis:vis-ui:1.5.9"
         api "de.golfgl.gdxgamesvcs:gdx-gamesvcs-core:1.0.2"
         
     }
