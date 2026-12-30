@@ -12,6 +12,8 @@ public class AndroidLauncher extends AndroidApplication implements ActionResolve
 		super.onCreate(savedInstanceState);
 		Cheats.available = BuildConfig.DEBUG;
 		AndroidApplicationConfiguration config = new AndroidApplicationConfiguration();
+		// newer libGDX hides the phone's bars unless told not to; leave them as they were
+		config.useImmersiveMode = false;
 		initialize(new GdxGame(this), config);
 	}
 
