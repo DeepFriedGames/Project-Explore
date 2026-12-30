@@ -453,7 +453,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         boolean narrow = GdxGame.getUiService().getStage().getWidth() < UserInterfaceService.UI_WIDTH;
         final int rows = narrow ? loaders.length : Math.max(1, (int) (menuHeader.getY() / labelHeight));
         Group list = narrow ? new Group() : menu;
-        float left = narrow ? 0 : menuHeader.getX(), top = narrow ? labelHeight * rows + 4 : menuHeader.getY();
+        float left = narrow ? 0 : menu.getContentX(), top = narrow ? labelHeight * rows + 4 : menuHeader.getY();
         for(int i = 0; i< loaders.length; i++) {
             WorldLoader loader = byOrbit[i];
             final String name = "Planet " + loader.world.getName(); //what its picture is called
@@ -496,14 +496,14 @@ public class TravelScreen extends Menu implements Selector.Screen {
 	
     /** The planets of the Information page on a small screen, under its title. */
     private void addScrollingList(Group list, float height, Label header) {
-        list.setSize(menu.getWidth() - header.getX() - PauseMenuTable.BORDER, height);
+        list.setSize(menu.getWidth() - menu.getContentX() - PauseMenuTable.BORDER, height);
         ScrollPane pane = new ScrollPane(list, GdxGame.getUiService().getSkin());
         pane.setFadeScrollBars(false);
         pane.setOverscroll(false, false);
         pane.setScrollingDisabled(true, false);
         float top = header.getY() - 8; //clear of the Back button
         float shown = Math.min(top - PauseMenuTable.BORDER, height);
-        pane.setBounds(header.getX(), top - shown, list.getWidth(), shown);
+        pane.setBounds(menu.getContentX(), top - shown, list.getWidth(), shown);
         pane.setName("Planet List");
         menu.addActor(pane);
     }

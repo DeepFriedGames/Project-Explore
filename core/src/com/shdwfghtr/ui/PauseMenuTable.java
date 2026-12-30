@@ -52,9 +52,14 @@ public class PauseMenuTable extends Table {
         return getWidth() / 4;
     }
 
+    /** Where the right part's text starts. A long title can start further left. */
+    public float getContentX() {
+        return getBreak() + BORDER * 2;
+    }
+
     public Label addHeader(String text) {
         header = new Label(text, GdxGame.getUiService().getSkin(), "title", PaletteService.getPalette("ui")[1]);
-        header.setPosition(getBreak() + BORDER*2, getHeight() - header.getHeight() - BORDER);
+        header.setPosition(getContentX(), getHeight() - header.getHeight() - BORDER);
         addActor(header);
         return header;
     }

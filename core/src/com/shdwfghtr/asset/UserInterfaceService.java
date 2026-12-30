@@ -30,6 +30,8 @@ public class UserInterfaceService implements Disposable {
     //This is scaled to fit the screen, and the longer side of the screen gets extra space. See UiViewport for small screens.
     public static final float UI_WIDTH = CAM_WIDTH * 3 / UI_ZOOM;
     public static final float UI_HEIGHT = CAM_HEIGHT * 3 / UI_ZOOM;
+    /** Every page fits in a window of this size. The player can't make it smaller. */
+    public static final int SMALLEST_WIDTH = 640, SMALLEST_HEIGHT = 480;
     /** For measuring text. It's shared, so use the answer before measuring anything else. */
     public static final GlyphLayout GLYPH = new GlyphLayout();
 
