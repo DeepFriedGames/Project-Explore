@@ -75,6 +75,8 @@ The game sells the first two so far, and leaves out the others until their world
 | Missile tanks (`M` rooms) | Assumed to stay, because they work like oxygen tanks. The owner hasn't said |
 | Oxygen, missile and armor refills dropped by enemies | Stay |
 
+**What each creature drops** is in [drops.txt](../android/assets/drops.txt): its own midasium and refills, whatever the player is short of. The planet type doesn't multiply a creature's midasium (Ringed has rows of its own); gold blocks, caches and bosses are still multiplied.
+
 **A lucky fit:** the four boosts are already hidden in the gold-flecked blocks (`@`), which are midasium in the lore.
 
 **For builders**

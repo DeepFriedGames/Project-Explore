@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.DropTable;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
@@ -12,11 +13,9 @@ import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 
 public class Enemy extends Entity {
-	/** The most specks of midasium that a beaten creature drops. The fewest is 1, and all are as likely. */
-	private static final int MOST_MIDASIUM = 3;
-
     private static final float MAX_FALL = 9; //as fast as a falling Dropper
     boolean falling; //a crawler that has lost its hold
+    boolean dropsNothing; //one that's made again and again, so it can't be farmed
 
 	Enemy(String name) {
 		super(name);
@@ -226,11 +225,22 @@ public class Enemy extends Entity {
 		super.destroy();
 	}
 
-	/** Everything a beaten creature drops: always some midasium, and maybe something to refill what the player is
-	 *  short of. A boss throws out its own midasium. */
+	/** Everything a beaten creature drops, which its row in drops.txt says. Bosses are different. */
 	private void dropItem() {
-		if(!(this instanceof Boss)) LooseMidasium.dropFrom(this, 1 + World.RANDOM.nextInt(MOST_MIDASIUM));
+		if(this instanceof Boss) {
+			dropBossRefill();
+			return;
+		}
+		if(dropsNothing || getName().startsWith("boss_")) return; //the parts of a boss
+		DropTable.Row row = DropTable.get().getRow(getName(), World.getType(World.CURRENT.index));
+		if(row == null) return;
+		LooseMidasium.dropFrom(this, row.fewest + World.RANDOM.nextInt(row.most - row.fewest + 1), row.value);
+		String refill = row.getRefill(World.RANDOM.nextFloat() * 100, Player.CURRENT.maxMissiles, Player.CURRENT.maxArmor);
+		if(refill != null) dropRefill(refill);
+	}
 
+	/** A boss throws out its own midasium, and maybe this refills what the player is short of. */
+	private void dropBossRefill() {
 		float rand = World.RANDOM.nextFloat();
 		double probArmor = Math.exp(((double) -3 * Player.CURRENT.armor / Player.CURRENT.maxArmor));
 		double probBigHealth = Math.exp(((double) -3 * Player.CURRENT.health / Player.CURRENT.maxHealth));
@@ -247,8 +257,12 @@ public class Enemy extends Entity {
 			name = "armor";
         else return;
 
+        dropRefill("item_" + name);
+	}
+
+	private void dropRefill(String name) {
         PooledItem item = PooledItem.POOL.obtain();
-        item.set("item_" + name, getCenterX(), getCenterY());
+        item.set(name, getCenterX(), getCenterY());
         item.setDelete(false);
 		((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).world.addEntity(item);
 	}
