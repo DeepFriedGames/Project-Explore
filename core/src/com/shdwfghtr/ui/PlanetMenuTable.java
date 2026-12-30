@@ -15,6 +15,7 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.MenuTimer;
+import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.Atmosphere;
@@ -33,6 +34,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     private final World world;
     private Image[][] mapImages;
     private UpgradeList upgrades;
+    private float mapLift; //how far the map is moved up to clear the list under it
     private Actor route; //only in a test build
     private boolean open = false;
     private TextButton buttonResume, buttonCheats; //no cheats button unless this is a test build
@@ -63,11 +65,17 @@ public class PlanetMenuTable extends PauseMenuTable {
                 "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
         //at the bottom, because a tall planet's map reaches up to where there's room for only three lines
-        label.setPosition(header.getX(), getY() + BORDER);
+        //a short screen has less room under the map, so the text sits lower there
+        boolean isShort = stage.getHeight() < UserInterfaceService.UI_HEIGHT;
+        label.setPosition(header.getX(), getY() + (isShort ? 6 : BORDER));
         addActor(label);
         upgrades = new UpgradeList(world, true);
         upgrades.setPosition(header.getX() + 215, label.getY()); //low, so that it's under the map
         addActor(upgrades);
+        //there, the map also moves up if the list would cover it, but never over the title
+        mapLift = 0;
+        if(isShort)
+            mapLift = Math.max(0, Math.min(upgrades.getTop() - getMapY(0), header.getY() - getMapY(world.getHeight())));
 
         //adds an image representation of each sector
         mapImages = new Image[world.getHeight()][world.getWidth()];
@@ -161,7 +169,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     }
 
     private float getMapY(int yi) {
-        return getY() + getHeight() / 2 + (yi - world.getHeight() / 2) * Sector.HEIGHT;
+        return getY() + getHeight() / 2 + (yi - world.getHeight() / 2) * Sector.HEIGHT + mapLift;
     }
 
     private Image addMapImage(TextureRegion region, int xi, int yi) {

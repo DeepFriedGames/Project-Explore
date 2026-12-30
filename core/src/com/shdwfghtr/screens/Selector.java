@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
@@ -286,6 +287,9 @@ class Selector extends Actor {
     private Actor take(Actor actor) {
         if(dialog != null) dialogChoice = actor;
         else choice = actor;
+        //one that's out of sight in a list that scrolls is brought into view
+        if(actor.getParent() != null && actor.getParent().getParent() instanceof ScrollPane)
+            ((ScrollPane) actor.getParent().getParent()).scrollTo(actor.getX(), actor.getY(), actor.getWidth(), actor.getHeight());
         return actor;
     }
 
