@@ -173,7 +173,7 @@ public class DataService {
     /** What was never saved stays as it is. The player always starts with full oxygen. */
     public static void load(Player player) {
         player.bullet_life = data.getFloat("bullet_life", player.bullet_life);
-        player.speed = data.getFloat("speed", player.speed);
+        player.speed = Math.max(player.speed, data.getFloat("speed", 0)); //a run from before the player got faster does too
         player.jump_speed = data.getFloat("jump_speed", player.jump_speed);
         player.power = data.getFloat("power", player.power);
 
