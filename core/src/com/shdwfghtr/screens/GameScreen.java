@@ -46,6 +46,7 @@ public class GameScreen implements Screen {
     private GameState state;
     public final World world;
     private DoorCrossing crossing; //while the game is frozen for the view to move through a door
+    private boolean shotLetGo; //meanwhile
     private Door crossed;
     public float blend = 1; //the part of the last step that has passed, for drawing a picture between two steps
 
@@ -116,8 +117,9 @@ public class GameScreen implements Screen {
         Player player = Player.CURRENT;
         //the planet stands still on the pause page, behind a dialog, and while fading out to leave it
         boolean stopped = getState() == GameState.PAUSE || InputHandler.isDialogOpen() || GdxGame.isLeaving();
-        if(!stopped) TimeService.updatePlanet(GdxGame.STEP); //first, so what's due happens before anything moves
-        else Player.stopSounds(); //the razor spin would be heard behind the menu. The player starts it again after
+        //first, so what's due happens before anything moves. Its clock stands still in a door too
+        if(!stopped && crossing == null) TimeService.updatePlanet(GdxGame.STEP);
+        else if(stopped) Player.stopSounds(); //the razor spin would be heard behind the menu. The player starts it again after
         GameCamera.CURRENT.rememberPosition();
         world.rememberPositions();
 
@@ -186,7 +188,16 @@ public class GameScreen implements Screen {
         world.wakeView();
         crossed.showOpening(crossing.getOpening());
         if(crossing.isOpening()) crossed.playSound(true);
-        if(crossing.isDone()) crossing = null;
+        if(crossing.isDone()) {
+            crossing = null;
+            if(shotLetGo) Player.CURRENT.releaseShot();
+            shotLetGo = false;
+        }
+    }
+
+    /** A charged shot that's let go of while the game is frozen in a door flies just after. */
+    public void shootAfterCrossing() {
+        shotLetGo = true;
     }
 
     /** Whether the game is frozen while the player goes through a door. */
