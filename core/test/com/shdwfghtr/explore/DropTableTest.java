@@ -70,14 +70,15 @@ public class DropTableTest {
         }
     }
 
-    /** No midasium, and about the oxygen that a kill gave a player with half a tank before there were tables. */
+    /** About the oxygen that a kill gave a player with half a tank before there were tables. No midasium either, except
+     *  from the nests, as nothing that comes out of them pays (#175). */
     @Test
-    public void bossFightsGiveRefillsOnly() throws IOException {
+    public void onlyNestsPayInBossFights() throws IOException {
         DropTable table = read();
         for(String picture : new String[]{"bergamot crawler", "boss_bergamot_nest_left", "boss_bergamot_nest_right",
                 "boss_bergamot_vine", "boss_glibber_body", "boss_glibber_piece"}) {
             DropTable.Row row = table.getRow(picture, "planet_ringed");
-            assertEquals(picture, 0, row.most);
+            assertEquals(picture, picture.contains("nest"), row.most > 0);
             double oxygen = 0;
             for(int roll = 0; roll < 100; roll++) {
                 String item = row.getRefill(roll, 0, 0);
