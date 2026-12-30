@@ -246,22 +246,24 @@ public class InputHandler extends InputListener {
     private void pressInMenu(int code) {
         //a touch screen taps the menu itself. Only a finger that was already down can get here, or the hidden stick
         if(ControllerService.isTouch()) return;
-        boolean keyboard = ControllerService.isKeyboard();
         //the arrows come first: with jump on an arrow, that arrow still has to move, and never click
         if(code == ControllerService.getInput("left") || code == ControllerService.getInput("up")
-                || keyboard && (code == Input.Keys.LEFT || code == Input.Keys.UP))
+                || code == Input.Keys.LEFT || code == Input.Keys.UP)
             gameScreen.menuMove(-1);
         else if(code == ControllerService.getInput("right") || code == ControllerService.getInput("down")
-                || keyboard && (code == Input.Keys.RIGHT || code == Input.Keys.DOWN))
+                || code == Input.Keys.RIGHT || code == Input.Keys.DOWN)
             gameScreen.menuMove(1);
         else if(code == ControllerService.getInput("start") && !isDialogOpen())
             return; //on the pause page it resumes, when it's let go of
         else if(code == ControllerService.getInput("jump") || code == ControllerService.getInput("start")
-                || keyboard && (code == Input.Keys.ENTER || code == Input.Keys.SPACE))
+                || code == Input.Keys.ENTER || code == Input.Keys.SPACE)
             gameScreen.menuConfirm();
-        else if(ControllerService.isGamepad() && code == ControllerService.getInput("shoot"))
-            gameScreen.menuCancel();
         else return; //back cancels when it's let go of
+        taken.add(code);
+    }
+
+    /** Letting go of this button will do nothing, because a menu had the press. */
+    void take(int code) {
         taken.add(code);
     }
 

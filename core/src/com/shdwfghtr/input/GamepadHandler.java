@@ -75,7 +75,30 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public boolean buttonDown(Controller controller, int buttonCode) {
-		return !isClosed() && super.inputDown(new InputEvent(), ControllerService.getGamepadButton(buttonCode));
+		if(isClosed()) return false;
+		if(player != null && isMenuOpen()) {
+			pressInMenu(GamepadButtons.getMenuAction(controller.getMapping(), buttonCode), ControllerService.getGamepadButton(buttonCode));
+			return true;
+		}
+		return super.inputDown(new InputEvent(), ControllerService.getGamepadButton(buttonCode));
+	}
+
+	/** In a menu every button has its usual meaning, whatever the player uses it for during play. */
+	private void pressInMenu(GamepadButtons.MenuAction action, int code) {
+		//the player's own pause and back buttons still close the menu, when they're let go of
+		if(action == null && (code == ControllerService.getInput("start") || code == ControllerService.getInput("back"))) return;
+		take(code);
+		if(action == null) return;
+		switch(action) {
+			case CONFIRM: gameScreen.menuConfirm(); break;
+			case START: //on the pause page it resumes
+				if(isDialogOpen()) gameScreen.menuConfirm();
+				else gameScreen.menuCancel();
+				break;
+			case CANCEL: gameScreen.menuCancel(); break;
+			case LEFT: case UP: gameScreen.menuMove(-1); break;
+			case RIGHT: case DOWN: gameScreen.menuMove(1); break;
+		}
 	}
 
 	@Override

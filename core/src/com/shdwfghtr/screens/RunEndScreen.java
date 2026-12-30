@@ -21,6 +21,7 @@ import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.World;
 
@@ -42,16 +43,14 @@ abstract class RunEndScreen extends Menu {
     private final ControllerAdapter gamepad = new ControllerAdapter() {
         @Override
         public boolean buttonDown(Controller controller, int button) {
-            if(button == getButton(controller, "jump", controller.getMapping().buttonA)
-                    || button == getButton(controller, "start", controller.getMapping().buttonStart))
-                press(selected);
-            else if(button == getButton(controller, "left", controller.getMapping().buttonDpadLeft)
-                    || button == getButton(controller, "up", controller.getMapping().buttonDpadUp))
-                select(selected - 1);
-            else if(button == getButton(controller, "right", controller.getMapping().buttonDpadRight)
-                    || button == getButton(controller, "down", controller.getMapping().buttonDpadDown))
-                select(selected + 1);
-            else return false;
+            GamepadButtons.MenuAction action = GamepadButtons.getMenuAction(controller.getMapping(), button);
+            if(action == null) return false;
+            switch(action) {
+                case CONFIRM: case START: press(selected); break;
+                case LEFT: case UP: select(selected - 1); break;
+                case RIGHT: case DOWN: select(selected + 1); break;
+                default: return false;
+            }
             return true;
         }
 
@@ -125,11 +124,6 @@ abstract class RunEndScreen extends Menu {
             }
         });
         Controllers.addListener(gamepad); //dispose clears it
-    }
-
-    /** The player's own button for this, if they play with a gamepad. */
-    private static int getButton(Controller controller, String input, int usual) {
-        return ControllerService.isGamepad() ? ControllerService.getInput(input) : usual;
     }
 
     @Override

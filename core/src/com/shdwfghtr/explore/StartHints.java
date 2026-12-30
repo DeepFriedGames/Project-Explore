@@ -8,6 +8,7 @@ import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.entity.Boss;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 
 /** A few short messages on the first planet of a run, one after the other, where messages always appear. */
@@ -80,15 +81,7 @@ public class StartHints {
             String[] buttons = Messages.HINT_TOUCH_BUTTONS;
             return code >= 0 && code < buttons.length ? buttons[code] : Messages.HINT_BUTTON + code;
         }
-        if(ControllerService.isGamepad()) {
-            ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
-            int[] codes = {mapping.buttonA, mapping.buttonB, mapping.buttonX, mapping.buttonY,
-                    mapping.buttonL1, mapping.buttonR1, mapping.buttonStart, mapping.buttonBack,
-                    mapping.buttonDpadUp, mapping.buttonDpadDown, mapping.buttonDpadLeft, mapping.buttonDpadRight};
-            for(int i = 0; i < codes.length; i++)
-                if(codes[i] == code) return Messages.HINT_PAD_BUTTONS[i];
-            return Messages.HINT_BUTTON + code;
-        }
+        if(ControllerService.isGamepad()) return GamepadButtons.getHintName(GamepadHandler.GAMEPAD.getMapping(), code);
         String key = Input.Keys.toString(code);
         return key != null ? key.toUpperCase() : Messages.HINT_BUTTON + code;
     }

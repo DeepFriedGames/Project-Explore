@@ -61,20 +61,26 @@ public class FakeGdx {
         return preferences;
     }
 
-    /** Saves that live only as long as the tests. */
+    /** Saves that live only as long as the tests. As on Android, a change can't be read back until it's flushed. */
     private static Preferences memory() {
-        final Map<String, Object> values = new HashMap<String, Object>();
+        final Map<String, Object> values = new HashMap<String, Object>(), unsaved = new HashMap<String, Object>();
         return fake(Preferences.class, new InvocationHandler() {
             @Override
             public Object invoke(Object proxy, Method method, Object[] args) {
                 String name = method.getName();
                 if(name.equals("get")) return values;
                 if(name.equals("contains")) return values.containsKey(args[0]);
-                if(name.equals("remove")) values.remove(args[0]);
-                else if(name.equals("clear")) values.clear();
-                else if(name.equals("flush")) return null;
+                if(name.equals("remove")) unsaved.put((String) args[0], null);
+                else if(name.equals("clear")) {
+                    for(String key : values.keySet()) unsaved.put(key, null);
+                } else if(name.equals("flush")) {
+                    for(Map.Entry<String, Object> change : unsaved.entrySet())
+                        if(change.getValue() == null) values.remove(change.getKey());
+                        else values.put(change.getKey(), change.getValue());
+                    unsaved.clear();
+                }
                 else if(name.startsWith("put")) {
-                    values.put((String) args[0], args[1]);
+                    unsaved.put((String) args[0], args[1]);
                     return proxy;
                 } else if(name.startsWith("get")) {
                     Object value = values.get(args[0]);
