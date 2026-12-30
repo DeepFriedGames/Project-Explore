@@ -77,6 +77,7 @@ public class GameScreen implements Screen {
         input.setGameScreen(this);
         input.setPlayer(Player.CURRENT);
         input.toStage(GdxGame.getUiService().getStage());
+        input.ignoreHeldButtons();
         selector = new Selector(new Selector.Screen() {
             @Override
             public void addChoices(Array<Actor> choices) {
