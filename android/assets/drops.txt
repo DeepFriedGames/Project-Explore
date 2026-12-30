@@ -1,0 +1,39 @@
+# What each creature drops when you beat it.
+#
+# "crawler  midasium 1-2,  small oxygen 50%" means: a crawler always throws out 1 or 2 pieces of midasium,
+# and half of the time a small oxygen refill too.
+#   of 3      each piece is worth 3 midasium, not 1
+#   on ringed this row is used instead on Ringed planets
+#   nothing   it drops nothing at all
+# A beaten creature drops no more than one refill, so its percentages can't add up to more than 100.
+# The refills are: small oxygen, large oxygen, missile, armor. Missiles and armor only drop once you can carry them.
+# Bosses aren't listed here: a boss pays on its own (see docs/ECONOMY.md). What fights beside a boss, or is part
+# of one, is listed: it gives refills to keep the player going through the fight, but no midasium ("midasium 0").
+# Only a nest does: what never stops coming out of it pays nothing.
+
+crawler                midasium 1-2,  small oxygen 50%
+crawler on ringed      midasium 1-2 of 3,  small oxygen 50%
+snail                  midasium 1-3,  armor 35%,  small oxygen 20%
+snail on ringed        midasium 1-3 of 3,  armor 35%,  small oxygen 20%
+gnats                  midasium 1,  small oxygen 60%
+gnats on ringed        midasium 1 of 3,  small oxygen 60%
+dropper                midasium 2-4,  missile 40%,  large oxygen 40%
+dropper on ringed      midasium 2-4 of 3,  missile 40%,  large oxygen 40%
+hopper                 midasium 2-4,  large oxygen 50%
+hopper on ringed       midasium 2-4 of 3,  large oxygen 50%
+wasp nest              midasium 3-5,  large oxygen 100%
+wasp nest on ringed    midasium 3-5 of 3,  large oxygen 100%
+turret                 midasium 2-4,  missile 50%
+turret on ringed       midasium 2-4 of 3,  missile 50%
+
+bergamot crawler       midasium 0,  large oxygen 22%,  small oxygen 23%
+bergamot nest          midasium 3-5,  large oxygen 22%,  small oxygen 23%    # like a wasp nest, it pays for what it makes
+bergamot vine          midasium 0,  large oxygen 22%,  small oxygen 23%
+glibber body           midasium 0,  large oxygen 22%,  small oxygen 23%
+glibber piece          midasium 0,  large oxygen 22%,  small oxygen 23%    # splashes off the body when it's shot
+
+wasp                   nothing    # its nest never stops making them
+rock                   nothing    # thrown out by a dropper
+turret bullet          nothing
+burrower head          nothing    # not on any planet yet
+burrower tail          nothing

@@ -29,6 +29,11 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
         return GAMEPAD.getButton(ControllerService.getInput(input));
     }
 
+    @Override
+    boolean isHeld(String input) {
+        return GAMEPAD.getButton(ControllerService.getInput(input)) || input.equals("back") && isBackKeyDown();
+    }
+
 	@Override
 	int getDirection() {
 		int direction = super.getDirection();

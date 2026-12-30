@@ -31,8 +31,7 @@ import java.util.HashMap;
 public class Player extends Entity {
     //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
     public static final float JUMP_SPEED = 4.44f; //upwards as a jump starts. Each jump_up adds to it
-    public static final float RUNNING_JUMP = 0.94f, //the part of it that a spin jump gets
-            STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
+    public static final float STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
             WALK_SPEED = 1.5f;              //each speed_up adds to it
     private static final float
             WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed in 9 steps
@@ -307,8 +306,8 @@ public class Player extends Entity {
         if(d.x != 0) {
             SPIN = true;
             walking = push != 0;
-            d.y = jump_speed * RUNNING_JUMP;
-        } else d.y = jump_speed;
+        }
+        d.y = jump_speed; //as high from standing as spinning (#174)
         standingJump = !SPIN;
         DOWN = false;
         //or the player could jump again in mid-air
@@ -665,70 +664,31 @@ public class Player extends Entity {
         return InventoryService.isActive(itemName);
     }
 
+    /** The shoot button was let go of, which fires a charged shot. */
+    public void releaseShot() {
+        if(charge > 1.2f) fire();
+        charge = 1;
+    }
+
     public void fire() {
         SPIN = false;
         if(!MORPH) {
-            Bullet bullet = Bullet.POOL.obtain();
-            bullet.setDelete(false);
-            //get the animation for the bullet
+            String name;
             if(MISSILE) {
-                bullet.name = "missile";
+                name = "missile";
                 missiles --;
-            } else if(itemActive("phase_shot")) bullet.name = "phase_shot";
-            else if(itemActive("wide_shot")) bullet.name = "wide_shot";
-            else bullet.name = "bullet";
-            bullet.loadAnimation(World.CURRENT);
-            GdxGame.getAudioService().playSound(bullet.name, 1, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
+            } else if(itemActive("phase_shot")) name = "phase_shot";
+            else if(itemActive("wide_shot")) name = "wide_shot";
+            else name = "bullet";
+            GdxGame.getAudioService().playSound(name, 1, World.RANDOM.nextFloat() * 0.4f + 0.8f, 0);
 
-            //set the width and height of the bullet
-            float w = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionWidth(),
-                    h = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionHeight();
-            w += charge - 1;
-            h += charge - 1;
-            bullet.power = power * charge + (MISSILE ? 2 : 0);
-            if(Cheats.strongShots) bullet.power *= Cheats.SHOT_STRENGTH;
-
-            float x, y;
-            //set the position of the bullet
-            if(UP) {
-                y = getTop();
-                x = getCenterX() + (left ? -3 : 3) - w / 2;
-            } else if(!onGround() && DOWN) {
-                y = getCenterY() - h / 2;
-                x = getCenterX() - w / 2;
-            } else {
-                y = getTop() - 9 - h / 2;
-                x = getCenterX() + (left ? -MUZZLE - w : MUZZLE);
-            }
-            bullet.setBounds(x, y, w, h);
-
-            //set the velocity of the bullet
-            bullet.d.setZero();
-            bullet.target = null;
-            if(UP)
-                bullet.d.y = Bullet.SPEED;
-            else if(!onGround() && DOWN)
-                bullet.d.y = -Bullet.SPEED;
-            else
-                bullet.d.x = left ? -Bullet.SPEED : Bullet.SPEED;
-
-            if(MISSILE && itemActive("homing_missile")) {
-                float oldDst2 = 100000f;
-                for(Entity e : World.CURRENT.getActiveEntities()) {
-                    if (!(e instanceof Enemy) || !e.getBox().overlaps(GameCamera.CURRENT.getBox())) continue;
-                    float newDst2 = e.getCenter().dst2(bullet.getCenterX(), bullet.getCenterY());
-                    if (bullet.target == null || newDst2 < oldDst2) {
-                        bullet.target = e;
-                        oldDst2 = newDst2;
-                    }
-                }
-            }
-
-            //without the long shot bullets will be deleted after 1/10 of a second
-            if(!MISSILE) bullet.rangeTimer.reset(bullet_life);
-
-            //bullet is added to the World.CURRENT
-            World.CURRENT.addEntity(bullet);
+            //a wide shot is three bullets, fanned out. A missile is always one
+            if(!MISSILE && itemActive("wide_shot")) {
+                Bullet.Volley volley = new Bullet.Volley();
+                fireBullet(name, 0, volley);
+                fireBullet(name, Bullet.SPREAD, volley);
+                fireBullet(name, -Bullet.SPREAD, volley);
+            } else fireBullet(name, 0, null);
         } else if(itemActive("bomb")) {
             GdxGame.getAudioService().playSound("bomb");
             Bomb bomb = Bomb.POOL.obtain();
@@ -738,6 +698,69 @@ public class Player extends Entity {
             bomb.timer.reset();
             World.CURRENT.addEntity(bomb);
         }
+    }
+
+    /** Makes one bullet, turned this many degrees from the way the player is aiming. */
+    private void fireBullet(String name, float angle, Bullet.Volley volley) {
+        Bullet bullet = Bullet.POOL.obtain();
+        bullet.setDelete(false);
+        bullet.name = name;
+        bullet.volley = volley;
+        //get the animation for the bullet
+        bullet.loadAnimation(World.CURRENT);
+
+        //set the width and height of the bullet
+        float w = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionWidth(),
+                h = GdxGame.getTextureAtlasService().findEntityRegion(bullet.name).getRegionHeight();
+        //the base bullet's picture is too small to see at its own size, and the wide shot's is only drawn
+        if(name.equals("bullet") || name.equals("wide_shot")) w = h = Bullet.SIZE;
+        w += charge - 1;
+        h += charge - 1;
+        bullet.power = power * charge + (MISSILE ? 2 : 0);
+        if(Cheats.strongShots) bullet.power *= Cheats.SHOT_STRENGTH;
+
+        float x, y;
+        //set the position of the bullet
+        if(UP) {
+            y = getTop();
+            x = getCenterX() + (left ? -3 : 3) - w / 2;
+        } else if(!onGround() && DOWN) {
+            y = getCenterY() - h / 2;
+            x = getCenterX() - w / 2;
+        } else {
+            y = getTop() - 9 - h / 2;
+            x = getCenterX() + (left ? -MUZZLE - w : MUZZLE);
+        }
+        bullet.setBounds(x, y, w, h);
+
+        //set the velocity of the bullet
+        bullet.d.setZero();
+        bullet.target = null;
+        if(UP)
+            bullet.d.y = Bullet.SPEED;
+        else if(!onGround() && DOWN)
+            bullet.d.y = -Bullet.SPEED;
+        else
+            bullet.d.x = left ? -Bullet.SPEED : Bullet.SPEED;
+        if(angle != 0) bullet.d.rotate(angle);
+
+        if(MISSILE && itemActive("homing_missile")) {
+            float oldDst2 = 100000f;
+            for(Entity e : World.CURRENT.getActiveEntities()) {
+                if (!(e instanceof Enemy) || !e.getBox().overlaps(GameCamera.CURRENT.getBox())) continue;
+                float newDst2 = e.getCenter().dst2(bullet.getCenterX(), bullet.getCenterY());
+                if (bullet.target == null || newDst2 < oldDst2) {
+                    bullet.target = e;
+                    oldDst2 = newDst2;
+                }
+            }
+        }
+
+        //without the long shot bullets will be deleted after 1/10 of a second
+        if(!MISSILE) bullet.rangeTimer.reset(bullet_life);
+
+        //bullet is added to the World.CURRENT
+        World.CURRENT.addEntity(bullet);
     }
 
     public static float calculateJumpHeight(float initial_velocity) {

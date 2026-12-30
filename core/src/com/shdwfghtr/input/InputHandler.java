@@ -1,5 +1,6 @@
 package com.shdwfghtr.input;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -96,6 +97,22 @@ public class InputHandler extends InputListener {
         return false;
     }
 
+    /** Call on arriving. A back or pause button that's already down was pressed for the screen before, so letting
+     *  go of it does nothing here. */
+    public void ignoreHeldButtons() {
+        for(String input : new String[]{"back", "start"})
+            if(isHeld(input)) taken.add(ControllerService.getInput(input));
+    }
+
+    boolean isHeld(String input) {
+        return isInputDown(input);
+    }
+
+    /** Whether Escape or a phone's own Back key is down. */
+    static boolean isBackKeyDown() {
+        return Gdx.input.isKeyPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyPressed(Input.Keys.BACK);
+    }
+
     /** Letting go of pause or back does what they're for. Letting go of a direction, run or shoot always ends it,
      *  whoever it was pressed for, or the player could be left walking, running or charging. Nothing fires or jumps
      *  behind a menu. */
@@ -134,9 +151,12 @@ public class InputHandler extends InputListener {
         else if(inputCode == ControllerService.getInput("jump")) {
             if(!forMenu) player.releaseJump(); //a press that clicked something doesn't cut a jump short
         } else if(inputCode == ControllerService.getInput("shoot")) {
+            if(gameScreen.isCrossing() && !isMenuOpen()) {
+                if(!forMenu) gameScreen.shootAfterCrossing(); //a press during the freeze was ignored
+                return true;
+            }
             //a charged shot that's let go of behind a menu is dropped
-            if(!isMenuOpen() && !forMenu && player.charge > 1.2f)
-                player.fire();
+            if(!isMenuOpen() && !forMenu) player.releaseShot();
             player.charge = 1;
         }
         return true;
@@ -148,6 +168,16 @@ public class InputHandler extends InputListener {
         if(isMenuOpen()) {
             pressInMenu(inputCode);
             return true;
+        }
+        //nothing jumps or fires while the game is frozen in a door. A jump counts just after, as one pressed early does
+        if (gameScreen.isCrossing()) {
+            if (inputCode == ControllerService.getInput("jump")) {
+                player.bufferJump();
+                return true;
+            } else if (inputCode == ControllerService.getInput("shoot") || inputCode == ControllerService.getInput("switch")) {
+                taken.add(inputCode);
+                return true;
+            }
         }
         if (gameScreen.getState() == GameState.PLAY) {
             if (inputCode == ControllerService.getInput("up")) {

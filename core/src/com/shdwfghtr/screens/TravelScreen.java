@@ -215,15 +215,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
                         @Override
                         protected void result(Object object) {
                             if(object.equals(0)){
-                                //Travel to the destination
-                                World.CURRENT = loader.world;
-                                loading = loader;
-                                GdxGame.getAudioService().fadeOut(0.5f);
-                                Thread thread = new Thread(loading);
-                                thread.start();
-                                title.setText("Please wait...");
-                                title.pack();
-                                title.setX(Math.round((table.getWidth() - title.getWidth()) / 2));
+                                travel(loader);
                             }
                             //remove dialog
                             remove();
@@ -299,6 +291,13 @@ public class TravelScreen extends Menu implements Selector.Screen {
         }
         Upgrade[][] deal = StarDeal.read(DataService.getDeal());
         for(int i = 0; i < loaders.length && i < deal.length; i++) loaders[i].world.upgrades = deal[i];
+    }
+
+    private void travel(WorldLoader loader) {
+        World.CURRENT = loader.world;
+        loading = loader;
+        GdxGame.getAudioService().fadeOut(0.5f);
+        goToScreen(new LoadingScreen(loader));
     }
 
     private void createButtons() {
@@ -384,11 +383,6 @@ public class TravelScreen extends Menu implements Selector.Screen {
         //sort the actors based on y-position
         system.getChildren().sort(new PlanetComparator());
         super.render(delta);
-
-        if(loading != null) {
-            table.setTouchable(Touchable.disabled);
-            if(loading.getProgress() >= 1 && !GdxGame.isLeaving()) goToScreen(new GameScreen(loading.world));
-        }
     }
 
     @Override

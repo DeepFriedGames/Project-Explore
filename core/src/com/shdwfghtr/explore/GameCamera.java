@@ -97,18 +97,7 @@ public class GameCamera extends OrthographicCamera {
 	public void update() {
 		super.update();
 		if(Player.CURRENT != null && panY != null) { //the constructor above this one already calls it
-			POSITION.set(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY(), 0);
-
-			//constrain target position to edges of sectors
-			Sector sector = World.CURRENT.getSector(POSITION.x, POSITION.y);
-			if(!sector.UP && POSITION.y + viewportHeight * zoom / 2 > sector.getTop())
-				POSITION.y = sector.getTop() - viewportHeight * zoom / 2;
-			if(!sector.DOWN && POSITION.y - viewportHeight * zoom / 2 < sector.getY())
-				POSITION.y = sector.getY() + viewportHeight * zoom / 2;
-			if(!sector.RIGHT && POSITION.x + viewportWidth * zoom / 2 > sector.getRight())
-				POSITION.x = sector.getRight() - viewportWidth * zoom / 2;
-			if(!sector.LEFT && POSITION.x - viewportWidth * zoom / 2 < sector.getX())
-				POSITION.x = sector.getX() + viewportWidth * zoom / 2;
+			aim();
 
 			//smoothly move camera to target position using asymptotic averaging
 			float dx = POSITION.x - position.x, dy = POSITION.y - position.y;
@@ -124,6 +113,23 @@ public class GameCamera extends OrthographicCamera {
 			if(OptionsService.isShakeEnabled()) position.add(SHAKE);
 			addTrauma(-0.02f);  //trauma decreases linearly over time
 		}
+	}
+
+	/** Where the camera wants to be: on the player, but not past the closed sides of their room. */
+	public Vector3 aim() {
+		POSITION.set(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY(), 0);
+
+		//constrain target position to edges of sectors
+		Sector sector = World.CURRENT.getSector(POSITION.x, POSITION.y);
+		if(!sector.UP && POSITION.y + viewportHeight * zoom / 2 > sector.getTop())
+			POSITION.y = sector.getTop() - viewportHeight * zoom / 2;
+		if(!sector.DOWN && POSITION.y - viewportHeight * zoom / 2 < sector.getY())
+			POSITION.y = sector.getY() + viewportHeight * zoom / 2;
+		if(!sector.RIGHT && POSITION.x + viewportWidth * zoom / 2 > sector.getRight())
+			POSITION.x = sector.getRight() - viewportWidth * zoom / 2;
+		if(!sector.LEFT && POSITION.x - viewportWidth * zoom / 2 < sector.getX())
+			POSITION.x = sector.getX() + viewportWidth * zoom / 2;
+		return POSITION;
 	}
 
 	/** Follows the target along one axis: closely in a room, and smoothly from one room to the next. */

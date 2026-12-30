@@ -73,7 +73,7 @@ public class StartHints {
     }
 
     /** What the player's button for this is called. */
-    private static String getName(String input) {
+    public static String getName(String input) {
         int code = ControllerService.getInput(input);
         if(ControllerService.isTouch()) {
             //the number is a place among the buttons on the screen

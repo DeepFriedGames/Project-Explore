@@ -8,6 +8,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -101,6 +102,12 @@ public class TouchHandler extends InputHandler {
         if(keycode == Input.Keys.BACK)
             return inputUp(event, ControllerService.getInput(isDialogOpen() ? "back" : "start"));
         return super.keyUp(event, keycode);
+    }
+
+    /** The phone's own back button pauses, see keyUp. */
+    @Override
+    boolean isHeld(String input) {
+        return input.equals("start") && Gdx.input.isKeyPressed(Input.Keys.BACK);
     }
 
     @Override

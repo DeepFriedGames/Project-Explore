@@ -17,6 +17,11 @@ public class KeyboardHandler extends InputHandler {
         }
     }
 
+    @Override
+    boolean isHeld(String input) {
+        return isInputDown(input) || input.equals("back") && isBackKeyDown();
+    }
+
 	@Override
 	public boolean keyDown(InputEvent event, int keycode) {		
 		return super.inputDown(event, keycode);

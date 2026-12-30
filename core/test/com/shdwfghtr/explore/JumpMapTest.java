@@ -35,4 +35,19 @@ public class JumpMapTest {
     public void aLedgeFiveTilesUpIsTooHigh() {
         assertFalse(reaches(5));
     }
+
+    /** Steering from standing is too slow to get across this, so it takes a spin jump as high as a standing one (#174). */
+    @Test
+    public void aLedgeFourTilesUpAndAcrossAPitCanBeSpunTo() {
+        char[][] tiles = new char[ROWS][COLUMNS];
+        for(char[] row : tiles) Arrays.fill(row, ' ');
+        for(int x = 0; x < 7; x++) tiles[0][x] = '1';
+        for(int x = 10; x < 14; x++) tiles[4][x] = '1';
+        JumpMap map = new JumpMap(tiles, World.GRAVITY);
+        ArrayList<JumpMap.Floor> start = new ArrayList<JumpMap.Floor>();
+        start.add(map.getFloor(1, 2 * JumpMap.PER_TILE));
+        boolean reached = false;
+        for(JumpMap.Floor floor : map.reachFrom(start)) reached |= floor.row == 5;
+        assertTrue(reached);
+    }
 }
