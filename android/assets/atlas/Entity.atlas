@@ -1683,3 +1683,59 @@ boss_bergamot_thorn_side
   orig: 48, 16
   offset: 0, 0
   index: -1
+suit_spark
+  rotate: false
+  xy: 162, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 0
+suit_spark
+  rotate: false
+  xy: 173, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 1
+suit_spark
+  rotate: false
+  xy: 184, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 2
+suit_spark
+  rotate: false
+  xy: 195, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 3
+suit_spark
+  rotate: false
+  xy: 206, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 4
+suit_spark
+  rotate: false
+  xy: 217, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 5
+suit_spark
+  rotate: false
+  xy: 228, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 6
+suit_spark
+  rotate: false
+  xy: 239, 2
+  size: 9, 9
+  orig: 9, 9
+  offset: 0, 0
+  index: 7

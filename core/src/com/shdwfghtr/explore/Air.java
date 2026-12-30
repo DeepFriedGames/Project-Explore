@@ -4,11 +4,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.OptionsService;
-import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.entity.Player;
 
 /** The player's oxygen, and what a planet's air does to them. Everything is counted in game steps, so it's the same
@@ -23,6 +23,8 @@ public class Air {
     private boolean toldOfLeak, toldOfPressure;
     private Texture white; //made when the first storm is drawn
     private final float[] vertices = new float[20];
+    private final SuitSparks sparks = new SuitSparks();
+    private Array<TextureAtlas.AtlasRegion> sparkPictures;
 
     Air(World world) {
         this.world = world;
@@ -36,6 +38,7 @@ public class Air {
         boolean sealed = isSealed(player);
         if(air == Atmosphere.NONE && !sealed) leak(player);
         else leakLeft = leakSteps = 0;
+        sparks.step(isLeaking());
 
         if(air == Atmosphere.THIN) stormSteps = (stormSteps + 1) % Atmosphere.STORM_EVERY;
 
@@ -54,14 +57,14 @@ public class Air {
         if(breath < 1 - 1e-9) return;
         breath -= 1;
         if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_OXYGEN);
-        player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
+        sparks.puff();
     }
 
     /** A hit that reaches the player's armor or oxygen. Where there is no air, it tears the suit. */
     public void hit(Player player) {
         if(world.getAtmosphere() != Atmosphere.NONE || isSealed(player)) return;
         leakLeft = Atmosphere.LEAK_STEPS; //a new hit starts the time again
-        puff(player);
+        sparks.burst();
         if(!toldOfLeak) GdxGame.getUiService().addMessage(Messages.SUIT_LEAK);
         toldOfLeak = true;
     }
@@ -77,17 +80,8 @@ public class Air {
         if(++leakSteps >= Atmosphere.LEAK_STEPS_PER_UNIT) {
             leakSteps = 0;
             if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_LEAK);
-            player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
-            puff(player);
         }
         if(leakLeft == 0) leakSteps = 0;
-    }
-
-    private void puff(Player player) {
-        if(!OptionsService.areParticlesEnabled()) return;
-        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("dust", true);
-        ParticleService.colorEffect(effect, Color.WHITE);
-        effect.setPosition(player.getCenterX(), player.getCenterY());
     }
 
     private void press(Player player) {
@@ -99,6 +93,12 @@ public class Air {
             GdxGame.getParticleService().obtain("spark", true).setPosition(player.getCenterX(), player.getCenterY());
         if(!toldOfPressure) GdxGame.getUiService().addMessage(Messages.PRESSURE);
         toldOfPressure = true;
+    }
+
+    /** The electricity over the suit, in front of the player. */
+    public void drawLeak(Batch batch, float blend, TextureAtlas atlas) {
+        if(sparkPictures == null) sparkPictures = atlas.findRegions("suit_spark");
+        sparks.draw(batch, Player.CURRENT, sparkPictures, blend);
     }
 
     /** How strong the dust storm is, from 0 to 1. */

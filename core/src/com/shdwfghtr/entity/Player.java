@@ -54,7 +54,6 @@ public class Player extends Entity {
     private static final int COYOTE_STEPS = 6,      //a jump still counts this long after walking off a ledge
             JUMP_BUFFER_STEPS = 6;                  //and a press this long before landing counts on landing
 
-    public ParticleEffectPool.PooledEffect oxygenEffect;
     private ParticleEffectPool.PooledEffect stepEffect;
     private final HashMap<String, Animation<TextureRegion>> animations = new HashMap<>();
     public float charge = 1, jump_speed = JUMP_SPEED, bullet_life = 0.18f; //bullet_life is in seconds
@@ -215,8 +214,6 @@ public class Player extends Entity {
             razorJumpSound.stop(soundID);
             soundID = -1;
         }
-        if(oxygenEffect != null)
-            oxygenEffect.setPosition(getCenterX(), getTop());
 
         if(missiles <= 0) {
             missiles = 0;
