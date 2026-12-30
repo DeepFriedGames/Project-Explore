@@ -99,7 +99,7 @@ The game sells the first two so far, and leaves out the others until their world
 
 **The owner's idea:** boosts have tiered prices. Each level adds the same amount, but costs more than the one before.
 
-**Decided: the unboosted jump stays as it is** (#132). A running jump just misses a 4-tile ledge, and only standing still first clears it. That small annoyance is a reason to buy `jump_up`. Every boss can still be reached without it.
+**Decided: a spin jump rises as high as a standing jump** (#174, replacing #132). Without upgrades, both clear a 4-tile ledge at STANDARD gravity. `jump_up` only adds height on top.
 
 **Kept as an idea, not chosen:** a small share from every world type marked CLEARED FOR HARVEST, paid on each jump. It's the darkest version, because the player gets rich from what the Collective does to those worlds.
 

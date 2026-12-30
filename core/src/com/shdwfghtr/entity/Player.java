@@ -28,8 +28,7 @@ import java.util.HashMap;
 public class Player extends Entity {
     //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
     public static final float JUMP_SPEED = 4.44f; //upwards as a jump starts. Each jump_up adds to it
-    public static final float RUNNING_JUMP = 0.94f, //the part of it that a spin jump gets
-            STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
+    public static final float STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
             WALK_SPEED = 1.5f;              //each speed_up adds to it
     private static final float
             WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed in 9 steps
@@ -304,8 +303,8 @@ public class Player extends Entity {
         if(d.x != 0) {
             SPIN = true;
             walking = push != 0;
-            d.y = jump_speed * RUNNING_JUMP;
-        } else d.y = jump_speed;
+        }
+        d.y = jump_speed; //as high from standing as spinning (#174)
         standingJump = !SPIN;
         DOWN = false;
         //or the player could jump again in mid-air

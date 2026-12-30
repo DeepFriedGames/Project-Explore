@@ -12,7 +12,7 @@ public class JumpCheck {
     public enum Side { CLOSED, OPEN, DOOR }
 
     private static final int TILE = 16, MARGIN = 6;
-    private static final float WALK = 1.5f, JUMP = 4.44f, RUNNING_JUMP = JUMP * 0.94f, GRAVITY = 0.14f;
+    private static final float WALK = 1.5f, JUMP = 4.44f, GRAVITY = 0.14f;
     private static final float STANDING_PACE = 2 / 3f; //of walking, in a jump from standing
     private static final float WIDTH = 10, STAND_HEIGHT = 28, AIR_HEIGHT = 24.5f;
     private static final int LONGEST = 170, NEVER = 999;
@@ -195,9 +195,7 @@ public class JumpCheck {
                 for(int stop : STOPS)
                     for(int after = -1; after <= 0; after++) {
                         if(stop == NEVER && after != 0) continue;
-                        //with a direction already held, the jump is a bit lower
-                        float jumpSpeed = delay == 0 && speed > 0 ? RUNNING_JUMP : speed;
-                        note(from, attempt(from, x, y, jumpSpeed, direction, delay, delay + stop, after, cut, broken));
+                        note(from, attempt(from, x, y, speed, direction, delay, delay + stop, after, cut, broken));
                     }
     }
 
@@ -213,7 +211,8 @@ public class JumpCheck {
         exitsSeen = 0;
         int seen = 0;
         boolean airborne = dy > 0;
-        float walk = dy == JUMP ? WALK * STANDING_PACE : WALK;
+        //a jump with the direction already held spins. One from standing steers more slowly
+        float walk = airborne && delay > 0 ? WALK * STANDING_PACE : WALK;
         for(int frame = 0; frame < LONGEST; frame++) {
             float dx = frame < delay ? 0 : frame < stop ? direction * walk : after * direction * walk;
             if(frame == cut && dy > 0) dy = 0;

@@ -12,7 +12,7 @@ import java.util.*;
  */
 public class Jumps {
     static final int W = 17, H = 14, TILE = 16;
-    static final float JUMP = 4.44f, EASY_JUMP = 4.35f, EASY_SPIN = 4.05f, GRAVITY = 0.14f, HEIGHT = 24.5f; // the player's height in the air
+    static final float JUMP = 4.44f, EASY_JUMP = 4.35f, GRAVITY = 0.14f, HEIGHT = 24.5f; // the player's height in the air
     static final int BODY = 20, PER_TILE = 32; // the player's width, and a tile, in half pixels. A step is 3 of them, and 2 from standing
     static final int HOLD = 8, FOOT = 8; // for EASY: steps between changes of the keys, and half pixels of foot on the ground
     static final int REACH = 22 * PER_TILE, LONGEST = 220;
@@ -78,7 +78,7 @@ public class Jumps {
             long[][] still = {here, new long[size], new long[size]};
             fly(still, floor[0] * TILE, 0, 3, walls, false); // off the edge, or through a broken floor
             // PERFECT is as high as from standing and as far as spinning, which is more than any one jump
-            if (easy) { fly(still, floor[0] * TILE, EASY_JUMP, 2, walls, true); fly(still, floor[0] * TILE, EASY_SPIN, 3, walls, true); }
+            if (easy) { fly(still, floor[0] * TILE, EASY_JUMP, 2, walls, true); fly(still, floor[0] * TILE, EASY_JUMP, 3, walls, true); }
             else fly(still, floor[0] * TILE, JUMP, 3, walls, true);
         }
         landings.clear(id);

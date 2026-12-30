@@ -20,8 +20,7 @@ class JumpMap {
     static final int PER_TILE = 32; //half pixels
     static final int BODY = Math.round(2 * Player.WIDTH); //the player's width in half pixels
     //pixels per step, upwards as a jump starts: a little less than the player can, so nobody needs a perfect jump
-    private static final float STANDING_JUMP = Math.round((Player.JUMP_SPEED - 0.09f) * 100) / 100f,
-            SPIN_JUMP = Math.round((Player.JUMP_SPEED * Player.RUNNING_JUMP - 0.12f) * 100) / 100f;
+    private static final float JUMP = Math.round((Player.JUMP_SPEED - 0.09f) * 100) / 100f;
     private static final float HEIGHT = 24.5f; //of the player in the air
     //half pixels to the side in a step, spinning or walking off
     private static final int STEP = Math.round(2 * Player.WALK_SPEED),
@@ -110,10 +109,10 @@ class JumpMap {
     /** True if no jump from this floor can touch these tiles. */
     private boolean isFarFrom(Floor floor, ArrayList<int[]> changed) {
         for(int[] tile : changed) {
-            float up = STANDING_JUMP * STANDING_JUMP / (2 * gravity); //the highest jump, in pixels
+            float up = JUMP * JUMP / (2 * gravity); //the highest jump, in pixels
             float down = up + Math.max(0, floor.row + 1 - tile[0]) * Tile.HEIGHT;
             if(down < Tile.HEIGHT || (tile[0] - floor.row) * Tile.HEIGHT > up + HEIGHT) continue; //too high to reach
-            float steps = STANDING_JUMP / gravity + (float) Math.sqrt(2 * down / gravity);
+            float steps = JUMP / gravity + (float) Math.sqrt(2 * down / gravity);
             float reach = steps * STEP + PER_TILE;
             if(floor.to + BODY + reach >= tile[1] * PER_TILE && floor.from - reach <= (tile[1] + 1) * PER_TILE) return false;
         }
@@ -225,8 +224,8 @@ class JumpMap {
                 if(!get(walls[floor.row], x) && !get(walls[floor.row + 1], x))
                     still[0][(x >> 6) - base] |= 1L << x;
             fly(still, floor.row * Tile.HEIGHT, 0, STEP, walls, false); //off the edge, or through a broken floor
-            fly(still, floor.row * Tile.HEIGHT, STANDING_JUMP, STANDING_STEP, walls, true);
-            fly(still, floor.row * Tile.HEIGHT, SPIN_JUMP, STEP, walls, true);
+            fly(still, floor.row * Tile.HEIGHT, JUMP, STANDING_STEP, walls, true);
+            fly(still, floor.row * Tile.HEIGHT, JUMP, STEP, walls, true);
         }
 
         int low = 0, high = rows - 1;
