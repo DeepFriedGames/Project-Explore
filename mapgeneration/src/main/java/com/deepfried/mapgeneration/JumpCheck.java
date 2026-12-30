@@ -12,7 +12,7 @@ public class JumpCheck {
     public enum Side { CLOSED, OPEN, DOOR }
 
     private static final int TILE = 16, MARGIN = 6;
-    private static final float WALK = 1.5f, JUMP = 4.44f, GRAVITY = 0.14f;
+    private static final float WALK = 1.65f, JUMP = 4.44f, GRAVITY = 0.14f;
     private static final float STANDING_PACE = 2 / 3f; //of walking, in a jump from standing
     private static final float WIDTH = 10, STAND_HEIGHT = 28, AIR_HEIGHT = 24.5f;
     private static final int LONGEST = 170, NEVER = 999;

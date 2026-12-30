@@ -29,10 +29,10 @@ public class Player extends Entity {
     //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
     public static final float JUMP_SPEED = 4.44f; //upwards as a jump starts. Each jump_up adds to it
     public static final float STANDING_JUMP_PACE = 2 / 3f,    //the part of the walking speed that a jump from standing can steer with
-            WALK_SPEED = 1.5f;              //each speed_up adds to it
+            WALK_SPEED = 1.65f;             //each speed_up adds to it
     private static final float
-            WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed in 9 steps
-            WALK_DECEL = 0.3f,              //lost each step after letting go: stopped in 5 steps
+            WALK_ACCEL = 0.17f,             //gained each step on the ground: full walking speed in 10 steps
+            WALK_DECEL = 0.3f,              //lost each step after letting go: stopped in 6 steps
             WALK_TURN = 0.45f;              //lost each step while still going the other way
     //JumpMap works out from the public ones what can be climbed, so changing one of those also changes planets. JumpCheck
     //in mapgeneration, and Jumps in the soak-worlds skill, have copies. Change those too
