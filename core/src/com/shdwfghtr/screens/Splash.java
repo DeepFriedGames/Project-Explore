@@ -1,6 +1,7 @@
 package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -56,8 +57,8 @@ public class Splash implements Screen{
 
 	@Override
 	public void show() {
-		Gdx.input.setCatchMenuKey(true);
-		Gdx.input.setCatchBackKey(true);
+		Gdx.input.setCatchKey(Input.Keys.MENU, true);
+		Gdx.input.setCatchKey(Input.Keys.BACK, true);
 	}
 
 	@Override
