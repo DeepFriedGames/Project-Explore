@@ -47,12 +47,12 @@ Follow the `release-check` skill from start to finish, and use its layout for th
 ## What to know
 
 - **Wrapper files:** get them only from Gradle itself, and check them against Gradle's published checksum (`https://services.gradle.org/versions/all` lists them).
-- **Gradle 7.3.1 can't run on Java 21**, which many new computers have. The newer Gradle in turn may not suit the old Android plugin (7.0.4).
-- **The Android part is left out** when the folder in `local.properties` or `ANDROID_HOME` has no Android tools, so the desktop game still builds. `settings.gradle` decides this.
-- **`local.properties` is in the repo by mistake.** It names one computer's Android folder, so on another computer the Android part is left out until that's changed.
+- **The build uses Gradle 8.14.9 and Android plugin 8.9.3.** Use JDK 17, as the automatic build does (`.github/workflows/build.yml`). The game itself is Java 8 language level.
+- **The Android part is left out** without an Android SDK (from `local.properties`, `ANDROID_HOME` or `ANDROID_SDK_ROOT`) or with Java older than 17, so the desktop game still builds. `settings.gradle` decides this.
+- **`local.properties` names one computer's Android folder.** Git doesn't track it, and it should stay that way.
 - **Desktop and Android are separate jobs.** Android isn't part of release 1. Keep it from blocking the desktop build, but don't delete it.
 - **Next upgrade:** the Android version the game targets, from 30 to what Google Play requires, after version 1.0 (issue #242). The build wrapper, the automatic build (#121), LWJGL 3, Java 8 and libGDX 1.14.2 (#122) are done.
-- **The `run-game` skill has its own build**, so the game running there doesn't prove that the project builds. In a cloud session, start the real build under Xvfb. The old desktop library also needs the `xrandr` program there.
+- **The `run-game` skill has its own build**, so the game running there doesn't prove that the project builds. In a cloud session, start the real build under Xvfb.
 
 ## Stop and ask when
 

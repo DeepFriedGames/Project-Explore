@@ -10,6 +10,7 @@ A small Java and libGDX Metroid-style exploration game (desktop + Android). `mai
 - **Never push, open a PR, merge, tag, publish, upload, or comment on GitHub** unless the user explicitly asks.
 - **Stop and ask before** changing how the game feels (speed, jumping, damage, health, difficulty, rewards, controls), adding a library, changing save format, deleting content/files, moving/replacing owner-made art, touching signing keys/secrets, or making >~200-line changes.
 - Keep **at most two open pull requests** at a time (why: `docs/README.md`, "How the work is done"). What to work on next is in the [milestones](https://github.com/DeepFriedGames/Project-Explore/milestones).
+- **Every pull request that changes code explains it.** Add a section called "How the code works, and what to read first" to the description: a few short numbered steps in the order things happen, each naming the class and function to open, and then where the numbers to tune are. Write it for an owner who hasn't seen the change yet. #168 has an example.
 - **One issue per branch** (e.g., `fix/N-short-name`, `art/name`, `room/name`, `build/name`). Stage only files you changed.
 - Leave unrelated uncommitted changes alone; stop if they touch files you need.
 
