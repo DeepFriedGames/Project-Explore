@@ -22,8 +22,10 @@ android {
     packagingOptions {
         exclude 'META-INF/robovm/ios/robovm.xml'
     }
-    // lambdas and other Java 8 syntax are rewritten for old phones by the build
+    // lambdas and other Java 8 syntax are rewritten for old phones by the build, and the parts of Java that
+    // the TOML reader needs, and phones older than Android 8 don't have, are added
     compileOptions {
+        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }

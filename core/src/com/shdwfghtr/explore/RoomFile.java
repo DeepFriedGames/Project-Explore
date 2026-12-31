@@ -1,0 +1,195 @@
+package com.shdwfghtr.explore;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.utils.StreamUtils;
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.electronwill.nightconfig.toml.TomlParser;
+
+import java.io.Reader;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** One room, as drawn in a file in assets/map. docs/ROOMS.md describes the format. The first row is the top one. */
+public final class RoomFile {
+    private static final Set<String> KEYS = new HashSet<String>(Arrays.asList(
+            "kind", "worlds", "weight", "idea", "tiles", "foreground", "background", "legend")),
+            LEGEND_KEYS = new HashSet<String>(Arrays.asList("tile", "thing", "chance"));
+    /** The kinds that the game picks from by world and weight. The others go where they fit, on every planet. */
+    private static final Set<String> PICKED = new HashSet<String>(Arrays.asList("hall", "shaft", "item", "start"));
+    private static final Map<String, RoomFile> ROOMS = new HashMap<String, RoomFile>();
+
+    /** What a room's own legend says about one place, beyond what its symbol says. */
+    static final class Detail {
+        final char tile; //the picture of ground around the thing, or a space for none
+        final float chance; //that the thing is there
+
+        Detail(char tile, float chance) {
+            this.tile = tile;
+            this.chance = chance;
+        }
+
+        Detail mirror() {
+            return new Detail(Legend.mirror(tile), chance);
+        }
+    }
+
+    public final String kind;
+    /** How often it's picked, compared with the usual 1. */
+    final int weight;
+    private final List<String> worlds; //null for all
+    /** The ground and the things in it. The symbols are always those of legend.toml, whatever the room calls them. */
+    public final char[][] tiles;
+    /** Only looks, in front of the creatures and behind everything. */
+    final char[][] foreground, background;
+    final Detail[][] details = new Detail[Sector.HEIGHT][Sector.WIDTH]; //mostly null
+
+    /** The room with this name, such as "hall3". Each file is read once. */
+    static synchronized RoomFile get(String name) {
+        RoomFile room = ROOMS.get(name);
+        if(room == null) {
+            Reader reader = Gdx.files.internal("map/" + name + ".toml").reader("UTF-8");
+            try {
+                ROOMS.put(name, room = new RoomFile(name, reader));
+            } finally {
+                StreamUtils.closeQuietly(reader);
+            }
+        }
+        return room;
+    }
+
+    static boolean exists(String name) {
+        return Gdx.files.internal("map/" + name + ".toml").exists();
+    }
+
+    /** @param name for messages about mistakes */
+    public RoomFile(String name, Reader reader) {
+        try {
+            UnmodifiableConfig file = new TomlParser().parse(reader);
+            checkKeys(file, KEYS);
+            kind = file.get("kind");
+            weight = file.getOrElse("weight", 1);
+            worlds = file.get("worlds");
+            if((worlds != null || file.get("weight") != null) && !PICKED.contains(kind))
+                throw new IllegalArgumentException("only a hall, shaft, item or start room can have worlds or a weight");
+            if(weight < 1) throw new IllegalArgumentException("the weight has to be 1 or more");
+            if(worlds != null)
+                for(String world : worlds) checkWorld(world);
+            if(file.get("tiles") == null) throw new IllegalArgumentException("it has no tiles");
+            UnmodifiableConfig own = file.get("legend");
+            Map<String, Object> legend = own == null ? Collections.<String, Object>emptyMap() : own.valueMap();
+            for(Map.Entry<String, Object> line : legend.entrySet()) {
+                if(line.getKey().length() != 1) throw new IllegalArgumentException("a symbol is one character, unlike " + line.getKey());
+                checkKeys((UnmodifiableConfig) line.getValue(), LEGEND_KEYS);
+            }
+            tiles = readPicture(file, "tiles");
+            foreground = readPicture(file, "foreground");
+            background = readPicture(file, "background");
+            for(int y = 0; y < Sector.HEIGHT; y++)
+                for(int x = 0; x < Sector.WIDTH; x++) {
+                    foreground[y][x] = findPicture(foreground[y][x], legend);
+                    background[y][x] = findPicture(background[y][x], legend);
+                    placeThing(x, y, legend);
+                }
+            joinPatches();
+        } catch(RuntimeException e) {
+            throw new IllegalArgumentException("map/" + name + ".toml: " + e.getMessage(), e);
+        }
+    }
+
+    /** Whether it may be on planets of this type, as numbered by World.getType. */
+    boolean fits(int type) {
+        return worlds == null || worlds.contains(World.getType(type).replace("planet_", ""));
+    }
+
+    private static void checkWorld(String name) {
+        for(int type = 0; type < World.NUM_INDICES; type++)
+            if(World.getType(type).equals("planet_" + name)) return;
+        throw new IllegalArgumentException("no world is called " + name);
+    }
+
+    private static void checkKeys(UnmodifiableConfig config, Set<String> known) {
+        for(String key : config.valueMap().keySet())
+            if(!known.contains(key)) throw new IllegalArgumentException("nothing uses " + key);
+    }
+
+    /** Short lines and missing rows count as empty. */
+    private static char[][] readPicture(UnmodifiableConfig file, String layer) {
+        char[][] picture = new char[Sector.HEIGHT][Sector.WIDTH];
+        String text = file.getOrElse(layer, "");
+        String[] lines = text.split("\r?\n");
+        if(lines.length > Sector.HEIGHT) throw new IllegalArgumentException(layer + " has " + lines.length + " rows");
+        for(int y = 0; y < Sector.HEIGHT; y++) {
+            Arrays.fill(picture[y], ' ');
+            if(y >= lines.length) continue;
+            if(lines[y].length() > Sector.WIDTH) throw new IllegalArgumentException(layer + " is too wide in row " + (y + 1));
+            lines[y].getChars(0, lines[y].length(), picture[y], 0);
+        }
+        return picture;
+    }
+
+    /** The symbol of the picture that this one shows, in a layer that's only for looks. */
+    private static char findPicture(char symbol, Map<String, Object> legend) {
+        if(symbol == ' ') return ' ';
+        UnmodifiableConfig own = (UnmodifiableConfig) legend.get(String.valueOf(symbol));
+        if(own != null && own.get("tile") != null) return Legend.getTile(own.<String>get("tile")).symbol;
+        Legend.Entry entry = Legend.get(symbol);
+        if(entry == null || entry.tile == null) throw new IllegalArgumentException("'" + symbol + "' isn't the symbol of a tile");
+        return symbol;
+    }
+
+    /** Puts what the room's own legend says in the terms of the shared one. */
+    private void placeThing(int x, int y, Map<String, Object> legend) {
+        char symbol = tiles[y][x];
+        if(symbol == ' ') return;
+        Legend.Entry shared = Legend.get(symbol);
+        UnmodifiableConfig own = (UnmodifiableConfig) legend.get(String.valueOf(symbol));
+        if(own == null) {
+            if(shared == null) throw new IllegalArgumentException("no legend has the symbol '" + symbol + "'");
+            return;
+        }
+        String tile = own.get("tile"), thing = own.get("thing");
+        Number chance = own.get("chance");
+        if(thing == null && shared != null) thing = shared.thing;
+        if(thing == null) {
+            if(tile == null || chance != null) throw new IllegalArgumentException("say which thing '" + symbol + "' is");
+            tiles[y][x] = Legend.getTile(tile).symbol;
+            return;
+        }
+        Legend.Entry entry = Legend.getThing(thing);
+        if(tile != null && Legend.getTile(tile).solid != entry.solid)
+            throw new IllegalArgumentException("a " + thing + (entry.solid ? " needs a solid tile" : " can't be in a solid tile"));
+        if(chance != null && entry.chance == 1) throw new IllegalArgumentException("a " + thing + " is always there");
+        tiles[y][x] = entry.symbol;
+        if(tile != null || chance != null)
+            details[y][x] = new Detail(tile == null ? ' ' : Legend.getTile(tile).symbol, chance == null ? entry.chance : chance.floatValue());
+    }
+
+    /** Something big is drawn at its real size, as a patch of one symbol. The game needs one place for it: the middle of
+     *  the top row if it hangs from solid ground, and of the bottom row if not. */
+    private void joinPatches() {
+        for(int y = 0; y < Sector.HEIGHT; y++)
+            for(int x = 0; x < Sector.WIDTH; x++) {
+                char c = tiles[y][x];
+                if(c == ' ' || !Legend.get(c).patch) continue;
+                int right = x, bottom = y;
+                while(right + 1 < Sector.WIDTH && tiles[y][right + 1] == c) right++;
+                while(bottom + 1 < Sector.HEIGHT && tiles[bottom + 1][x] == c) bottom++;
+                if((right - x) % 2 != 0) throw new IllegalArgumentException("a patch of '" + c + "' needs an odd width, to have a middle");
+                for(int ty = y; ty <= bottom; ty++)
+                    for(int tx = x; tx <= right; tx++) {
+                        if(tiles[ty][tx] != c) throw new IllegalArgumentException("a patch of '" + c + "' has to be a full rectangle");
+                        tiles[ty][tx] = ' ';
+                    }
+                int middle = (x + right) / 2;
+                boolean hangs = y > 0 && Tile.isSolid(tiles[y - 1][middle]);
+                tiles[hangs ? y : bottom][middle] = c;
+                x = right;
+                if(!hangs && bottom > y) y = bottom; //or it would find the patch again
+            }
+    }
+}

@@ -4,21 +4,110 @@
   check_rooms.py hall39 shaft3      check only these (still read against all door pieces)
   check_rooms.py --show hall39      also draw each room with its problem doors in place
   check_rooms.py --dir DIR ...      use another folder of rooms
+  check_rooms.py --plain OUT        write every room as plain text to OUT, for paths.sh, and check nothing
+  check_rooms.py --solid            print the solid symbols, for paths.sh
 Exit code 1 if any ERROR is found. WARN is worth a look but may be fine."""
 import argparse, collections, itertools, os, re, sys
 
-W, H = 17, 14
-SOLID = set("0123456789\\/|-=+#@I?")
-OPENABLE = set("#@I?")  # by shooting, or for ? by landing on it
-KNOWN = set(" !0123456789\\/|-+=#@I?^%$DScdghstwABCGHJMOPW")
-DEAD_SYMBOLS = {"T": "creates nothing (#11)", ">": "does nothing yet (#10)", "*": "does nothing",
-                "A": "gives mach boots, which do not work yet (#10)"}
-KINDS = r"(hall|shaft|start|boss|item[A-Z]|doorR|doorD|deadR|deadD|dead)(\d+)$"
+try: import tomllib
+except ImportError: sys.exit("This needs Python 3.11 or later, to read TOML. You have " + sys.version.split()[0])
 
-def read(path):
-    lines = open(path, encoding="utf-8").read().replace("\r", "").split("\n")
-    while lines and lines[-1] == "": lines.pop()
-    return lines
+W, H = 17, 14
+MAP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android", "assets", "map"))
+with open(os.path.join(MAP, "legend.toml"), "rb") as f: SHARED = tomllib.load(f)
+LEGEND, TILES = SHARED["legend"], SHARED.get("tiles", {})  # by symbol, and the tiles without one by name
+TILES = {**{e["tile"]: {**e, "symbol": s} for s, e in LEGEND.items() if "tile" in e}, **TILES}
+THINGS = {e["thing"]: s for s, e in LEGEND.items() if "thing" in e}
+SOLID = {s for s, e in LEGEND.items() if e.get("solid")}
+OPENABLE = {s for s, e in LEGEND.items() if e.get("breaks")}  # by shooting, or by landing on it
+MIRROR = {s: e["mirror"] for s, e in LEGEND.items() if "mirror" in e}
+NOT_ROOMS = {"legend", "template"}
+KINDS = r"(hall|shaft|start|boss|item[A-Z]|doorR|doorD|deadR|deadD|dead)(\d+)$"
+LAYERS = ("tiles", "foreground", "background")
+WORLDS = {"terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"}
+KEYS = {"kind", "worlds", "weight", "idea", "legend", *LAYERS}
+
+def kind_of(name):
+    """What the kind in the file has to say for a file with this name."""
+    k = re.sub(r"\d+$", "", name)
+    return "item" if k.startswith("item") else {"doorR": "door", "doorD": "door", "deadR": "wall", "deadD": "wall"}.get(k, k)
+
+def stand_in(tile):
+    """The symbol of a tile. One without a symbol counts as the usual one that does the same."""
+    e = TILES[tile]
+    return e.get("symbol") or ({"shot": "#", "step": "?"}.get(e.get("breaks"), "1") if e.get("solid") else " ")
+
+class Room:
+    """A room as the game sees it (RoomFile.java), in the symbols of legend.toml. Mistakes are kept, not raised."""
+    def __init__(self, path):
+        self.errors = []; self.file = {}; self.rows = [" " * W] * H; err = self.errors.append
+        try:
+            with open(path, "rb") as f: self.file = tomllib.load(f)
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e: err(f"isn't valid TOML: {e}"); return
+        for k in sorted(set(self.file) - KEYS): err(f"nothing uses '{k}'")
+        if self.file.keys() & {"worlds", "weight"} and self.file.get("kind") not in ("hall", "shaft", "item", "start"):
+            err("only a hall, shaft, item or start room can have worlds or a weight")
+        for w in self.file.get("worlds", []):
+            if w not in WORLDS: err(f"no world is called '{w}'")
+        if not isinstance(self.file.get("weight", 1), int) or self.file.get("weight", 1) < 1: err("the weight has to be a whole number, 1 or more")
+        own = self.file.get("legend", {}); layers = {}
+        if "tiles" not in self.file: err("has no tiles")
+        for layer in LAYERS:
+            lines = self.file.get(layer, "").split("\n")
+            if lines[-1] == "": lines.pop()
+            if len(lines) != H and (lines or layer == "tiles"): err(f"{layer} has {len(lines)} rows, needs {H}")
+            for i, l in enumerate(lines, 1):
+                if len(l) > W: err(f"{layer}: row {i} is {len(l)} wide, needs {W}")
+                if "\t" in l: err(f"{layer}: row {i} contains a tab")
+            layers[layer] = [(l + " " * W)[:W] for l in (lines + [""] * H)[:H]]
+        for s, e in own.items():
+            if len(s) != 1: err(f"a symbol is one character, unlike '{s}'")
+            for k in sorted(set(e) - {"tile", "thing", "chance"}): err(f"nothing uses '{k}' for '{s}'")
+            if e.get("tile", "rock1") not in TILES: err(f"no tile is called '{e['tile']}'")
+            if e.get("thing", "door") not in THINGS: err(f"no thing is called '{e['thing']}'")
+            if not 0 <= e.get("chance", 1) <= 1: err(f"the chance of '{s}' has to be from 0 to 1")
+            if not any(s in l for l in sum(layers.values(), [])): err(f"the room's legend has '{s}', but no picture uses it")
+        if self.errors: self.rows = layers["tiles"]; return
+        for layer in LAYERS[1:]:
+            for s in sorted(set("".join(layers[layer])) - {" "}):
+                if "tile" not in {**LEGEND.get(s, {}), **own.get(s, {})}: err(f"{layer}: '{s}' isn't the symbol of a tile")
+        means = {" ": " "}
+        for s in sorted(set("".join(layers["tiles"])) - {" "}):
+            shared = LEGEND.get(s); mine = own.get(s); means[s] = s
+            if mine is None:
+                if shared is None: err(f"unknown symbol '{s}'")
+                continue
+            thing = mine.get("thing", (shared or {}).get("thing"))
+            if thing is None:
+                if "tile" not in mine or "chance" in mine: err(f"say which thing '{s}' is")
+                else: means[s] = stand_in(mine["tile"])
+                continue
+            means[s] = THINGS[thing]; solid = means[s] in SOLID
+            if "tile" in mine and bool(TILES[mine["tile"]].get("solid")) != solid:
+                err(f"'{s}': a {thing} " + ("needs a solid tile" if solid else "can't be in a solid tile"))
+            if "chance" in mine and "chance" not in LEGEND[THINGS[thing]]: err(f"'{s}': a {thing} is always there")
+        grid = [[means.get(c, c) for c in l] for l in layers["tiles"]]
+        self.join_patches(grid); self.rows = ["".join(r) for r in grid]
+
+    def join_patches(self, g):
+        """Something big is drawn at its real size, and becomes one symbol, as in RoomFile.joinPatches."""
+        seen = set()
+        for y in range(H):
+            for x in range(W):
+                c = g[y][x]
+                if (x, y) in seen or not LEGEND.get(c, {}).get("patch"): continue
+                r, b = x, y
+                while r + 1 < W and g[y][r + 1] == c: r += 1
+                while b + 1 < H and g[b + 1][x] == c: b += 1
+                cells = [(a, d) for d in range(y, b + 1) for a in range(x, r + 1)]
+                if any(g[d][a] != c for a, d in cells): self.errors.append(f"a patch of '{c}' has to be a full rectangle"); return
+                if (r - x) % 2: self.errors.append(f"a patch of '{c}' needs an odd width, to have a middle")
+                for a, d in cells: g[d][a] = " "
+                m = (x + r) // 2; at = y if y and g[y - 1][m] in SOLID else b
+                g[at][m] = c; seen |= set(cells)
+
+def read_all(folder):
+    return {f[:-5]: Room(os.path.join(folder, f)) for f in sorted(os.listdir(folder)) if f.endswith(".toml") and f[:-5] not in NOT_ROOMS}
 
 def place(grid, lines, flip_x=False, flip_y=False):
     """Same rules as Sector.addTiles: a space keeps what is there, anything else replaces it."""
@@ -28,7 +117,7 @@ def place(grid, lines, flip_x=False, flip_y=False):
             c = line[col] if col < len(line) else " "
             x, y = (W - 1 - col if flip_x else col), (H - 1 - row if flip_y else row)
             if c == " " and grid[y][x] is not None: continue
-            grid[y][x] = {"/": "\\", "\\": "/"}.get(c, c) if flip_x else c
+            grid[y][x] = MIRROR.get(c, c) if flip_x else c
     return grid
 
 def build(room, flip, sides, pieces):
@@ -110,21 +199,18 @@ def looks(name, lines):
         if inside and (len(kinds) < 3 or kinds.most_common(1)[0][1] > 0.75 * len(inside)):
             yield f"little variety: {kinds.most_common(1)[0][1]} of {len(inside)} blocks inside are '{kinds.most_common(1)[0][0]}', and there are {len(kinds)} kind(s)"
 
-def check(name, pieces):
+def check(name, pieces, rooms):
     out = []; err = lambda m: out.append(("ERROR", m)); warn = lambda m: out.append(("WARN", m))
     m = re.match(KINDS, name)
     if not m: return [("ERROR", "file name must be a room kind and a number, like hall39 or itemB2")], None
     kind, num = m[1], int(m[2]); lines = pieces[name]; text = "".join(lines)
-    if len(lines) != H: err(f"has {len(lines)} rows, needs {H} (extra rows are ignored, missing rows become empty space)")
-    for i, l in enumerate(lines, 1):
-        if len(l) > W: err(f"row {i} is {len(l)} wide; anything past {W} is ignored")
-        if "\t" in l: err(f"row {i} contains a tab")
+    for e in rooms[name].errors: err(e)
+    if rooms[name].file.get("kind") != kind_of(name): err(f'needs kind = "{kind_of(name)}", to match its name')
     if kind == "boss":
         if num > 6: err("boss files are numbered by planet type, 0 to 6")
     elif num and kind + str(num - 1) not in pieces: err(f"{kind}{num - 1} is missing, so the game never finds this file: numbers must have no gaps")
     for c in sorted(set(text)):
-        if c in DEAD_SYMBOLS: warn(f"'{c}' {DEAD_SYMBOLS[c]}")
-        elif c not in KNOWN: err(f"unknown symbol '{c}'")
+        if "later" in LEGEND.get(c, {}): warn(f"'{c}' {LEGEND[c]['later']}")
     for m in looks(name, lines): warn(m)
     if kind == "start" and text.count("S") != 1: err("a start room needs exactly one S")
     if kind != "start" and "S" in text: err("S belongs only in a start room")
@@ -142,18 +228,27 @@ def check(name, pieces):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("rooms", nargs="*"); ap.add_argument("--show", action="store_true")
-    ap.add_argument("--dir", default=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android", "assets", "map")))
-    a = ap.parse_args(); pieces = {f[:-4]: read(os.path.join(a.dir, f)) for f in os.listdir(a.dir) if f.endswith(".txt")}
-    names = [os.path.basename(r).replace(".txt", "") for r in a.rooms] or sorted(pieces, key=lambda n: (re.sub(r"\d", "", n), int(re.sub(r"\D", "", n) or 0)))
+    ap.add_argument("--dir", default=MAP); ap.add_argument("--plain"); ap.add_argument("--solid", action="store_true")
+    a = ap.parse_args()
+    if a.solid: print("".join(sorted(SOLID))); return
+    rooms = read_all(a.dir); pieces = {n: r.rows for n, r in rooms.items()}
+    if a.plain:
+        bad = [f"ERROR {n}: {e}" for n, r in rooms.items() for e in r.errors]
+        if bad: sys.exit("\n".join(bad))
+        os.makedirs(a.plain, exist_ok=True)
+        for n, rows in pieces.items():
+            with open(os.path.join(a.plain, n + ".toml"), "w", newline="\n") as f: f.write("\n".join(rows) + "\n")
+        return
+    names = [os.path.basename(r).replace(".toml", "") for r in a.rooms] or sorted(pieces, key=lambda n: (re.sub(r"\d", "", n), int(re.sub(r"\D", "", n) or 0)))
     errors = 0
     for n in names:
         if n not in pieces: print(f"ERROR {n}: no such file in {os.path.normpath(a.dir)}"); errors += 1; continue
-        found, result = check(n, pieces)
+        found, result = check(n, pieces, rooms)
         for level, msg in found: print(f"{level} {n}: {msg}"); errors += level == "ERROR"
         if a.rooms and not found: print(f"OK {n}")
         if a.show and result:
             for key, (g, used) in list(result[3].items())[:2]:
-                print(f"\n{n} with no way through ({key}). Any of these may be the cause: {used}"); print("\n".join("  " + "".join(" " if c == "!" else c for c in r) for r in g)); print()
+                print(f"\n{n} with no way through ({key}). Any of these may be the cause: {used}"); print("\n".join("  " + "".join(" " if c in "!:" else c for c in r) for r in g)); print()
     print(f"{len(names)} room(s) checked, {errors} error(s)"); sys.exit(1 if errors else 0)
 
 if __name__ == "__main__": main()

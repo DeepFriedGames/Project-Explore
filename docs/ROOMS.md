@@ -1,0 +1,84 @@
+# Rooms: the file format, and the order of work
+
+Rooms are drawn by hand in `android/assets/map`, and the game joins them into planets. This page explains the format, what the owner has decided about it, and what comes next. To make a room, start with [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+**The idea:** pictures say where, and the legend says what.
+
+## A room file
+
+One [TOML](https://toml.io) file for each room. Copy [`template.toml`](../android/assets/map/template.toml), which is read-only.
+
+| Key | What it is |
+|---|---|
+| `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door`, `wall` or `dead`. It has to match the file name |
+| `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them |
+| `weight` | How often it's picked, compared with the usual 1 |
+| `idea` | What the player does here, in one sentence |
+| `tiles` | The ground, and everything in it. The only picture that can stop the player |
+| `foreground` | Only looks, in front of the player and the creatures |
+| `background` | Only looks, behind everything. The game darkens it, so it never looks like ground |
+| `[legend]` | Symbols of this room's own. Always last |
+
+`worlds` and `weight` only work for halls, shafts, item rooms and start rooms.
+
+**Pictures** are 17 characters wide and 14 rows tall, top row first, between `'''` marks. Inside those, a `\` is only a `\`.
+
+**Symbols** are explained in [`legend.toml`](../android/assets/map/legend.toml), and nowhere else. The game and the room tools read it.
+
+**A room's own legend** can change a symbol, or add one:
+
+```toml
+[legend]
+c = { chance = 0.9 }                      # still a crawler, but likelier than half the time
+k = { tile = "rock2", thing = "switch" }  # a switch that looks like rock, until the game picks it for a door
+p = { tile = "plant", thing = "crawler" } # a crawler among plants
+```
+
+- `tile` is a tile's name, and `thing` a thing's name, both from `legend.toml`.
+- A switch needs a solid tile. Everything else needs one that isn't solid.
+- `chance` only works for creatures.
+
+**Something big** is drawn at its real size, as a full rectangle of one symbol with an odd width. Gorgebloom is 5 by 3 in `boss0.toml`. It hangs if there's solid ground above, and stands if not.
+
+## Tiles
+
+A tile's name is the name of its picture in `atlas/Environment.atlas`. Its symbol is only how rooms draw it. So there's no limit of ten kinds of ground.
+
+**Each row of `Environment.png` is the design of one planet.** Keep every row whole, and only extend it:
+
+- Never move or replace a tile that's there.
+- A new tile gets a picture in **every** row, in that planet's style, in the same column. A test checks this.
+- The sheet is full on the right, so it has to be made wider first. The new part also needs the planet's colours: `World.generateTileRegions` only recolours the piece called `tileSheet`.
+
+To add a tile once it's drawn, put its name under `[tiles]` in `legend.toml`. A room then picks a symbol for it.
+
+## Decided by the owner
+
+- **The format is TOML** (31 December 2026).
+- **`!` erases.** In a door piece it clears the ground, creatures and items under it, so that the player can always get in and out. That's on purpose, and no checker should complain about what it erases.
+- **Doors stay as they are.** Don't change how they work.
+- **`:` is the empty place where the camera stops**, at the edge of a boss room. It used to be `!` too.
+- **Names are consistent.** An item has the same letter in its room's name, on the planet's plan and inside the room.
+- **Each row of the tile sheet is one planet's design.** Expand it, and keep it.
+
+## Order of work
+
+What's left is in the issues. Take them in this order, one for each branch.
+
+| Step | State |
+|---|---|
+| 1. The format: TOML, one legend, consistent names | Done |
+| 2. Layers, chances, switches that look like rock, big things | Done |
+| 3. Rooms say which worlds they fit, and how often | Done |
+| 4. More tiles in every planet's row | [#254](https://github.com/DeepFriedGames/Project-Explore/issues/254) |
+| 5. Rooms with real names, where a new one doesn't change every planet | [#255](https://github.com/DeepFriedGames/Project-Explore/issues/255) |
+| 6. Water, lava and acid | [#256](https://github.com/DeepFriedGames/Project-Explore/issues/256) |
+| 7. Gates that a switch opens inside a room | [#257](https://github.com/DeepFriedGames/Project-Explore/issues/257) |
+| 8. A room editor: Tiled, and a quick preview | [#258](https://github.com/DeepFriedGames/Project-Explore/issues/258) |
+
+## Rules for changing it
+
+1. **The same seeds have to give the same planets,** unless the change is meant to alter them. If it is, raise `SAVE_VERSION` in `DataService.java`.
+2. **Read rooms in two places only:** `RoomFile.java` for the game, and `Room` in `tools/rooms/check_rooms.py` for the tools. Change both together. `RoomFileTest` and the checker both read every room.
+3. **Never list symbols in code.** Ask `Tile` or `Legend` what one does. `Letter` has the few that the code looks for.
+4. Run `check_rooms.py`, `./gradlew check` and the `soak-worlds` skill, before and after.

@@ -20,7 +20,7 @@ class RoutePlanner {
     private static final int SHOT = 3; //tiles a shot surely flies, without upgrades
 
     //asking Tile about each of the 80,000 tiles of a planet takes too long
-    private static final boolean[] SOLID = new boolean[128], FRAGILE = new boolean[128];
+    private static final boolean[] SOLID = new boolean[Legend.SIZE], FRAGILE = new boolean[Legend.SIZE];
     static {
         for(char c = 0; c < SOLID.length; c++) {
             SOLID[c] = Tile.isSolid(c);

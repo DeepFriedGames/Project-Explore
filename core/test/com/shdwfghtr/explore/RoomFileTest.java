@@ -1,0 +1,190 @@
+package com.shdwfghtr.explore;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.TextureAtlasData;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.TextureAtlasData.Region;
+import com.shdwfghtr.FakeGdx;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.io.File;
+import java.io.StringReader;
+import java.lang.reflect.Field;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+public class RoomFileTest {
+    private static final String QUOTES = "'''\n";
+
+    @BeforeClass
+    public static void fakeGdx() {
+        FakeGdx.install();
+    }
+
+    private static RoomFile read(String text) {
+        return new RoomFile("test", new StringReader(text));
+    }
+
+    private static String tiles(String... rows) {
+        return "tiles = " + QUOTES + String.join("\n", rows) + "\n" + QUOTES;
+    }
+
+    private static void assertRefused(String why, String text) {
+        try {
+            read(text);
+        } catch(IllegalArgumentException e) {
+            assertTrue(e.getMessage(), e.getMessage().contains(why));
+            return;
+        }
+        fail("This should have been refused, because: " + why);
+    }
+
+    @Test
+    public void everyRoomCanBeRead() {
+        for(String folder : new String[]{"", Cheats.GENERATED_FOLDER}) {
+            File[] files = new File(System.getProperty("assets", "../android/assets"), "map/" + folder).listFiles();
+            int count = 0;
+            for(File file : files) {
+                String name = file.getName().replace(".toml", "");
+                if(file.isDirectory() || name.equals("legend")) continue;
+                assertTrue(file + " isn't a TOML file", file.getName().endsWith(".toml"));
+                RoomFile.get(folder + name);
+                count++;
+            }
+            assertTrue(count >= 20);
+        }
+    }
+
+    /** People copy the template, so it has to stay empty. */
+    @Test
+    public void theTemplateIsEmptyAndFullSize() {
+        String text = Gdx.files.internal("map/template.toml").readString("UTF-8");
+        StringBuilder empty = new StringBuilder(QUOTES);
+        for(int y = 0; y < Sector.HEIGHT; y++) empty.append("                 \n");
+        for(String layer : new String[]{"tiles", "foreground", "background"})
+            assertTrue(layer, text.replace("\r", "").contains("\n" + layer + " = " + empty + "'''\n"));
+        assertTrue(text.contains("# use the INSERT key for easy editing"));
+    }
+
+    @Test
+    public void aRoomCanHaveItsOwnSymbols() {
+        RoomFile room = read(tiles("ckp", "xc") + "[legend]\n"
+                + "k = { tile = \"rock2\", thing = \"switch\" }\n"
+                + "p = { tile = \"plant\", thing = \"crawler\", chance = 0.9 }\n"
+                + "x = { tile = \"slope-left\" }\n");
+        assertEquals("c+c              ", new String(room.tiles[0]));
+        assertEquals('\\', room.tiles[1][0]);
+        assertEquals(null, room.details[0][0]);
+        assertEquals('2', room.details[0][1].tile);
+        assertEquals('%', room.details[0][2].tile);
+        assertEquals(0.9f, room.details[0][2].chance, 0);
+        assertEquals(0.5f, Legend.get('c').chance, 0);
+    }
+
+    @Test
+    public void aRoomSaysWhereItBelongs() {
+        RoomFile room = read("kind = \"hall\"\nworlds = [\"ringed\"]\nweight = 3\n" + tiles("1"));
+        assertTrue(room.fits(2) && !room.fits(0));
+        assertTrue(read(tiles("1")).fits(0));
+        assertRefused("no world is called mars", "kind = \"hall\"\nworlds = [\"mars\"]\n" + tiles("1"));
+        assertRefused("only a hall", "kind = \"boss\"\nweight = 2\n" + tiles("1"));
+
+        int[] counts = new int[3];
+        Random random = new Random(1);
+        for(int i = 0; i < 4000; i++) counts[WorldLoader.pick(new int[]{1, 0, 3}, random)]++;
+        assertEquals(0, counts[1]);
+        assertEquals(3, counts[2] / (float) counts[0], 0.3f);
+    }
+
+    /** Every world in the game needs at least one of each kind that it uses. */
+    @Test
+    public void everyWorldHasRoomsOfEveryKind() {
+        String[] kinds = {"hall", "shaft", "start", "itemI", "itemC", "itemB", "itemW", "itemG", "itemJ", "itemP", "itemO", "itemM", "itemA"};
+        for(int type : World.TYPES)
+            for(String kind : kinds) {
+                boolean any = false;
+                for(int i = 0; RoomFile.exists(kind + i); i++) any |= RoomFile.get(kind + i).fits(type);
+                assertTrue("no " + kind + " for " + World.getType(type), any);
+            }
+    }
+
+    @Test
+    public void somethingBigIsDrawnAtItsSize() {
+        RoomFile hangs = read(tiles("11111", "$$$$$", "$$$$$")), stands = read(tiles("", " $$$", " $$$", "11111"));
+        assertEquals("  $              ", new String(hangs.tiles[1]));
+        assertEquals("                 ", new String(hangs.tiles[2]));
+        assertEquals("                 ", new String(stands.tiles[1]));
+        assertEquals("  $              ", new String(stands.tiles[2]));
+        assertRefused("odd width", tiles("$$"));
+        assertRefused("full rectangle", tiles("$$$", "$$"));
+    }
+
+    @Test
+    public void mistakesAreRefused() {
+        assertRefused("map/test.toml", tiles("z"));
+        assertRefused("no legend has the symbol 'z'", tiles("z"));
+        assertRefused("no tiles", "kind = \"hall\"\n");
+        assertRefused("nothing uses tile", "tile = 1\n" + tiles("1"));
+        assertRefused("too wide", tiles("123456789012345678"));
+        assertRefused("can't be in a solid tile", tiles("k") + "[legend]\nk = { tile = \"rock1\", thing = \"crawler\" }\n");
+        assertRefused("always there", tiles("+") + "[legend]\n'+' = { chance = 0.5 }\n");
+        assertRefused("isn't the symbol of a tile", tiles("1") + "foreground = " + QUOTES + "c\n" + QUOTES);
+    }
+
+    /** What a door piece puts down clears everything that was there: ground, things and looks. */
+    @Test
+    public void aPieceOnTopClearsWhatItCovers() {
+        Sector sector = new Sector("boss0", 0, 0, false, false);
+        assertEquals('%', sector.getBackground(10, 10));
+        sector.setChar('c', 15, 6);
+        sector.addTiles("doorR1", false, false);
+        assertEquals(Letter.ERASED, sector.getChar(15, 6));
+        sector.addTiles("dead0", false, false);
+        assertEquals(' ', sector.getBackground(10, 10));
+    }
+
+    @Test
+    public void theCodeAndTheLegendAgree() throws IllegalAccessException {
+        for(Field field : Letter.class.getDeclaredFields())
+            if(field.getType() == char.class && !field.isSynthetic())
+                assertNotNull(field.getName(), Legend.get(field.getChar(null)));
+        for(char c = 0; c < Legend.SIZE; c++)
+            if(Legend.get(c) != null) assertEquals(c, Legend.mirror(Legend.mirror(c)));
+    }
+
+    /** Each row of Environment.png is the design of one planet. So every tile has a picture in every row, and they're
+     *  all in the same column. Only the switch is the same everywhere. */
+    @Test
+    public void everyPlanetHasItsOwnPictureOfEveryTile() {
+        FileHandle atlas = Gdx.files.internal("atlas/Environment.atlas");
+        Map<String, Region> pictures = new HashMap<String, Region>();
+        int[] rows = new int[World.NUM_INDICES];
+        Arrays.fill(rows, -1);
+        for(Region region : new TextureAtlasData(atlas, atlas.parent(), false).getRegions())
+            pictures.put(region.name + region.index, region);
+        Set<Integer> found = new HashSet<Integer>();
+        for(char c = 0; c < Legend.SIZE; c++) {
+            if(!Tile.isVisible(c) || c == Letter.SWITCH) continue;
+            String name = Legend.get(c).tile;
+            for(int planet = 0; planet < rows.length; planet++) {
+                Region picture = pictures.get(name + planet);
+                assertNotNull("Environment.atlas has no " + name + " for " + World.getType(planet), picture);
+                if(rows[planet] < 0) rows[planet] = picture.top;
+                assertEquals(name + " isn't in the row of " + World.getType(planet), rows[planet], picture.top);
+                assertEquals(name + " isn't in one column", pictures.get(name + 0).left, picture.left);
+            }
+        }
+        for(int row : rows) assertTrue("two planets share a row", found.add(row));
+    }
+}

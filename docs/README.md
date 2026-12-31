@@ -10,6 +10,7 @@ Read only what the job needs.
 | See what to work on next | [Milestones on GitHub](https://github.com/DeepFriedGames/Project-Explore/milestones) | 5 minutes |
 | Build a planet type, a boss, gravity, air, or signs that lead the player | [WORLDS.md](WORLDS.md) | 13 minutes |
 | Build midasium, shops, travel, prices or the ending | [ECONOMY.md](ECONOMY.md) | 14 minutes |
+| Make rooms, or change their file format or tiles | [ROOMS.md](ROOMS.md) | 5 minutes |
 | Draw something, or add a sound | [ART_TODO.md](ART_TODO.md) | 6 minutes |
 | Look up the real science | [ASTRONOMY.md](ASTRONOMY.md) | 17 minutes |
 

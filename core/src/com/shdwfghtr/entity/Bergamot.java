@@ -132,7 +132,7 @@ public class Bergamot extends Boss {
         if(--thornSteps > 0 || out >= Thorn.MOST_AT_ONCE) return;
 
         Sector room = world.getSector(getCenterX(), getCenterY());
-        //boss0.txt has two rows of floor, and a column of wall at each side
+        //boss0.toml has two rows of floor, and a column of wall at each side
         float floor = room.getY() + Tile.HEIGHT * 2, left = room.getX() + Tile.WIDTH,
                 right = room.getRight() - Tile.WIDTH;
         Player player = Player.CURRENT;

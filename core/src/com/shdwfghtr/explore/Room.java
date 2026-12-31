@@ -1,8 +1,8 @@
 package com.shdwfghtr.explore;
 
 /** What each place on a planet's plan is, as WorldLoader.generateCharacterMap() draws it: one letter for each room.
- *  An item's letter is also part of the names of its room files, so Room.BALL uses itemC0.txt. The letters inside
- *  those files are in Letter, and a few differ. */
+ *  An item's letter is also part of the names of its room files, so Room.BALL uses itemC0.toml, and the same letter
+ *  marks the item inside that file. */
 final class Room {
     static final char NONE = '%', SHAFT = '|', HALL = '=', START = 'S', BOSS = '$';
 

@@ -1,12 +1,9 @@
 package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.screens.GameScreen;
-
-import java.io.BufferedReader;
 
 public class Sector {
 	public static final int WIDTH = 17, HEIGHT = 14;
@@ -15,7 +12,8 @@ public class Sector {
 
     private final float x, y; //global position of the sector's bottom left corner
 	private final char[][] charMap = new char[HEIGHT][WIDTH];
-//    private final Tile[][] tileMap = new Tile[HEIGHT][WIDTH];
+	private final char[][] foreground = new char[HEIGHT][WIDTH], background = new char[HEIGHT][WIDTH]; //only looks
+	private final RoomFile.Detail[][] details = new RoomFile.Detail[HEIGHT][WIDTH]; //mostly null
 	public String name;
 	private boolean explored;
 	boolean UP, DOWN, RIGHT;
@@ -77,34 +75,46 @@ public class Sector {
         charMap[y][x] = c;
     }
 
+	/** Puts a room file into this sector, or a door piece on top of what's there. A space keeps what's underneath.
+	 *  Anything else replaces it: the ground, what's in it, and the looks in front and behind. '!' does only that. */
 	void addTiles(String name, boolean flipX, boolean flipY) {
 		try {
-			FileHandle handle = Gdx.files.internal("map/" + name + ".txt");
-			BufferedReader reader = handle.reader(1024);
-
-			for(int y = HEIGHT - 1; y >= 0; y --) {
-				String line = reader.readLine();
-				for(int x = 0; x < WIDTH; x ++) {
-					int tx = x, ty = y;
-					if (flipX) tx = WIDTH - 1 - x;
-					if (flipY) ty = HEIGHT - 1 - y;
-
-					char c = ' ';
-					if(line != null && x < line.length()) c = line.charAt(x);
-					if(Character.isWhitespace(c) && charMap[ty][tx] != '\u0000') continue;
-					//tiles are not added if they are whitespace or would replace a solid and is not a
-					//forced blank (!) or a door (D)
-
-					if (flipX && c == '/') charMap[ty][tx] = '\\';
-					else if (flipX && c == '\\') charMap[ty][tx] = '/';
-					else charMap[ty][tx] = c;
+			RoomFile room = RoomFile.get(name);
+			for(int row = 0; row < HEIGHT; row++)
+				for(int x = 0; x < WIDTH; x++) {
+					int tx = flipX ? WIDTH - 1 - x : x, ty = flipY ? row : HEIGHT - 1 - row;
+					char c = room.tiles[row][x];
+					if(c != ' ' || charMap[ty][tx] == '\u0000') {
+						charMap[ty][tx] = flipX ? Legend.mirror(c) : c;
+						RoomFile.Detail detail = room.details[row][x];
+						details[ty][tx] = detail != null && flipX ? detail.mirror() : detail;
+						foreground[ty][tx] = background[ty][tx] = ' ';
+					}
+					char front = room.foreground[row][x], back = room.background[row][x];
+					if(front != ' ') foreground[ty][tx] = flipX ? Legend.mirror(front) : front;
+					if(back != ' ') background[ty][tx] = flipX ? Legend.mirror(back) : back;
 				}
-			}
 		} catch (Exception e) {
     		System.out.println("error adding tiles for " + name);
     		e.printStackTrace();
 		}
 	}
+
+	/** The picture of ground around the thing at this place, or a space for none. A switch that's shut still has its. */
+	char getTileAround(int x, int y) {
+		RoomFile.Detail detail = details[y][x];
+		return detail != null && (Character.isLetter(charMap[y][x]) || charMap[y][x] == Letter.SWITCH || charMap[y][x] == Letter.SHUT)
+				? detail.tile : ' ';
+	}
+
+	/** How likely the thing at this place is to be there. */
+	float getChance(int x, int y) {
+		return details[y][x] != null ? details[y][x].chance : Legend.get(charMap[y][x]).chance;
+	}
+
+	char getForeground(int x, int y) { return foreground[y][x]; }
+
+	char getBackground(int x, int y) { return background[y][x]; }
 
 	void setOpenness() {
 		//By default sectors are closed on all sides, if whitespace is found on an edge, then that side is considered open,

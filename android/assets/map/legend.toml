@@ -1,0 +1,85 @@
+# What every symbol in a room means. This is the only place that says so: the game and the room tools read it.
+# docs/ROOMS.md explains the format. To make a room, start from template.toml.
+#
+#   tile    what's drawn there. Each planet type has its own picture for it
+#   thing   what the game puts there
+#   solid   nobody can walk or shoot through it
+#   breaks  "shot": a shot or a bomb breaks it. "step": landing on it does
+#   chance  how likely the thing is to be there, from 0 to 1. A room can choose another chance
+#   patch   something big, which may be drawn at its real size as a full rectangle of this symbol
+#   mirror  the symbol it becomes when the game mirrors the room
+#   turns   its picture turns towards the ground beside it
+#   later   it does nothing yet, so no new room should use it
+#
+# A space is empty. In a door piece, it leaves what's underneath.
+
+# Tiles that have no symbol for every room to use. A room that wants one picks a symbol for it, in its own legend:
+#   m = { tile = "mossy-rock" }
+# So there can be any number of them. In atlas/Environment.png each row is the design of one planet, so a new tile needs
+# a picture in every row, in that planet's style, under the same name in Environment.atlas. For example:
+#   mossy-rock = { solid = true }
+[tiles]
+
+[legend]
+
+# Ground
+1    = { tile = "rock1", solid = true }                      # 1, 2 and 3 are the usual fill. Mix them
+2    = { tile = "rock2", solid = true }
+3    = { tile = "rock3", solid = true }
+4    = { tile = "rock4", solid = true }
+0    = { tile = "boulder", solid = true }
+5    = { tile = "stand", solid = true, turns = true }
+6    = { tile = "growth", solid = true, turns = true }
+7    = { tile = "joint", solid = true }                      # where pipes meet, such as 7---7
+8    = { tile = "corner", solid = true, turns = true }
+9    = { tile = "cap", solid = true, turns = true }          # the end of a pipe
+'|'  = { tile = "pipe-up", solid = true }
+'-'  = { tile = "pipe-across", solid = true }
+'/'  = { tile = "slope-right", solid = true, mirror = '\' }  # a full block, not a ramp
+'\'  = { tile = "slope-left", solid = true, mirror = '/' }
+
+# Ground that gives way
+'#'  = { tile = "crate", solid = true, breaks = "shot" }     # comes back after a few seconds
+'?'  = { tile = "crumble", solid = true, breaks = "step" }   # comes back after a few seconds
+'@'  = { tile = "gold", solid = true, breaks = "shot", thing = "gold" }  # holds midasium, and never comes back
+
+# Not solid
+'^'  = { tile = "spikes", turns = true }                     # hurts
+'%'  = { tile = "plant", turns = true }                      # only looks
+
+# Not drawn
+'!'  = { erases = true }                                     # in a door piece: clears the ground, creatures and items here
+':'  = { closes = true }                                     # empty, but at the edge of a room the camera stops here
+'='  = { solid = true }                                      # an invisible block. The game puts it in shut doors
+
+# Things every planet needs
+S    = { thing = "start" }
+D    = { thing = "door" }                                    # only in the right-hand column or the top row
+'$'  = { thing = "boss", patch = true }
+'+'  = { tile = "switch", solid = true, thing = "switch" }   # may become the switch for a locked door
+
+# Creatures
+c    = { thing = "crawler", chance = 0.5 }
+h    = { thing = "hopper", chance = 0.5 }
+d    = { thing = "dropper", chance = 0.5 }
+s    = { thing = "snail", chance = 0.5 }
+w    = { thing = "wasp-nest", chance = 0.5 }
+g    = { thing = "gnats", chance = 0.5 }
+t    = { thing = "turret", chance = 0.5 }
+
+# Items. The same letter is in the name of the room, such as itemA0
+A    = { thing = "armor" }
+B    = { thing = "bomb" }
+C    = { thing = "compression-orb" }
+G    = { thing = "midasium" }                                # a large piece, worth as much as a boss
+I    = { thing = "mystery", breaks = "shot" }                # an upgrade the player doesn't have yet (#253)
+J    = { thing = "double-jump" }
+M    = { thing = "missiles" }
+O    = { thing = "oxygen-tank" }
+P    = { thing = "phase-shot" }
+W    = { thing = "wall-jump" }
+
+# Later
+X    = { thing = "mach-boots", later = "they do nothing yet (#10)" }
+T    = { thing = "unmade-item", later = "creates nothing (#11)" }
+'>'  = { thing = "mach-block", later = "does nothing yet (#10)" }
