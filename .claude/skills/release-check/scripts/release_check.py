@@ -43,7 +43,7 @@ def source(ref, friends):
     secret = [f for f in files if re.search(r"\.(jks|keystore|p12|pem)$|(^|/)\.env$|google-services\.json$", f)]
     say("FAIL" if secret else "PASS", "private-looking files are in the repo: " + ", ".join(secret) if secret else "no signing keys or password files in the repo")
     say("PASS" if "LICENSE" in files else "FAIL", "LICENSE is present" if "LICENSE" in files else "no LICENSE file")
-    if "GENERAL PUBLIC LICENSE" in show("LICENSE"): say("PERSON", "the licence is GPLv3: players may ask for this version's source code and may share or sell copies. Is that what you want?")
+    if "PolyForm Noncommercial" in show("LICENSE"): say("PERSON", "the licence is PolyForm Noncommercial: players may change and share the game, but not sell it. Has everyone else whose work is in it agreed that you may sell it?")
     credits = next((f for f in files if re.search(r"(^|/)CREDITS(\.md|\.txt)?$", f, re.I)), None)
     art = sorted(f for f in files if f.startswith("android/assets/") and not re.search(r"/map/|\.(atlas|json|p|pal)$", f))
     if not credits: say("PERSON" if friends else "FAIL", f"no CREDITS file, so nobody can tell whether the {len(art)} pictures, sounds and fonts may be shared")
@@ -110,7 +110,7 @@ def package(path, start, ref):
     print(f"Checking {os.path.basename(path)}: {len(names)} files, {sum(i.file_size for i in z.infolist()) / 1e6:.0f} MB unpacked")
     if any(os.path.isabs(n) or ".." in n.split("/") for n in names): say("FAIL", "the zip has unsafe file paths"); return
     def need(pattern, good, bad, level="FAIL"): ok = any(re.search(pattern, n) for n in low); say("PASS" if ok else level, good if ok else bad); return ok
-    need(r"(^|/)licen[cs]e(\.\w+)?$", "includes the licence", "no LICENSE inside; GPLv3 requires a copy with every download")
+    need(r"(^|/)licen[cs]e(\.\w+)?$", "includes the licence", "no LICENSE inside; every download needs a copy")
     need(r"(^|/)credits(\.\w+)?$", "includes the credits", "no CREDITS inside")
     need(r"(^|/)(libjvm\.(so|dylib)|jvm\.dll)$", "includes its own Java, so players needn't install it", "no Java inside; most players won't have it, so the game won't open")
     junk = [n for n in names if re.search(r"(^|/)(\.git|\.idea|\.gradle|\.claude|\.DS_Store|local\.properties|GameDriver|Soak)|\.(jks|keystore|log|java)$", n)]

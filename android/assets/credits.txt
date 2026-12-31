@@ -14,7 +14,7 @@ Files: audio/Bergamot.ogg audio/Bergamot_Intro.ogg audio/Intro.ogg audio/Item.og
   audio/World1.ogg audio/World2.ogg audio/World3.ogg audio/World4.ogg
 Made by: Natalie (DeepFriedGames)
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: GPL-3.0, like the game
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
 Status: confirmed
 Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
 
@@ -27,7 +27,7 @@ Files: audio/ammo.wav audio/armor.wav audio/bomb.wav audio/boss_damage.wav audio
   audio/wide_shot.wav
 Made by: Natalie (DeepFriedGames)
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: GPL-3.0, like the game
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
 Status: confirmed
 Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
 
@@ -37,7 +37,7 @@ Files: atlas/BG.png atlas/BG.atlas atlas/Charger-Sheet.png atlas/Entity.png atla
   atlas/particle.atlas cursor/arrow.png cursor/cross.png cursor/hand.png
 Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: GPL-3.0, like the game
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
 Status: confirmed
 Notes: Natalie drew the originals. Claude added to Entity.png (midasium, the phase shot, Gorgebloom's thorns,
   suit sparks, the bosses' planet colors) and to UI.png (touch controls).
@@ -46,7 +46,7 @@ Title: Signs that lead the player
 Files: atlas/Signs.png atlas/Signs.atlas
 Made by: Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: GPL-3.0, like the game
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
 Status: confirmed
 Notes: Directed and approved by Natalie.
 
@@ -66,13 +66,13 @@ Source: https://ray3k.wordpress.com/neutralizer-ui-skin-for-visui/
 Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Status: confirmed
 Notes: This licence requires the credit. The lettering is part of the skin; its typefaces aren't named here.
-  Whether the skin was changed for this game isn't recorded.
+  As far as Natalie knows, the skin wasn't changed for this game.
 
 Title: Colors and particle effects
 Files: palette/* particle/*
 Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: GPL-3.0, like the game
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
 Status: confirmed
 Notes: Claude made the colors for each planet type, in palette/planet.
 
@@ -80,14 +80,14 @@ Title: Rooms and tables
 Files: map/* drops.txt credits.txt
 Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: GPL-3.0, like the game
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
 Status: confirmed
 
 Title: Game icon
 Files: ../res/drawable-*/ic_launcher* ../ic_launcher-web.png
 Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: GPL-3.0, like the game
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
 Status: confirmed
 Notes: The star from the star map, colored like the Sun. Claude made the icon sizes from it, with
   docs/art-drafts/game_icon.py.

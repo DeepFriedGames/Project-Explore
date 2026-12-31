@@ -86,4 +86,7 @@ Made by Natalie (DeepFriedGames), with code and art by Claude, an AI model by An
 
 ## Licence
 
-[GNU General Public License, version 3](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE). In short: you may read, play, change and share the game, but not sell it or use it commercially. The licence itself is what counts.
+
+- **Other people's work keeps its own licence.** [credits.txt](android/assets/credits.txt) lists the art. The code libraries, including those in `android/libs`, keep theirs too.
+- **Earlier copies stay under the GPL.** Any version from before this change was released under the GNU General Public License, version 3, and whoever has one may keep using it under those terms.

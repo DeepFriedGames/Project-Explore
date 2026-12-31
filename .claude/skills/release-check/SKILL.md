@@ -81,7 +81,7 @@ Describe problems as the player would meet them: "the game crashes when you beat
 
 ## Licence and credits
 
-The game is GPLv3. Whoever receives it must also get the licence text, and be able to get the matching source code. They may share or sell it under the same terms. If the user plans to sell the game, suggest legal advice before release, because changing the licence later is harder.
+The game is under PolyForm Noncommercial 1.0.0: people may read, change and share it, but not sell it. Whoever receives it must also get the licence text or its web address, and the `Required Notice` line at the top of `LICENSE`. The owner may sell it. Copies from before the change stay under GPLv3. If someone else's work was added, check that they agreed to it being sold. Suggest legal advice before the game goes on sale.
 
 `android/assets/credits.txt` lists each picture, sound and font by file name, with who made it, where it came from and its licence. It ships inside the game. Don't guess: write `unknown` and let the script fail until the user confirms it.
 
