@@ -1,6 +1,6 @@
 # Helping with Project-Explore
 
-You're welcome to offer rooms, bug fixes and ideas. Rooms are the easiest place to start: each one is a small text file, with a picture of the room.
+You're welcome to offer rooms, bug fixes and ideas. Rooms are the easiest place to start: each one is a small text file that you draw with letters and symbols, like ASCII art.
 
 ## What you agree to
 

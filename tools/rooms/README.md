@@ -1,6 +1,6 @@
 # Rooms
 
-Rooms are [TOML](https://toml.io) files in `android/assets/map`, which draw a picture **17 wide and 14 tall**. The game picks them at random, mirrors some, then places door pieces on top. To make one, start with [CONTRIBUTING.md](../../CONTRIBUTING.md). [ROOMS.md](../../docs/ROOMS.md) explains the format.
+Rooms are [TOML](https://toml.io) files in `android/assets/map`, with drawings made of text, **17 wide and 14 tall**. The game picks them at random, mirrors some, then places door pieces on top. To make one, start with [CONTRIBUTING.md](../../CONTRIBUTING.md). [ROOMS.md](../../docs/ROOMS.md) explains the format.
 
 The scripts here check rooms, and need Python 3.11 or later. Run them with `--help` to see what they can do.
 
