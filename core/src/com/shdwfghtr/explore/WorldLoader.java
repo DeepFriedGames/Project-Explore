@@ -179,6 +179,8 @@ public class WorldLoader implements Runnable {
 
             Sector left = world.getSector(bestX, bestY), right = world.getSector(bestX + 1, bestY);
             addDoorBetween(left, right, leftHalves[bestDoor / variations], rightHalves[bestDoor % variations]);
+            left.clearLooksUnder(leftHalves[bestDoor / variations]);
+            right.clearLooksUnder(rightHalves[bestDoor % variations]);
             left.setOpenness();
             right.setOpenness();
             readOpen(open, bestX, bestY);
@@ -404,8 +406,12 @@ public class WorldLoader implements Runnable {
         if(rooms == 0) return name;
         int[] weights = new int[rooms];
         for(int i = 0; i < rooms; i++) {
-            RoomFile room = RoomFile.get(name + i);
-            weights[i] = room.fits(world.index) ? room.weight : 0;
+            try {
+                RoomFile room = RoomFile.get(name + i);
+                weights[i] = room.fits(world.index) ? room.weight : 0;
+            } catch(IllegalArgumentException e) {
+                System.out.println("left out a room with a mistake: " + e.getMessage()); //or loading would never end
+            }
         }
         return name + pick(weights, world.random);
     }
@@ -414,7 +420,7 @@ public class WorldLoader implements Runnable {
     static int pick(int[] weights, Random random) {
         int total = 0;
         for(int weight : weights) total += weight;
-        if(total == 0) throw new IllegalStateException("no room of this kind fits this world");
+        if(total == 0) return random.nextInt(weights.length); //nothing fits, but the planet needs a room. Tests prevent it
         int left = random.nextInt(total), choice = 0;
         while(left >= weights[choice]) left -= weights[choice++];
         return choice;

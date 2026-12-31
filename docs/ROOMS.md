@@ -35,7 +35,7 @@ p = { tile = "plant", thing = "crawler" } # a crawler among plants
 ```
 
 - `tile` is a tile's name, and `thing` a thing's name, both from `legend.toml`.
-- A switch needs a solid tile. Everything else needs one that isn't solid.
+- A switch can only look like a solid tile, and is shown as a switch once the game picks it for a door. Gold always looks like gold. Everything else needs a tile that isn't solid.
 - `chance` only works for creatures.
 
 **Something big** is drawn at its real size, as a full rectangle of one symbol with an odd width. Gorgebloom is 5 by 3 in `boss0.toml`. It hangs if there's solid ground above, and stands if not.

@@ -79,37 +79,48 @@ public class Sector {
 	 *  Anything else replaces it: the ground, what's in it, and the looks in front and behind. '!' does only that. */
 	void addTiles(String name, boolean flipX, boolean flipY) {
 		try {
-			RoomFile room = RoomFile.get(name);
-			for(int row = 0; row < HEIGHT; row++)
-				for(int x = 0; x < WIDTH; x++) {
-					int tx = flipX ? WIDTH - 1 - x : x, ty = flipY ? row : HEIGHT - 1 - row;
-					char c = room.tiles[row][x];
-					if(c != ' ' || charMap[ty][tx] == '\u0000') {
-						charMap[ty][tx] = flipX ? Legend.mirror(c) : c;
-						RoomFile.Detail detail = room.details[row][x];
-						details[ty][tx] = detail != null && flipX ? detail.mirror() : detail;
-						foreground[ty][tx] = background[ty][tx] = ' ';
-					}
-					char front = room.foreground[row][x], back = room.background[row][x];
-					if(front != ' ') foreground[ty][tx] = flipX ? Legend.mirror(front) : front;
-					if(back != ' ') background[ty][tx] = flipX ? Legend.mirror(back) : back;
-				}
+			addTiles(RoomFile.get(name), flipX, flipY);
 		} catch (Exception e) {
-    		System.out.println("error adding tiles for " + name);
-    		e.printStackTrace();
+			System.out.println("error adding tiles for " + name);
+			e.printStackTrace();
 		}
 	}
 
-	/** The picture of ground around the thing at this place, or a space for none. A switch that's shut still has its. */
+	void addTiles(RoomFile room, boolean flipX, boolean flipY) {
+		for(int row = 0; row < HEIGHT; row++)
+			for(int x = 0; x < WIDTH; x++) {
+				int tx = flipX ? WIDTH - 1 - x : x, ty = flipY ? row : HEIGHT - 1 - row;
+				char c = room.tiles[row][x];
+				if(c != ' ' || charMap[ty][tx] == '\u0000') {
+					charMap[ty][tx] = flipX ? Legend.mirror(c) : c;
+					RoomFile.Detail detail = room.details[row][x];
+					details[ty][tx] = detail != null && flipX ? detail.mirror() : detail;
+					foreground[ty][tx] = background[ty][tx] = ' ';
+				}
+				char front = room.foreground[row][x], back = room.background[row][x];
+				if(front != ' ') foreground[ty][tx] = flipX ? Legend.mirror(front) : front;
+				if(back != ' ') background[ty][tx] = flipX ? Legend.mirror(back) : back;
+			}
+	}
+
+	/** The picture of ground around the thing at this place, or a space for none. Once the game picks a switch for a
+	 *  door, the player has to see it, so it isn't covered any more. */
 	char getTileAround(int x, int y) {
 		RoomFile.Detail detail = details[y][x];
-		return detail != null && (Character.isLetter(charMap[y][x]) || charMap[y][x] == Letter.SWITCH || charMap[y][x] == Letter.SHUT)
+		return detail != null && (Character.isLetter(charMap[y][x]) || charMap[y][x] == Letter.SWITCH)
 				? detail.tile : ' ';
 	}
 
 	/** How likely the thing at this place is to be there. */
 	float getChance(int x, int y) {
 		return details[y][x] != null ? details[y][x].chance : Legend.get(charMap[y][x]).chance;
+	}
+
+	/** Takes away the looks wherever this piece puts something down, as addTiles does. */
+	void clearLooksUnder(Sector piece) {
+		for(int y = 0; y < HEIGHT; y++)
+			for(int x = 0; x < WIDTH; x++)
+				if(piece.charMap[y][x] != ' ') foreground[y][x] = background[y][x] = ' ';
 	}
 
 	char getForeground(int x, int y) { return foreground[y][x]; }

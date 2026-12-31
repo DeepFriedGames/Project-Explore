@@ -13,7 +13,12 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 dependencies {
-implementation project(path: ':core')
+    implementation project(path: ':core')
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    workingDir = rootDir   // where makeRooms runs too
 }
 
 //makes the rooms of the trial again, in about 20 minutes: gradlew :mapgeneration:makeRooms

@@ -1,6 +1,7 @@
 package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.StreamUtils;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlParser;
@@ -40,9 +41,14 @@ final class Legend {
 
     private Legend() { }
 
+    /** A file in assets/map. The program that makes rooms runs in the project's folder, without the game. */
+    static FileHandle file(String name) {
+        return Gdx.files == null ? new FileHandle("android/assets/map/" + name) : Gdx.files.internal("map/" + name);
+    }
+
     private static Entry[] read() {
         Entry[] entries = new Entry[SIZE];
-        Reader reader = Gdx.files.internal("map/legend.toml").reader("UTF-8");
+        Reader reader = file("legend.toml").reader("UTF-8");
         try {
             UnmodifiableConfig file = new TomlParser().parse(reader), legend = file.get("legend"), tiles = file.get("tiles");
             for(Map.Entry<String, Object> line : legend.valueMap().entrySet()) {

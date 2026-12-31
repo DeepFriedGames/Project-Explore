@@ -49,7 +49,7 @@ class Room:
             err("only a hall, shaft, item or start room can have worlds or a weight")
         for w in self.file.get("worlds", []):
             if w not in WORLDS: err(f"no world is called '{w}'")
-        if not isinstance(self.file.get("weight", 1), int) or self.file.get("weight", 1) < 1: err("the weight has to be a whole number, 1 or more")
+        if type(self.file.get("weight", 1)) is not int or not 1 <= self.file.get("weight", 1) <= 1000: err("the weight has to be a whole number, from 1 to 1000")
         own = self.file.get("legend", {}); layers = {}
         if "tiles" not in self.file: err("has no tiles")
         for layer in LAYERS:
@@ -61,11 +61,13 @@ class Room:
                 if "\t" in l: err(f"{layer}: row {i} contains a tab")
             layers[layer] = [(l + " " * W)[:W] for l in (lines + [""] * H)[:H]]
         for s, e in own.items():
+            if not isinstance(e, dict): err(f"'{s}' in the legend needs {{ }}"); continue
+            if not s.isascii(): err(f"'{s}' can't be a symbol: use one that's on every keyboard")
             if len(s) != 1: err(f"a symbol is one character, unlike '{s}'")
             for k in sorted(set(e) - {"tile", "thing", "chance"}): err(f"nothing uses '{k}' for '{s}'")
             if e.get("tile", "rock1") not in TILES: err(f"no tile is called '{e['tile']}'")
             if e.get("thing", "door") not in THINGS: err(f"no thing is called '{e['thing']}'")
-            if not 0 <= e.get("chance", 1) <= 1: err(f"the chance of '{s}' has to be from 0 to 1")
+            if type(e.get("chance", 1)) not in (int, float) or not 0 <= e.get("chance", 1) <= 1: err(f"the chance of '{s}' has to be from 0 to 1")
             if not any(s in l for l in sum(layers.values(), [])): err(f"the room's legend has '{s}', but no picture uses it")
         if self.errors: self.rows = layers["tiles"]; return
         for layer in LAYERS[1:]:
@@ -85,6 +87,7 @@ class Room:
             means[s] = THINGS[thing]; solid = means[s] in SOLID
             if "tile" in mine and bool(TILES[mine["tile"]].get("solid")) != solid:
                 err(f"'{s}': a {thing} " + ("needs a solid tile" if solid else "can't be in a solid tile"))
+            if "tile" in mine and solid and LEGEND[means[s]].get("breaks"): err(f"'{s}': {thing} has to look like {thing}")
             if "chance" in mine and "chance" not in LEGEND[THINGS[thing]]: err(f"'{s}': a {thing} is always there")
         grid = [[means.get(c, c) for c in l] for l in layers["tiles"]]
         self.join_patches(grid); self.rows = ["".join(r) for r in grid]

@@ -126,6 +126,9 @@ public class RoomFileTest {
         assertEquals("                 ", new String(hangs.tiles[2]));
         assertEquals("                 ", new String(stands.tiles[1]));
         assertEquals("  $              ", new String(stands.tiles[2]));
+        RoomFile two = read(tiles("", "$$$ $$$", "$$$ $$$", "1111111"));
+        assertEquals("                 ", new String(two.tiles[1]));
+        assertEquals(" $   $           ", new String(two.tiles[2]));
         assertRefused("odd width", tiles("$$"));
         assertRefused("full rectangle", tiles("$$$", "$$"));
     }
@@ -138,6 +141,8 @@ public class RoomFileTest {
         assertRefused("nothing uses tile", "tile = 1\n" + tiles("1"));
         assertRefused("too wide", tiles("123456789012345678"));
         assertRefused("can't be in a solid tile", tiles("k") + "[legend]\nk = { tile = \"rock1\", thing = \"crawler\" }\n");
+        assertRefused("has to look like gold", tiles("k") + "[legend]\nk = { tile = \"rock1\", thing = \"gold\" }\n");
+        assertRefused("from 0 to 1", tiles("c") + "[legend]\nc = { chance = 2 }\n");
         assertRefused("always there", tiles("+") + "[legend]\n'+' = { chance = 0.5 }\n");
         assertRefused("isn't the symbol of a tile", tiles("1") + "foreground = " + QUOTES + "c\n" + QUOTES);
     }
@@ -152,6 +157,16 @@ public class RoomFileTest {
         assertEquals(Letter.ERASED, sector.getChar(15, 6));
         sector.addTiles("dead0", false, false);
         assertEquals(' ', sector.getBackground(10, 10));
+    }
+
+    /** A switch can look like rock, until the game picks it for a door. Then the player has to see it. */
+    @Test
+    public void aPickedSwitchIsNeverHidden() {
+        Sector sector = new Sector("dead0", 0, 0, false, false);
+        sector.addTiles(read(tiles("k") + "[legend]\nk = { tile = \"rock2\", thing = \"switch\" }\n"), false, false);
+        assertEquals('2', sector.getTileAround(0, Sector.HEIGHT - 1));
+        sector.setChar(Letter.SHUT, 0, Sector.HEIGHT - 1);
+        assertEquals(' ', sector.getTileAround(0, Sector.HEIGHT - 1));
     }
 
     @Test

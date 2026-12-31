@@ -1,6 +1,6 @@
 package com.shdwfghtr.explore;
 
-import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.StreamUtils;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlParser;
@@ -52,7 +52,7 @@ public final class RoomFile {
     static synchronized RoomFile get(String name) {
         RoomFile room = ROOMS.get(name);
         if(room == null) {
-            Reader reader = Gdx.files.internal("map/" + name + ".toml").reader("UTF-8");
+            Reader reader = file(name).reader("UTF-8");
             try {
                 ROOMS.put(name, room = new RoomFile(name, reader));
             } finally {
@@ -62,8 +62,12 @@ public final class RoomFile {
         return room;
     }
 
+    private static FileHandle file(String name) {
+        return Legend.file(name + ".toml");
+    }
+
     static boolean exists(String name) {
-        return Gdx.files.internal("map/" + name + ".toml").exists();
+        return file(name).exists();
     }
 
     /** @param name for messages about mistakes */
@@ -76,7 +80,7 @@ public final class RoomFile {
             worlds = file.get("worlds");
             if((worlds != null || file.get("weight") != null) && !PICKED.contains(kind))
                 throw new IllegalArgumentException("only a hall, shaft, item or start room can have worlds or a weight");
-            if(weight < 1) throw new IllegalArgumentException("the weight has to be 1 or more");
+            if(weight < 1 || weight > 1000) throw new IllegalArgumentException("the weight has to be from 1 to 1000");
             if(worlds != null)
                 for(String world : worlds) checkWorld(world);
             if(file.get("tiles") == null) throw new IllegalArgumentException("it has no tiles");
@@ -163,6 +167,8 @@ public final class RoomFile {
         Legend.Entry entry = Legend.getThing(thing);
         if(tile != null && Legend.getTile(tile).solid != entry.solid)
             throw new IllegalArgumentException("a " + thing + (entry.solid ? " needs a solid tile" : " can't be in a solid tile"));
+        if(tile != null && entry.solid && entry.breaks != null) throw new IllegalArgumentException(thing + " has to look like " + thing);
+        if(chance != null && (chance.floatValue() < 0 || chance.floatValue() > 1)) throw new IllegalArgumentException("a chance is from 0 to 1");
         if(chance != null && entry.chance == 1) throw new IllegalArgumentException("a " + thing + " is always there");
         tiles[y][x] = entry.symbol;
         if(tile != null || chance != null)
@@ -172,10 +178,11 @@ public final class RoomFile {
     /** Something big is drawn at its real size, as a patch of one symbol. The game needs one place for it: the middle of
      *  the top row if it hangs from solid ground, and of the bottom row if not. */
     private void joinPatches() {
+        boolean[][] joined = new boolean[Sector.HEIGHT][Sector.WIDTH];
         for(int y = 0; y < Sector.HEIGHT; y++)
             for(int x = 0; x < Sector.WIDTH; x++) {
                 char c = tiles[y][x];
-                if(c == ' ' || !Legend.get(c).patch) continue;
+                if(c == ' ' || joined[y][x] || !Legend.get(c).patch) continue;
                 int right = x, bottom = y;
                 while(right + 1 < Sector.WIDTH && tiles[y][right + 1] == c) right++;
                 while(bottom + 1 < Sector.HEIGHT && tiles[bottom + 1][x] == c) bottom++;
@@ -188,8 +195,7 @@ public final class RoomFile {
                 int middle = (x + right) / 2;
                 boolean hangs = y > 0 && Tile.isSolid(tiles[y - 1][middle]);
                 tiles[hangs ? y : bottom][middle] = c;
-                x = right;
-                if(!hangs && bottom > y) y = bottom; //or it would find the patch again
+                joined[hangs ? y : bottom][middle] = true;
             }
     }
 }
