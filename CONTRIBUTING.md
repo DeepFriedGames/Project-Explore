@@ -8,7 +8,7 @@ Natalie (DeepFriedGames) plans to sell the game, and can only include your work 
 
 > I made this myself. I keep my copyright, and I allow Natalie (DeepFriedGames) to use, change, share and sell it as part of Project-Explore, and to license it to others, free of charge and permanently.
 
-Without it, your work can't be added. If you used someone else's work or an AI tool, say so and name it.
+Without it, your work can't be added. A check looks for these exact words. If you used someone else's work or an AI tool, say so and name it.
 
 You may read, change and share the code and rooms, but not sell them ([licence](LICENSE)). The art, music, sound effects and documents are [reserved](LICENSE-ART.md), but you may use them to build and test the game, and to prepare your change.
 
