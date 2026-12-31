@@ -234,4 +234,4 @@ What makes each stage dangerous is in [ECONOMY.md](ECONOMY.md#early-mid-and-late
 - **To give another type its signs,** draw its row, list the pieces in `Signs.atlas`, and add the type to `SignStyle`.
 - **To see the route,** use a test build: pause, open Cheats, switch on "Show route".
 
-**Step 2: simpler early planets.** Shorter routes, fewer forks, and the key item before the boss. The generator puts items and the boss in random free places today, so this changes how planets are built. It belongs with the lock-and-key planning in milestone 4 of the roadmap.
+**Step 2: simpler early planets.** Shorter routes, fewer forks, and the key item before the boss. The generator puts items and the boss in random free places today, so this changes how planets are built. It belongs with the lock-and-key planning ([#220](https://github.com/DeepFriedGames/Project-Explore/issues/220)).

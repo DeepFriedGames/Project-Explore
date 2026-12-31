@@ -77,7 +77,7 @@ These are the usual keys and gamepad buttons, and you can change them in the gam
 ## Documents
 
 - [Where to find what](docs/README.md)
-- [Roadmap](docs/ROADMAP.md): what's being worked on next
+- [Milestones](https://github.com/DeepFriedGames/Project-Explore/milestones): what's being worked on next
 - [Lore](docs/LORE.md): the story and the worlds
 
 ## Licence

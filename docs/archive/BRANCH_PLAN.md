@@ -1,8 +1,8 @@
 # Project-Explore: Bringing `refactor` and `waveFunction` into `main`
 
-> **Archived 27 December 2026. Don't follow this as instructions.** Its steps are finished. See the [roadmap](../ROADMAP.md) for what comes next.
+> **Archived 27 December 2026. Don't follow this as instructions.** Its steps are finished. See the [milestones](https://github.com/DeepFriedGames/Project-Explore/milestones) for what comes next.
 
-*25 December 2026. Add-on to the [roadmap](../ROADMAP.md) and the [issue plan](ISSUE_PLAN.md).*
+*25 December 2026. Add-on to the [roadmap](ROADMAP.md) and the [issue plan](ISSUE_PLAN.md).*
 
 ## At a glance
 
