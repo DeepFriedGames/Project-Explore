@@ -78,7 +78,7 @@ No room uses wildcards yet. Changing the looks of a room that's there is for the
 
 - **The format is TOML** (31 December 2026).
 - **`!` erases.** In a door piece it clears the ground, creatures and items under it, so that the player can always get in and out. That's on purpose, and no checker should complain about what it erases.
-- **Doors stay as they are.** Don't change how they work.
+- **Each side has its own door files:** `doorL`, `doorR`, `doorU` and `doorD`. The game never mirrors them. The owner draws them.
 - **`:` is the empty place where the camera stops**, at the edge of a boss room. It used to be `!` too.
 - **Names are consistent.** An item has the same letter in its room's name, on the planet's plan and inside the room.
 - **Each row of the tile sheet is one planet's design.** Expand it, and keep it. A new tile doesn't have to be in every row: each planet chooses from what it has.

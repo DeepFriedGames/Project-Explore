@@ -22,7 +22,8 @@ SOLID = {s for s, e in LEGEND.items() if e.get("solid")}
 OPENABLE = {s for s, e in LEGEND.items() if e.get("breaks")}  # by shooting, or by landing on it
 MIRROR = {s: e["mirror"] for s, e in LEGEND.items() if "mirror" in e}
 NOT_ROOMS = {"_legend", "_template"}
-KINDS = r"(hall|shaft|start|boss|item[A-Z]|doorR|doorD|deadR|deadD|dead)(\d+)$"
+KINDS = r"(hall|shaft|start|boss|item[A-Z]|door[LRUD]|deadR|deadD|dead)(\d+)$"
+DOORS = {"L": (0, 8), "R": (W - 1, 8), "U": (7, 0), "D": (7, H - 1)}  # where each kind has its D: column and row
 LAYERS = ("tiles", "foreground", "background")
 WORLDS = ["terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"]  # in the order of World.getType
 KEYS = {"kind", "worlds", "weight", "idea", "legend", *LAYERS}
@@ -30,7 +31,7 @@ KEYS = {"kind", "worlds", "weight", "idea", "legend", *LAYERS}
 def kind_of(name):
     """What the kind in the file has to say for a file with this name."""
     k = re.sub(r"\d+$", "", name)
-    return "item" if k.startswith("item") else {"doorR": "door", "doorD": "door", "deadR": "wall", "deadD": "wall"}.get(k, k)
+    return "item" if k.startswith("item") else "door" if k.startswith("door") else {"deadR": "wall", "deadD": "wall"}.get(k, k)
 
 def stand_in(tile):
     """The symbol of a tile. One without a symbol counts as the usual one that does the same."""
@@ -133,7 +134,8 @@ def build(room, flip, sides, pieces):
     g = place([[None] * W for _ in range(H)], pieces[room], flip_x=flip)
     order = ["right", "left", "top", "bottom"]  # the order WorldLoader.generateSectors uses; later pieces win
     for side, piece in sorted(sides, key=lambda s: order.index(s[0])):
-        if piece: place(g, pieces[piece], flip_x=side == "left", flip_y=side == "top")
+        wall = piece and piece.startswith("dead")  # one file for both sides, unlike doors
+        if piece: place(g, pieces[piece], flip_x=wall and side == "left", flip_y=wall and side == "top")
     return g
 
 EDGE = {"left": [(0, y) for y in range(H)], "right": [(W - 1, y) for y in range(H)],
@@ -161,13 +163,13 @@ def count(pieces, kind): return [kind + str(i) for i in itertools.takewhile(lamb
 
 def blocked_ways(name, pieces):
     """Every way the generator may dress this room, looking for two entrances with no path between them."""
-    hall = name.startswith("hall"); R, D, dR, dD = (count(pieces, k) for k in ("doorR", "doorD", "deadR", "deadD"))
-    choices = {"left": [("open", None)] + [("door", p) for p in R] + [("dead", p) for p in dR],
+    hall = name.startswith("hall"); L, R, U, D, dR, dD = (count(pieces, k) for k in ("doorL", "doorR", "doorU", "doorD", "deadR", "deadD"))
+    choices = {"left": [("open", None)] + [("door", p) for p in L] + [("dead", p) for p in dR],
                "right": [("open", None)] + [("door", p) for p in R] + [("dead", p) for p in dR],
-               "top": [("none", None)] + [("door", p) for p in D], "bottom": [("none", None)] + [("door", p) for p in D]} if hall else \
-              {"top": [("open", None)] + [("door", p) for p in D] + [("dead", p) for p in dD],
+               "top": [("none", None)] + [("door", p) for p in U], "bottom": [("none", None)] + [("door", p) for p in D]} if hall else \
+              {"top": [("open", None)] + [("door", p) for p in U] + [("dead", p) for p in dD],
                "bottom": [("open", None)] + [("door", p) for p in D] + [("dead", p) for p in dD],
-               "left": [("none", None)] + [("door", p) for p in R], "right": [("none", None)] + [("door", p) for p in R]}
+               "left": [("none", None)] + [("door", p) for p in L], "right": [("none", None)] + [("door", p) for p in R]}
     total, bad, why, example = 0, 0, collections.Counter(), {}
     for flip in (False, True):
         for combo in itertools.product(*choices.values()):
@@ -226,6 +228,11 @@ def check(name, pieces, rooms):
     if kind == "boss" and text.count("$") != 1: err("a boss room needs exactly one $")
     if kind != "boss" and "$" in text: err("$ belongs only in a boss room")
     if kind.startswith("item") and not any(c.isupper() and c not in "SDI" for c in text) and kind[4] not in "I": err("no reward in this item room")
+    if kind.startswith("door"):
+        x, y = DOORS[kind[4]]
+        if [(c, r) for r in range(H) for c in range(W) if lines[r][c] == "D"] != [(x, y)]: err(f"needs one D, at row {y}, column {x}, to line up with the next room")
+        gap = [(x, r) for r in (6, 7, 8)] if kind[4] in "LR" else [(c, y) for c in (7, 8, 9)]
+        if any(lines[r][c] not in "D!" for c, r in gap): err("the doorway has to be clear: " + ("rows 6-8 of" if kind[4] in "LR" else "columns 7-9 of") + " its side need ! beside the D")
     result = None
     if kind in ("hall", "shaft"):
         result = blocked_ways(name, pieces); total, bad, why, _ = result
@@ -250,6 +257,8 @@ def main():
         return
     names = [os.path.basename(r).replace(".toml", "") for r in a.rooms] or sorted(pieces, key=lambda n: (re.sub(r"\d", "", n), int(re.sub(r"\D", "", n) or 0)))
     errors = 0
+    for side in DOORS:  # else the rooms would only be tried without them
+        if a.dir == MAP and f"door{side}0" not in pieces: print(f"ERROR door{side}0 is missing: every side needs its own door"); errors += 1
     for n in names:
         if n not in pieces: print(f"ERROR {n}: no such file in {os.path.normpath(a.dir)}"); errors += 1; continue
         found, result = check(n, pieces, rooms)

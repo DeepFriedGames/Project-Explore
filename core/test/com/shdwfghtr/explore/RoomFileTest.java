@@ -155,10 +155,33 @@ public class RoomFileTest {
         Sector sector = new Sector("boss0", 0, 0, false, false);
         assertEquals('%', sector.getBackground(10, 10));
         sector.setChar('c', 15, 6);
-        sector.addTiles("doorR1", false, false);
+        sector.addTiles("doorR0", false, false);
         assertEquals(Letter.ERASED, sector.getChar(15, 6));
         sector.addTiles("dead0", false, false);
         assertEquals(' ', sector.getBackground(10, 10));
+    }
+
+    /** The two halves of a door are in two rooms, so every piece has it in the same place, with the doorway clear. */
+    @Test
+    public void doorsOnEverySideLineUp() {
+        checkDoors("doorL", 0, 8, 0, 6);
+        checkDoors("doorR", Sector.WIDTH - 1, 8, Sector.WIDTH - 1, 6);
+        checkDoors("doorU", 7, 0, 7, 0);
+        checkDoors("doorD", 7, Sector.HEIGHT - 1, 7, Sector.HEIGHT - 1);
+    }
+
+    /** @param x the column of the door's letter
+     *  @param gapX the first of the three places of the doorway */
+    private static void checkDoors(String kind, int x, int y, int gapX, int gapY) {
+        assertTrue("there's no " + kind + "0", RoomFile.exists(kind + 0));
+        for(int i = 0; RoomFile.exists(kind + i); i++) {
+            char[][] tiles = RoomFile.get(kind + i).tiles;
+            assertEquals(kind + i, Letter.DOOR, tiles[y][x]);
+            for(int n = 0; n < 3; n++) {
+                char c = gapX == 7 ? tiles[gapY][gapX + n] : tiles[gapY + n][gapX];
+                assertTrue(kind + i + " has " + c + " in the doorway", c == Letter.DOOR || c == Letter.ERASED);
+            }
+        }
     }
 
     /** A switch can look like rock, until the game picks it for a door. Then the player has to see it. */
