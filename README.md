@@ -80,6 +80,10 @@ These are the usual keys and gamepad buttons, and you can change them in the gam
 - [Roadmap](docs/ROADMAP.md): what's being worked on next
 - [Lore](docs/LORE.md): the story and the worlds
 
+## Credits
+
+Made by Natalie (DeepFriedGames), with code and art by Claude, an AI model by Anthropic. [credits.txt](android/assets/credits.txt) says who made each picture, sound and piece of music, and under which licence.
+
 ## Licence
 
 [GNU General Public License, version 3](LICENSE).

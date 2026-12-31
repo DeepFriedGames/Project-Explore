@@ -1,0 +1,100 @@
+# Who made the pictures, sounds, music and lettering in Project-Explore, and how they may be shared.
+#
+# People can read this file as it is, and programs can too:
+#   - Lines that start with # are comments. A blank line ends an entry.
+#   - Each entry is a list of "Name: value" lines. A line that starts with spaces continues the one above.
+#   - Files are separated by spaces, and start from this folder. * stands for any text.
+#   - Makers are separated by semicolons.
+#   - Status is "confirmed", "check" (something still has to be found out) or "replace" (must not be in a release).
+#
+# Every file in this folder must be in exactly one entry. CreditsTest checks that.
+
+Title: Music
+Files: audio/Bergamot.ogg audio/Bergamot_Intro.ogg audio/Intro.ogg audio/Item.ogg audio/World0.ogg
+  audio/World1.ogg audio/World2.ogg audio/World3.ogg audio/World4.ogg
+Made by: Natalie (DeepFriedGames)
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: GPL-3.0, like the game
+Status: confirmed
+Notes: Made with ACID Pro 7.0.
+
+Title: Sound effects
+Files: audio/ammo.wav audio/armor.wav audio/bomb.wav audio/boss_damage.wav audio/boss_explosion.wav
+  audio/bullet.wav audio/damage1.wav audio/disruption.wav audio/door_close.wav audio/door_open.wav
+  audio/enemy.wav audio/enemy_damage.wav audio/explosion.wav audio/footstep.wav audio/gnat.wav audio/item.wav
+  audio/jump.wav audio/missile.wav audio/oxygen.wav audio/phase_shot.wav audio/player_damage.wav
+  audio/razor_jump.wav audio/select.wav audio/select_disabled.wav audio/switch.wav audio/wide_shot.wav
+Made by: Natalie (DeepFriedGames)
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: GPL-3.0, like the game
+Status: confirmed
+Notes: Made with ACID Pro 7.0. The maker's label inside each file says DeepFriedGames.
+
+Title: Power-up sound
+Files: audio/power_up.wav
+Made by: unknown
+Source: unknown
+Licence: unknown
+Status: check
+Notes: The only sound with no maker's label inside the file. If Natalie made it, move it to Sound effects.
+
+Title: World, creature and interface art
+Files: atlas/BG.png atlas/BG.atlas atlas/Charger-Sheet.png atlas/Entity.png atlas/Entity.atlas
+  atlas/Environment.png atlas/Environment.atlas atlas/UI.png atlas/UI.atlas atlas/particle.png
+  atlas/particle.atlas cursor/arrow.png cursor/cross.png cursor/hand.png
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: GPL-3.0, like the game
+Status: confirmed
+Notes: Natalie drew the originals. Claude added to Entity.png (midasium, the phase shot, Gorgebloom's thorns,
+  suit sparks, the bosses' planet colors) and to UI.png (touch controls).
+
+Title: Signs that lead the player
+Files: atlas/Signs.png atlas/Signs.atlas
+Made by: Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: GPL-3.0, like the game
+Status: confirmed
+Notes: Directed and approved by Natalie.
+
+Title: Explosions
+Files: atlas/Explosions.png atlas/Explosions.atlas
+Made by: ansimuz; Claude, an AI model by Anthropic
+Source: https://opengameart.org
+Licence: CC0-1.0
+Status: confirmed
+Notes: Claude added the tiny explosion, drawn to match the others.
+
+Title: Neutralizer UI skin
+Files: skin/neutralizer-ui.png skin/neutralizer-ui.atlas skin/neutralizer-ui.json skin/font-export.png
+  skin/font-export.fnt skin/font-title-export.png skin/font-title-export.fnt
+Made by: RAY3K
+Source: https://ray3k.wordpress.com/neutralizer-ui-skin-for-visui/
+Licence: CC BY (version unknown)
+Status: check
+Notes: This licence requires the credit. Still to find on the source page: the version of CC BY, which
+  typefaces the lettering uses, and whether they may be shared. Whether the skin was changed for this game
+  isn't recorded.
+
+Title: Colors and particle effects
+Files: palette/* particle/*
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: GPL-3.0, like the game
+Status: confirmed
+Notes: Claude made the colors for each planet type, in palette/planet.
+
+Title: Rooms and tables
+Files: map/* drops.txt credits.txt
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: GPL-3.0, like the game
+Status: confirmed
+
+Title: Game icon
+Files: ../res/drawable-*/ic_launcher* ../ic_launcher-web.png
+Made by: the libGDX project
+Source: https://libgdx.com
+Licence: unknown
+Status: replace
+Notes: This is libGDX's own logo, which came with the empty project. The game needs an icon of its own.
