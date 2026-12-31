@@ -24,7 +24,7 @@ The first estimate, at five steady hours a week, was 3 to 5 months to release 1 
 
 These count **your** time: deciding, playing, reviewing and approving. Agents do most of the coding, so your review time sets the pace.
 
-**Release 1** is a desktop game with two planet types, two bosses and the existing rooms, where you can win, lose, understand why, and start again. It leaves out Android, new rooms, a tutorial planet and new bosses.
+**Release 1** is a desktop game with two planet types, two bosses, the hand-made rooms and [20 generated ones](../images/generated-rooms-2.png), where you can win, lose, understand why, and start again. It leaves out Android, more rooms, a tutorial planet and new bosses.
 
 ## Next steps
 
@@ -33,8 +33,7 @@ These count **your** time: deciding, playing, reviewing and approving. Agents do
 1. Write the text for the Collective's message screen and the victory screen.
 2. Choose the timing of forgiving jumps ([#124](https://github.com/DeepFriedGames/Project-Explore/issues/124)). Both kinds are now set to a tenth of a second.
 3. Try the gamepad, and up and down on your phone, then close [#17](https://github.com/DeepFriedGames/Project-Explore/issues/17).
-4. Decide whether the 20 [generated rooms](../images/generated-rooms.png) are fun.
-5. Decide the licence, and list where all art and audio came from.
+4. Decide the licence, and list where all art and audio came from.
 
 **For agents to build:**
 
@@ -81,7 +80,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Fix both boss crashes (#1, #2) | Builder |
 | ✅ | Same speed at every frame rate (#5) | Builder |
 | ✅ | A scripted 10-minute session without a crash | Reviewer |
-| ☐ | Decide whether the 20 [generated rooms](../images/generated-rooms.png) are fun. They're off by default | You |
+| ✅ | Decide whether the first 20 [generated rooms](../images/generated-rooms.png) are fun. They stay off by default, and [20 better ones](../images/generated-rooms-2.png) are in the game (#206) | You |
 
 **Done when:** the 10-minute session runs without a crash.
 

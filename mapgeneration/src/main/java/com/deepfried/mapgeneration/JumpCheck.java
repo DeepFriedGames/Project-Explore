@@ -106,6 +106,7 @@ public class JumpCheck {
             for(int x = 0; x < columns; x++) {
                 //blocks that can be shot aren't in the way, but they do hold the player
                 if(isSolid(x, y, canBreak) || isSolid(x, y - 1, canBreak) || !isSolid(x, y + 1, false)) continue;
+                if(tiles[y][x] == '^') continue; //nobody walks through spikes, so they end a floor
                 if(x > 0 && floors[y][x - 1] >= 0) floors[y][x] = floors[y][x - 1];
                 else {
                     floors[y][x] = floorCount;
@@ -322,6 +323,29 @@ public class JumpCheck {
         for(int floor = reached.nextSetBit(0); floor >= 0; floor = reached.nextSetBit(floor + 1))
             if((exitsOf(reachFrom(floor)) & sides) != sides) traps++;
         return traps;
+    }
+
+    /** The number of the floor at this place in the room, or -1. A floor is one level stretch to stand on. It may go on
+     *  outside the room. */
+    public int getFloor(int x, int y) {
+        return floors[y + MARGIN][x + MARGIN];
+    }
+
+    /** The floor on which the player comes in, or a number above all floors if they fall in. -1 if this side is closed. */
+    public int getArrival(int side) {
+        return arrivals[side];
+    }
+
+    /** The floors that are one jump, fall or walk away from this one. */
+    public BitSet getNext(int floor) {
+        if(leadsTo[floor] == null) explore(floor);
+        return (BitSet) leadsTo[floor].clone();
+    }
+
+    /** Whether one jump, fall or walk from this floor leaves the room on this side. */
+    public boolean leaves(int floor, int side) {
+        if(leadsTo[floor] == null) explore(floor);
+        return (exitsFrom[floor] & 1 << side) != 0;
     }
 
     /** The tiles of the room where the player has been, after the checks above. */

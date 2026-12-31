@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check Project-Explore room files. No installs needed.
   check_rooms.py                    check every room in android/assets/map
-  check_rooms.py hall25 shaft3      check only these (still read against all door pieces)
-  check_rooms.py --show hall25      also draw each room with its problem doors in place
+  check_rooms.py hall39 shaft3      check only these (still read against all door pieces)
+  check_rooms.py --show hall39      also draw each room with its problem doors in place
   check_rooms.py --dir DIR ...      use another folder of rooms
 Exit code 1 if any ERROR is found. WARN is worth a look but may be fine."""
 import argparse, collections, itertools, os, re, sys
@@ -88,10 +88,32 @@ def blocked_ways(name, pieces):
                 why[key] += 1; example.setdefault(key, (g, ", ".join(f"{s} {p or 'opening'}" for s, (k, p) in sides if k != "none")))
     return total, bad, why, example
 
+def looks(name, lines):
+    """What the owner asked for (#206): midasium set in rock, 1 or 2 at a time, and more than one kind of block."""
+    g = [(l + " " * W)[:W] for l in (lines + [""] * H)[:H]]; gold = {(x, y) for y in range(H) for x in range(W) if g[y][x] == "@"}
+    sides = lambda x, y: [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    for x, y in sorted(gold):
+        if sum(not (0 <= a < W and 0 <= b < H) or g[b][a] in SOLID for a, b in sides(x, y)) < 3:
+            yield f"midasium at row {y}, column {x} isn't set in rock: only one side should be open"
+    left = set(gold)
+    while left:
+        todo = [left.pop()]; size = 0
+        while todo:
+            at = todo.pop(); size += 1
+            for n in sides(*at):
+                if n in left: left.remove(n); todo.append(n)
+        if size > 2: yield f"{size} blocks of midasium touch; 1 or 2 at a time is usual"
+    if re.match("hall|shaft", name):
+        if len(gold) > 2: yield f"{len(gold)} blocks of midasium; hand-made halls and shafts have 2 at most"
+        inside = [c for y in range(1, H - 1) for c in g[y][1:W - 1] if c in SOLID and c not in "@+"]
+        kinds = collections.Counter(inside)
+        if inside and (len(kinds) < 3 or kinds.most_common(1)[0][1] > 0.75 * len(inside)):
+            yield f"little variety: {kinds.most_common(1)[0][1]} of {len(inside)} blocks inside are '{kinds.most_common(1)[0][0]}', and there are {len(kinds)} kind(s)"
+
 def check(name, pieces):
     out = []; err = lambda m: out.append(("ERROR", m)); warn = lambda m: out.append(("WARN", m))
     m = re.match(KINDS, name)
-    if not m: return [("ERROR", "file name must be a room kind and a number, like hall25 or itemB2")], None
+    if not m: return [("ERROR", "file name must be a room kind and a number, like hall39 or itemB2")], None
     kind, num = m[1], int(m[2]); lines = pieces[name]; text = "".join(lines)
     if len(lines) != H: err(f"has {len(lines)} rows, needs {H} (extra rows are ignored, missing rows become empty space)")
     for i, l in enumerate(lines, 1):
@@ -103,6 +125,7 @@ def check(name, pieces):
     for c in sorted(set(text)):
         if c in DEAD_SYMBOLS: warn(f"'{c}' {DEAD_SYMBOLS[c]}")
         elif c not in KNOWN: err(f"unknown symbol '{c}'")
+    for m in looks(name, lines): warn(m)
     if kind == "start" and text.count("S") != 1: err("a start room needs exactly one S")
     if kind != "start" and "S" in text: err("S belongs only in a start room")
     if kind == "boss" and text.count("$") != 1: err("a boss room needs exactly one $")
