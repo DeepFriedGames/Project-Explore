@@ -1,0 +1,39 @@
+kind = "hall"
+idea = "Climb over a ruined keep, where a crawler haunts the crack on each side and a stone in one may turn out to be a switch."
+
+tiles = '''
+11221112231121112
+       131       
+       1@1       
+                 
+                 
+                 
+                 
+       *#*       
+       *#*       
+       k#*       
+    ** *** **    
+    ** *** **    
+    **c***c**    
+11221112231121112
+'''
+
+background = '''
+                 
+ 99         99   
+ ||           || 
+ ||           || 
+ ||  9     9  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+                 
+'''
+
+[legend]
+k = { tile = "rock4", thing = "switch" }  # looks like any stone, until the game picks it for a door

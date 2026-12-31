@@ -1,0 +1,22 @@
+kind = "shaft"
+idea = "Droppers hang under the ledges, so step out, step back, and climb past them once they have landed."
+
+tiles = '''
+2             112
++             @12
+2     131     112
+2       d       2
+2323         2121
+2             d 2
+2     33333     2
+2    2321232    2
+2               2
+2               2
+2123         3212
+2               2
+2               2
+2   ##     ##   2
+'''
+
+[legend]
+d = { chance = 0.7 }

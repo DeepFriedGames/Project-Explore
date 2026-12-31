@@ -1,0 +1,22 @@
+kind = "hall"
+idea = "Droppers hang under the midasium, between three stone roofs, so bait them from shelter and run from roof to roof."
+
+tiles = '''
+11221112231121112
+                 
+                 
+  131       231  
+  2@1       1@3  
+     d     d     
+                 
+                 
+                 
+  123 ##+## 321  
+                 
+                 
+                 
+11221112231121112
+'''
+
+[legend]
+d = { chance = 0.8 }

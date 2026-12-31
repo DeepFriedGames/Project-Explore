@@ -1,0 +1,23 @@
+kind = "hall"
+idea = "A snail slimes an ice hill with spikes at its feet, so climb it in short steps and don't slide off."
+worlds = ["ringed"]
+
+tiles = '''
+22112222111122112
+       131       
+       1@1       
+                 
+                 
+                 
+                 
+        s        
+       ***       
+      *****      
+    *********    
+    *********    
+ ^^***********^^ 
+22112222111122112
+'''
+
+[legend]
+s = { chance = 0.9 }

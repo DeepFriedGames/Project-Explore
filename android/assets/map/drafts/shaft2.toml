@@ -1,0 +1,22 @@
+kind = "shaft"
+idea = "A wasp nest waits at the top, so climb either side, change height when the wasp charges, or shoot the nest down."
+
+tiles = '''
+1      232      1
+1       w     1@1
+1             111
+1333         3231
+1               1
+1               1
+1               +
+1     32123     1
+1               1
+1               1
+1323         3131
+1               1
+1               1
+1     ###       1
+'''
+
+[legend]
+w = { chance = 0.9 }

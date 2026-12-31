@@ -1,0 +1,19 @@
+kind = "hall"
+idea = "A heavy slab leaves a long low hall where the hopper can barely hop; run under it, or take the stone shelves past it and shoot the midasium out of its sides."
+
+tiles = '''
+11221112231121112
+        +        
+                 
+                 
+                 
+      *****      
+      @***@      
+      *****      
+      *****      
+  ***       ***  
+                 
+                 
+        h        
+11221112231121112
+'''

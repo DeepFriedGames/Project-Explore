@@ -1,0 +1,19 @@
+kind = "shaft"
+idea = "A lantern hangs in the middle of the shaft: shoot its side open to stand under the midasium in its lid, with a snail for company."
+
+tiles = '''
+1       |       1
+1       |       1
+1323    |    3231
+1       |       1
+1       |       1
+1     7-@-7     1
+1     #   #     1
+1     # s #     1
+1333  7---7  3331
+1               1
+1               1
+1   232   232   1
+1               1
+1##    3 3    ##1
+'''

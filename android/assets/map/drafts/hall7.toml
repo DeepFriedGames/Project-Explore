@@ -1,0 +1,22 @@
+kind = "hall"
+idea = "The way over the wall is a stair of crates with a hopper loose below, and a stray shot takes your own step away."
+
+tiles = '''
+33323331233332333
+       131       
+       1@1       
+                 
+                 
+                 
+       ***       
+       ***       
+     ##***##     
+       ***       
+   ##  ***  ##   
+       ***       
+  h    ***    h  
+33323331233332333
+'''
+
+[legend]
+h = { chance = 0.6 }

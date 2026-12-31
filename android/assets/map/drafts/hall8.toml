@@ -1,0 +1,19 @@
+kind = "hall"
+idea = "Go over the hill under the wasps for a switch, or shoot into the tunnel through its heart, where a snail guards midasium."
+
+tiles = '''
+22112222111122112
+      + w        
+                 
+                 
+                 
+                 
+                 
+       ***       
+      *****      
+     *******     
+   *****@*****   
+   #         #   
+   #    s    #   
+22112222111122112
+'''

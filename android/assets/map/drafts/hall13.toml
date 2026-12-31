@@ -1,0 +1,20 @@
+kind = "hall"
+idea = "Climb over a wall from the floor, slip under one from the roof, and climb the next, while crawlers circle them."
+weight = 3
+
+tiles = '''
+33323331233332333
+       ###       
+       ###       
+       ###       
+       ###       
+       ###       
+       ###       
+       @##       
+       ###       
+       ###       
+    **  c   **   
+    **      **   
+    **c     **c  
+33323331233332333
+'''

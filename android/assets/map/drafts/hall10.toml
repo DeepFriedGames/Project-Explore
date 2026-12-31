@@ -1,0 +1,22 @@
+kind = "hall"
+idea = "The wasp nest hangs right under the midasium, so a shot has to get through the hive first, while its wasp comes for you."
+
+tiles = '''
+33323331233332333
+       #*#       
+       #*#       
+  111  #*#  111  
+  1+1  #*#  1@1  
+       *@*       
+        w        
+                 
+                 
+                 
+  33   333   33  
+                 
+                 
+33323331233332333
+'''
+
+[legend]
+w = { chance = 0.9 }  # the room is about the nest

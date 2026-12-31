@@ -1,0 +1,19 @@
+kind = "hall"
+idea = "Turrets in the roof fire only when you do, so walk through quietly, or shoot the midasium and duck under a stone roof."
+
+tiles = '''
+22112222111122112
+  \2/   +   \1/  
+   t         t   
+                 
+                 
+                 
+      13#31      
+      2@#@2      
+                 
+   333     333   
+                 
+                 
+                 
+22112222111122112
+'''
