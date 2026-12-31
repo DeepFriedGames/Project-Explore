@@ -31,11 +31,12 @@ One [TOML](https://toml.io) file for each room. Copy [`template.toml`](../androi
 [legend]
 c = { chance = 0.9 }                      # still a crawler, but likelier than half the time
 k = { tile = "rock2", thing = "switch" }  # a switch that looks like rock, until the game picks it for a door
-p = { tile = "plant", thing = "crawler" } # a crawler among plants
+p = { tile = "plant", thing = "crawler" } # a crawler disguised as a plant
 ```
 
 - `tile` is a tile's name, and `thing` a thing's name, both from `legend.toml`.
 - A switch can only look like a solid tile, and is shown as a switch once the game picks it for a door. Gold always looks like gold. Everything else needs a tile that isn't solid.
+- A creature with a `tile` wears it as a disguise, and carries it along until the first hit. When the creature isn't there, an ordinary tile is. For a creature that only starts behind a plant, put the plant on `foreground`.
 - `chance` only works for creatures.
 
 **Something big** is drawn at its real size, as a full rectangle of one symbol with an odd width. Gorgebloom is 5 by 3 in `boss0.toml`. It hangs if there's solid ground above, and stands if not.

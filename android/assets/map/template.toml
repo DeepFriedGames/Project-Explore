@@ -67,4 +67,4 @@ background = '''
 [legend]
 # c = { chance = 0.9 }                      # likelier than the usual half
 # k = { tile = "rock2", thing = "switch" }  # a switch that looks like rock, until the game picks it for a door
-# p = { tile = "plant", thing = "crawler" } # a crawler among plants
+# p = { tile = "plant", thing = "crawler" } # a crawler disguised as a plant, which it carries along until the first hit

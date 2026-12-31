@@ -71,8 +71,12 @@ public class Enemy extends Entity {
                     dx = e.d.x, dy = e.d.y;
             geemerCollisionAI(e);
             if(!e.d.isZero() && isHeld(e)) {
-                if(isOnPlanet(e)) turnAtDoors(e);
-                else { //the planet ends here, so it goes back the way it came
+                if(isOnPlanet(e)) {
+                    turnAtDoors(e);
+                    boolean across = e.d.x != 0; //along a floor or a ceiling
+                    if(across) e.setSurfaceAngle(e.d.x > 0 == e.left ? 180 : 0);
+                    else e.setSurfaceAngle(e.d.y > 0 == e.left ? 270 : 90);
+                } else { //the planet ends here, so it goes back the way it came
                     e.setBounds(x, y, width, height);
                     e.d.set(-dx, -dy);
                     e.left = !e.left;
@@ -106,6 +110,7 @@ public class Enemy extends Entity {
         World world = World.CURRENT;
         if(!e.falling) {
             e.falling = true;
+            e.setSurfaceAngle(0);
             //upright again, about the same middle
             float width = e.getRegionWidth(), height = e.getRegionHeight();
             e.setBounds(e.getCenterX() - width / 2, e.getCenterY() - height / 2, width, height);

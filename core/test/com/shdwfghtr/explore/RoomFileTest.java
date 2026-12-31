@@ -169,6 +169,18 @@ public class RoomFileTest {
         assertEquals(' ', sector.getTileAround(0, Sector.HEIGHT - 1));
     }
 
+    /** A creature takes its disguise with it, in this room only and not in the next one from the same file. */
+    @Test
+    public void aCreatureTakesItsDisguiseAlong() {
+        RoomFile room = read(tiles("p") + "[legend]\np = { tile = \"plant\", thing = \"crawler\" }\n");
+        Sector sector = new Sector("dead0", 0, 0, false, false), next = new Sector("dead0", 0, 0, false, false);
+        sector.addTiles(room, false, false);
+        next.addTiles(room, false, false);
+        assertEquals('%', sector.takeTileAround(0, Sector.HEIGHT - 1));
+        assertEquals(' ', sector.getTileAround(0, Sector.HEIGHT - 1));
+        assertEquals('%', next.getTileAround(0, Sector.HEIGHT - 1));
+    }
+
     @Test
     public void theCodeAndTheLegendAgree() throws IllegalAccessException {
         for(Field field : Letter.class.getDeclaredFields())

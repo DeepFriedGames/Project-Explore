@@ -111,6 +111,13 @@ public class Sector {
 				? detail.tile : ' ';
 	}
 
+	/** The same, but from now on it isn't there any more, because a creature has put it on. */
+	char takeTileAround(int x, int y) {
+		char tile = getTileAround(x, y);
+		details[y][x] = null; //the room file has its own
+		return tile;
+	}
+
 	/** How likely the thing at this place is to be there. */
 	float getChance(int x, int y) {
 		return details[y][x] != null ? details[y][x].chance : Legend.get(charMap[y][x]).chance;
