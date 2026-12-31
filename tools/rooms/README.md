@@ -32,6 +32,6 @@ Leave this space free, or build only steps there. Columns and rows count from 0 
 | Piece | Clears | Adds solid tiles |
 |---|---|---|
 | Right door | columns 14-16, rows 6-8 (`doorR0`: 12-16, and 12-13 down to row 11) | column 16 above the door; the ledge at row 9; 14-16 down to the floor for `doorR1` |
-| Floor door | columns 7-9, rows 10-13 | all of row 13 beside the gap; a breakable step in the gap at row 10; **platforms at row 8 (columns 5-11) and row 4 (columns 4-12)** |
+| Floor door | columns 7-9, rows 10-13 | all of row 13 beside the gap; a breakable step in the gap at row 10; **platforms at row 8 (columns 7-9) and row 4 (columns 6-10)** |
 
-A left door is the same with columns counted from the other side (0-2). A ceiling door is the floor door upside down: gap in rows 0-3 with a breakable step inside, platforms at rows 5 and 9 (see `doorD0` to `doorD2`). Those platforms can cut a route in two.
+A left door is the same with columns counted from the other side (0-2). A ceiling door is the floor door upside down: gap in rows 0-3 with a breakable step inside, platforms at rows 5 and 9 (see `doorD0`). Those platforms can cut a route in two.
