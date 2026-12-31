@@ -226,4 +226,4 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 ### Agents
 
-The six [Claude agents](../.claude/agents) and [Antigravity agents](../.agents/agents) (running side-by-side during migration) each have a fixed model tier (`sonnet`/`flash` for executors, `opus`/`pro` for `reviewer` and `world-engineer`). If one of the cheaper ones reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus / `pro` (or `/boost`). For a change of a few lines, skip the builder and have only the reviewer check it.
+The six [agents](../.claude/agents) each have a fixed model. If one of the cheaper ones reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus. For a change of a few lines, skip the builder and have only the reviewer check it.

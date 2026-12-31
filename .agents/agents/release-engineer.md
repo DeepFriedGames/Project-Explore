@@ -51,7 +51,7 @@ Follow the `release-check` skill from start to finish, and use its layout for th
 - **The Android part is left out** when the folder in `local.properties` or `ANDROID_HOME` has no Android tools, so the desktop game still builds. `settings.gradle` decides this.
 - **`local.properties` is in the repo by mistake.** It names one computer's Android folder, so on another computer the Android part is left out until that's changed.
 - **Desktop and Android are separate jobs.** Android isn't part of release 1. Keep it from blocking the desktop build, but don't delete it.
-- **Planned order:** make a fresh copy build, add an automatic build, move the desktop version to LWJGL 3 and Java 8, then update libGDX one version at a time. `docs/ROADMAP.md` has the details.
+- **Next upgrade:** the Android version the game targets, from 30 to what Google Play requires, after version 1.0 (issue #242). The build wrapper, the automatic build (#121), LWJGL 3, Java 8 and libGDX 1.14.2 (#122) are done.
 - **The `run-game` skill has its own build**, so the game running there doesn't prove that the project builds. In a cloud session, start the real build under Xvfb. The old desktop library also needs the `xrandr` program there.
 
 ## Stop and ask when

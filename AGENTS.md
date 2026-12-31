@@ -9,7 +9,7 @@ A small Java and libGDX Metroid-style exploration game (desktop + Android). `mai
 
 - **Never push, open a PR, merge, tag, publish, upload, or comment on GitHub** unless the user explicitly asks.
 - **Stop and ask before** changing how the game feels (speed, jumping, damage, health, difficulty, rewards, controls), adding a library, changing save format, deleting content/files, moving/replacing owner-made art, touching signing keys/secrets, or making >~200-line changes.
-- Keep **at most two open pull requests** at a time (see `docs/ROADMAP.md`).
+- Keep **at most two open pull requests** at a time (why: `docs/README.md`, "How the work is done"). What to work on next is in the [milestones](https://github.com/DeepFriedGames/Project-Explore/milestones).
 - **One issue per branch** (e.g., `fix/N-short-name`, `art/name`, `room/name`, `build/name`). Stage only files you changed.
 - Leave unrelated uncommitted changes alone; stop if they touch files you need.
 
@@ -33,7 +33,8 @@ A small Java and libGDX Metroid-style exploration game (desktop + Android). `mai
 
 - **Executors (`model: flash`):** `builder` (code fixes), `artist` (pixel art drafts), `room-designer` (room drafts), `release-engineer` (builds, upgrades, release prep).
 - **High-reasoning roles (`model: pro`):** `reviewer` (read-only verification), `world-engineer` (procedural generator + multi-thousand-planet soak analysis).
-- **Escalation rule:** If a `flash` agent reports "Not fixed" or `reviewer` sends work back twice, re-run that single job on `pro` (or `/boost` for a hard single bug).
+- **Escalation rule:** If a `flash` agent reports "Not fixed" or `reviewer` sends work back twice, re-run that single job on `pro` (or `/boost` for a hard single bug). The Claude agents in `.claude/agents` follow the same rule, with `sonnet` for `flash` and `opus` for `pro`.
+- **Small changes:** for a change of a few lines, skip `builder` and have only `reviewer` check it.
 - **Planning:** Keep planning in the main conversation (use `/plan` and `/grill-me`). Do not add a separate planner subagent.
 
 ## Asset & Room Conventions
