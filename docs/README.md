@@ -33,12 +33,13 @@ Read only what the job needs.
 **To keep it manageable:**
 
 - Keep at most two pull requests open. If agents work faster than you can check, pause them until you've caught up.
+- The agents and their skills are in a private repository, `Project-Explore-agents`. Its README says how to link them to the game.
 - After a month away, play the latest build, then pick the smallest open issue.
 - Write new ideas down for milestone 4. If a milestone takes twice as long as planned, cut its scope.
 - When fixes keep breaking other things, stop and add tests there first.
 - Spend nothing on art or music until release 1 is tested.
 - Don't switch engine or rewrite everything as an entity-component system. Neither fixes a problem players have.
-- If a cheaper [agent](../.claude/agents) reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus. For a change of a few lines, skip the builder and have only the reviewer check it.
+- If a cheaper agent reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus. For a change of a few lines, skip the builder and have only the reviewer check it.
 
 ## Archive
 

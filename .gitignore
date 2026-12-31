@@ -33,6 +33,9 @@ __pycache__/
 # Names this computer's Android folder
 local.properties
 
+# The instructions for AI agents, which are in a private repository and linked here
+/.claude
+
 # Output of ./gradlew
 /build/
 /core/build/

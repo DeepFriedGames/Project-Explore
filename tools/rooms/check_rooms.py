@@ -142,7 +142,7 @@ def check(name, pieces):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("rooms", nargs="*"); ap.add_argument("--show", action="store_true")
-    ap.add_argument("--dir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 4, "android", "assets", "map"))
+    ap.add_argument("--dir", default=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android", "assets", "map")))
     a = ap.parse_args(); pieces = {f[:-4]: read(os.path.join(a.dir, f)) for f in os.listdir(a.dir) if f.endswith(".txt")}
     names = [os.path.basename(r).replace(".txt", "") for r in a.rooms] or sorted(pieces, key=lambda n: (re.sub(r"\d", "", n), int(re.sub(r"\D", "", n) or 0)))
     errors = 0
