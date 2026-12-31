@@ -11,7 +11,7 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 
-/** What every symbol in a room file means, read from assets/map/legend.toml. Change it there, not here. The symbols
+/** What every symbol in a room file means, read from assets/map/_legend.toml. Change it there, not here. The symbols
  *  that the code itself looks for also have names in Letter. */
 final class Legend {
     /** What one symbol stands for. */
@@ -66,7 +66,7 @@ final class Legend {
         private static Entry find(Entry[] entries, String tile) {
             for(Entry entry : entries)
                 if(entry != null && tile.equals(entry.tile)) return entry;
-            throw new IllegalArgumentException("map/legend.toml has no tile called " + tile);
+            throw new IllegalArgumentException("map/_legend.toml has no tile called " + tile);
         }
 
         private boolean accepts(int side, char other) {
@@ -93,7 +93,7 @@ final class Legend {
 
     private static Entry[] read() {
         Entry[] entries = new Entry[SIZE];
-        Reader reader = file("legend.toml").reader("UTF-8");
+        Reader reader = file("_legend.toml").reader("UTF-8");
         try {
             UnmodifiableConfig file = new TomlParser().parse(reader), legend = file.get("legend"), tiles = file.get("tiles");
             for(Map.Entry<String, Object> line : legend.valueMap().entrySet()) {
@@ -136,14 +136,14 @@ final class Legend {
     static Entry getThing(String name) {
         for(Entry entry : ENTRIES)
             if(entry != null && name.equals(entry.thing)) return entry;
-        throw new IllegalArgumentException("map/legend.toml has no thing called " + name);
+        throw new IllegalArgumentException("map/_legend.toml has no thing called " + name);
     }
 
     /** The symbol for a tile, such as "rock2". */
     static Entry getTile(String name) {
         for(Entry entry : ENTRIES)
             if(entry != null && name.equals(entry.tile)) return entry;
-        throw new IllegalArgumentException("map/legend.toml has no tile called " + name);
+        throw new IllegalArgumentException("map/_legend.toml has no tile called " + name);
     }
 
     static char mirror(char symbol) {

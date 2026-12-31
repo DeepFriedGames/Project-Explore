@@ -1,6 +1,6 @@
 package com.shdwfghtr.explore;
 
-/** The symbols of assets/map/legend.toml that the code itself looks for, mostly where World.createEntities() puts
+/** The symbols of assets/map/_legend.toml that the code itself looks for, mostly where World.createEntities() puts
  *  something there. Tile knows what the ground does. An item has the same letter here, in Room and in its room's name. */
 final class Letter {
     static final char START = 'S', BOSS = '$', DOOR = 'D', SWITCH = '+', GOLD = '@',

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Random;
 
 /** Chooses a tile for every wildcard on a planet, so that they look like one structure. The choice is by wave function
- *  collapse, with the rules under [fill] in legend.toml, from the tiles that this planet has. All of them are solid, so
+ *  collapse, with the rules under [fill] in _legend.toml, from the tiles that this planet has. All of them are solid, so
  *  it only changes looks. It has random numbers of its own, and comes last, so nothing else on the planet changes. */
 final class Wildcards {
     static final char WILDCARD = '*';
