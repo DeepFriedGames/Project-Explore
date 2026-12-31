@@ -1,5 +1,5 @@
 kind = "hall"
-idea = "Turrets fire whenever you do, so jump over the crate pillar and leave in peace, or risk every shot for the midasium in its side."
+idea = "Turrets fire whenever you do, so hop over the stone cap and leave in peace, or shoot from under it for the midasium."
 
 tiles = '''
 22112222111122112
@@ -9,7 +9,7 @@ tiles = '''
                  
                  
                  
-       131       
+     1321231     
        @2+       
        213       
     2  ###  1    
