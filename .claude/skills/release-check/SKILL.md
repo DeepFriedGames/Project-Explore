@@ -81,9 +81,9 @@ Describe problems as the player would meet them: "the game crashes when you beat
 
 ## Licence and credits
 
-The game is GPLv3. Whoever receives it must also get the licence text, and be able to get the matching source code. They may share or sell it under the same terms. If the user plans to sell the game, suggest legal advice before release, because changing the licence later is harder.
+The code and rooms are under PolyForm Noncommercial 1.0.0: people may read, change and share them, but not sell them. The art, music, sound effects and `docs` are all rights reserved (`LICENSE-ART.md`). Whoever receives it must also get the licence text or its web address, and the `Required Notice` lines at the top of `LICENSE`. The owner may sell it. Copies from before the change stay under GPLv3. If someone else's work was added, check that their pull request has the agreement from `CONTRIBUTING.md`. Suggest legal advice before the game goes on sale.
 
-`CREDITS.md` should list each picture, sound and font by file name, with who made it, where it came from and its licence. Don't guess: write `unknown` and let the script fail until the user confirms it.
+`android/assets/credits.txt` lists each picture, sound and font by file name, with who made it, where it came from and its licence. It ships inside the game. Don't guess: write `unknown` and let the script fail until the user confirms it.
 
 ## Why it works this way
 

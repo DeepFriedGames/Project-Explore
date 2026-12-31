@@ -1,0 +1,98 @@
+# Who made the pictures, sounds, music and lettering in Project-Explore, and how they may be shared.
+#
+# People can read this file as it is, and programs can too:
+#   - Lines that start with # are comments. A blank line ends an entry.
+#   - Each entry is a list of "Name: value" lines. A line that starts with spaces continues the one above.
+#   - Files are separated by spaces, and start from this folder. * stands for any text.
+#   - Makers are separated by semicolons.
+#   - Status is "confirmed", "check" (something still has to be found out) or "replace" (must not be in a release).
+#
+# LICENSE-ART.md is at https://github.com/DeepFriedGames/Project-Explore
+#
+# Every file in this folder must be in exactly one entry. CreditsTest checks that.
+
+Title: Music
+Files: audio/Bergamot.ogg audio/Bergamot_Intro.ogg audio/Intro.ogg audio/Item.ogg audio/World0.ogg
+  audio/World1.ogg audio/World2.ogg audio/World3.ogg audio/World4.ogg
+Made by: Natalie (DeepFriedGames)
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: All rights reserved, see LICENSE-ART.md
+Status: confirmed
+Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
+
+Title: Sound effects
+Files: audio/ammo.wav audio/armor.wav audio/bomb.wav audio/boss_damage.wav audio/boss_explosion.wav
+  audio/bullet.wav audio/damage1.wav audio/disruption.wav audio/door_close.wav audio/door_open.wav
+  audio/enemy.wav audio/enemy_damage.wav audio/explosion.wav audio/footstep.wav audio/gnat.wav audio/item.wav
+  audio/jump.wav audio/missile.wav audio/oxygen.wav audio/phase_shot.wav audio/player_damage.wav
+  audio/power_up.wav audio/razor_jump.wav audio/select.wav audio/select_disabled.wav audio/switch.wav
+  audio/wide_shot.wav
+Made by: Natalie (DeepFriedGames)
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: All rights reserved, see LICENSE-ART.md
+Status: confirmed
+Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
+
+Title: World, creature and interface art
+Files: atlas/BG.png atlas/BG.atlas atlas/Charger-Sheet.png atlas/Entity.png atlas/Entity.atlas
+  atlas/Environment.png atlas/Environment.atlas atlas/UI.png atlas/UI.atlas atlas/particle.png
+  atlas/particle.atlas cursor/arrow.png cursor/cross.png cursor/hand.png
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: All rights reserved, see LICENSE-ART.md
+Status: confirmed
+Notes: Natalie drew the originals. Claude added to Entity.png (midasium, the phase shot, Gorgebloom's thorns,
+  suit sparks, the bosses' planet colors) and to UI.png (touch controls).
+
+Title: Signs that lead the player
+Files: atlas/Signs.png atlas/Signs.atlas
+Made by: Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: All rights reserved, see LICENSE-ART.md
+Status: confirmed
+Notes: Directed and approved by Natalie.
+
+Title: Explosions
+Files: atlas/Explosions.png atlas/Explosions.atlas
+Made by: ansimuz; Claude, an AI model by Anthropic
+Source: https://opengameart.org
+Licence: CC0-1.0
+Status: confirmed
+Notes: Claude added the tiny explosion, drawn to match the others.
+
+Title: Neutralizer UI skin
+Files: skin/neutralizer-ui.png skin/neutralizer-ui.atlas skin/neutralizer-ui.json skin/font-export.png
+  skin/font-export.fnt skin/font-title-export.png skin/font-title-export.fnt
+Made by: Raymond "Raeleus" Buckley (RAY3K)
+Source: https://ray3k.wordpress.com/neutralizer-ui-skin-for-visui/
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Status: confirmed
+Notes: Copyright 2017 Raymond Buckley. This licence requires the credit, and saying what was changed. Changed for
+  this game: a darker button was added for buttons that are switched off, and the 2 in font-export.png was made
+  smaller. The rest matches the original in https://github.com/raeleus/Ray3K-Skins. The lettering is made from
+  two fonts under the SIL Open Font License 1.1 (http://scripts.sil.org/OFL): Spinnaker, copyright 2011
+  Sorkin Type Co, and Passion One, copyright 2011 Fontstage.
+
+Title: Colors and particle effects
+Files: palette/* particle/*
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: All rights reserved, see LICENSE-ART.md
+Status: confirmed
+Notes: Claude made the colors for each planet type, in palette/planet.
+
+Title: Rooms and tables
+Files: map/* drops.txt credits.txt
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+Status: confirmed
+
+Title: Game icon
+Files: ../res/drawable-*/ic_launcher* ../ic_launcher-web.png
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: All rights reserved, see LICENSE-ART.md
+Status: confirmed
+Notes: The star from the star map, colored like the Sun. Claude made the icon sizes from it, with
+  docs/art-drafts/game_icon.py.
