@@ -70,6 +70,9 @@ class Room:
             if type(e.get("chance", 1)) not in (int, float) or not 0 <= e.get("chance", 1) <= 1: err(f"the chance of '{s}' has to be from 0 to 1")
             if not any(s in l for l in sum(layers.values(), [])): err(f"the room's legend has '{s}', but no picture uses it")
         if self.errors: self.rows = layers["tiles"]; return
+        for s, e in own.items():
+            missing = set(self.file.get("worlds", WORLDS)) - set(TILES[e["tile"]].get("worlds", WORLDS)) if "tile" in e else ()
+            if missing: err(f"{', '.join(sorted(missing))}: no {e['tile']} there, so the room can't be there")
         for layer in LAYERS[1:]:
             for s in sorted(set("".join(layers[layer])) - {" "}):
                 if "tile" not in {**LEGEND.get(s, {}), **own.get(s, {})}: err(f"{layer}: '{s}' isn't the symbol of a tile")
@@ -199,7 +202,7 @@ def looks(name, lines):
         if len(gold) > 2: yield f"{len(gold)} blocks of midasium; hand-made halls and shafts have 2 at most"
         inside = [c for y in range(1, H - 1) for c in g[y][1:W - 1] if c in SOLID and c not in "@+"]
         kinds = collections.Counter(inside)
-        if inside and (len(kinds) < 3 or kinds.most_common(1)[0][1] > 0.75 * len(inside)):
+        if inside and "*" not in kinds and (len(kinds) < 3 or kinds.most_common(1)[0][1] > 0.75 * len(inside)):
             yield f"little variety: {kinds.most_common(1)[0][1]} of {len(inside)} blocks inside are '{kinds.most_common(1)[0][0]}', and there are {len(kinds)} kind(s)"
 
 def check(name, pieces, rooms):

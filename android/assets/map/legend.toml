@@ -15,9 +15,9 @@
 
 # Tiles that have no symbol for every room to use. A room that wants one picks a symbol for it, in its own legend:
 #   m = { tile = "mossy-rock" }
-# So there can be any number of them. In atlas/Environment.png each row is the design of one planet, so a new tile needs
-# a picture in every row, in that planet's style, under the same name in Environment.atlas. For example:
-#   mossy-rock = { solid = true }
+# So there can be any number of them. In atlas/Environment.png each row is the design of one planet. "worlds" says which
+# planets have a picture of the tile in their row, under this name in Environment.atlas. Without it, all of them do.
+#   mossy-rock = { solid = true, worlds = ["terran"] }
 [tiles]
 
 [legend]
@@ -37,6 +37,10 @@
 '-'  = { tile = "pipe-across", solid = true }
 '/'  = { tile = "slope-right", solid = true, mirror = '\' }  # a full block, not a ramp
 '\'  = { tile = "slope-left", solid = true, mirror = '/' }
+
+# The game chooses one of the planet's own solid tiles for each of these, by the rules under [fill]. Draw a shape with
+# them, and it looks like one piece on every planet
+'*'  = { solid = true }
 
 # Ground that gives way
 '#'  = { tile = "crate", solid = true, breaks = "shot" }     # comes back after a few seconds
@@ -83,3 +87,22 @@ W    = { thing = "wall-jump" }
 X    = { thing = "mach-boots", later = "they do nothing yet (#10)" }
 T    = { thing = "unmade-item", later = "creates nothing (#11)" }
 '>'  = { thing = "mach-block", later = "does nothing yet (#10)" }
+
+# What a wildcard ('*') may become, and what that tile accepts on each side of it. Both neighbours have to agree, so one
+# of them is enough to say it. A side that's left out accepts everything. "empty" is anything that isn't solid.
+#   weight  how often it's chosen, compared with the others
+# These only choose looks: every tile here has to be solid, and stay solid.
+
+[groups]   # short names for several tiles
+rock = ["rock1", "rock2", "rock3", "rock4"]
+
+[fill]
+rock1       = { weight = 10, left = ["empty", "rock", "slope-left"], right = ["empty", "rock", "slope-right"] }
+rock2       = { weight = 10, left = ["empty", "rock", "slope-left"], right = ["empty", "rock", "slope-right"] }
+rock3       = { weight = 10, left = ["empty", "rock", "slope-left"], right = ["empty", "rock", "slope-right"] }
+joint       = { weight = 5, above = ["empty", "pipe-up"], below = ["empty", "pipe-up"], left = ["empty", "pipe-across"], right = ["empty", "pipe-across"] }
+pipe-up     = { weight = 10, above = ["pipe-up", "joint", "cap"], below = ["pipe-up", "joint"], left = ["empty"], right = ["empty"] }
+pipe-across = { weight = 10, above = ["empty"], below = ["empty"], left = ["pipe-across", "joint"], right = ["pipe-across", "joint"] }
+cap         = { weight = 5, above = ["empty"], below = ["pipe-up"], left = ["empty"], right = ["empty"] }
+slope-left  = { weight = 10, above = ["empty", "rock"], below = ["empty"], left = ["empty"], right = ["rock", "slope-right"] }
+slope-right = { weight = 10, above = ["empty", "rock"], below = ["empty"], left = ["rock", "slope-left"], right = ["empty"] }

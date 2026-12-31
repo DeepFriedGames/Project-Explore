@@ -9,7 +9,7 @@ idea = ""            # what the player does here that's interesting, in one sent
 # worlds = ["terran", "ringed"]
 # weight = 2
 
-# The ground, and everything in it
+# The ground, and everything in it. Use * for solid ground, and the game chooses tiles that suit the planet
 tiles = '''
                  
                  

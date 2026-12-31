@@ -178,10 +178,10 @@ public class RoomFileTest {
             if(Legend.get(c) != null) assertEquals(c, Legend.mirror(Legend.mirror(c)));
     }
 
-    /** Each row of Environment.png is the design of one planet. So every tile has a picture in every row, and they're
-     *  all in the same column. Only the switch is the same everywhere. */
+    /** Each row of Environment.png is the design of one planet. A tile has a picture in the row of each planet that has
+     *  the tile, always in the same column. Only the switch is the same everywhere. */
     @Test
-    public void everyPlanetHasItsOwnPictureOfEveryTile() {
+    public void everyPlanetHasPicturesOfItsTiles() {
         FileHandle atlas = Gdx.files.internal("atlas/Environment.atlas");
         Map<String, Region> pictures = new HashMap<String, Region>();
         int[] rows = new int[World.NUM_INDICES];
@@ -192,12 +192,15 @@ public class RoomFileTest {
         for(char c = 0; c < Legend.SIZE; c++) {
             if(!Tile.isVisible(c) || c == Letter.SWITCH) continue;
             String name = Legend.get(c).tile;
+            int column = -1;
             for(int planet = 0; planet < rows.length; planet++) {
+                if(!Legend.get(c).isIn(planet)) continue;
                 Region picture = pictures.get(name + planet);
                 assertNotNull("Environment.atlas has no " + name + " for " + World.getType(planet), picture);
                 if(rows[planet] < 0) rows[planet] = picture.top;
                 assertEquals(name + " isn't in the row of " + World.getType(planet), rows[planet], picture.top);
-                assertEquals(name + " isn't in one column", pictures.get(name + 0).left, picture.left);
+                if(column < 0) column = picture.left;
+                assertEquals(name + " isn't in one column", column, picture.left);
             }
         }
         for(int row : rows) assertTrue("two planets share a row", found.add(row));

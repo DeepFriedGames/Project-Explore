@@ -98,6 +98,7 @@ public class WorldLoader implements Runnable {
             world.addedGold = climbs.addGold(random, branches);
             if(climbs.replaceNeededGold().isEmpty()) break; //or else there's less gold again
         }
+        Wildcards.fill(world, seed);
         progress = 1;
     }
 

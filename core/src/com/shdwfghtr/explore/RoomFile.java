@@ -88,7 +88,13 @@ public final class RoomFile {
             Map<String, Object> legend = own == null ? Collections.<String, Object>emptyMap() : own.valueMap();
             for(Map.Entry<String, Object> line : legend.entrySet()) {
                 if(line.getKey().length() != 1) throw new IllegalArgumentException("a symbol is one character, unlike " + line.getKey());
-                checkKeys((UnmodifiableConfig) line.getValue(), LEGEND_KEYS);
+                UnmodifiableConfig entry = (UnmodifiableConfig) line.getValue();
+                checkKeys(entry, LEGEND_KEYS);
+                if(entry.get("tile") == null) continue;
+                Legend.Entry tile = Legend.getTile(entry.<String>get("tile"));
+                for(int type = 0; type < World.NUM_INDICES; type++)
+                    if(fits(type) && !tile.isIn(type))
+                        throw new IllegalArgumentException(World.getType(type) + " has no " + tile.tile + ", so the room can't be there");
             }
             tiles = readPicture(file, "tiles");
             foreground = readPicture(file, "foreground");

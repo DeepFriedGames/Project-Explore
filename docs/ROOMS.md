@@ -44,13 +44,27 @@ p = { tile = "plant", thing = "crawler" } # a crawler among plants
 
 A tile's name is the name of its picture in `atlas/Environment.atlas`. Its symbol is only how rooms draw it. So there's no limit of ten kinds of ground.
 
-**Each row of `Environment.png` is the design of one planet.** Keep every row whole, and only extend it:
+**Each row of `Environment.png` is the design of one planet,** and its own pool of tiles. Keep every row whole, and only extend it:
 
 - Never move or replace a tile that's there.
-- A new tile gets a picture in **every** row, in that planet's style, in the same column. A test checks this.
+- A new tile is drawn for the planets that need it, in their style, in the same column of each row. `worlds` in `legend.toml` says which ones. A test checks that the pictures are there.
+- A room that names a tile can only be on planets that have it. A room with wildcards can be anywhere.
 - The sheet is full on the right, so it has to be made wider first. The new part also needs the planet's colours: `World.generateTileRegions` only recolours the piece called `tileSheet`.
 
 To add a tile once it's drawn, put its name under `[tiles]` in `legend.toml`. A room then picks a symbol for it.
+
+### Wildcards
+
+Draw a shape with `*`, and the game chooses the tiles, so that the whole shape looks like one piece on any planet.
+
+- It uses the wave function in `WaveFunction.java`, one shape at a time. `Wildcards.java` runs it last, when the planet is finished.
+- **The rules are in `legend.toml`,** under `[fill]`: how often each tile is chosen, and what it accepts above, below, left and right. Two neighbours have to accept each other.
+- Every tile it can choose is plain solid ground. So it changes looks, and never where the player can go.
+- To offer a new tile to wildcards, give it a line there. Planets without the tile leave it out.
+- At least one tile has to accept itself on every side, as rock does. The game falls back on it.
+- The rules came from the table in `TileCell.java`, which only the old map generator still uses.
+
+No room uses wildcards yet. Changing the looks of a room that's there is for the owner to decide.
 
 ## Decided by the owner
 
@@ -59,7 +73,8 @@ To add a tile once it's drawn, put its name under `[tiles]` in `legend.toml`. A 
 - **Doors stay as they are.** Don't change how they work.
 - **`:` is the empty place where the camera stops**, at the edge of a boss room. It used to be `!` too.
 - **Names are consistent.** An item has the same letter in its room's name, on the planet's plan and inside the room.
-- **Each row of the tile sheet is one planet's design.** Expand it, and keep it.
+- **Each row of the tile sheet is one planet's design.** Expand it, and keep it. A new tile doesn't have to be in every row: each planet chooses from what it has.
+- **Wildcards are filled by the wave function,** with the rules in the tile data.
 
 ## Order of work
 
@@ -70,11 +85,12 @@ What's left is in the issues. Take them in this order, one for each branch.
 | 1. The format: TOML, one legend, consistent names | Done |
 | 2. Layers, chances, switches that look like rock, big things | Done |
 | 3. Rooms say which worlds they fit, and how often | Done |
-| 4. More tiles in every planet's row | [#254](https://github.com/DeepFriedGames/Project-Explore/issues/254) |
-| 5. Rooms with real names, where a new one doesn't change every planet | [#255](https://github.com/DeepFriedGames/Project-Explore/issues/255) |
-| 6. Water, lava and acid | [#256](https://github.com/DeepFriedGames/Project-Explore/issues/256) |
-| 7. Gates that a switch opens inside a room | [#257](https://github.com/DeepFriedGames/Project-Explore/issues/257) |
-| 8. A room editor: Tiled, and a quick preview | [#258](https://github.com/DeepFriedGames/Project-Explore/issues/258) |
+| 4. Wildcards, filled by the wave function | Done |
+| 5. More tiles in each planet's row | [#254](https://github.com/DeepFriedGames/Project-Explore/issues/254) |
+| 6. Rooms with real names, where a new one doesn't change every planet | [#255](https://github.com/DeepFriedGames/Project-Explore/issues/255) |
+| 7. Water, lava and acid | [#256](https://github.com/DeepFriedGames/Project-Explore/issues/256) |
+| 8. Gates that a switch opens inside a room | [#257](https://github.com/DeepFriedGames/Project-Explore/issues/257) |
+| 9. A room editor: Tiled, and a quick preview | [#258](https://github.com/DeepFriedGames/Project-Explore/issues/258) |
 
 ## Rules for changing it
 

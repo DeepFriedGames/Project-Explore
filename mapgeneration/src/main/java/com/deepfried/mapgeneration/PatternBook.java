@@ -78,7 +78,7 @@ public class PatternBook {
         for(int y = 0; y < room.length; y++)
             for(int x = 0; x < room[y].length; x++) {
                 char c = room[y][x];
-                if("01234@I".indexOf(c) >= 0) c = '1';
+                if("*01234@I".indexOf(c) >= 0) c = '1';
                 else if(c == '+') c = x > 0 && "7-".indexOf(room[y][x - 1]) >= 0 ? '-' : '|'; //a switch is part of a pipe
                 else if(c == '!' || Character.isLetter(c)) c = ' ';
                 plain[y][x] = c;
