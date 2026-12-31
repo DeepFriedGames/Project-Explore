@@ -1,6 +1,6 @@
 ---
 name: room-format
-description: How Project-Explore's room text files work, what every symbol means, and a checker that finds rooms that can trap the player. Use this whenever you read, write, edit, review or design a room, hall, shaft, door piece, boss room or item room in android/assets/map, add a new map symbol, or investigate a blocked door or a room that can't be crossed - even for a one-character change, because a room that looks fine alone can be sealed by the door pieces the game adds.
+description: How Project-Explore's room text files work, what every symbol means, a checker that finds rooms that can trap the player, and a map of every way through a room that finds platforms with no purpose and dangers that are easily avoided. Use this whenever you read, write, edit, review or design a room, hall, shaft, door piece, boss room or item room in android/assets/map, add a new map symbol, or investigate a blocked door or a room that can't be crossed - even for a one-character change, because a room that looks fine alone can be sealed by the door pieces the game adds.
 ---
 
 # Room files
@@ -13,6 +13,8 @@ After any change, run:
 python3 .claude/skills/room-format/scripts/check_rooms.py hall25          # seconds
 python3 .claude/skills/room-format/scripts/check_rooms.py --show hall25   # draws layouts with no way through
 python3 .claude/skills/room-format/scripts/check_rooms.py                 # every room, about 15 seconds
+.claude/skills/room-format/scripts/paths.sh --quick hall25                # maps the ways through; seconds
+.claude/skills/room-format/scripts/paths.sh hall25                        # the same with floor and ceiling doors too
 ```
 
 Then run the `soak-worlds` skill, which tests whole planets, and [see the room in play](#seeing-it-in-play).
@@ -92,9 +94,30 @@ The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.crea
    The player is 1 tile wide and 2 tall, so 2 tiles of headroom is enough to walk but not to jump.
 4. **Give the room one idea**, such as "crawlers on narrow ledges". Show it safely before it's dangerous. If it has two routes, time both: running speed never changes, so the quick route is the one with fewer stops and climbs, not the lower one.
 5. **Never require an ability the player might not have** on the way through. Put `?` and bomb-only secrets around rewards instead.
-6. **Check, soak, then play it** both ways round.
+6. **Map the paths and give each one a reason**, as described [below](#a-reason-for-every-path).
+7. **Check, soak, then play it** both ways round.
 
 A person decides whether a room is fun. Present new rooms with a screenshot and say what the idea was.
+
+### A reason for every path
+
+These are the owner's rules, from [playing the first generated rooms](https://github.com/DeepFriedGames/Project-Explore/issues/206).
+
+1. **Map every path a player could take**, from each side. `paths.sh` lists each place to stand as `route` (on a shortest way across) or `detour`, and what is there.
+2. **A dead end or an optional platform needs a reward.** Put midasium (`@`) there. `paths.sh` says `NO REASON to go to` for those without one. Hang it from the ceiling or set it in a wall, where it can be shot from the platform, and never where the player has to stand on it. One or two blocks a room are enough: an early planet should hold about 500 midasium, and 20 rooms with 2 to 6 blocks each raised that to 780. The soak's `midasium without the boss` line shows it.
+3. **Too easy? Add a critter** (`c` `h` `d` `s` `w` `g`), on the path the player really takes.
+4. **Crumbling blocks (`?`) need something treacherous under them**: spikes, a critter or a pit. Over plain ground they're only decoration.
+5. **A danger that's easily avoided might as well not be there.** `paths.sh` says `EASILY AVOIDED`. Block the safe way, or put a reward on the dangerous one.
+
+`paths.sh` only knows jumps and distances. It counts a reward as near when it's within 3 columns and 5 rows, and can't tell whether a path is fun.
+
+### Shafts meet every other shaft
+
+Any shaft can be above or below any other, also mirrored, and the player must be able to go up and down.
+
+- **Keep solid platforms in the top and bottom rows narrow**, up to 3 tiles beside the wall. The room above or below may have a ledge in the same place, and two wide ones shut the way.
+- **Use breakable blocks (`#`) for anything wider** in those rows.
+- **Check with `paths.sh --pairs shaft11`**, which puts the shaft above and below each hand-made one. The hand-made ones can't be climbed in 0 to 16% of pairs. Stay in that range, and aim for 0.
 
 ### Spikes and enemies
 
@@ -118,7 +141,7 @@ This changes only the copy, and shows the room with different doors, both ways r
 
 ## What the checker can't see
 
-It proves that a path wide enough for the player exists through one room with every combination of door pieces. It doesn't know about jump height, low ceilings that stop a jump, enemies, spikes, or how two neighbouring rooms line up. `soak-worlds` covers jumps and neighbours; only playing covers the rest.
+It proves that a path wide enough for the player exists through one room with every combination of door pieces. It doesn't know about jump height, low ceilings that stop a jump, enemies, spikes, or how two neighbouring rooms line up. `paths.sh` covers normal jumps, low ceilings, spikes and pairs of shafts, for one room at a time. `soak-worlds` covers whole planets; only playing covers the rest.
 
 Many existing rooms fail today. `hall22` is the worst, with no way through in 91% of its door layouts; next are `hall14`, `hall19`, `shaft7` and `hall23`. They're a cause of planets that seal the player in. Compare results before and after your change so that you only answer for your own rooms.
 
