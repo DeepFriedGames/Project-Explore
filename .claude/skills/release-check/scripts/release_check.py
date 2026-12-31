@@ -43,7 +43,7 @@ def source(ref, friends):
     secret = [f for f in files if re.search(r"\.(jks|keystore|p12|pem)$|(^|/)\.env$|google-services\.json$", f)]
     say("FAIL" if secret else "PASS", "private-looking files are in the repo: " + ", ".join(secret) if secret else "no signing keys or password files in the repo")
     say("PASS" if "LICENSE" in files else "FAIL", "LICENSE is present" if "LICENSE" in files else "no LICENSE file")
-    if "PolyForm Noncommercial" in show("LICENSE"): say("PERSON", "the licence is PolyForm Noncommercial: players may change and share the game, but not sell it. Has everyone else whose work is in it agreed that you may sell it?")
+    if "PolyForm Noncommercial" in show("LICENSE"): say("PERSON", "the licence is PolyForm Noncommercial: people may change and share the code and rooms, but not sell them, and the art and sound are reserved. Has everyone else whose work is in it agreed that you may sell it?")
     credits = next((f for f in files if re.search(r"(^|/)CREDITS(\.md|\.txt)?$", f, re.I)), None)
     art = sorted(f for f in files if f.startswith("android/assets/") and not re.search(r"/map/|\.(atlas|json|p|pal)$", f))
     if not credits: say("PERSON" if friends else "FAIL", f"no CREDITS file, so nobody can tell whether the {len(art)} pictures, sounds and fonts may be shared")

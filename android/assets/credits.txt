@@ -7,6 +7,8 @@
 #   - Makers are separated by semicolons.
 #   - Status is "confirmed", "check" (something still has to be found out) or "replace" (must not be in a release).
 #
+# LICENSE-ART.md is at https://github.com/DeepFriedGames/Project-Explore
+#
 # Every file in this folder must be in exactly one entry. CreditsTest checks that.
 
 Title: Music
@@ -14,7 +16,7 @@ Files: audio/Bergamot.ogg audio/Bergamot_Intro.ogg audio/Intro.ogg audio/Item.og
   audio/World1.ogg audio/World2.ogg audio/World3.ogg audio/World4.ogg
 Made by: Natalie (DeepFriedGames)
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+Licence: All rights reserved, see LICENSE-ART.md
 Status: confirmed
 Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
 
@@ -27,7 +29,7 @@ Files: audio/ammo.wav audio/armor.wav audio/bomb.wav audio/boss_damage.wav audio
   audio/wide_shot.wav
 Made by: Natalie (DeepFriedGames)
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+Licence: All rights reserved, see LICENSE-ART.md
 Status: confirmed
 Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
 
@@ -37,7 +39,7 @@ Files: atlas/BG.png atlas/BG.atlas atlas/Charger-Sheet.png atlas/Entity.png atla
   atlas/particle.atlas cursor/arrow.png cursor/cross.png cursor/hand.png
 Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+Licence: All rights reserved, see LICENSE-ART.md
 Status: confirmed
 Notes: Natalie drew the originals. Claude added to Entity.png (midasium, the phase shot, Gorgebloom's thorns,
   suit sparks, the bosses' planet colors) and to UI.png (touch controls).
@@ -46,7 +48,7 @@ Title: Signs that lead the player
 Files: atlas/Signs.png atlas/Signs.atlas
 Made by: Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+Licence: All rights reserved, see LICENSE-ART.md
 Status: confirmed
 Notes: Directed and approved by Natalie.
 
@@ -75,7 +77,7 @@ Title: Colors and particle effects
 Files: palette/* particle/*
 Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+Licence: All rights reserved, see LICENSE-ART.md
 Status: confirmed
 Notes: Claude made the colors for each planet type, in palette/planet.
 
@@ -90,7 +92,7 @@ Title: Game icon
 Files: ../res/drawable-*/ic_launcher* ../ic_launcher-web.png
 Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
 Source: https://github.com/DeepFriedGames/Project-Explore
-Licence: PolyForm Noncommercial 1.0.0, https://polyformproject.org/licenses/noncommercial/1.0.0
+Licence: All rights reserved, see LICENSE-ART.md
 Status: confirmed
 Notes: The star from the star map, colored like the Sun. Claude made the icon sizes from it, with
   docs/art-drafts/game_icon.py.

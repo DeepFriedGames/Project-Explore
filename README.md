@@ -79,6 +79,7 @@ These are the usual keys and gamepad buttons, and you can change them in the gam
 - [Where to find what](docs/README.md)
 - [Milestones](https://github.com/DeepFriedGames/Project-Explore/milestones): what's being worked on next
 - [Lore](docs/LORE.md): the story and the worlds
+- [Helping with the game](CONTRIBUTING.md): how to make a room, check it and send it in
 
 ## Credits
 
@@ -86,7 +87,7 @@ Made by Natalie (DeepFriedGames), with code and art by Claude, an AI model by An
 
 ## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE). In short: you may read, play, change and share the game, but not sell it or use it commercially. The licence itself is what counts.
-
+- **Code, rooms and documents:** [PolyForm Noncommercial 1.0.0](LICENSE). In short: you may read, change and share them, but not sell them or use them commercially. The licence itself is what counts.
+- **Art, music and sound effects:** [all rights reserved](LICENSE-ART.md), but you may use them to build, play and test the game yourself.
 - **Other people's work keeps its own licence.** [credits.txt](android/assets/credits.txt) lists the art. The code libraries, including those in `android/libs`, keep theirs too.
 - **Earlier copies stay under the GPL.** Any version from before this change was released under the GNU General Public License, version 3, and whoever has one may keep using it under those terms.
