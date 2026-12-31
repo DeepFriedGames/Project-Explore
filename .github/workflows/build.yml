@@ -29,6 +29,10 @@ jobs:
       # Also checks that the Gradle wrapper file is the one Gradle published
       - uses: gradle/actions/setup-gradle@v5
 
+      # Fails if a room can trap the player, or the game can't read it. Warnings don't fail
+      - name: Check the rooms
+        run: python3 tools/rooms/check_rooms.py
+
       # "check" runs the tests of every part, including ones added later
       - name: Build and check
         run: ./gradlew :desktop:dist check
