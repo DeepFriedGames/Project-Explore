@@ -1,5 +1,5 @@
 kind = "hall"
-idea = "Climb over a ruined keep, where a crawler haunts the crack on each side and midasium shows in the wall above one of them."
+idea = "Climb over a ruined keep with a crawler in the crack on each side, or shoot down through its crates to the midasium at its heart."
 
 tiles = '''
 11221112231121112
@@ -10,9 +10,9 @@ tiles = '''
                  
                  
        *#*       
-       @#*       
        *#*       
-    ** *** **    
+       *#*       
+    ** *@* **    
     ** *** **    
     **c***c**    
 11221112231121112
