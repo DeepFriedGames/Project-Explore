@@ -34,7 +34,7 @@ public class Turret extends Enemy {
             this.pivot.set(getCenterX(), getTop() - 4); //this represents the arm's pivot point
         } else {
             this.angle = 0;
-            this.pivot.set(getCenterX(), getY()); //this represents the arm's pivot point
+            this.pivot.set(getCenterX(), getY() + 4); //this represents the arm's pivot point
         }
     }
 
@@ -66,7 +66,7 @@ public class Turret extends Enemy {
 
     public void fire() {
         Projectile bullet = Projectile.POOL.obtain();
-        bullet.setPosition(pivot.x, pivot.y);
+        bullet.setCenter(pivot.x, pivot.y);
         bullet.d.set(0, bullet.speed);
         bullet.d.setAngle(arm_angle);
         World.CURRENT.addEntity(bullet);
@@ -80,9 +80,12 @@ public class Turret extends Enemy {
             }
         };
         private static final float SPEED = 3.8f;
+        private static final float SIZE = 6; //its picture is too small to see at its own size
         
         private Projectile() {
             super("enemy_turret_bullet", 0, 0);
+            setSize(SIZE, SIZE);
+            setOriginCenter();
             this.power = 4;
             this.health = 1;
             this.speed = SPEED;
@@ -98,7 +101,7 @@ public class Turret extends Enemy {
         @Override
         public void reset() {
             super.respawn();
-            setBounds(0, 0, 2, 2);
+            setBounds(0, 0, SIZE, SIZE);
             health = 1;
             d.setZero();
             World.CURRENT.removeEntity(this);
