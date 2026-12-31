@@ -27,6 +27,11 @@ public class InputHandler extends InputListener {
     final Stick stick = new Stick();
     private boolean ducking;  //whether holding down keeps the player from walking
     private final IntSet taken = new IntSet(); //presses that a menu had. Letting go of them does nothing either
+    static final int NONE = -1;
+    //the button that closes a menu once it's let go of, and whether by clicking what's chosen. Until then the player can
+    //get their fingers ready
+    private int closing = NONE;
+    private boolean closingClicks;
 
     public void act(float delta) {
         if(player == null) return;
@@ -113,16 +118,25 @@ public class InputHandler extends InputListener {
         return Gdx.input.isKeyPressed(Input.Keys.ESCAPE) || Gdx.input.isKeyPressed(Input.Keys.BACK);
     }
 
-    /** Letting go of pause or back does what they're for. Letting go of a direction, run or shoot always ends it,
-     *  whoever it was pressed for, or the player could be left walking, running or charging. Nothing fires or jumps
-     *  behind a menu. */
+    /** Menus open when a button is pressed, and close when it's let go of. */
     boolean inputUp(InputEvent event, int inputCode) {
+        boolean closes = inputCode == closing;
+        if(closes) closing = NONE;
+        boolean handled = letGo(event, inputCode); //first, so that nothing fires or jumps
+        if(!closes || !isMenuOpen()) return handled;
+        if(closingClicks) gameScreen.menuConfirm();
+        else gameScreen.menuCancel();
+        return true;
+    }
+
+    /** Letting go of pause or back closes a menu that was open already. Letting go of a direction, run or shoot always
+     *  ends it, whoever it was pressed for, or the player could be left walking, running or charging. Nothing fires or
+     *  jumps behind a menu. */
+    private boolean letGo(InputEvent event, int inputCode) {
         boolean forMenu = taken.remove(inputCode); //whether it was pressed for a menu
         if(inputCode == ControllerService.getInput("start")) {
             if(forMenu || gameScreen == null || isDialogOpen()) return true;
-            if (gameScreen.getState() == GameState.PLAY)
-                gameScreen.setState(GameState.PAUSE);
-            else if (gameScreen.getState() == GameState.PAUSE)
+            if (gameScreen.getState() == GameState.PAUSE)
                 gameScreen.setState(GameState.PLAY);
             return true;
         } else if(inputCode == ControllerService.getInput("back") && !forMenu) {
@@ -130,14 +144,6 @@ public class InputHandler extends InputListener {
                 gameScreen.menuCancel();
             else if (gameScreen != null && gameScreen.getState() == GameState.PAUSE)
                 gameScreen.setState(GameState.PLAY);
-            else {
-                player.save();
-                player.forgetJump();
-                Dialog dialog = new LeavePlanetDialog();
-                GdxGame.getUiService().getStage().addActor(dialog);
-                dialog.show(GdxGame.getUiService().getStage());
-                dialog.toFront();
-            }
             return true;
         }
         if(player == null || gameScreen.getState() == GameState.CUTSCENE) return super.keyUp(event, inputCode);
@@ -167,6 +173,11 @@ public class InputHandler extends InputListener {
         taken.remove(inputCode); //in case letting go of it was never heard of
         if(isMenuOpen()) {
             pressInMenu(inputCode);
+            return true;
+        }
+        if(opensMenu(inputCode)) {
+            take(inputCode); //first, or letting go of it would close the menu again
+            openMenu(inputCode);
             return true;
         }
         //nothing jumps or fires while the game is frozen in a door. A jump counts just after, as one pressed early does
@@ -237,6 +248,37 @@ public class InputHandler extends InputListener {
             return super.keyDown(event, inputCode);
     }
 
+    private boolean opensMenu(int code) {
+        return code == ControllerService.getInput("back")
+                || code == ControllerService.getInput("start") && gameScreen.getState() == GameState.PLAY;
+    }
+
+    /** Opens the pause page or asks about leaving. */
+    private void openMenu(int code) {
+        closing = NONE; //one still held from the menu before has nothing to do with this one
+        if(code == ControllerService.getInput("start")) {
+            gameScreen.setState(GameState.PAUSE);
+            return;
+        }
+        player.save();
+        player.forgetJump();
+        Dialog dialog = new LeavePlanetDialog();
+        GdxGame.getUiService().getStage().addActor(dialog);
+        dialog.show(GdxGame.getUiService().getStage());
+        dialog.toFront();
+    }
+
+    /** Clicks what's chosen in a menu. If that closes the menu, it waits until the button is let go of. */
+    void confirm(int code) {
+        if(gameScreen.menuConfirmCloses()) closeOnRelease(code, true);
+        else gameScreen.menuConfirm();
+    }
+
+    void closeOnRelease(int code, boolean clicks) {
+        closing = code;
+        closingClicks = clicks;
+    }
+
     /** A dialog, or the pause page. */
     boolean isMenuOpen() {
         return isDialogOpen() || gameScreen.getState() == GameState.PAUSE;
@@ -246,22 +288,24 @@ public class InputHandler extends InputListener {
     private void pressInMenu(int code) {
         //a touch screen taps the menu itself. Only a finger that was already down can get here, or the hidden stick
         if(ControllerService.isTouch()) return;
-        boolean keyboard = ControllerService.isKeyboard();
         //the arrows come first: with jump on an arrow, that arrow still has to move, and never click
         if(code == ControllerService.getInput("left") || code == ControllerService.getInput("up")
-                || keyboard && (code == Input.Keys.LEFT || code == Input.Keys.UP))
+                || code == Input.Keys.LEFT || code == Input.Keys.UP)
             gameScreen.menuMove(-1);
         else if(code == ControllerService.getInput("right") || code == ControllerService.getInput("down")
-                || keyboard && (code == Input.Keys.RIGHT || code == Input.Keys.DOWN))
+                || code == Input.Keys.RIGHT || code == Input.Keys.DOWN)
             gameScreen.menuMove(1);
         else if(code == ControllerService.getInput("start") && !isDialogOpen())
             return; //on the pause page it resumes, when it's let go of
         else if(code == ControllerService.getInput("jump") || code == ControllerService.getInput("start")
-                || keyboard && (code == Input.Keys.ENTER || code == Input.Keys.SPACE))
-            gameScreen.menuConfirm();
-        else if(ControllerService.isGamepad() && code == ControllerService.getInput("shoot"))
-            gameScreen.menuCancel();
+                || code == Input.Keys.ENTER || code == Input.Keys.SPACE)
+            confirm(code);
         else return; //back cancels when it's let go of
+        taken.add(code);
+    }
+
+    /** Letting go of this button will do nothing, because a menu had the press. */
+    void take(int code) {
         taken.add(code);
     }
 

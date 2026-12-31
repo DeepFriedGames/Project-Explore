@@ -54,7 +54,22 @@ public class Messages {
     public static final String[] HINT_TOUCH_BUTTONS = {"UP ARROW", "DOWN ARROW", "LEFT ARROW", "RIGHT ARROW",
             "Y BUTTON", "A BUTTON", "X BUTTON", "B BUTTON", "PAUSE BAR", "BACK BAR"};
     public static final String[] HINT_PAD_BUTTONS = {"A BUTTON", "B BUTTON", "X BUTTON", "Y BUTTON",
-            "LEFT BUMPER", "RIGHT BUMPER", "START", "BACK", "D-PAD UP", "D-PAD DOWN", "D-PAD LEFT", "D-PAD RIGHT"};
+            "LEFT BUMPER", "RIGHT BUMPER", "LEFT TRIGGER", "RIGHT TRIGGER", "LEFT STICK BUTTON", "RIGHT STICK BUTTON",
+            "START", "BACK", "D-PAD UP", "D-PAD DOWN", "D-PAD LEFT", "D-PAD RIGHT"};
+    public static final String HINT_PAD_SELECT = "SELECT";
+
+    //the same buttons on the controls page, where there's less room
+    public static final String[] PAD_BUTTONS = {"A", "B", "X", "Y", "L1", "R1", "L2", "R2", "L3", "R3",
+            "Start", "Back", "D-pad up", "D-pad down", "D-pad left", "D-pad right"};
+    public static final String PAD_SELECT = "Select";
+    /** Followed by the number, for a button or stick without a name. */
+    public static final String PAD_BUTTON = "Button ";
+    public static final String PAD_AXIS = "Axis ";
+    public static final String[] PAD_AXES = {"Left stick X", "Left stick Y", "Right stick X", "Right stick Y"};
+    /** What the buttons for pausing and for leaving a planet are called on the controls page. */
+    public static final String PAUSE = "PAUSE";
+    public static final String LEAVE = "LEAVE";
+    public static final String RESET_BUTTONS = "Reset buttons";
 
     //the Collective's message screen. It's cheerful, polite and the same to everyone
     public static final String COLLECTIVE = "Collective";

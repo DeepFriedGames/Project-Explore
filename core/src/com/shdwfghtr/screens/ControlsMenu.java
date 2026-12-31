@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Peripheral;
 import com.badlogic.gdx.controllers.Controller;
 import com.badlogic.gdx.controllers.ControllerAdapter;
+import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -27,7 +28,9 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.ui.TapOutside;
+import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.input.TouchHandler;
 
@@ -134,7 +137,7 @@ public class ControlsMenu extends Menu {
 				if(!listening) return false;
 				//waiting for a key or a touch, the pad can still get out. It may be the only thing in the player's hands
 				if(!ControllerService.isGamepad()) {
-					if(button != controller.getMapping().buttonBack && button != controller.getMapping().buttonB) return false;
+					if(GamepadButtons.getMenuAction(controller.getMapping(), button) != GamepadButtons.MenuAction.CANCEL) return false;
 					return backButtonPressed = true;
 				}
 				//the pad's own Back button is its way out, as Escape is on a keyboard
@@ -189,8 +192,7 @@ public class ControlsMenu extends Menu {
 
 				checkBox.setChecked(ControllerService.isUsingAxis());
 				layoutControls();
-				for(String key : inputButtons.keySet())
-					showInput(inputButtons.get(key), ControllerService.getInput(key));
+				showInputs();
 			}
 		});
 		selectBox.setName("Select Box");
@@ -218,6 +220,18 @@ public class ControlsMenu extends Menu {
 			}
 		});
 		swapBox.setName("Swap Box");
+
+		//puts back the usual buttons of the device that's chosen
+		TextButton buttonReset = new TextButton(Messages.RESET_BUTTONS, GdxGame.getUiService().getSkin());
+		buttonReset.addListener(new ChangeListener() {
+			@Override
+			public void changed(ChangeEvent event, Actor actor) {
+				ControllerService.restoreDefaults();
+				if(ControllerService.isTouch()) TouchHandler.repairButtons();
+				showInputs();
+			}
+		});
+		buttonReset.setName("Reset Button");
 
 		//creates touchscreen options, such as use XYaxis, button padding, button size, button position
 		float size = ControllerService.getTouchSize(),
@@ -289,6 +303,7 @@ public class ControlsMenu extends Menu {
 		selectionTable.add();
 		selectionTable.add(checkBox).pad(pad).row();
 		selectionTable.add(swapBox).colspan(2).pad(pad).row();
+		selectionTable.add(buttonReset).colspan(2).pad(pad).row();
 
 		Slider[] sliders = touchSliders.toArray(Slider.class);
 		for(Slider slider : sliders) {
@@ -312,10 +327,10 @@ public class ControlsMenu extends Menu {
 
 		for(final String key : ControllerService.INPUT_LIST) {
 			//along with all of the buttons used to change the input values
-			Label buttonLabel = new Label(key.toUpperCase().concat(": "), GdxGame.getUiService().getSkin());
+			Label buttonLabel = new Label(getLabel(key).concat(": "), GdxGame.getUiService().getSkin());
 			buttonLabel.setName(key + " label");
 			final TextButton button = new TextButton("", GdxGame.getUiService().getSkin());
-			showInput(button, ControllerService.getInput(key));
+			showInput(button, key);
 			button.addListener(new ClickListener() {
 				@Override
 				public void clicked(InputEvent event, float x, float y) {
@@ -337,7 +352,7 @@ public class ControlsMenu extends Menu {
 						inputDialog.add(inputDialog.getContentTable()).row();
 						boolean onlyFree = ControllerService.isKeyboard() && ControllerService.getInput(key) == Input.Keys.ESCAPE;
 						inputDialog.text((onlyFree ? "Press a key that nothing uses \n" : "Press the desired input \n")
-								+ "for " + key.toUpperCase() + " now.");
+								+ "for " + getLabel(key) + " now.");
 						table.addActor(inputDialog);
 						Controllers.addListener(adapter); //for every device, so that a pad can always cancel
 
@@ -392,7 +407,7 @@ public class ControlsMenu extends Menu {
 
 		//for a keyboard or gamepad. In the order they're chosen
 		final Array<Actor> choices = new Array<Actor>();
-		choices.addAll(selectBox, checkBox, swapBox);
+		choices.addAll(selectBox, checkBox, swapBox, buttonReset);
 		choices.addAll(touchSliders);
 		for(String key : ControllerService.INPUT_LIST)
 			choices.add(inputButtons.get(key));
@@ -446,31 +461,41 @@ public class ControlsMenu extends Menu {
 		inputDialog.setPosition((width - inputDialog.getWidth()) / 2, (height - inputDialog.getHeight()) / 2);
 	}
 
-	/** Shows which input a setting uses: the same symbol as on the touch button, the name of a key, or a gamepad's number. */
-	private void showInput(TextButton button, int code) {
+	/** What an action is called here. "start" and "back" are only the names they're saved under. */
+	private static String getLabel(String key) {
+		if(key.equals("start")) return Messages.PAUSE;
+		return key.equals("back") ? Messages.LEAVE : key.toUpperCase();
+	}
+
+	/** Shows the button of every action, since a change can move more than one. */
+	private void showInputs() {
+		for(String key : inputButtons.keySet())
+			showInput(inputButtons.get(key), key);
+	}
+
+	/** Shows which input an action uses: the same symbol as on the touch button, or the name of a key or gamepad button. */
+	private void showInput(TextButton button, String key) {
+		int code = ControllerService.getInput(key);
 		String controller = ControllerService.getController();
 		Actor symbol = controller.equals("touch") ? TouchHandler.createSymbol(code) : null;
 		button.clearChildren();
 		if(symbol != null)
 			button.add(symbol);
 		else {
-			String name = controller.equals("keyboard") ? Input.Keys.toString(code) : null;
+			String name = null;
+			if(controller.equals("keyboard")) name = Input.Keys.toString(code);
+			else if(controller.equals("gamepad") && GamepadHandler.GAMEPAD != null) {
+				ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
+				name = key.endsWith("axis") ? GamepadButtons.getAxisName(mapping, code) : GamepadButtons.getName(mapping, code);
+			}
 			button.add(name != null ? name : String.valueOf(code));
 		}
 	}
 
 	private boolean replaceInput(int keycode) {
 		if(inputKey != null) {
-			//swaps with the action that already uses this input, because sharing it would disable one of them
-			if(!inputKey.endsWith("axis"))
-				for(String key : inputButtons.keySet())
-					if(!key.equals(inputKey) && !key.endsWith("axis") && ControllerService.getInput(key) == keycode) {
-						ControllerService.setInput(key, ControllerService.getInput(inputKey));
-						showInput(inputButtons.get(key), ControllerService.getInput(key));
-					}
-			ControllerService.setInput(inputKey, keycode);
-			ControllerService.save();
-			showInput(inputButtons.get(inputKey), keycode);
+			ControllerService.swapInput(inputKey, keycode);
+			showInputs();
 			closeInputDialog();
 			return true;
 		}
@@ -505,7 +530,7 @@ public class ControlsMenu extends Menu {
 	void goToPreviousScreen() {
 		if(inputKey != null) {
 			//only stops waiting for a new input
-			showInput(inputButtons.get(inputKey), ControllerService.getInput(inputKey));
+			showInput(inputButtons.get(inputKey), inputKey);
 			closeInputDialog();
 		} else goToScreen(new OptionsMenu());
 	}

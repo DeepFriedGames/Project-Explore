@@ -24,16 +24,24 @@ public class KeyboardHandler extends InputHandler {
 
 	@Override
 	public boolean keyDown(InputEvent event, int keycode) {		
-		return super.inputDown(event, keycode);
+		//in a menu Escape only cancels, when it's let go of. The back key may be one that chooses or clicks there
+		if(isEscape(keycode) && player != null && isMenuOpen()) return true;
+		return super.inputDown(event, getCode(keycode));
 	}
 
 	@Override
 	public boolean keyUp(InputEvent event, int keycode) {
-		//only a keyboard sends key codes. Touch and gamepad buttons are numbered from 0, so 4 (Keys.BACK)
-		//could be any of their buttons
-		if((keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) && keycode != ControllerService.getInput("start"))
-			keycode = ControllerService.getInput("back");
-		return super.inputUp(event, keycode);
+		return super.inputUp(event, getCode(keycode));
+	}
+
+	/** Whether this is Escape or a phone's own Back key, unless it's the one that pauses. */
+	private static boolean isEscape(int keycode) {
+		return (keycode == Input.Keys.BACK || keycode == Input.Keys.ESCAPE) && keycode != ControllerService.getInput("start");
+	}
+
+	/** Escape does what the back key does. */
+	private static int getCode(int keycode) {
+		return isEscape(keycode) ? ControllerService.getInput("back") : keycode;
 	}
 
 }

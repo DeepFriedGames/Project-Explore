@@ -6,9 +6,11 @@ import com.badlogic.gdx.Input.Peripheral;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.controllers.ControllerMapping;
 import com.badlogic.gdx.controllers.Controllers;
+import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 
-/** Which device the player uses, and which button does what. */
+/** Which device the player uses, and which button does what. On Android a setting can't be read back until it's flushed,
+ *  so everything here flushes what it changed before anything reads it. */
 public class ControllerService {
     public static final String[] INPUT_LIST = {"up", "down", "left", "right", "jump", "shoot", "dash", "switch", "start", "back", "x-axis", "y-axis"};
     private static final int BUTTON_INPUTS = 10;    //the inputs before the axes, which each need their own button
@@ -21,13 +23,13 @@ public class ControllerService {
         if(!CONTROLS.getBoolean("separate_controls")) {
             removeMixedControls(controller);
             CONTROLS.putBoolean("separate_controls", true);
+            CONTROLS.flush();
         }
         if((controller.equals("gamepad") && Controllers.getControllers().size > 0)
                 || (controller.equals("keyboard") && Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard))
                 || (controller.equals("touch") && Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)))
             fillControls(controller);
         else resetControls();
-        CONTROLS.flush();
     }
 
     //the device
@@ -77,7 +79,15 @@ public class ControllerService {
         if(!previous.isEmpty()) CONTROLS.putBoolean(previous + ".use_axis", CONTROLS.getBoolean("use_axis"));
         CONTROLS.putBoolean("use_axis", CONTROLS.getBoolean(controller + ".use_axis"));
         CONTROLS.putString("controller", controller);
+        CONTROLS.flush();
         fillControls(controller);
+    }
+
+    /** Gives every action the button that it has in a new game, on the device in use. */
+    public static void restoreDefaults() {
+        int[] defaults = getDefaultControls(getController());
+        for(int i=0; i<INPUT_LIST.length; i++)
+            CONTROLS.putInteger(INPUT_LIST[i], defaults[i]);
         CONTROLS.flush();
     }
 
@@ -88,7 +98,7 @@ public class ControllerService {
             ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
             return new int[]{mapping.buttonDpadUp, mapping.buttonDpadDown, mapping.buttonDpadLeft, mapping.buttonDpadRight,
                     mapping.buttonA, mapping.buttonB, mapping.buttonX, mapping.buttonY,
-                    mapping.buttonStart, mapping.buttonBack, mapping.axisLeftX, mapping.axisLeftY};
+                    mapping.buttonStart, GamepadButtons.getLeaveButton(mapping), mapping.axisLeftX, mapping.axisLeftY};
         } else if(controller.equals("keyboard"))
             return new int[]{Keys.UP, Keys.DOWN, Keys.LEFT, Keys.RIGHT, Keys.Z, Keys.X, Keys.CONTROL_LEFT, Keys.ALT_LEFT,
                     Keys.ENTER, Keys.ESCAPE, 0, 0};
@@ -99,22 +109,43 @@ public class ControllerService {
         return new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0};
     }
 
-    /** Gives every action without a button its usual one, or a free one if that's taken. */
+    /** Gives every action without a button its usual one, or a free one if that's taken. An action that shares its
+     *  button with another counts as having none, unless it's the button's usual action. */
     private static void fillControls(String controller) {
-        int[] defaults = getDefaultControls(controller);
+        int[] defaults = getDefaultControls(controller), buttons = new int[INPUT_LIST.length];
+        boolean[] filled = new boolean[INPUT_LIST.length];
         for(int i=0; i<INPUT_LIST.length; i++) {
-            if(CONTROLS.contains(INPUT_LIST[i])) continue;
-
-            int button = defaults[i];
-            for(int j=0; j<BUTTON_INPUTS && i<BUTTON_INPUTS && isButtonUsed(button); j++)
-                button = defaults[j];
-            CONTROLS.putInteger(INPUT_LIST[i], button);
+            filled[i] = CONTROLS.contains(INPUT_LIST[i]);
+            buttons[i] = CONTROLS.getInteger(INPUT_LIST[i]);
+            //earlier versions saved Android's own Back key for leaving, but that key always goes back
+            if(controller.equals("gamepad") && i < BUTTON_INPUTS && buttons[i] == Keys.BACK
+                    && GamepadButtons.isAndroid(GamepadHandler.GAMEPAD.getMapping())) filled[i] = false;
         }
+        for(int i=0; i<BUTTON_INPUTS; i++)
+            for(int j=0; j<i; j++)
+                if(filled[i] && filled[j] && buttons[i] == buttons[j])
+                    filled[buttons[i] == defaults[i] ? j : i] = false;
+
+        //first those whose usual button is free, so that nobody else takes it
+        for(boolean usual : new boolean[]{true, false})
+            for(int i=0; i<INPUT_LIST.length; i++) {
+                if(filled[i]) continue;
+                int button = defaults[i];
+                if(i < BUTTON_INPUTS) {
+                    if(usual && isTaken(button, buttons, filled)) continue;
+                    for(int j=0; j<BUTTON_INPUTS && isTaken(button, buttons, filled); j++)
+                        button = defaults[j];
+                }
+                buttons[i] = button;
+                filled[i] = true;
+                CONTROLS.putInteger(INPUT_LIST[i], button);
+            }
+        CONTROLS.flush();
     }
 
-    private static boolean isButtonUsed(int button) {
+    private static boolean isTaken(int button, int[] buttons, boolean[] filled) {
         for(int i=0; i<BUTTON_INPUTS; i++)
-            if(CONTROLS.contains(INPUT_LIST[i]) && CONTROLS.getInteger(INPUT_LIST[i]) == button) return true;
+            if(filled[i] && buttons[i] == button) return true;
         return false;
     }
 
@@ -152,17 +183,23 @@ public class ControllerService {
         return CONTROLS.getInteger(input);
     }
 
-    /** The number to go by for a gamepad's button. Android calls its own Back key a gamepad's back button, but most
-     *  gamepads there have a Select button instead, so that does the same unless the player gave it another use. */
-    public static int getGamepadButton(int button) {
-        return button == Keys.BUTTON_SELECT && !isButtonUsed(button) ? getInput("back") : button;
-    }
-
     public static boolean hasInput(String input) {
         return CONTROLS.contains(input);
     }
 
-    /** Use save() after the last change. */
+    /** Gives this action the button, and the action that had it gets this one's old button, because sharing it would
+     *  disable one of them. */
+    public static void swapInput(String input, int button) {
+        int old = getInput(input);
+        if(!input.endsWith("axis"))
+            for(int i=0; i<BUTTON_INPUTS; i++)
+                if(!INPUT_LIST[i].equals(input) && getInput(INPUT_LIST[i]) == button)
+                    CONTROLS.putInteger(INPUT_LIST[i], old);
+        CONTROLS.putInteger(input, button);
+        CONTROLS.flush();
+    }
+
+    /** Use save() after the last change, and before reading any of them. */
     public static void setInput(String input, int button) {
         CONTROLS.putInteger(input, button);
     }

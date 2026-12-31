@@ -25,12 +25,20 @@ public class SaveVersionTest {
     public void emptySaves() {
         data.clear();
         inventory.clear();
+        save();
+    }
+
+    /** As on Android, nothing can be read back before this. */
+    private void save() {
+        data.flush();
+        inventory.flush();
     }
 
     @Test
     public void aRunFromThisVersionIsKept() {
         data.putInteger("version", DataService.SAVE_VERSION);
         data.putLong("midasium", 40);
+        save();
         DataService.checkVersion();
         assertEquals(40, DataService.getMidasium());
         assertFalse(DataService.hasSaveNotice());
@@ -41,6 +49,7 @@ public class SaveVersionTest {
         data.putInteger("version", DataService.SAVE_VERSION - 1);
         data.putLong("midasium", 40);
         inventory.putBoolean(InventoryService.BELL_JAR, true);
+        save();
         DataService.checkVersion();
         assertEquals(0, DataService.getMidasium());
         assertFalse(InventoryService.has(InventoryService.BELL_JAR));
@@ -51,6 +60,7 @@ public class SaveVersionTest {
     @Test
     public void aNewPlayerIsNotTold() {
         data.putLong("seed", 5);
+        save();
         DataService.checkVersion();
         assertEquals(5, DataService.getSeed());
         assertFalse(DataService.hasSaveNotice());

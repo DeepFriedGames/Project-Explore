@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.SelectBox;
@@ -23,12 +24,14 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.ui.ExitGameDialog;
 import com.shdwfghtr.ui.LeavePlanetDialog;
 
 /** Lets a keyboard or gamepad use a menu: the directions choose between things that can be clicked, and jump or
  *  Enter clicks the chosen one. A frame shows which that is. On a slider, left and right move it instead. While a dialog
- *  is open, it chooses between the dialog's buttons. It's added to the stage, and has to be closed when the screen is. */
+ *  is open, it chooses between the dialog's buttons. A gamepad's buttons always do the same here, whatever the player
+ *  uses them for during play. It's added to the stage, and has to be closed when the screen is. */
 class Selector extends Actor {
     /** What a screen has to say about itself. */
     interface Screen {
@@ -123,24 +126,18 @@ class Selector extends Actor {
 
     private final ControllerAdapter gamepad = new ControllerAdapter() {
         @Override
-        public boolean buttonDown(Controller controller, int pressed) {
+        public boolean buttonDown(Controller controller, int button) {
             if(paused) return false;
-            int button = ControllerService.isGamepad() ? ControllerService.getGamepadButton(pressed) : pressed;
-            if(button == getButton(controller, "jump", controller.getMapping().buttonA)
-                    || button == getButton(controller, "start", controller.getMapping().buttonStart))
-                confirm();
-            else if(button == getButton(controller, "back", controller.getMapping().buttonBack)
-                    || button == getButton(controller, "shoot", controller.getMapping().buttonB))
-                cancel();
-            else if(button == getButton(controller, "left", controller.getMapping().buttonDpadLeft))
-                side(-1);
-            else if(button == getButton(controller, "right", controller.getMapping().buttonDpadRight))
-                side(1);
-            else if(button == getButton(controller, "up", controller.getMapping().buttonDpadUp))
-                upOrDown(-1);
-            else if(button == getButton(controller, "down", controller.getMapping().buttonDpadDown))
-                upOrDown(1);
-            else return false;
+            GamepadButtons.MenuAction action = GamepadButtons.getMenuAction(controller.getMapping(), button);
+            if(action == null) return false;
+            switch(action) {
+                case CONFIRM: case START: confirm(); break;
+                case CANCEL: cancel(); break;
+                case LEFT: side(-1); break;
+                case RIGHT: side(1); break;
+                case UP: upOrDown(-1); break;
+                case DOWN: upOrDown(1); break;
+            }
             return true;
         }
 
@@ -236,11 +233,6 @@ class Selector extends Actor {
     private static boolean isConfirm(int keycode) {
         return keycode == Input.Keys.ENTER || keycode == Input.Keys.SPACE
                 || (ControllerService.isKeyboard() && keycode == ControllerService.getInput("jump"));
-    }
-
-    /** The player's own button for this, if they play with a gamepad. */
-    private static int getButton(Controller controller, String input, int usual) {
-        return ControllerService.isGamepad() ? ControllerService.getInput(input) : usual;
     }
 
     /** The dialog on top, if there's one that hasn't been answered. */
@@ -356,6 +348,12 @@ class Selector extends Actor {
             slider.setValue(slider.getValue() + step * SLIDER_STEP * (slider.getMaxValue() - slider.getMinValue()));
         } else if(hasSpreadOut()) moveOver(step, 0);
         else move(step);
+    }
+
+    /** Whether confirm would click a button. Every button in a dialog closes it, and so does the one on the pause page. */
+    boolean confirmCloses() {
+        Actor current = update();
+        return current instanceof Button && (shown || choices.size == 1);
     }
 
     void confirm() {
