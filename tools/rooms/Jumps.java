@@ -39,7 +39,7 @@ public class Jumps {
         for (int y = 1; y < rows; y++) for (int x = 0; x < columns; x++) if (tiles[y][x] == 'S') { int f = y; while (f > 1 && !isSolid(tiles[f - 1][x])) f--; start = floorAt(x * PER_TILE, f); }
     }
 
-    static boolean isSolid(char c) { return "0123456789\\/|-#?@=+".indexOf(c) >= 0; }
+    static boolean isSolid(char c) { return com.shdwfghtr.explore.Tile.isSolid(c); }
 
     /** Marks where a side of the body is in this column. inset leaves out that much of each foot. */
     private static void block(long[] row, int column, int inset) {

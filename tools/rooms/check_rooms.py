@@ -24,7 +24,7 @@ MIRROR = {s: e["mirror"] for s, e in LEGEND.items() if "mirror" in e}
 NOT_ROOMS = {"legend", "template"}
 KINDS = r"(hall|shaft|start|boss|item[A-Z]|doorR|doorD|deadR|deadD|dead)(\d+)$"
 LAYERS = ("tiles", "foreground", "background")
-WORLDS = {"terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"}
+WORLDS = ["terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"]  # in the order of World.getType
 KEYS = {"kind", "worlds", "weight", "idea", "legend", *LAYERS}
 
 def kind_of(name):
@@ -70,9 +70,12 @@ class Room:
             if type(e.get("chance", 1)) not in (int, float) or not 0 <= e.get("chance", 1) <= 1: err(f"the chance of '{s}' has to be from 0 to 1")
             if not any(s in l for l in sum(layers.values(), [])): err(f"the room's legend has '{s}', but no picture uses it")
         if self.errors: self.rows = layers["tiles"]; return
-        for s, e in own.items():
-            missing = set(self.file.get("worlds", WORLDS)) - set(TILES[e["tile"]].get("worlds", WORLDS)) if "tile" in e else ()
-            if missing: err(f"{', '.join(sorted(missing))}: no {e['tile']} there, so the room can't be there")
+        worlds = self.file.get("worlds", WORLDS); name = os.path.basename(path)[:-5]
+        if self.file.get("kind") == "boss": worlds = [w for i, w in enumerate(WORLDS) if name == f"boss{i}"]  # one planet type each
+        for s in sorted(set("".join(sum(layers.values(), [])))):
+            tile = own.get(s, {}).get("tile") or LEGEND.get(s, {}).get("tile")
+            missing = set(worlds) - set(TILES[tile].get("worlds", WORLDS)) if tile else ()
+            if missing: err(f"{', '.join(sorted(missing))}: no {tile} there, so the room can't be there")
         for layer in LAYERS[1:]:
             for s in sorted(set("".join(layers[layer])) - {" "}):
                 if "tile" not in {**LEGEND.get(s, {}), **own.get(s, {})}: err(f"{layer}: '{s}' isn't the symbol of a tile")

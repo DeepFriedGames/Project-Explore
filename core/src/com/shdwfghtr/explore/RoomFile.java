@@ -90,15 +90,12 @@ public final class RoomFile {
                 if(line.getKey().length() != 1) throw new IllegalArgumentException("a symbol is one character, unlike " + line.getKey());
                 UnmodifiableConfig entry = (UnmodifiableConfig) line.getValue();
                 checkKeys(entry, LEGEND_KEYS);
-                if(entry.get("tile") == null) continue;
-                Legend.Entry tile = Legend.getTile(entry.<String>get("tile"));
-                for(int type = 0; type < World.NUM_INDICES; type++)
-                    if(fits(type) && !tile.isIn(type))
-                        throw new IllegalArgumentException(World.getType(type) + " has no " + tile.tile + ", so the room can't be there");
+                if(entry.get("tile") != null) Legend.getTile(entry.<String>get("tile")); //or it says there's none
             }
             tiles = readPicture(file, "tiles");
             foreground = readPicture(file, "foreground");
             background = readPicture(file, "background");
+            for(char[][] picture : new char[][][]{tiles, foreground, background}) checkTiles(picture, name, legend);
             for(int y = 0; y < Sector.HEIGHT; y++)
                 for(int x = 0; x < Sector.WIDTH; x++) {
                     foreground[y][x] = findPicture(foreground[y][x], legend);
@@ -114,6 +111,19 @@ public final class RoomFile {
     /** Whether it may be on planets of this type, as numbered by World.getType. */
     boolean fits(int type) {
         return worlds == null || worlds.contains(World.getType(type).replace("planet_", ""));
+    }
+
+    /** Every tile has to be on all the planets where the room can be. The number of a boss room is its planet's type. */
+    private void checkTiles(char[][] picture, String name, Map<String, Object> legend) {
+        for(char[] row : picture)
+            for(char symbol : row) {
+                UnmodifiableConfig own = (UnmodifiableConfig) legend.get(String.valueOf(symbol));
+                Legend.Entry tile = own != null && own.get("tile") != null ? Legend.getTile(own.<String>get("tile")) : Legend.get(symbol);
+                if(tile == null) continue; //a space, or a mistake that's found later
+                for(int type = 0; type < World.NUM_INDICES; type++)
+                    if(("boss".equals(kind) ? name.equals("boss" + type) : fits(type)) && !tile.isIn(type))
+                        throw new IllegalArgumentException(World.getType(type) + " has no " + tile.tile + ", so the room can't be there");
+            }
     }
 
     private static void checkWorld(String name) {

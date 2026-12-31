@@ -48,7 +48,7 @@ A tile's name is the name of its picture in `atlas/Environment.atlas`. Its symbo
 
 - Never move or replace a tile that's there.
 - A new tile is drawn for the planets that need it, in their style, in the same column of each row. `worlds` in `legend.toml` says which ones. A test checks that the pictures are there.
-- A room that names a tile can only be on planets that have it. A room with wildcards can be anywhere.
+- A room that uses a tile can only be on planets that have it. The game and the checker refuse it otherwise. A room with wildcards can be anywhere.
 - The sheet is full on the right, so it has to be made wider first. The new part also needs the planet's colours: `World.generateTileRegions` only recolours the piece called `tileSheet`.
 
 To add a tile once it's drawn, put its name under `[tiles]` in `legend.toml`. A room then picks a symbol for it.
@@ -60,7 +60,7 @@ Draw a shape with `*`, and the game chooses the tiles, so that the whole shape l
 - It uses the wave function in `WaveFunction.java`, one shape at a time. `Wildcards.java` runs it last, when the planet is finished.
 - **The rules are in `legend.toml`,** under `[fill]`: how often each tile is chosen, and what it accepts above, below, left and right. Two neighbours have to accept each other.
 - Every tile it can choose is plain solid ground. So it changes looks, and never where the player can go.
-- To offer a new tile to wildcards, give it a line there. Planets without the tile leave it out.
+- To offer a new tile to wildcards, give it a line there. A new kind of rock also goes in the `rock` group under `[groups]`, or it never mixes with the others. Planets without the tile leave it out.
 - At least one tile has to accept itself on every side, as rock does. The game falls back on it.
 - The rules came from the table in `TileCell.java`, which only the old map generator still uses.
 

@@ -63,12 +63,14 @@ public class WildcardsTest {
         char[][] drawn = room("*****************", "*****************", "", "  *****   *   ***", "          *   ***",
                 "    ***   *", "          *", "", "*****************");
         for(int seed = 0; seed < 200; seed++) {
-            char[][] filled = fill(drawn, 0, seed);
+            char[][] filled = fill(drawn, seed % World.NUM_INDICES, seed);
             for(int y = 0; y < Sector.HEIGHT; y++)
                 for(int x = 0; x < Sector.WIDTH; x++) {
                     if(drawn[y][x] != '*') continue;
-                    if(x + 1 < Sector.WIDTH) assertTrue(Legend.agree(filled[y][x], filled[y][x + 1], 3));
                     if(y + 1 < Sector.HEIGHT) assertTrue(Legend.agree(filled[y][x], filled[y + 1][x], 0));
+                    if(y > 0) assertTrue(Legend.agree(filled[y][x], filled[y - 1][x], 1));
+                    if(x > 0) assertTrue(Legend.agree(filled[y][x], filled[y][x - 1], 2));
+                    if(x + 1 < Sector.WIDTH) assertTrue(Legend.agree(filled[y][x], filled[y][x + 1], 3));
                 }
         }
     }
