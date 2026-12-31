@@ -10,7 +10,7 @@ Natalie (DeepFriedGames) plans to sell the game, and can only include your work 
 
 Without it, your work can't be added. If you used someone else's work or an AI tool, say so and name it.
 
-You may read, change and share the code and rooms, but not sell them ([licence](LICENSE)). The art, music and sound effects are [reserved](LICENSE-ART.md), but you may use them to build and test the game.
+You may read, change and share the code and rooms, but not sell them ([licence](LICENSE)). The art, music, sound effects and documents are [reserved](LICENSE-ART.md), but you may use them to build and test the game, and to prepare your change.
 
 ## Make a room
 

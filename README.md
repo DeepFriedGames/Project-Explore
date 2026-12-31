@@ -87,7 +87,7 @@ Made by Natalie (DeepFriedGames), with code and art by Claude, an AI model by An
 
 ## Licence
 
-- **Code, rooms and documents:** [PolyForm Noncommercial 1.0.0](LICENSE). In short: you may read, change and share them, but not sell them or use them commercially. The licence itself is what counts.
-- **Art, music and sound effects:** [all rights reserved](LICENSE-ART.md), but you may use them to build, play and test the game yourself.
+- **Code and rooms:** [PolyForm Noncommercial 1.0.0](LICENSE). In short: you may read, change and share them, but not sell them or use them commercially. The licence itself is what counts.
+- **Art, music, sound effects and everything in `docs`:** [all rights reserved](LICENSE-ART.md), but you may read them, and use them to build, play and test the game yourself.
 - **Other people's work keeps its own licence.** [credits.txt](android/assets/credits.txt) lists the art. The code libraries, including those in `android/libs`, keep theirs too.
 - **Earlier copies stay under the GPL.** Any version from before this change was released under the GNU General Public License, version 3, and whoever has one may keep using it under those terms.
