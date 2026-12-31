@@ -5,9 +5,9 @@
 kind = "hall"        # hall, shaft, item, boss, start, door, wall or dead. The file name has to match, such as hall39
 idea = ""            # what the player does here that's interesting, in one sentence
 
-# Take away the # for a room that only fits some worlds, or that should turn up more often than the usual 1
+# Take away the # for a room that only fits some worlds, or that should turn up more or less often than the usual 1
 # worlds = ["terran", "ringed"]
-# weight = 2
+# weight = 0.1       # a rare one, on about 1 planet in 10
 
 # The ground, and everything in it. Use * for solid ground, and the game chooses tiles that suit the planet
 tiles = '''
@@ -67,4 +67,4 @@ background = '''
 [legend]
 # c = { chance = 0.9 }                      # likelier than the usual half
 # k = { tile = "rock2", thing = "switch" }  # a switch that looks like rock, until the game picks it for a door
-# p = { tile = "plant", thing = "crawler" } # a crawler among plants
+# p = { tile = "plant", thing = "crawler" } # a crawler disguised as a plant, which it carries along until the first hit

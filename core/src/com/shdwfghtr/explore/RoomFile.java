@@ -39,7 +39,8 @@ public final class RoomFile {
     }
 
     public final String kind;
-    /** How often it's picked, compared with the usual 1. */
+    static final int USUAL_WEIGHT = 100;
+    /** How often it's picked, in hundredths: 10 is a tenth as often as the usual. */
     final int weight;
     private final List<String> worlds; //null for all
     /** The ground and the things in it. The symbols are always those of legend.toml, whatever the room calls them. */
@@ -76,11 +77,12 @@ public final class RoomFile {
             UnmodifiableConfig file = new TomlParser().parse(reader);
             checkKeys(file, KEYS);
             kind = file.get("kind");
-            weight = file.getOrElse("weight", 1);
+            Number often = file.get("weight");
+            weight = often == null ? USUAL_WEIGHT : (int) Math.round(often.doubleValue() * USUAL_WEIGHT);
             worlds = file.get("worlds");
             if((worlds != null || file.get("weight") != null) && !PICKED.contains(kind))
                 throw new IllegalArgumentException("only a hall, shaft, item or start room can have worlds or a weight");
-            if(weight < 1 || weight > 1000) throw new IllegalArgumentException("the weight has to be from 1 to 1000");
+            if(weight < 1 || weight > 1000 * USUAL_WEIGHT) throw new IllegalArgumentException("the weight has to be from 0.01 to 1000");
             if(worlds != null)
                 for(String world : worlds) checkWorld(world);
             if(file.get("tiles") == null) throw new IllegalArgumentException("it has no tiles");

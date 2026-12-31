@@ -12,7 +12,7 @@ One [TOML](https://toml.io) file for each room. Copy [`template.toml`](../androi
 |---|---|
 | `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door`, `wall` or `dead`. It has to match the file name |
 | `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them |
-| `weight` | How often it's picked, compared with the usual 1 |
+| `weight` | How often it's picked, compared with the usual 1. From 0.01 to 1000 |
 | `idea` | What the player does here, in one sentence |
 | `tiles` | The ground, and everything in it. The only picture that can stop the player |
 | `foreground` | Only looks, in front of the player and the creatures |
@@ -20,6 +20,14 @@ One [TOML](https://toml.io) file for each room. Copy [`template.toml`](../androi
 | `[legend]` | Symbols of this room's own. Always last |
 
 `worlds` and `weight` only work for halls, shafts, item rooms and start rooms.
+
+**How rare is rare?** A planet has about 40 halls and 24 shafts. For a hall that fits every world, with today's 39 halls:
+
+| `weight` | Planets that have it |
+|---|---|
+| 1 | about 2 in 3 |
+| 0.1 | 1 in 10 |
+| 0.01 | 1 in 100 |
 
 **Pictures** are 17 characters wide and 14 rows tall, top row first, between `'''` marks. Inside those, a `\` is only a `\`.
 
@@ -31,11 +39,12 @@ One [TOML](https://toml.io) file for each room. Copy [`template.toml`](../androi
 [legend]
 c = { chance = 0.9 }                      # still a crawler, but likelier than half the time
 k = { tile = "rock2", thing = "switch" }  # a switch that looks like rock, until the game picks it for a door
-p = { tile = "plant", thing = "crawler" } # a crawler among plants
+p = { tile = "plant", thing = "crawler" } # a crawler disguised as a plant
 ```
 
 - `tile` is a tile's name, and `thing` a thing's name, both from `legend.toml`.
 - A switch can only look like a solid tile, and is shown as a switch once the game picks it for a door. Gold always looks like gold. Everything else needs a tile that isn't solid.
+- A creature with a `tile` wears it as a disguise, and carries it along until the first hit. When the creature isn't there, an ordinary tile is. For a creature that only starts behind a plant, put the plant on `foreground`.
 - `chance` only works for creatures.
 
 **Something big** is drawn at its real size, as a full rectangle of one symbol with an odd width. Gorgebloom is 5 by 3 in `boss0.toml`. It hangs if there's solid ground above, and stands if not.
@@ -91,6 +100,7 @@ What's left is in the issues. Take them in this order, one for each branch.
 | 7. Water, lava and acid | [#256](https://github.com/DeepFriedGames/Project-Explore/issues/256) |
 | 8. Gates that a switch opens inside a room | [#257](https://github.com/DeepFriedGames/Project-Explore/issues/257) |
 | 9. A room editor: Tiled, and a quick preview | [#258](https://github.com/DeepFriedGames/Project-Explore/issues/258) |
+| 10. Creatures that ambush, mimic and drop, together with step 8 | [#260](https://github.com/DeepFriedGames/Project-Explore/issues/260) |
 
 ## Rules for changing it
 

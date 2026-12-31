@@ -417,12 +417,21 @@ public class WorldLoader implements Runnable {
         return name + pick(weights, world.random);
     }
 
-    /** One of these numbers, where a weight of 2 comes up twice as often as a 1, and a 0 never does. */
+    /** One of these numbers, where a weight of 2 comes up twice as often as a 1, and a 0 never does. Only how they
+     *  compare matters: 100 and 200 give the same as 1 and 2, from the same random numbers. */
     static int pick(int[] weights, Random random) {
         int total = 0;
-        for(int weight : weights) total += weight;
+        int unit = 0; //the largest number that goes into all of them
+        for(int weight : weights) {
+            total += weight;
+            for(int rest = weight; rest != 0; ) {
+                int next = unit % rest;
+                unit = rest;
+                rest = next;
+            }
+        }
         if(total == 0) return random.nextInt(weights.length); //nothing fits, but the planet needs a room. Tests prevent it
-        int left = random.nextInt(total), choice = 0;
+        int left = random.nextInt(total / unit) * unit, choice = 0;
         while(left >= weights[choice]) left -= weights[choice++];
         return choice;
     }

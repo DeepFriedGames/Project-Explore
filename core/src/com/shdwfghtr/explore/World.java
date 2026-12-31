@@ -245,11 +245,13 @@ public class World {
             if(entity.drawsOverTiles() != overTiles) continue;
             //only the picture is shifted. Moving the entity itself could change what happens in the game
             Vector2 lag = entity.getLag().scl(1 - blend);
-            if(lag.isZero())
+            if(lag.isZero()) {
                 entity.draw(batch);
-            else {
+                entity.drawDisguise(batch);
+            } else {
                 batch.setTransformMatrix(transform.setToTranslation(lag.x, lag.y, 0));
                 entity.draw(batch);
+                entity.drawDisguise(batch);
                 batch.setTransformMatrix(transform.idt());
             }
         }
@@ -527,6 +529,11 @@ public class World {
                                 else if(id == Letter.TURRET)
                                     enemy = new Turret(World.RECTANGLE.set(worldX, worldY, Tile.WIDTH, Tile.HEIGHT), this);
                                 if(enemy != null) {
+                                    //without the creature, what it would have worn is an ordinary tile
+                                    char disguise = sector.takeTileAround(x, y);
+                                    if(disguise != ' ')
+                                        enemy.setDisguise(tileRegions.get(disguise), !Tile.isRotational(disguise) ? 0
+                                                : getTileRotation(sector.getXi() * Sector.WIDTH + x, sector.getYi() * Sector.HEIGHT + y));
                                     addSpawner(new Spawner(enemy));
                                     addEntity(enemy);
                                 }
