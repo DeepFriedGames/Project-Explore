@@ -16,27 +16,20 @@ Made by: Natalie (DeepFriedGames)
 Source: https://github.com/DeepFriedGames/Project-Explore
 Licence: GPL-3.0, like the game
 Status: confirmed
-Notes: Made with ACID Pro 7.0.
+Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
 
 Title: Sound effects
 Files: audio/ammo.wav audio/armor.wav audio/bomb.wav audio/boss_damage.wav audio/boss_explosion.wav
   audio/bullet.wav audio/damage1.wav audio/disruption.wav audio/door_close.wav audio/door_open.wav
   audio/enemy.wav audio/enemy_damage.wav audio/explosion.wav audio/footstep.wav audio/gnat.wav audio/item.wav
   audio/jump.wav audio/missile.wav audio/oxygen.wav audio/phase_shot.wav audio/player_damage.wav
-  audio/razor_jump.wav audio/select.wav audio/select_disabled.wav audio/switch.wav audio/wide_shot.wav
+  audio/power_up.wav audio/razor_jump.wav audio/select.wav audio/select_disabled.wav audio/switch.wav
+  audio/wide_shot.wav
 Made by: Natalie (DeepFriedGames)
 Source: https://github.com/DeepFriedGames/Project-Explore
 Licence: GPL-3.0, like the game
 Status: confirmed
-Notes: Made with ACID Pro 7.0. The maker's label inside each file says DeepFriedGames.
-
-Title: Power-up sound
-Files: audio/power_up.wav
-Made by: unknown
-Source: unknown
-Licence: unknown
-Status: check
-Notes: The only sound with no maker's label inside the file. If Natalie made it, move it to Sound effects.
+Notes: Mostly labelled as made with ACID Pro 7.0. A label inside each file names NatalieItsaMe and DeepFriedGames.
 
 Title: World, creature and interface art
 Files: atlas/BG.png atlas/BG.atlas atlas/Charger-Sheet.png atlas/Entity.png atlas/Entity.atlas
