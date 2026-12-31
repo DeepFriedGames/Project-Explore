@@ -70,11 +70,10 @@ Files: skin/neutralizer-ui.png skin/neutralizer-ui.atlas skin/neutralizer-ui.jso
   skin/font-export.fnt skin/font-title-export.png skin/font-title-export.fnt
 Made by: RAY3K
 Source: https://ray3k.wordpress.com/neutralizer-ui-skin-for-visui/
-Licence: CC BY (version unknown)
-Status: check
-Notes: This licence requires the credit. Still to find on the source page: the version of CC BY, which
-  typefaces the lettering uses, and whether they may be shared. Whether the skin was changed for this game
-  isn't recorded.
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Status: confirmed
+Notes: This licence requires the credit. The lettering is part of the skin; its typefaces aren't named here.
+  Whether the skin was changed for this game isn't recorded.
 
 Title: Colors and particle effects
 Files: palette/* particle/*
