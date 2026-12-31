@@ -2,7 +2,7 @@
 
 Rooms are drawn by hand in `android/assets/map`, and the game joins them into planets. This page explains the format, what the owner has decided about it, and what comes next. To make a room, start with [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**The idea:** pictures say where, and the legend says what.
+**The idea:** a room is drawn in text, like ASCII art. The drawing says where, and the legend says what.
 
 ## A room file
 
@@ -14,7 +14,7 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 | `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them |
 | `weight` | How often it's picked, compared with the usual 1. From 0.01 to 1000 |
 | `idea` | What the player does here, in one sentence |
-| `tiles` | The ground, and everything in it. The only picture that can stop the player |
+| `tiles` | The ground, and everything in it. The only drawing that can stop the player |
 | `foreground` | Only looks, in front of the player and the creatures |
 | `background` | Only looks, behind everything. The game darkens it, so it never looks like ground |
 | `[legend]` | Symbols of this room's own. Always last |
@@ -29,7 +29,7 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 | 0.1 | 1 in 10 |
 | 0.01 | 1 in 100 |
 
-**Pictures** are 17 characters wide and 14 rows tall, top row first, between `'''` marks. Type the slope `\` once, like any other symbol. Many formats want `\\` instead, but not here.
+**Drawings** are 17 characters wide and 14 rows tall, top row first, between `'''` marks. Type the slope `\` once, like any other symbol. Many formats want `\\` instead, but not here.
 
 **Symbols** are explained in [`_legend.toml`](../android/assets/map/_legend.toml), and nowhere else. The game and the room tools read it.
 
@@ -71,7 +71,6 @@ Draw a shape with `*`, and the game chooses the tiles, so that the whole shape l
 - Every tile it can choose is plain solid ground. So it changes looks, and never where the player can go.
 - To offer a new tile to wildcards, give it a line there. A new kind of rock also goes in the `rock` group under `[groups]`, or it never mixes with the others. Planets without the tile leave it out.
 - At least one tile has to accept itself on every side, as rock does. The game falls back on it.
-- The rules came from the table in `TileCell.java`, which only the old map generator still uses.
 
 No room uses wildcards yet. Changing the looks of a room that's there is for the owner to decide.
 
