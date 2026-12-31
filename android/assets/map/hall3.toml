@@ -1,4 +1,5 @@
 kind = "hall"
+doors = ["left", "right", "down"]
 
 tiles = '''
 11221111111112222

@@ -78,7 +78,7 @@ public class WorldLoader implements Runnable {
                     else if(name.contains("tunnel"))
                         world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.TUNNEL));
                     else
-                        world.setSector(name, x, y, world.random.nextBoolean(), false);
+                        world.setSector(name, x, y, isMirrored(name, x, y), false);
                 else
                     world.setSector(new Sector(x, y));
 
@@ -384,6 +384,28 @@ public class WorldLoader implements Runnable {
         return count;
     }
 
+    /** The sides on which the hall or shaft at this place gets a door. Rooms of the same kind are open to each other. */
+    private int getDoorSides(int x, int y) {
+        char room = getChar(x, y), other = room == Room.HALL ? Room.SHAFT : Room.HALL;
+        if(room != Room.HALL && room != Room.SHAFT) return 0;
+        return (leadsThroughDoor(getChar(x - 1, y), other) ? RoomFile.LEFT : 0)
+                | (leadsThroughDoor(getChar(x + 1, y), other) ? RoomFile.RIGHT : 0)
+                | (getChar(x, y + 1) == other ? RoomFile.UP : 0)
+                | (getChar(x, y - 1) == other ? RoomFile.DOWN : 0);
+    }
+
+    private static boolean leadsThroughDoor(char beside, char other) {
+        return beside == other || beside == Room.MYSTERY || beside == Room.BOSS;
+    }
+
+    /** At random, unless the room's doors only fit one way round. */
+    private boolean isMirrored(String name, int x, int y) {
+        boolean mirrored = world.random.nextBoolean();
+        RoomFile room = RoomFile.get(name);
+        int doors = getDoorSides(x, y);
+        return !room.takesDoors(doors, mirrored) && room.takesDoors(doors, !mirrored) ? !mirrored : mirrored;
+    }
+
     private String generateSectorName(int x, int y) {
         //the name of the sector will determine which file to use in assets.
         //sectors are separated by hall, shaft, item, start, boss, and dead
@@ -413,10 +435,12 @@ public class WorldLoader implements Runnable {
         int rooms = getNumberOfMapVariations(name);
         if(rooms == 0) return name;
         int[] weights = new int[rooms];
+        int doors = getDoorSides(x, y);
         for(int i = 0; i < rooms; i++) {
             try {
                 RoomFile room = RoomFile.get(name + i);
-                weights[i] = room.fits(world.index) ? room.weight : 0;
+                boolean takesDoors = room.takesDoors(doors, false) || room.takesDoors(doors, true);
+                weights[i] = room.fits(world.index) && takesDoors ? room.weight : 0;
             } catch(IllegalArgumentException e) {
                 System.out.println("left out a room with a mistake: " + e.getMessage()); //or loading would never end
             }
@@ -466,20 +490,21 @@ public class WorldLoader implements Runnable {
             for(int x=0; x<width; x++) {
                 sector = world.getSector(x, y);
                 c = getChar(x, y);
+                int doors = getDoorSides(x, y);
                 if(c == Room.SHAFT) {
-                    if(getChar(x+1, y) == Room.HALL || getChar(x+1, y) == Room.MYSTERY || getChar(x+1, y) == Room.BOSS) {
+                    if((doors & RoomFile.RIGHT) != 0) {
                         //addToInventory a door to the right hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, false, x+1, y);
-                    } if(getChar(x-1, y) == Room.HALL || getChar(x-1, y) == Room.MYSTERY || getChar(x-1, y) == Room.BOSS) {
+                    } if((doors & RoomFile.LEFT) != 0) {
                         //addToInventory a door to the left hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorL"));
                         addDoor(sector, "doorL" + var, true, x-1, y);
-                    } if(getChar(x, y+1) == Room.HALL) {
+                    } if((doors & RoomFile.UP) != 0) {
                         //addToInventory a door to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorU"));
                         sector.addTiles("doorU" + var, false, false);
-                    } if(getChar(x, y-1) == Room.HALL) {
+                    } if((doors & RoomFile.DOWN) != 0) {
                         //addToInventory a door to the bottom side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, false);
@@ -493,11 +518,11 @@ public class WorldLoader implements Runnable {
                         sector.addTiles("deadD" + var, false, false);
                     }
                 } else if(c == Room.HALL) {
-                    if(getChar(x+1, y) == Room.SHAFT || getChar(x+1, y) == Room.MYSTERY || getChar(x+1, y) == Room.BOSS) {
+                    if((doors & RoomFile.RIGHT) != 0) {
                         //addToInventory a door to the right hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
                         addDoor(sector, "doorR" + var, false, x+1, y);
-                    } if(getChar(x-1, y) == Room.SHAFT || getChar(x-1, y) == Room.MYSTERY || getChar(x-1, y) == Room.BOSS) {
+                    } if((doors & RoomFile.LEFT) != 0) {
                         //addToInventory a door to the left hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorL"));
                         addDoor(sector, "doorL" + var, true, x-1, y);
@@ -509,11 +534,11 @@ public class WorldLoader implements Runnable {
                         //addToInventory a dead end to the left hand side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("deadR"));
                         sector.addTiles("deadR" + var, true, false);
-                    } if(getChar(x, y+1) == Room.SHAFT) {
+                    } if((doors & RoomFile.UP) != 0) {
                         //addToInventory a door to the top side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorU"));
                         sector.addTiles("doorU" + var, false, false);
-                    } if(getChar(x, y-1) == Room.SHAFT) {
+                    } if((doors & RoomFile.DOWN) != 0) {
                         //addToInventory a door to the bottom side of the sector
                         int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
                         sector.addTiles("doorD" + var, false, false);

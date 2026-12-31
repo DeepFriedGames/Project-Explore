@@ -77,6 +77,17 @@ public class Layouts {
         return layouts;
     }
 
+    /** Those with doors only on the allowed sides, one boolean for each as numbered by JumpCheck. */
+    public static List<Layout> withDoorsOn(boolean[] allowed, List<Layout> layouts) {
+        List<Layout> fitting = new ArrayList<>();
+        for(Layout layout : layouts) {
+            boolean fits = true;
+            for(int side = 0; side < 4; side++) fits &= allowed[side] || layout.sides[side] != Side.DOOR;
+            if(fits) fitting.add(layout);
+        }
+        return fitting;
+    }
+
     /** Those without a door in the floor or the ceiling. */
     public static List<Layout> withoutFloorDoors(List<Layout> layouts) {
         List<Layout> ordinary = new ArrayList<>();

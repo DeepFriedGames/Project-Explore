@@ -17,10 +17,13 @@ import java.util.Set;
 /** One room, as drawn in a file in assets/map. docs/ROOMS.md describes the format. The first row is the top one. */
 public final class RoomFile {
     private static final Set<String> KEYS = new HashSet<String>(Arrays.asList(
-            "kind", "worlds", "weight", "idea", "tiles", "foreground", "background", "legend")),
+            "kind", "worlds", "weight", "doors", "idea", "tiles", "foreground", "background", "legend")),
             LEGEND_KEYS = new HashSet<String>(Arrays.asList("tile", "thing", "chance"));
     /** The kinds that the game picks from by world and weight. The others go where they fit, on every planet. */
     private static final Set<String> PICKED = new HashSet<String>(Arrays.asList("hall", "shaft", "item", "start"));
+    /** Sides of a room, to add up. */
+    public static final int LEFT = 1, RIGHT = 2, UP = 4, DOWN = 8, ALL_SIDES = LEFT | RIGHT | UP | DOWN;
+    private static final List<String> SIDES = Arrays.asList("left", "right", "up", "down"); //in the same order
     private static final Map<String, RoomFile> ROOMS = new HashMap<String, RoomFile>();
 
     /** What a room's own legend says about one place, beyond what its symbol says. */
@@ -43,6 +46,8 @@ public final class RoomFile {
     /** How often it's picked, in hundredths: 10 is a tenth as often as the usual. */
     final int weight;
     private final List<String> worlds; //null for all
+    /** The sides where a door may go, as drawn. */
+    public final int doors;
     /** The ground and the things in it. The symbols are always those of _legend.toml, whatever the room calls them. */
     public final char[][] tiles;
     /** Only looks, in front of the creatures and behind everything. */
@@ -85,6 +90,15 @@ public final class RoomFile {
             if(weight < 1 || weight > 1000 * USUAL_WEIGHT) throw new IllegalArgumentException("the weight has to be from 0.01 to 1000");
             if(worlds != null)
                 for(String world : worlds) checkWorld(world);
+            List<String> sides = file.get("doors");
+            if(sides != null && !"hall".equals(kind) && !"shaft".equals(kind)) throw new IllegalArgumentException("only a hall or shaft can say where its doors go");
+            int allowed = sides == null ? ALL_SIDES : 0;
+            if(sides != null)
+                for(String side : sides) {
+                    if(!SIDES.contains(side)) throw new IllegalArgumentException("no side is called " + side);
+                    allowed |= 1 << SIDES.indexOf(side);
+                }
+            doors = allowed;
             if(file.get("tiles") == null) throw new IllegalArgumentException("it has no tiles");
             UnmodifiableConfig own = file.get("legend");
             Map<String, Object> legend = own == null ? Collections.<String, Object>emptyMap() : own.valueMap();
@@ -113,6 +127,13 @@ public final class RoomFile {
     /** Whether it may be on planets of this type, as numbered by World.getType. */
     boolean fits(int type) {
         return worlds == null || worlds.contains(World.getType(type).replace("planet_", ""));
+    }
+
+    /** Whether all these sides may have a door.
+     *  @param mirrored whether the room is the other way round, with its left on the right */
+    boolean takesDoors(int sides, boolean mirrored) {
+        int mine = !mirrored ? doors : (doors & (UP | DOWN)) | ((doors & LEFT) != 0 ? RIGHT : 0) | ((doors & RIGHT) != 0 ? LEFT : 0);
+        return (sides & ~mine) == 0;
     }
 
     /** Every tile has to be on all the planets where the room can be. The number of a boss room is its planet's type. */
