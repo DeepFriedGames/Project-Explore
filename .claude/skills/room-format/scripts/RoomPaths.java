@@ -6,7 +6,7 @@ import java.util.*;
 /** Maps the ways through a room for a player without upgrades. Started by paths.sh, which explains the output. */
 public class RoomPaths {
     static final int W = 17, H = 14, FAR = 99;
-    static final String CRITTERS = "chdswgt", REWARDS = "@WCBJPOMHGI";
+    static final String CRITTERS = "chdswgt", REWARDS = "@+WCBJPOMHGI";
 
     public static void main(String[] args) {
         Rooms doors = new Rooms(new File(args[0])), rooms = new Rooms(new File(args[1]));

@@ -104,12 +104,37 @@ A person decides whether a room is fun. Present new rooms with a screenshot and 
 These are the owner's rules, from [playing the first generated rooms](https://github.com/DeepFriedGames/Project-Explore/issues/206).
 
 1. **Map every path a player could take**, from each side. `paths.sh` lists each place to stand as `route` (on a shortest way across) or `detour`, and what is there.
-2. **A dead end or an optional platform needs a reward.** Put midasium (`@`) there. `paths.sh` says `NO REASON to go to` for those without one. Hang it from the ceiling or set it in a wall, where it can be shot from the platform, and never where the player has to stand on it. One or two blocks a room are enough: an early planet should hold about 500 midasium, and 20 rooms with 2 to 6 blocks each raised that to 780. The soak's `midasium without the boss` line shows it.
-3. **Too easy? Add a critter** (`c` `h` `d` `s` `w` `g`), on the path the player really takes.
+2. **A dead end, an optional platform or a trickier path needs a reward.** Use midasium (`@`) or a switch (`+`). `paths.sh` says `NO REASON to go to` for those without one.
+   - **Midasium is set in rock**, with only one side open to shoot, and only 1 or 2 blocks at a time. Never put it where the player has to stand on it. One block is enough for most rooms, above all shafts.
+   - **A switch only matters if the game picks it** to unlock a door. Otherwise it's only there to look at, so mix rooms with switches and rooms with midasium. Put it where a shot reaches it.
+   - An early planet should hold about 500 midasium. The soak's `midasium without the boss` line shows it.
+3. **Too easy? Add a critter** (`c` `h` `d` `s` `w` `g`), on the path the player really takes. See [what each one does](#enemies-make-a-room-interesting).
 4. **Crumbling blocks (`?`) need something treacherous under them**: spikes, a critter or a pit. Over plain ground they're only decoration.
 5. **A danger that's easily avoided might as well not be there.** `paths.sh` says `EASILY AVOIDED`. Block the safe way, or put a reward on the dangerous one.
+6. **Use variety in the blocks.** Mix `1` `2` `3` in rock, and make some platforms of pipe (`7--7`) or `4`, with `\` and `/` to round off what hangs. `check_rooms.py` warns about `little variety`, and about midasium that breaks rule 2. A few hand-made rooms get these warnings too, and they're fine.
 
 `paths.sh` only knows jumps and distances. It counts a reward as near when it's within 3 columns and 5 rows, and can't tell whether a path is fun.
+
+### Enemies make a room interesting
+
+An enemy can be where a room begins: pick one, and build around it. It can also be the last touch, when a room is nearly done and a dropper would make it more interesting. Both are good, and not every room needs an enemy. Either way, ask:
+
+1. **How can the player interact with it?** Shoot it, ride it, bait it, trap it, leave it alone.
+2. **How can the player dodge it?** Then make sure that the room has the space, the ledge or the moment that this needs.
+
+What they do today, from the code. Shots are plain ones, without upgrades, and fly about 4 tiles:
+
+| | Behaviour | Interact | Dodge | Suits |
+|---|---|---|---|---|
+| `c` crawler | Crawls round and round the surface it's on, at a quarter of the player's speed. Costs 8 | 1 shot | Jump over, or wait until it's on the other side | A floating block that the player has to land on |
+| `h` hopper | Hops about at random, up to 4 tiles high on STANDARD. Costs 4 | 3 shots. Walls 4 tiles high hold it on STANDARD, but not on LIGHT | Stay above it, or run under a high hop. A low ceiling flattens its hops | A pit to cross, or a narrow gap |
+| `d` dropper | Crawls on the ceiling. Falls when the player is below and within 3 tiles, then throws 3 rocks up. Costs 5, a rock 6 | 4 shots. **Can be ridden** | Bait it: step close, step back, and pass once it has landed | A place where stopping is hard, or a ledge with room to step back |
+| `s` snail | Harmless and very slow. Leaves slime on up to 6 tiles, which makes the player slide | 2 shots, but only at its soft side. **Can be ridden** | Jump the slime, or stop well before an edge | Short ledges above spikes |
+| `w` wasp nest | While the player is below it, sends one wasp at a time. It sinks to the player's height, then charges sideways a bit faster than they run. Costs 18. Walls don't stop it | Nest 4 shots, wasp 1 | Change height once it charges, or get above the nest | A choice between a high and a low road |
+| `g` gnats | Within 5 tiles they chase, a little slower than the player runs. Cost 2 again and again | 1 shot, but small | Keep moving | Anything that makes the player stop, such as a breakable gate |
+| `t` turret | Fires only when the player fires. Costs 1 | 4 shots | Don't shoot | Beside breakable blocks. No room uses it yet, so try it in the game first |
+
+Each appears only about half the time, so the room has to work without it, and no way across may depend on a ride.
 
 ### Shafts meet every other shaft
 

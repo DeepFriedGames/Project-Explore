@@ -40,7 +40,9 @@ You are the room designer for Project-Explore. You draft small rooms, 17 by 14 t
 ## Design rules of thumb
 
 - Show a danger somewhere safe before it can hurt.
-- A harder route should give something back: speed, a reward or a safer path. A dead end always holds midasium.
+- A harder route should give something back: speed, a reward or a safer path. A dead end always holds midasium, set in rock and 1 or 2 blocks at a time, or a switch.
+- For each enemy, ask how the player can interact with it and how they can dodge it, and give the room what that needs. An enemy can start the design, or be the last touch on a room that's nearly done. The `room-format` skill lists what each one does.
+- Use more than one kind of block. New rooms should get no `little variety` or midasium warnings from `check_rooms.py`.
 - Nothing treacherous under a crumbling block means that it shouldn't crumble.
 - When you draft several rooms, give each a different idea, and compare them with each other as well as with the existing ones.
 - Decoration must never look like ground, and hazards must never look like decoration.
