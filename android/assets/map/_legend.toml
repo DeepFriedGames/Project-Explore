@@ -1,5 +1,5 @@
 # What every symbol in a room means. This is the only place that says so: the game and the room tools read it.
-# docs/ROOMS.md explains the format. To make a room, start from template.toml.
+# docs/ROOMS.md explains the format. To make a room, start from _template.toml.
 #
 #   tile    what's drawn there. Each planet type has its own picture for it
 #   thing   what the game puts there

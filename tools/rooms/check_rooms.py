@@ -14,14 +14,14 @@ except ImportError: sys.exit("This needs Python 3.11 or later, to read TOML. You
 
 W, H = 17, 14
 MAP = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "android", "assets", "map"))
-with open(os.path.join(MAP, "legend.toml"), "rb") as f: SHARED = tomllib.load(f)
+with open(os.path.join(MAP, "_legend.toml"), "rb") as f: SHARED = tomllib.load(f)
 LEGEND, TILES = SHARED["legend"], SHARED.get("tiles", {})  # by symbol, and the tiles without one by name
 TILES = {**{e["tile"]: {**e, "symbol": s} for s, e in LEGEND.items() if "tile" in e}, **TILES}
 THINGS = {e["thing"]: s for s, e in LEGEND.items() if "thing" in e}
 SOLID = {s for s, e in LEGEND.items() if e.get("solid")}
 OPENABLE = {s for s, e in LEGEND.items() if e.get("breaks")}  # by shooting, or by landing on it
 MIRROR = {s: e["mirror"] for s, e in LEGEND.items() if "mirror" in e}
-NOT_ROOMS = {"legend", "template"}
+NOT_ROOMS = {"_legend", "_template"}
 KINDS = r"(hall|shaft|start|boss|item[A-Z]|doorR|doorD|deadR|deadD|dead)(\d+)$"
 LAYERS = ("tiles", "foreground", "background")
 WORLDS = ["terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"]  # in the order of World.getType
@@ -38,7 +38,7 @@ def stand_in(tile):
     return e.get("symbol") or ({"shot": "#", "step": "?"}.get(e.get("breaks"), "1") if e.get("solid") else " ")
 
 class Room:
-    """A room as the game sees it (RoomFile.java), in the symbols of legend.toml. Mistakes are kept, not raised."""
+    """A room as the game sees it (RoomFile.java), in the symbols of _legend.toml. Mistakes are kept, not raised."""
     def __init__(self, path):
         self.errors = []; self.file = {}; self.rows = [" " * W] * H; err = self.errors.append
         try:

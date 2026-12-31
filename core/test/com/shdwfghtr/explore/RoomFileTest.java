@@ -57,7 +57,7 @@ public class RoomFileTest {
             int count = 0;
             for(File file : files) {
                 String name = file.getName().replace(".toml", "");
-                if(file.isDirectory() || name.equals("legend")) continue;
+                if(file.isDirectory() || name.equals("_legend")) continue;
                 assertTrue(file + " isn't a TOML file", file.getName().endsWith(".toml"));
                 RoomFile.get(folder + name);
                 count++;
@@ -69,7 +69,7 @@ public class RoomFileTest {
     /** People copy the template, so it has to stay empty. */
     @Test
     public void theTemplateIsEmptyAndFullSize() {
-        String text = Gdx.files.internal("map/template.toml").readString("UTF-8");
+        String text = Gdx.files.internal("map/_template.toml").readString("UTF-8");
         StringBuilder empty = new StringBuilder(QUOTES);
         for(int y = 0; y < Sector.HEIGHT; y++) empty.append("                 \n");
         for(String layer : new String[]{"tiles", "foreground", "background"})

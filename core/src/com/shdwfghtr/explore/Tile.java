@@ -1,6 +1,6 @@
 package com.shdwfghtr.explore;
 
-/** What the ground does, for each symbol. assets/map/legend.toml says so. */
+/** What the ground does, for each symbol. assets/map/_legend.toml says so. */
 public class Tile {
     public static final int WIDTH = 16, HEIGHT = 16;
 

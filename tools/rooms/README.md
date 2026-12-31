@@ -9,7 +9,7 @@ The scripts here check rooms, and need Python 3.11 or later. Run them with `--he
 
 ## Symbols
 
-[`legend.toml`](../../android/assets/map/legend.toml) says what every symbol means. The game and these scripts read it, so it's the only place to change one.
+[`_legend.toml`](../../android/assets/map/_legend.toml) says what every symbol means. The game and these scripts read it, so it's the only place to change one.
 
 ## Kinds of room
 

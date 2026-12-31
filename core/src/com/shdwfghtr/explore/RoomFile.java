@@ -43,7 +43,7 @@ public final class RoomFile {
     /** How often it's picked, in hundredths: 10 is a tenth as often as the usual. */
     final int weight;
     private final List<String> worlds; //null for all
-    /** The ground and the things in it. The symbols are always those of legend.toml, whatever the room calls them. */
+    /** The ground and the things in it. The symbols are always those of _legend.toml, whatever the room calls them. */
     public final char[][] tiles;
     /** Only looks, in front of the creatures and behind everything. */
     final char[][] foreground, background;
