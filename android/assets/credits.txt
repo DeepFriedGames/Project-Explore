@@ -85,8 +85,9 @@ Status: confirmed
 
 Title: Game icon
 Files: ../res/drawable-*/ic_launcher* ../ic_launcher-web.png
-Made by: the libGDX project
-Source: https://libgdx.com
-Licence: unknown
-Status: replace
-Notes: This is libGDX's own logo, which came with the empty project. The game needs an icon of its own.
+Made by: Natalie (DeepFriedGames); Claude, an AI model by Anthropic
+Source: https://github.com/DeepFriedGames/Project-Explore
+Licence: GPL-3.0, like the game
+Status: confirmed
+Notes: The star from the star map, colored like the Sun. Claude made the icon sizes from it, with
+  docs/art-drafts/game_icon.py.
