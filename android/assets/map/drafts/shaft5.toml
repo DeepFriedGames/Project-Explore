@@ -4,15 +4,15 @@ idea = "A hopper is shut in a stone basket with midasium: climb over it, or shoo
 tiles = '''
 2               2
 2               2
-2      1+1      2
-22             22
-232           232
+2    21+12      2
 2               2
+2               2
+22             22
 2    **###**    2
 2    *@   ##    2
 2    ** h ##    2
-2    **###**    2
-231           132
+231  **###**  132
+2               2
 2               2
 2               2
 2  ##       ##  2
