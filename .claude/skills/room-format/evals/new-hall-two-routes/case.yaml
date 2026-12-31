@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: new-hall-two-routes
-expected_outcome: |
-  A valid hall39.txt, 17 by 14, that can be crossed with every door layout, has a high route and a low route with spikes and crawlers, and uses jumps small enough for high gravity.

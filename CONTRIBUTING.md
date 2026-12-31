@@ -16,7 +16,7 @@ You may read, change and share the code and rooms, but not sell them ([licence](
 
 1. Look in `android/assets/map`. A `hall` is crossed from side to side, and a `shaft` is climbed from top to bottom.
 2. Copy the room closest to your idea, and give it the next free number. The game stops looking at the first missing number, so don't leave a gap.
-3. Draw your room: **17 characters wide and 14 lines tall**. The [room guide](.claude/skills/room-format/SKILL.md) says what each symbol means, and where doors will land.
+3. Draw your room: **17 characters wide and 14 lines tall**. The [room guide](tools/rooms/README.md) says what each symbol means, and where doors will land.
 
 The game may mirror your room, and adds doors on different sides. Nobody should get stuck, whichever way they come in.
 
@@ -25,7 +25,7 @@ The game may mirror your room, and adds doors on different sides. Nobody should 
 Use your room's name in place of `hall39`. This needs [Python 3](https://www.python.org) (on Windows, type `python` instead of `python3`):
 
 ```
-python3 .claude/skills/room-format/scripts/check_rooms.py --show hall39
+python3 tools/rooms/check_rooms.py --show hall39
 ```
 
 - **ERROR** means the room has to be fixed. `--show` draws the doors that cause a problem.
@@ -34,7 +34,7 @@ python3 .claude/skills/room-format/scripts/check_rooms.py --show hall39
 This finds rooms with no way through. It doesn't know how high the player can jump. On Mac or Linux, with the Java from the [README](README.md), this checks jumps too:
 
 ```
-.claude/skills/room-format/scripts/paths.sh --quick hall39
+tools/rooms/paths.sh --quick hall39
 ```
 
 It also points out places with no reason to go there, and dangers that are easily avoided.
