@@ -2,7 +2,7 @@
 
 > **Archived 27 December 2026. Don't follow this as instructions.** Every round is finished. GitHub has the issues that are still open.
 
-*25 December 2026. Covers every open issue, including the owner's comments. The order follows the [roadmap](../ROADMAP.md).*
+*25 December 2026. Covers every open issue, including the owner's comments. The order follows the [roadmap](ROADMAP.md).*
 
 > **Update, later the same day:** all rounds are merged, the last in #99. The tables below are how the work was planned, not how it stands now. GitHub has the issues that are still open, and [BRANCH_PLAN.md](BRANCH_PLAN.md) has what comes next.
 

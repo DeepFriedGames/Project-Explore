@@ -1,8 +1,8 @@
 # Project-Explore: Development Plan
 
-> **Archived 27 December 2026. Don't follow this as instructions.** Replaced by the [roadmap](../ROADMAP.md) and [ECONOMY.md](../ECONOMY.md). Its trial of `refactor` was dropped, and `main` was chosen.
+> **Archived 27 December 2026. Don't follow this as instructions.** Replaced by the [milestones](https://github.com/DeepFriedGames/Project-Explore/milestones) and [ECONOMY.md](../ECONOMY.md). Its trial of `refactor` was dropped, and `main` was chosen.
 
-*Version 2, December 2026. **Approved by the project owner.** Revised after an [independent critique](PLAN_CRITIQUE.md); see [what changed](#5-what-changed-in-version-2). For order and timing, see the [roadmap](../ROADMAP.md).*
+*Version 2, December 2026. **Approved by the project owner.** Revised after an [independent critique](PLAN_CRITIQUE.md); see [what changed](#5-what-changed-in-version-2). For order and timing, see the [roadmap](ROADMAP.md).*
 
 ## Where the game stands
 

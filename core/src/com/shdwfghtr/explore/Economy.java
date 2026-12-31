@@ -26,7 +26,7 @@ public class Economy {
     /** Paying this wins the game. */
     public static final long RETIRE_PRICE = 5000;
     //LATER: the Nautilus (2,000,000) comes with Aquatic worlds, and the Terra Firma (1,000,000,000) with Gaseous ones.
-    //Until those are built, neither would do anything, so the shop leaves them out. See docs/ROADMAP.md, milestone 4
+    //Until those are built, neither would do anything, so the shop leaves them out. See issues #216 and #217
 
     /** How much more a planet of this type pays. */
     public static long getMultiplier(int planetType) {
