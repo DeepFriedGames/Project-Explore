@@ -14,7 +14,7 @@ public class Cheats {
     public static boolean noDamage, strongShots, endlessMissiles, allItems;
     /** Mixes the generated rooms of the trial with the hand-made ones, on planets landed on from now on. */
     public static boolean generatedRooms;
-    public static final String GENERATED_FOLDER = "trial/";
+    public static final String GENERATED_FOLDER = "drafts/";
     /** Draws the way to the key item and the boss on the map of the pause menu. */
     public static boolean showRoute;
     private static int nextGenerated;
