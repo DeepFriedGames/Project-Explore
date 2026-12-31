@@ -1,0 +1,19 @@
+kind = "hall"
+idea = "Turrets fire whenever you do, so hop over the stone cap and leave in peace, or shoot from under it for the midasium."
+
+tiles = '''
+22112222111122112
+  322       321  
+   t         t   
+                 
+                 
+                 
+                 
+     1321231     
+       @2+       
+       213       
+    2  ###  1    
+       ###       
+       ###       
+22112222111122112
+'''

@@ -1,0 +1,19 @@
+kind = "hall"
+idea = "Midasium lies at the end of a low slot in a high rock, for a player who has the compression orb, while a crawler circles the rock."
+
+tiles = '''
+11221112231121112
+            c    
+           ****  
+           ****  
+             @** 
+        33*****  
+                 
+                 
+                 
+    33           
+                 
+                 
+                 
+11221112231121112
+'''

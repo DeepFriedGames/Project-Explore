@@ -1,0 +1,36 @@
+kind = "hall"
+idea = "Climb over a ruined keep with a crawler in the crack on each side, or shoot down through its crates to the midasium at its heart."
+
+tiles = '''
+11221112231121112
+       131       
+       1+1       
+                 
+                 
+                 
+                 
+       *#*       
+       *#*       
+       *#*       
+    ** *@* **    
+    ** *** **    
+    **c***c**    
+11221112231121112
+'''
+
+background = '''
+                 
+ 99         99   
+ ||           || 
+ ||           || 
+ ||  9     9  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+ ||  |     |  || 
+                 
+'''
