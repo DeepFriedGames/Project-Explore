@@ -42,7 +42,7 @@ Follow the `release-check` skill from start to finish, and use its layout for th
 - **The Android part is left out** without an Android SDK (from `local.properties`, `ANDROID_HOME` or `ANDROID_SDK_ROOT`) or with Java older than 17, so the desktop game still builds. `settings.gradle` decides this.
 - **`local.properties` names one computer's Android folder.** Git doesn't track it, and it should stay that way.
 - **Desktop and Android are separate jobs.** Android isn't part of release 1. Keep it from blocking the desktop build, but don't delete it.
-- **Next upgrade:** libGDX 1.11.0, one version at a time. The build wrapper, the automatic build, LWJGL 3 and Java 8 are done. `docs/ROADMAP.md` has the details.
+- **Next upgrade:** the Android version the game targets, from 30 to what Google Play requires, after version 1.0 (issue #242). The build wrapper, the automatic build, LWJGL 3, Java 8 and libGDX 1.14.2 are done.
 - **The `run-game` skill has its own build**, so the game running there doesn't prove that the project builds. In a cloud session, start the real build under Xvfb.
 
 ## Stop and ask when

@@ -1,6 +1,8 @@
 # Project-Explore: Roadmap
 
-*December 2026. **Approved by the project owner.** The order of work, from today to a finished game. On 27 December 2026 it took in what was still current from the [development plan](archive/DEVELOPMENT_PLAN.md), now archived. Progress was last checked against GitHub and the code on 29 December 2026. GitHub always has the latest [open issues](https://github.com/DeepFriedGames/Project-Explore/issues).*
+> **Archived 30 December 2026. Don't follow this as instructions.** Replaced by the [milestones on GitHub](https://github.com/DeepFriedGames/Project-Explore/milestones) and their issues. How the work is done is in the [documents index](../README.md#how-the-work-is-done).
+
+*December 2026. **Approved by the project owner.** The order of work, from today to a finished game. On 27 December 2026 it took in what was still current from the [development plan](DEVELOPMENT_PLAN.md), now archived. Progress was last checked against GitHub and the code on 29 December 2026. GitHub always has the latest [open issues](https://github.com/DeepFriedGames/Project-Explore/issues).*
 
 **The strategy:** make a small game that can be won, then make it bigger.
 
@@ -31,13 +33,13 @@ These count **your** time: deciding, playing, reviewing and approving. Agents do
 1. Write the text for the Collective's message screen and the victory screen.
 2. Choose the timing of forgiving jumps ([#124](https://github.com/DeepFriedGames/Project-Explore/issues/124)). Both kinds are now set to a tenth of a second.
 3. Try the gamepad, and up and down on your phone, then close [#17](https://github.com/DeepFriedGames/Project-Explore/issues/17).
-4. Decide whether the 20 [generated rooms](images/generated-rooms.png) are fun.
+4. Decide whether the 20 [generated rooms](../images/generated-rooms.png) are fun.
 5. Decide the licence, and list where all art and audio came from.
 
 **For agents to build:**
 
 1. Make the leading vines more varied and natural ([#138](https://github.com/DeepFriedGames/Project-Explore/issues/138)).
-2. Give planets sensible names ([#142](https://github.com/DeepFriedGames/Project-Explore/issues/142)), and match other names to [LORE.md](LORE.md) ([#144](https://github.com/DeepFriedGames/Project-Explore/issues/144)).
+2. Give planets sensible names ([#142](https://github.com/DeepFriedGames/Project-Explore/issues/142)), and match other names to [LORE.md](../LORE.md) ([#144](https://github.com/DeepFriedGames/Project-Explore/issues/144)).
 3. Offer options for enemy and oxygen balance.
 
 ## How each week works
@@ -71,7 +73,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 
 **Goal:** choose one branch and remove every known crash.
 
-**Decided: `main` is the branch to build on.** The best of `refactor` and `waveFunction` has moved over ([how](archive/BRANCH_PLAN.md)). New work starts from `main` only.
+**Decided: `main` is the branch to build on.** The best of `refactor` and `waveFunction` has moved over ([how](BRANCH_PLAN.md)). New work starts from `main` only.
 
 | | Task | Who |
 |---|---|---|
@@ -79,7 +81,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Fix both boss crashes (#1, #2) | Builder |
 | ✅ | Same speed at every frame rate (#5) | Builder |
 | ✅ | A scripted 10-minute session without a crash | Reviewer |
-| ☐ | Decide whether the 20 [generated rooms](images/generated-rooms.png) are fun. They're off by default | You |
+| ☐ | Decide whether the 20 [generated rooms](../images/generated-rooms.png) are fun. They're off by default | You |
 
 **Done when:** the 10-minute session runs without a crash.
 
@@ -87,7 +89,7 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 
 **Goal:** a complete run, from first landing to an ending.
 
-**The run:** explore Terran worlds, collect midasium, buy the Anti-Gravity Field Generator, and beat the boss of a HEAVY Ringed world. It's a small version of the whole game's [climb](ECONOMY.md#the-climb-from-singles-to-billions).
+**The run:** explore Terran worlds, collect midasium, buy the Anti-Gravity Field Generator, and beat the boss of a HEAVY Ringed world. It's a small version of the whole game's [climb](../ECONOMY.md#the-climb-from-singles-to-billions).
 
 | | Task | Who |
 |---|---|---|
@@ -95,10 +97,10 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ✅ | Save boss defeats (#25), and a reliable permadeath save (#8) | Builder |
 | ✅ | Fix or remove broken rewards (#9, #11 to #13), and working seeds (#15) | Builder |
 | ✅ | Use only Terran and Ringed planets, with both in every system (#4) | Builder |
-| ✅ | Give each planet type [its own gravity](WORLDS.md#gravity-for-each-planet-type) | World engineer |
-| ✅ | Give each planet type [its own air](WORLDS.md#air-for-each-planet-type), and drain oxygen by armor alone | Builder |
+| ✅ | Give each planet type [its own gravity](../WORLDS.md#gravity-for-each-planet-type) | World engineer |
+| ✅ | Give each planet type [its own air](../WORLDS.md#air-for-each-planet-type), and drain oxygen by armor alone | Builder |
 | ✅ | Collect midasium instead of the four small boosts, and save the total | Builder |
-| ◐ | The Collective's message screen, selling the generator and the [Bell Jar](ECONOMY.md#the-collectives-four-items) (workshopping): built, with draft text | You write the text |
+| ◐ | The Collective's message screen, selling the generator and the [Bell Jar](../ECONOMY.md#the-collectives-four-items) (workshopping): built, with draft text | You write the text |
 | ◐ | **The victory:** the Collective offers "Retire" for 5,000 midasium, which leads to a victory screen like the death screen, but happier. It replaces the one after both bosses, which is now a short message. Built, with draft text | You write the text |
 | ✅ | Death screen with cause, time, planets visited, seed and a restart button | Builder |
 | ✅ | Test 1,000 planets for reachable bosses | World engineer |
@@ -121,8 +123,8 @@ Keep at most two pull requests open. If you've been away for a month, start by p
 | ☐ | Enemy and oxygen balance | Builder makes options; you choose |
 | ✅ | Separate music and effects volume | Builder |
 | ✅ | Controls and oxygen hint at the start | Builder |
-| ◐ | [Signs that lead the player](WORLDS.md#leading-the-player), on Terran and Ringed worlds: built (#125), with simple pieces until your art is ready. They hint at the path instead of drawing it (#138) | World engineer; you check the look |
-| ☐ | Sensible planet names (#142), and names that match [LORE.md](LORE.md) (#144) | Builder; you approve the names |
+| ◐ | [Signs that lead the player](../WORLDS.md#leading-the-player), on Terran and Ringed worlds: built (#125), with simple pieces until your art is ready. They hint at the path instead of drawing it (#138) | World engineer; you check the look |
+| ☐ | Sensible planet names (#142), and names that match [LORE.md](../LORE.md) (#144) | Builder; you approve the names |
 | ☐ | Watch five new players, without helping them | You |
 | ☐ | Free test release on a site such as itch.io | You publish; Release engineer prepares |
 
@@ -148,9 +150,9 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 **Aim for three cycles**, giving five planet types and five bosses. The ending needs four of them: Terran (early), Ringed (mid), Aquatic and Gaseous (late). **Suggested order:** Rocky, Aquatic, then Gaseous with Galvani and the ending. The other three are a bonus, not a requirement. During the first cycle, also build a fixed first planet that teaches move, jump, shoot and oxygen through its layout.
 
-**Oxygen and armor changes** ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193)) are also in this milestone. Armor blocks a share of oxygen damage, each hit's oxygen damage drains away quickly as a suit leak, and the air drains at new rates. This replaces the [rule in WORLDS.md](WORLDS.md#air-for-each-planet-type) that how fast oxygen drains depends on armor, not on the planet: the planet's air will matter too, and in STANDARD air oxygen will no longer run down by itself. The owner has decided these rules, but not yet most of the damage numbers. Tune each planet type's air as it's built.
+**Oxygen and armor changes** ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193)) are also in this milestone. Armor blocks a share of oxygen damage, each hit's oxygen damage drains away quickly as a suit leak, and the air drains at new rates. This replaces the [rule in WORLDS.md](../WORLDS.md#air-for-each-planet-type) that how fast oxygen drains depends on armor, not on the planet: the planet's air will matter too, and in STANDARD air oxygen will no longer run down by itself. The owner has decided these rules, but not yet most of the damage numbers. Tune each planet type's air as it's built.
 
-**Also in this milestone,** from [ECONOMY.md](ECONOMY.md), and not yet in the time estimates:
+**Also in this milestone,** from [ECONOMY.md](../ECONOMY.md), and not yet in the time estimates:
 
 - **Upgrades become keys.** In milestone 2 they're rewards (decided by the owner): nothing major needs one, apart from the Bombs, which need the Ball. Here, Mid planets get places that only an upgrade opens.
 - Settlements, where midasium is traded for upgrades, including the four small boosts.
@@ -180,7 +182,7 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 |---|---|
 | Contrast in every room: the way on, doors, items and dangers stand out | Room designer drafts; you approve |
 | Room-sized background pieces that lead the eye | Artist; World engineer places them |
-| Late worlds that troll the player now and then, following the [rules](WORLDS.md#rules-for-trolling) | World engineer; you judge whether it's funny |
+| Late worlds that troll the player now and then, following the [rules](../WORLDS.md#rules-for-trolling) | World engineer; you judge whether it's funny |
 | Lighting, fog, lightning, and small animations | Builder and Artist |
 | Midasium that glimmers, and gets sucked in when collected (#139) | Artist and Builder |
 | Added ledges that look like the hand-made rooms (#135) | World engineer |
@@ -245,4 +247,4 @@ Repeat this cycle, which should take about 25 to 45 hours of your time:
 
 ### Agents
 
-The six [agents](../.claude/agents) each have a fixed model. If one of the cheaper ones reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus. For a change of a few lines, skip the builder and have only the reviewer check it.
+The six [agents](../../.claude/agents) each have a fixed model. If one of the cheaper ones reports "Not fixed", or the reviewer sends its work back twice, run that one job again on Opus. For a change of a few lines, skip the builder and have only the reviewer check it.
