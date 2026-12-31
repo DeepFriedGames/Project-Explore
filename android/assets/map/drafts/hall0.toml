@@ -3,7 +3,7 @@ idea = "Turrets in the roof fire only when you do, so walk through quietly, or s
 
 tiles = '''
 22112222111122112
-  \2/   +   \1/  
+  322   +   321  
    t         t   
                  
                  

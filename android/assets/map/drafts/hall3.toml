@@ -1,5 +1,6 @@
 kind = "hall"
 idea = "Midasium is set in the belly of a floating rock, and the place to shoot it from is a stepping stone in a bed of spikes."
+weight = 2
 
 tiles = '''
 22112222111122112

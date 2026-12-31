@@ -1,5 +1,5 @@
 kind = "hall"
-idea = "Climb over a wall from the floor, slip under one from the roof, and climb the next, while crawlers circle them."
+idea = "Climb over a wall from the floor, duck under a curtain of crates or shoot through it, while crawlers circle them."
 weight = 3
 
 tiles = '''

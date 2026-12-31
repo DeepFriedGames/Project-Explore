@@ -11,7 +11,7 @@ tiles = '''
                  
                  
                  
-  123 ##+## 321  
+  123 ##k## 321  
                  
                  
                  
@@ -20,3 +20,4 @@ tiles = '''
 
 [legend]
 d = { chance = 0.8 }
+k = { tile = "rock2", thing = "switch" }  # a bonus on the middle roof, out of sight unless the game picks it
