@@ -1,0 +1,27 @@
+# Checks that a contributor's pull request includes the agreement from CONTRIBUTING.md.
+# The guide is the only place that shows the words, so that people read it first.
+name: Agreement
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  agreement:
+    # The owner doesn't need permission from themselves. A skipped check counts as passed
+    if: github.event.pull_request.user.login != 'NatalieItsaMe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The guide and script from main, not the pull request's own copies
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - name: Look for the agreement
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 .github/agreement.py
