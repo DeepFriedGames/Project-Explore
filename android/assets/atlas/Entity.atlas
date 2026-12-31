@@ -502,9 +502,9 @@ enemy_smart_turret_arm
   index: -1
 enemy_turret_bullet
   rotate: false
-  xy: 408, 289
-  size: 5, 5
-  orig: 5, 5
+  xy: 408, 278
+  size: 2, 2
+  orig: 2, 2
   offset: 0, 0
   index: -1
 enemy_burrower_tail
