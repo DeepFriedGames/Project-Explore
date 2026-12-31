@@ -52,7 +52,7 @@ public class World {
     public static final float GRAVITY = 0.14f;
     public static World CURRENT;
     /** How bright the tiles behind everything are, so they never look like ground. */
-    private static final float BACKGROUND_SHADE = 0.45f;
+    private static final float BACKGROUND_SHADE = 0.3f;
     private enum Layer { BACKGROUND, GROUND, FOREGROUND }
 
     /** For effects, critters and everything else that happens while playing. Making a planet uses its own, below. */

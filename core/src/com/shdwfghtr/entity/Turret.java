@@ -1,8 +1,11 @@
 package com.shdwfghtr.entity;
 
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Pool;
+import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.World;
 
 /**
@@ -48,22 +51,19 @@ public class Turret extends Enemy {
             World.VECTOR2.set(Player.CURRENT.getCenter());
         
         arm_angle = World.VECTOR2.sub(pivot).angle();
+        if(arm_angle < angle - 90) arm_angle += 360; //on a left wall, up is past the full circle
         if(arm_angle < angle) arm_angle = angle;
         else if(arm_angle > angle + 180) arm_angle = angle + 180;
     }
 
-//    @Override
-//    public void draw(Batch batch) {
-//        TextureRegion arm = GdxGame.getTextureAtlasService().findEntityRegion("enemy_turret_arm");
-//        TextureRegion tr = getAnimation().getKeyFrame(TimeService.getTime());
-//
-//        if (!hurt || World.RANDOM.nextBoolean()) {
-//            batch.draw(arm, pivot.x, pivot.y, 0, arm.getRegionHeight() / 2,
-//                    arm.getRegionWidth(), arm.getRegionHeight(), 1.0f, 1.0f, arm_angle);
-//            batch.draw(tr, x, y, width / 2, height / 2, width, height, 1.0f, 1.0f, angle);
-//        }
-//    }
-    
+    /** Its flat side is always against what it's fixed to: a floor, a wall or a ceiling. */
+    @Override
+    public void draw(Batch batch) {
+        if(!hurt || World.RANDOM.nextBoolean())
+            batch.draw(getAnimation().getKeyFrame(TimeService.getTime()), getX(), getY(), getWidth() / 2, getHeight() / 2,
+                    getWidth(), getHeight(), 1, 1, angle);
+    }
+
     public void fire() {
         Projectile bullet = Projectile.POOL.obtain();
         bullet.setPosition(pivot.x, pivot.y);
@@ -86,6 +86,13 @@ public class Turret extends Enemy {
             this.power = 4;
             this.health = 1;
             this.speed = SPEED;
+        }
+
+        /** Stone stops it, so a player can shelter. */
+        @Override
+        void checkCollisions() {
+            if(World.CURRENT.isBlocked(getCenterX(), getCenterY()) || !GameCamera.CURRENT.getBox().overlaps(getBox()))
+                setDelete(true);
         }
 
         @Override
