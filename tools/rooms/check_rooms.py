@@ -49,7 +49,7 @@ class Room:
             err("only a hall, shaft, item or start room can have worlds or a weight")
         for w in self.file.get("worlds", []):
             if w not in WORLDS: err(f"no world is called '{w}'")
-        if type(self.file.get("weight", 1)) is not int or not 1 <= self.file.get("weight", 1) <= 1000: err("the weight has to be a whole number, from 1 to 1000")
+        if type(self.file.get("weight", 1)) not in (int, float) or not 0.01 <= self.file.get("weight", 1) <= 1000: err("the weight has to be a number from 0.01 to 1000")
         own = self.file.get("legend", {}); layers = {}
         if "tiles" not in self.file: err("has no tiles")
         for layer in LAYERS:

@@ -98,6 +98,8 @@ public class RoomFileTest {
         assertTrue(room.fits(2) && !room.fits(0));
         assertTrue(read(tiles("1")).fits(0));
         assertRefused("no world is called mars", "kind = \"hall\"\nworlds = [\"mars\"]\n" + tiles("1"));
+        assertEquals(10, read("kind = \"hall\"\nweight = 0.1\n" + tiles("1")).weight);
+        assertRefused("from 0.01", "kind = \"hall\"\nweight = 0.001\n" + tiles("1"));
         assertRefused("only a hall", "kind = \"boss\"\nweight = 2\n" + tiles("1"));
 
         int[] counts = new int[3];
@@ -167,6 +169,23 @@ public class RoomFileTest {
         assertEquals('2', sector.getTileAround(0, Sector.HEIGHT - 1));
         sector.setChar(Letter.SHUT, 0, Sector.HEIGHT - 1);
         assertEquals(' ', sector.getTileAround(0, Sector.HEIGHT - 1));
+    }
+
+    @Test
+    public void aRareRoomIsRare() {
+        int[] weights = new int[40], usual = new int[40], ones = new int[40], picked = new int[40];
+        Arrays.fill(weights, RoomFile.USUAL_WEIGHT);
+        Arrays.fill(usual, RoomFile.USUAL_WEIGHT);
+        Arrays.fill(ones, 1);
+        weights[7] = RoomFile.USUAL_WEIGHT / 10;
+        Random random = new Random(1);
+        for(int i = 0; i < 391000; i++) picked[WorldLoader.pick(weights, random)]++;
+        assertEquals(1000, picked[7], 150); //of 39.1 in all, it has 0.1
+        assertEquals(10000, picked[8], 500);
+        //without a rare room, planets stay as they were before weights could be this small
+        for(int seed = 0; seed < 100; seed++)
+            assertEquals(new Random(seed).nextInt(40), WorldLoader.pick(usual, new Random(seed)));
+        assertEquals(WorldLoader.pick(ones, new Random(5)), WorldLoader.pick(usual, new Random(5)));
     }
 
     /** A creature takes its disguise with it, in this room only and not in the next one from the same file. */
