@@ -1,19 +1,19 @@
 kind = "hall"
-idea = "Turrets in the roof fire only when you do, so walk through quietly, or shoot the midasium and duck under a stone roof."
+idea = "Crates bar the way and turrets fire whenever you do, so shoot them from under a stone roof, or pay for every shot at the midasium."
 
 tiles = '''
 22112222111122112
-  322   +   321  
+  322       321  
    t         t   
                  
-                 
-                 
-      13#31      
-      23#@2      
-                 
-   333     333   
-                 
-                 
-                 
+       131       
+       122       
+       231       
+       312       
+       @2+       
+       132       
+    2  ###  1    
+       ###       
+       ###       
 22112222111122112
 '''

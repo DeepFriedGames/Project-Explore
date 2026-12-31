@@ -3,11 +3,11 @@ idea = "The wasp nest hangs right under the midasium, so a shot has to get throu
 
 tiles = '''
 33323331233332333
-       #*#       
-       #*#       
-  111  #*#  111  
-  1+1  #*#  1@1  
-       *@*       
+                 
+                 
+  111       111  
+  1+1 13331 1@1  
+      \2@2/      
         w        
                  
                  

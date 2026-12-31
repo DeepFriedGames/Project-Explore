@@ -1,5 +1,5 @@
 kind = "hall"
-idea = "Climb over a ruined keep, where a crawler haunts the crack on each side and a stone in one may turn out to be a switch."
+idea = "Climb over a ruined keep, where a crawler haunts the crack on each side and midasium shows in the wall above one of them."
 
 tiles = '''
 11221112231121112
@@ -10,8 +10,8 @@ tiles = '''
                  
                  
        *#*       
+       @#*       
        *#*       
-       k#*       
     ** *** **    
     ** *** **    
     **c***c**    
@@ -34,6 +34,3 @@ background = '''
  ||  |     |  || 
                  
 '''
-
-[legend]
-k = { tile = "rock4", thing = "switch" }  # looks like any stone, until the game picks it for a door

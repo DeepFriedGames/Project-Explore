@@ -83,7 +83,7 @@ public class Turret extends Enemy {
         
         private Projectile() {
             super("enemy_turret_bullet", 0, 0);
-            this.power = 1;
+            this.power = 4;
             this.health = 1;
             this.speed = SPEED;
         }

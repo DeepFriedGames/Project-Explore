@@ -1,19 +1,19 @@
 kind = "shaft"
-idea = "A gallery off the shaft holds midasium at the end of crumbling stones, with spikes in the pit under them."
+idea = "Midasium waits at the end of a walk of crumbling stones high in the shaft, with a bed of spikes far below them."
 
 tiles = '''
 3               3
-3               +
-3      *********3
 3              *3
+3    3+       **3
 3              @3
 3              *3
-3    33        *3
-333    *??*??***3
+333     *??*??**3
 3               3
 3               3
-3   33   ^^^^^^^3
-3        ********
+3    33         3
 3               3
-3##    3      ##3
+333     ^^^^    3
+3      ******   3
+3               3
+3   ##        ##3
 '''
