@@ -64,6 +64,7 @@ if (findProject(":android") != null) project(":android") {
 
     dependencies {
         implementation project(":core")
+        coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.5"
         api "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
         natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
@@ -94,6 +95,10 @@ project(":core") {
         api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
         api "com.kotcrab.vis:vis-ui:1.5.9"
         api "de.golfgl.gdxgamesvcs:gdx-gamesvcs-core:1.0.2"
+        api "com.electronwill.night-config:toml:3.9.0"   // reads the rooms
         
     }
 }
+
+// Git can't store this, so every build does it: nobody should draw a room over the empty one by mistake
+file("android/assets/map/_template.toml").setReadOnly()

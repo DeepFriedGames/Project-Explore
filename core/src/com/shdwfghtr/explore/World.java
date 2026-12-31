@@ -51,6 +51,9 @@ public class World {
     /** Pixels per step, on a planet with 100% gravity. */
     public static final float GRAVITY = 0.14f;
     public static World CURRENT;
+    /** How bright the tiles behind everything are, so they never look like ground. */
+    private static final float BACKGROUND_SHADE = 0.3f;
+    private enum Layer { BACKGROUND, GROUND, FOREGROUND }
 
     /** For effects, critters and everything else that happens while playing. Making a planet uses its own, below. */
     public static final Random RANDOM = new Random();
@@ -159,10 +162,14 @@ public class World {
     /** Blend is the part of the last step that has passed, from 0 to 1. */
     public void draw(Batch batch, float blend) {
         drawBackgroundTexture(batch, "background" + index, palette[1], 0.92f, 0);
+        batch.setColor(BACKGROUND_SHADE, BACKGROUND_SHADE, BACKGROUND_SHADE, 1);
+        drawTiles(batch, Layer.BACKGROUND);
+        batch.setColor(Color.WHITE);
         signs.draw(batch);
         drawEntities(batch, blend, false);
-        drawTiles(batch);
+        drawTiles(batch, Layer.GROUND);
         drawEntities(batch, blend, true);
+        drawTiles(batch, Layer.FOREGROUND);
         GoldFlecks.draw(batch, blend, entityAtlas.findRegions("midasium_flake"));
         drawBackgroundTexture(batch, "fog", new Color(1, 1, 1, getAtmosphere().fog), 1.0f, TimeService.getTime());
         float storm = air.getStorm();
@@ -178,7 +185,21 @@ public class World {
         drawBackgroundTexture(batch, "fog", color, 1.0f, TimeService.getTime() * 180);
     }
 
-    private void drawTiles(Batch batch) {
+    /** What to draw at this place, or a space for nothing. */
+    private char getPicture(int x, int y, Layer layer) {
+        Sector sector = getSector(x / Sector.WIDTH, y / Sector.HEIGHT);
+        if(x < 0 || y < 0 || sector == null) return ' ';
+        int tx = x % Sector.WIDTH, ty = y % Sector.HEIGHT;
+        switch(layer) {
+            case FOREGROUND: return sector.getForeground(tx, ty);
+            case BACKGROUND: return sector.getBackground(tx, ty);
+            default:
+                char around = sector.getTileAround(tx, ty);
+                return around == ' ' ? sector.getChar(tx, ty) : around;
+        }
+    }
+
+    private void drawTiles(Batch batch, Layer layer) {
         int x1 = (int) Math.floor(GameCamera.CURRENT.getX() / Tile.WIDTH),
                 y1 = (int) Math.floor(GameCamera.CURRENT.getY() / Tile.HEIGHT),
                 x2 = (int) Math.floor(GameCamera.CURRENT.getRight() / Tile.WIDTH),
@@ -186,7 +207,7 @@ public class World {
 
         for(int y = y1; y <= y2; y++)
             for(int x = x1; x <= x2; x++) {
-                char t = getChar(x, y);
+                char t = getPicture(x, y, layer);
                 if (Tile.isVisible(t))
                     try {
                         if(Tile.isRotational(t)) {
@@ -224,11 +245,13 @@ public class World {
             if(entity.drawsOverTiles() != overTiles) continue;
             //only the picture is shifted. Moving the entity itself could change what happens in the game
             Vector2 lag = entity.getLag().scl(1 - blend);
-            if(lag.isZero())
+            if(lag.isZero()) {
                 entity.draw(batch);
-            else {
+                entity.drawDisguise(batch);
+            } else {
                 batch.setTransformMatrix(transform.setToTranslation(lag.x, lag.y, 0));
                 entity.draw(batch);
+                entity.drawDisguise(batch);
                 batch.setTransformMatrix(transform.idt());
             }
         }
@@ -489,7 +512,7 @@ public class World {
                             }
                         } else if (Character.isLowerCase(id)) {
                             //lower case letters in maps represent critters
-                            if (random.nextBoolean()) {
+                            if (random.nextFloat() >= 1 - sector.getChance(x, y)) {
                                 Entity enemy = null;
                                 if (id == Letter.CRAWLER)
                                     enemy = new Crawler(worldX, worldY);
@@ -506,6 +529,11 @@ public class World {
                                 else if(id == Letter.TURRET)
                                     enemy = new Turret(World.RECTANGLE.set(worldX, worldY, Tile.WIDTH, Tile.HEIGHT), this);
                                 if(enemy != null) {
+                                    //without the creature, what it would have worn is an ordinary tile
+                                    char disguise = sector.takeTileAround(x, y);
+                                    if(disguise != ' ')
+                                        enemy.setDisguise(tileRegions.get(disguise), !Tile.isRotational(disguise) ? 0
+                                                : getTileRotation(sector.getXi() * Sector.WIDTH + x, sector.getYi() * Sector.HEIGHT + y));
                                     addSpawner(new Spawner(enemy));
                                     addEntity(enemy);
                                 }
@@ -676,9 +704,12 @@ public class World {
         PaletteService.recolorAtlasByRegion(PaletteService.getPalette("environment"),
                 palette, tileAtlas,"tileSheet");
 
-        for(Character c : Tile.ALL_TILES.toCharArray())
-            if(Tile.isIndexed(c)) tileRegions.put(c, tileAtlas.findRegion(String.valueOf(c), index));
-            else tileRegions.put(c, tileAtlas.findRegion(String.valueOf(c)));
+        for(char c = 0; c < Legend.SIZE; c++) {
+            if(!Tile.isVisible(c)) continue;
+            String name = Legend.get(c).tile;
+            TextureRegion own = tileAtlas.findRegion(name, index); //only the switch looks the same everywhere
+            tileRegions.put(c, own != null ? own : tileAtlas.findRegion(name));
+        }
     }
 
     public static Rectangle getTileBox(float x, float y) {

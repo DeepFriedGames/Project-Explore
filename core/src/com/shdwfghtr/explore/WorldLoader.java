@@ -1,6 +1,5 @@
 package com.shdwfghtr.explore;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IntArray;
 
@@ -33,7 +32,7 @@ public class WorldLoader implements Runnable {
             return VARIATIONS.get(name);
         else {
             int n = 0;
-            while (Gdx.files.internal("map/" + name + String.valueOf(n) + ".txt").exists())
+            while (RoomFile.exists(name + n))
                 n++;
 
             VARIATIONS.put(name, n);
@@ -48,7 +47,7 @@ public class WorldLoader implements Runnable {
 
         //a planet type with no map for its boss doesn't get a boss room
         String boss = "boss" + world.index;
-        bossRoomMissing = !Gdx.files.internal("map/" + boss + ".txt").exists() && getNumberOfMapVariations(boss) == 0;
+        bossRoomMissing = !RoomFile.exists(boss) && getNumberOfMapVariations(boss) == 0;
         Branches branches = generatePlan();
 
         //each sector's identity is procedurally generated.
@@ -99,6 +98,7 @@ public class WorldLoader implements Runnable {
             world.addedGold = climbs.addGold(random, branches);
             if(climbs.replaceNeededGold().isEmpty()) break; //or else there's less gold again
         }
+        Wildcards.fill(world, seed);
         progress = 1;
     }
 
@@ -180,6 +180,8 @@ public class WorldLoader implements Runnable {
 
             Sector left = world.getSector(bestX, bestY), right = world.getSector(bestX + 1, bestY);
             addDoorBetween(left, right, leftHalves[bestDoor / variations], rightHalves[bestDoor % variations]);
+            left.clearLooksUnder(leftHalves[bestDoor / variations]);
+            right.clearLooksUnder(rightHalves[bestDoor % variations]);
             left.setOpenness();
             right.setOpenness();
             readOpen(open, bestX, bestY);
@@ -278,7 +280,7 @@ public class WorldLoader implements Runnable {
 
     /** Blocks that can be shot or stepped through don't stop the player for good. */
     private static boolean isPassable(char c) {
-        return c == '#' || c == '@' || c == '?' || !Tile.isSolid(c);
+        return Tile.isBreakable(c) || Tile.isDisruptable(c) || !Tile.isSolid(c);
     }
 
     /** Notes which tiles of a room the player could be in. Returns false if there are none. */
@@ -401,13 +403,37 @@ public class WorldLoader implements Runnable {
         } else
             name = "dead";
 
-        int var = getNumberOfMapVariations(name);
-        if(var > 0)
-            var = world.random.nextInt(var);
-        if(Gdx.files.internal("map/" + name.concat(String.valueOf(var)) + ".txt").exists())
-            return name.concat(String.valueOf(var));
-        else
-            return name;
+        int rooms = getNumberOfMapVariations(name);
+        if(rooms == 0) return name;
+        int[] weights = new int[rooms];
+        for(int i = 0; i < rooms; i++) {
+            try {
+                RoomFile room = RoomFile.get(name + i);
+                weights[i] = room.fits(world.index) ? room.weight : 0;
+            } catch(IllegalArgumentException e) {
+                System.out.println("left out a room with a mistake: " + e.getMessage()); //or loading would never end
+            }
+        }
+        return name + pick(weights, world.random);
+    }
+
+    /** One of these numbers, where a weight of 2 comes up twice as often as a 1, and a 0 never does. Only how they
+     *  compare matters: 100 and 200 give the same as 1 and 2, from the same random numbers. */
+    static int pick(int[] weights, Random random) {
+        int total = 0;
+        int unit = 0; //the largest number that goes into all of them
+        for(int weight : weights) {
+            total += weight;
+            for(int rest = weight; rest != 0; ) {
+                int next = unit % rest;
+                unit = rest;
+                rest = next;
+            }
+        }
+        if(total == 0) return random.nextInt(weights.length); //nothing fits, but the planet needs a room. Tests prevent it
+        int left = random.nextInt(total / unit) * unit, choice = 0;
+        while(left >= weights[choice]) left -= weights[choice++];
+        return choice;
     }
 
     /** For the trial: every other hall or shaft, on average, becomes a generated one, each in turn. It has random
@@ -879,7 +905,7 @@ public class WorldLoader implements Runnable {
         //only the outermost column, because the space in front of a door can be the way past it
         int edge = left ? 0 : Sector.WIDTH - 1;
         for(int ty = 0; ty < Sector.HEIGHT; ty++)
-            if(sector.getChar(edge, ty) == Letter.DOOR || sector.getChar(edge, ty) == '!')
+            if(sector.getChar(edge, ty) == Letter.DOOR || sector.getChar(edge, ty) == Letter.ERASED)
                 sector.setChar('1', edge, ty);
     }
 

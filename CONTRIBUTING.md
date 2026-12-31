@@ -1,6 +1,6 @@
 # Helping with Project-Explore
 
-You're welcome to offer rooms, bug fixes and ideas. Rooms are the easiest place to start: each one is a small text file.
+You're welcome to offer rooms, bug fixes and ideas. Rooms are the easiest place to start: each one is a small text file that you draw with letters and symbols, like ASCII art.
 
 ## What you agree to
 
@@ -15,14 +15,14 @@ You may read, change and share the code and rooms, but not sell them ([licence](
 ## Make a room
 
 1. Look in `android/assets/map`. A `hall` is crossed from side to side, and a `shaft` is climbed from top to bottom.
-2. Copy the room closest to your idea, and give it the next free number. The game stops looking at the first missing number, so don't leave a gap.
-3. Draw your room: **17 characters wide and 14 lines tall**. The [room guide](tools/rooms/README.md) says what each symbol means, and where doors will land.
+2. Copy `_template.toml`, or the room closest to your idea, and give it the next free number, such as `hall39.toml`. The game stops looking at the first missing number, so don't leave a gap.
+3. Draw your room: **17 characters wide and 14 lines tall**. Press the INSERT key first, so that typing replaces the spaces. [`_legend.toml`](android/assets/map/_legend.toml) says what each symbol means, and the [room guide](tools/rooms/README.md) where doors will land.
 
 The game may mirror your room, and adds doors on different sides. Nobody should get stuck, whichever way they come in.
 
 ## Check it
 
-Use your room's name in place of `hall39`. This needs [Python 3](https://www.python.org) (on Windows, type `python` instead of `python3`):
+Use your room's name in place of `hall39`. This needs [Python 3.11](https://www.python.org) or later (on Windows, type `python` instead of `python3`):
 
 ```
 python3 tools/rooms/check_rooms.py --show hall39

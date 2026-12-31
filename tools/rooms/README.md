@@ -1,38 +1,15 @@
 # Rooms
 
-Rooms are text files in `android/assets/map`, with one character for each tile: **17 wide and 14 tall**, top row first. The game picks them at random, mirrors some, then places door pieces on top. To make one, start with [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Rooms are [TOML](https://toml.io) files in `android/assets/map`, with drawings made of text, **17 wide and 14 tall**. The game picks them at random, mirrors some, then places door pieces on top. To make one, start with [CONTRIBUTING.md](../../CONTRIBUTING.md). [ROOMS.md](../../docs/ROOMS.md) explains the format.
 
-The scripts here check rooms. Run them with `--help` to see what they can do.
+The scripts here check rooms, and need Python 3.11 or later. Run them with `--help` to see what they can do.
 
 - `check_rooms.py` finds rooms with no way through.
 - `paths.sh` maps every way through a room, with the jumps it takes.
 
 ## Symbols
 
-| Symbol | Meaning |
-|---|---|
-| space | Empty. On a door piece: "leave what's underneath" |
-| `!` | Forced empty. On a door piece, clears what's underneath |
-| `0`-`9` | Solid ground in different looks; `1` `2` `3` are general fill |
-| `\|` `-` `/` `\` | Solid pipes, walls and slopes. Slopes are solid blocks, not ramps |
-| `#` | Breaks when shot or bombed, and comes back after a few seconds |
-| `@` | Gold block. Breaks when shot, holds midasium, and stays broken for good, so the player must never need it to stand on |
-| `I` | Breakable block hiding an optional item |
-| `?` | Solid until the player lands on it, then crumbles for a while |
-| `+` | Solid; may become the switch for a locked door |
-| `^` | Spikes: not solid, hurts |
-| `%` | Background decoration, not solid |
-| `D` | Door. Only works in the right-hand column or the top row of the finished room |
-| `S` | Player start |
-| `$` | Boss |
-
-**Enemies** (each appears about half the time): `c` crawler, `h` hopper, `d` dropper, `s` snail, `w` wasp nest, `g` gnats, `t` turret.
-
-**Items:** `W` wall jump, `C` compression orb, `B` bomb, `J` double jump, `P` phase shot, `O` oxygen tank, `M` missiles, `H` armor. `G` is a large piece of midasium, worth a boss payout (it was the gravity suit).
-
-**Don't use yet:** `T` (#11), `A`, `>` (#10) and `*` do nothing useful today.
-
-The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.createEntities`. If you add a symbol, update the code, this table and `KNOWN` in `check_rooms.py` together.
+[`_legend.toml`](../../android/assets/map/_legend.toml) says what every symbol means. The game and these scripts read it, so it's the only place to change one.
 
 ## Kinds of room
 

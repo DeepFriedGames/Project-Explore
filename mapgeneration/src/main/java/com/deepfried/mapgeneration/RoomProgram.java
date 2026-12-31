@@ -125,7 +125,7 @@ public class RoomProgram {
         Random random = new Random(candidate.number);
         RoomFinisher.paint(candidate.room, random);
         RoomFinisher.addCritters(candidate.room, candidate.reachable, critters, random);
-        Rooms.write(candidate.room, new File(folder, kind + index + ".txt"));
+        Rooms.write(kind, candidate.room, new File(folder, kind + index + ".toml"));
         System.out.println("\n" + kind + index + " (try " + kind + candidate.number + "): works with " + Math.round(candidate.working * 1000) / 10f
                 + "% of doors, " + candidate.newTiles + " tiles unlike any hand-made " + kind + (candidate.heavy ? ", also on HEAVY planets" : ""));
         for(char[] row : candidate.room) System.out.println("  " + new String(row));

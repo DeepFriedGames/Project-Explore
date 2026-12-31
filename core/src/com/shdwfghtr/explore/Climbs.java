@@ -281,7 +281,7 @@ class Climbs {
         HashSet<Integer> spots = new HashSet<Integer>();
         for(int y = 2; y < rows - 1; y++)
             for(int x = 0; x < columns; x++)
-                if(closed[y][x] == '+' && canBeShot(closed, standing, x, y)) spots.add(y * columns + x);
+                if(closed[y][x] == Letter.SWITCH && canBeShot(closed, standing, x, y)) spots.add(y * columns + x);
         return spots;
     }
 
@@ -451,7 +451,7 @@ class Climbs {
         if(!name.startsWith("item")) return false;
         for(int y = bottom; y < bottom + Sector.HEIGHT; y++)
             for(int x = left; x < left + Sector.WIDTH; x++)
-                if(tiles[y][x] == name.charAt(4) || (tiles[y][x] == Letter.ARMOR && name.charAt(4) == Room.ARMOR)) {
+                if(tiles[y][x] == name.charAt(4)) {
                     boolean small = name.charAt(4) == Room.OXYGEN_TANK || name.charAt(4) == Room.MISSILES || name.charAt(4) == Room.ARMOR;
                     for(JumpMap.Floor floor : reached)
                         if((!small || fine.contains(floor)) && touches(floor, x, y)) return true;
@@ -472,7 +472,7 @@ class Climbs {
      *                leaves a shallow hollow. That's for branches, where many blocks have to fit into little space */
     private boolean canBeGold(int x, int y, boolean inRows) {
         if(x < 1 || y < 1 || x >= columns - 1 || y >= rows - 1) return false;
-        if(!Character.isDigit(tiles[y][x]) && !(inRows && "-|".indexOf(tiles[y][x]) >= 0)) return false;
+        if(!Character.isDigit(tiles[y][x]) && tiles[y][x] != Wildcards.WILDCARD && !(inRows && "-|".indexOf(tiles[y][x]) >= 0)) return false;
         int[] open = null;
         for(int[] side : SIDES) {
             if(isDoor(x + side[0], y + side[1])) return false;

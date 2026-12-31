@@ -1,17 +1,18 @@
 package com.deepfried.mapgeneration;
 
+import com.shdwfghtr.explore.RoomFile;
 import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.Tile;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.io.Writer;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /** Reads, writes and dresses rooms in the game's text format. The first row is the top one. */
@@ -25,32 +26,26 @@ public class Rooms {
     }
 
     public char[][] read(String name) {
-        char[][] room = new char[HEIGHT][WIDTH];
-        for(char[] row : room) Arrays.fill(row, ' ');
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(new FileInputStream(new File(folder, name + ".txt")), "UTF-8"))) {
-            for(int y = 0; y < HEIGHT; y++) {
-                String line = reader.readLine();
-                for(int x = 0; line != null && x < WIDTH && x < line.length(); x++)
-                    room[y][x] = line.charAt(x);
-            }
+        try (Reader reader = new InputStreamReader(new FileInputStream(new File(folder, name + ".toml")), "UTF-8")) {
+            return copy(new RoomFile(name, reader).tiles);
         } catch(IOException e) {
             throw new IllegalStateException("can't read " + name, e);
         }
-        return room;
     }
 
     /** All rooms of a kind, such as "hall". They're numbered from 0 without gaps, as in the game. */
     public List<char[][]> readAll(String kind) {
         List<char[][]> rooms = new ArrayList<>();
-        while(new File(folder, kind + rooms.size() + ".txt").exists())
+        while(new File(folder, kind + rooms.size() + ".toml").exists())
             rooms.add(read(kind + rooms.size()));
         return rooms;
     }
 
-    public static void write(char[][] room, File file) throws IOException {
+    public static void write(String kind, char[][] room, File file) throws IOException {
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), "UTF-8")) {
+            writer.write("kind = \"" + kind + "\"\n\ntiles = '''\n");
             for(char[] row : room) writer.write(new String(row) + "\n");
+            writer.write("'''\n");
         }
     }
 
@@ -83,8 +78,7 @@ public class Rooms {
         return copy;
     }
 
-    /** The same as Tile.isSolid. That one isn't public everywhere it's needed, and would bring in the rest of the game. */
     public static boolean isSolid(char c) {
-        return "0123456789\\/|-#?@=+I".indexOf(c) >= 0;
+        return Tile.isSolid(c);
     }
 }

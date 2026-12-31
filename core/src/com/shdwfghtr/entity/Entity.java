@@ -34,6 +34,9 @@ public class Entity extends Sprite {
 
     float stateTime = 0;
     private float lastX, lastY; //where it was before the last step
+    private TextureRegion disguise; //a tile that it carries around in front of it, such as a plant. Null for none
+    private boolean disguised;
+    private float surfaceAngle; //how far the disguise is turned, so that it grows out of the surface it's on
 
     Entity() {
 		super();
@@ -95,6 +98,30 @@ public class Entity extends Sprite {
         }
     }
 
+    /** Hides it behind a tile, which goes wherever it goes, until the first hit.
+     *  @param angle 0 if the tile stands on the ground, and 180 if it hangs from the ceiling */
+    public void setDisguise(TextureRegion tile, float angle) {
+        disguise = tile;
+        disguised = tile != null;
+        surfaceAngle = angle;
+    }
+
+    void setSurfaceAngle(float angle) {
+        surfaceAngle = angle;
+    }
+
+    public void drawDisguise(Batch batch) {
+        if(!disguised) return;
+        float width = disguise.getRegionWidth(), height = disguise.getRegionHeight(),
+                x = getCenterX() - width / 2, y = getCenterY() - height / 2;
+        //its foot is on the surface, and not on the middle of the creature
+        if(surfaceAngle == 0) y = getY();
+        else if(surfaceAngle == 180) y = getTop() - height;
+        else if(surfaceAngle == 270) x = getX();
+        else x = getRight() - width;
+        batch.draw(disguise, x, y, width / 2, height / 2, width, height, 1, 1, surfaceAngle);
+    }
+
     public void update(float delta) {
 		checkCollisions();
 		if(Math.abs(d.x) < 0.05f) d.x = 0;
@@ -109,6 +136,7 @@ public class Entity extends Sprite {
 	void takeDamage(float amount) {
 		if(!hurt) {
 			hurt = true;
+			disguised = false;
 			health -= amount;
 			HurtTimer hurtTimer = HURT_TIMER_POOL.obtain();
             hurtTimer.entity = this;
@@ -169,6 +197,7 @@ public class Entity extends Sprite {
     public void respawn() {
         setDelete(false);
         hurt = false;
+        disguised = disguise != null;
         d.setZero();
         stateTime = 0;
     }
