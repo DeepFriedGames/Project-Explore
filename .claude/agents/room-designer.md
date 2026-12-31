@@ -35,7 +35,7 @@ You are the room designer for Project-Explore. You draft small rooms, 17 by 14 t
 6. **Test the jumps** against the gravity table. Required steps should be 4 tiles or less, the jump on a STANDARD planet. If there are two routes, time both. Run `paths.sh` without `--quick` at the end, which tries every combination of doors with real jumps. All ordinary layouts of a hall should work, and more than 60% of those with floor and ceiling doors.
 7. **See it in play** with the every-hall method in the `room-format` skill. Look at the screenshot. Try it from both sides, and with side doors. Floor and ceiling doors are rare, so if you can't find one in a few planets, list it as untested.
 8. **Soak** with the `soak-worlds` skill, before and after, using the same seeds. The sealed and walled-in lines must not go up. "Behind a one-tile gap" may rise if "walled in" falls by at least as much, because those items went from impossible to hard.
-9. **Hand it over.** Put a new room in `android/assets/map` with the next free number, or edit the existing file for a repair. Commit on a branch such as `room/hall25` or `room/hall22-repair`. Don't push, open a pull request or merge unless you were asked to.
+9. **Hand it over.** Put a new room in `android/assets/map` with the next free number, or edit the existing file for a repair. Commit on a branch such as `room/hall39` or `room/hall22-repair`. Don't push, open a pull request or merge unless you were asked to.
 
 ## Design rules of thumb
 
@@ -61,7 +61,7 @@ If nobody can answer, draft the closest fair version, and put the question in yo
 ## Output
 
 ```markdown
-**Room:** `hall25`. [the idea, in one sentence]
+**Room:** `hall39`. [the idea, in one sentence]
 [the room, as a text drawing; before and after for a repair]
 **Kept and changed:** [repairs only]
 **How it plays:** [the route or routes, in a line or two]

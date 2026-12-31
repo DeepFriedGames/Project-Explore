@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check Project-Explore room files. No installs needed.
   check_rooms.py                    check every room in android/assets/map
-  check_rooms.py hall25 shaft3      check only these (still read against all door pieces)
-  check_rooms.py --show hall25      also draw each room with its problem doors in place
+  check_rooms.py hall39 shaft3      check only these (still read against all door pieces)
+  check_rooms.py --show hall39      also draw each room with its problem doors in place
   check_rooms.py --dir DIR ...      use another folder of rooms
 Exit code 1 if any ERROR is found. WARN is worth a look but may be fine."""
 import argparse, collections, itertools, os, re, sys
@@ -113,7 +113,7 @@ def looks(name, lines):
 def check(name, pieces):
     out = []; err = lambda m: out.append(("ERROR", m)); warn = lambda m: out.append(("WARN", m))
     m = re.match(KINDS, name)
-    if not m: return [("ERROR", "file name must be a room kind and a number, like hall25 or itemB2")], None
+    if not m: return [("ERROR", "file name must be a room kind and a number, like hall39 or itemB2")], None
     kind, num = m[1], int(m[2]); lines = pieces[name]; text = "".join(lines)
     if len(lines) != H: err(f"has {len(lines)} rows, needs {H} (extra rows are ignored, missing rows become empty space)")
     for i, l in enumerate(lines, 1):

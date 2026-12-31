@@ -10,11 +10,11 @@ Rooms are text files in `android/assets/map`: one character per 16-pixel tile, *
 After any change, run:
 
 ```bash
-python3 .claude/skills/room-format/scripts/check_rooms.py hall25          # seconds
-python3 .claude/skills/room-format/scripts/check_rooms.py --show hall25   # draws layouts with no way through
+python3 .claude/skills/room-format/scripts/check_rooms.py hall39          # seconds
+python3 .claude/skills/room-format/scripts/check_rooms.py --show hall39   # draws layouts with no way through
 python3 .claude/skills/room-format/scripts/check_rooms.py                 # every room, about 15 seconds
-.claude/skills/room-format/scripts/paths.sh --quick hall25                # maps the ways through; seconds
-.claude/skills/room-format/scripts/paths.sh hall25                        # the same with floor and ceiling doors too
+.claude/skills/room-format/scripts/paths.sh --quick hall39                # maps the ways through; seconds
+.claude/skills/room-format/scripts/paths.sh hall39                        # the same with floor and ceiling doors too
 ```
 
 Then run the `soak-worlds` skill, which tests whole planets, and [see the room in play](#seeing-it-in-play).
@@ -58,7 +58,7 @@ The rules live in `Tile.java`, `Sector.java`, `WorldLoader.java` and `World.crea
 | `doorR`, `doorD` | Pieces for the right side and bottom; mirrored for the left and top |
 | `deadR`, `deadD` | Pieces that wall off an unused side |
 
-- **Number without gaps.** The game counts up from 0 and stops at the first missing file, so `hall26` without `hall25` never appears. This doesn't apply to bosses.
+- **Number without gaps.** The game counts up from 0 and stops at the first missing file, so `hall40` without `hall39` never appears. This doesn't apply to bosses.
 - **Everything may be mirrored** left to right, so a room can't rely on the player arriving from one side.
 
 ## Making a room that works
@@ -142,7 +142,7 @@ Any shaft can be above or below any other, also mirrored, and the player must be
 
 - **Keep solid platforms in the top and bottom rows narrow**, up to 3 tiles beside the wall. The room above or below may have a ledge in the same place, and two wide ones shut the way.
 - **Use breakable blocks (`#`) for anything wider** in those rows.
-- **Check with `paths.sh --pairs shaft11`**, which puts the shaft above and below each hand-made one. The hand-made ones can't be climbed in 0 to 16% of pairs. Stay in that range, and aim for 0.
+- **Check with `paths.sh --pairs shaft17`**, which puts the shaft above and below every shaft in the game. Those can't be climbed in 0 to 16% of pairs. Stay in that range, and aim for 0.
 
 ### Spikes and enemies
 
@@ -156,7 +156,7 @@ A new room may not turn up on the planet you land on. In a test copy, make every
 ```bash
 G=.claude/skills/run-game/scripts/game.sh; export PLAY_ROOT=/tmp/room-test
 $G build --name room
-for f in $PLAY_ROOT/room/android/assets/map/hall*.txt; do cp android/assets/map/hall25.txt "$f"; done
+for f in $PLAY_ROOT/room/android/assets/map/hall*.txt; do cp android/assets/map/hall39.txt "$f"; done
 $G start --name room --seed 1
 $G send --name room "land 1" "goto hall" "wait 60" "shot /absolute/path/room.png"
 $G stop --name room

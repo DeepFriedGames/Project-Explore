@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # paths.sh [--dir FOLDER] [ROOM...]   Maps every way through halls and shafts, and says which parts have no point.
-#   paths.sh hall25 shaft3            rooms in android/assets/map
+#   paths.sh hall39 shaft3            rooms in android/assets/map
 #   paths.sh --dir /my/drafts         all rooms of another folder, against the game's own door pieces
-#   paths.sh --quick hall25          while drafting: leaves out doors in the floor and ceiling, which take longest
-#   paths.sh --pairs shaft3           only put the shaft above and below every hand-made one
+#   paths.sh --quick hall39          while drafting: leaves out doors in the floor and ceiling, which take longest
+#   paths.sh --pairs shaft3           only put the shaft above and below every one in the game
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; REPO="$(cd "$HERE/../../../.." && pwd)"
 MAP="$REPO/android/assets/map"; DIR="$MAP"; ROOMS=()

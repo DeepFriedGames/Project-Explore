@@ -94,7 +94,8 @@ public class RoomPaths {
         List<char[][]> shafts = new ArrayList<>(doors.readAll("shaft")); List<String> all = new ArrayList<>(); for (int i = 0; i < shafts.size(); i++) all.add("game's shaft" + i);
         List<String> mine = new ArrayList<>(); for (String n : names) if (n.startsWith("shaft")) mine.add(n);
         if (mine.isEmpty()) return;
-        for (String n : mine) { shafts.add(rooms.read(n)); all.add(n); }
+        // a draft that's already in the game is only counted once
+        for (String n : mine) { int same = all.indexOf("game's " + n); if (same >= 0 && Arrays.deepEquals(shafts.get(same), rooms.read(n))) { shafts.remove(same); all.remove(same); } shafts.add(rooms.read(n)); all.add(n); }
         System.out.println("\n== Shafts on top of each other, both ways round");
         java.util.stream.IntStream.range(all.size() - mine.size(), all.size()).parallel().mapToObj(m -> {
             int tried = 0; List<String> up = new ArrayList<>(), down = new ArrayList<>();
