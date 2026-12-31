@@ -5,7 +5,9 @@ import com.shdwfghtr.FakeGdx;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.Assert.assertArrayEquals;
@@ -86,5 +88,44 @@ public class WildcardsTest {
         for(char c = 0; c < Legend.SIZE; c++)
             if(Legend.getFill(c) != null)
                 assertTrue(Legend.get(c).tile, Legend.getFill(c).weight > 0 && Tile.isSolid(c) && !Tile.isBreakable(c) && !Tile.isDisruptable(c) && Legend.get(c).thing == null);
+    }
+
+    /** A planet drawn with wildcards in place of rock is the same planet, with the same gold. Only its looks differ. */
+    @Test
+    public void rockAndWildcardsMakeTheSamePlanet() {
+        String[] kinds = {"start", "hall", "shaft", "itemA", "itemI", "itemM", "itemO", "doorR", "doorT", "wallR", "wallT"};
+        List<char[]> rows = new ArrayList<char[]>(), drawn = new ArrayList<char[]>();
+        for(String kind : kinds)
+            for(int i = 0; RoomFile.exists(kind + i); i++)
+                for(char[] row : RoomFile.get(kind + i).tiles) {
+                    rows.add(row);
+                    drawn.add(row.clone());
+                }
+        assertTrue(rows.size() > 60 * Sector.HEIGHT);
+        for(int seed = 1; seed <= 5; seed++) {
+            World rock = WorldLoaderTest.make(seed, 0), wild;
+            try {
+                for(char[] row : rows)
+                    for(int x = 0; x < row.length; x++) if("123".indexOf(row[x]) >= 0) row[x] = Wildcards.WILDCARD;
+                wild = WorldLoaderTest.make(seed, 0);
+            } finally {
+                for(int i = 0; i < rows.size(); i++) System.arraycopy(drawn.get(i), 0, rows.get(i), 0, drawn.get(i).length);
+            }
+            for(int y = 0; y < rock.getHeight(); y++)
+                for(int x = 0; x < rock.getWidth(); x++)
+                    assertEquals(plain(rock.getSector(x, y)), plain(wild.getSector(x, y)));
+        }
+    }
+
+    /** The room's tiles, with one symbol for all the ground that a wildcard can become. */
+    private static String plain(Sector sector) {
+        StringBuilder text = new StringBuilder(sector.getName());
+        for(int y = 0; y < Sector.HEIGHT; y++)
+            for(int x = 0; x < Sector.WIDTH; x++) {
+                char c = sector.getChar(x, y);
+                assertNotEquals(Wildcards.WILDCARD, c);
+                text.append(Legend.getFill(c) != null ? '1' : c);
+            }
+        return text.toString();
     }
 }

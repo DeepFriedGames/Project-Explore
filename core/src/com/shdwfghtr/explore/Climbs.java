@@ -472,7 +472,7 @@ class Climbs {
      *                leaves a shallow hollow. That's for branches, where many blocks have to fit into little space */
     private boolean canBeGold(int x, int y, boolean inRows) {
         if(x < 1 || y < 1 || x >= columns - 1 || y >= rows - 1) return false;
-        if(!Character.isDigit(tiles[y][x]) && !(inRows && "-|".indexOf(tiles[y][x]) >= 0)) return false;
+        if(!Character.isDigit(tiles[y][x]) && tiles[y][x] != Wildcards.WILDCARD && !(inRows && "-|".indexOf(tiles[y][x]) >= 0)) return false;
         int[] open = null;
         for(int[] side : SIDES) {
             if(isDoor(x + side[0], y + side[1])) return false;
