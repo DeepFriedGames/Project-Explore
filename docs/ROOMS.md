@@ -6,7 +6,7 @@ Rooms are drawn by hand in `android/assets/map`, and the game joins them into pl
 
 ## A room file
 
-One [TOML](https://toml.io) file for each room. Copy [`template.toml`](../android/assets/map/template.toml), which is read-only.
+One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../android/assets/map/_template.toml), which is read-only.
 
 | Key | What it is |
 |---|---|
@@ -29,9 +29,9 @@ One [TOML](https://toml.io) file for each room. Copy [`template.toml`](../androi
 | 0.1 | 1 in 10 |
 | 0.01 | 1 in 100 |
 
-**Pictures** are 17 characters wide and 14 rows tall, top row first, between `'''` marks. Inside those, a `\` is only a `\`.
+**Pictures** are 17 characters wide and 14 rows tall, top row first, between `'''` marks. Type the slope `\` once, like any other symbol. Many formats want `\\` instead, but not here.
 
-**Symbols** are explained in [`legend.toml`](../android/assets/map/legend.toml), and nowhere else. The game and the room tools read it.
+**Symbols** are explained in [`_legend.toml`](../android/assets/map/_legend.toml), and nowhere else. The game and the room tools read it.
 
 **A room's own legend** can change a symbol, or add one:
 
@@ -42,7 +42,7 @@ k = { tile = "rock2", thing = "switch" }  # a switch that looks like rock, until
 p = { tile = "plant", thing = "crawler" } # a crawler disguised as a plant
 ```
 
-- `tile` is a tile's name, and `thing` a thing's name, both from `legend.toml`.
+- `tile` is a tile's name, and `thing` a thing's name, both from `_legend.toml`.
 - A switch can only look like a solid tile, and is shown as a switch once the game picks it for a door. Gold always looks like gold. Everything else needs a tile that isn't solid.
 - A creature with a `tile` wears it as a disguise, and carries it along until the first hit. When the creature isn't there, an ordinary tile is. For a creature that only starts behind a plant, put the plant on `foreground`.
 - `chance` only works for creatures.
@@ -56,18 +56,18 @@ A tile's name is the name of its picture in `atlas/Environment.atlas`. Its symbo
 **Each row of `Environment.png` is the design of one planet,** and its own pool of tiles. Keep every row whole, and only extend it:
 
 - Never move or replace a tile that's there.
-- A new tile is drawn for the planets that need it, in their style, in the same column of each row. `worlds` in `legend.toml` says which ones. A test checks that the pictures are there.
+- A new tile is drawn for the planets that need it, in their style, in the same column of each row. `worlds` in `_legend.toml` says which ones. A test checks that the pictures are there.
 - A room that uses a tile can only be on planets that have it. The game and the checker refuse it otherwise. A room with wildcards can be anywhere.
 - The sheet is full on the right, so it has to be made wider first. The new part also needs the planet's colours: `World.generateTileRegions` only recolours the piece called `tileSheet`.
 
-To add a tile once it's drawn, put its name under `[tiles]` in `legend.toml`. A room then picks a symbol for it.
+To add a tile once it's drawn, put its name under `[tiles]` in `_legend.toml`. A room then picks a symbol for it.
 
 ### Wildcards
 
 Draw a shape with `*`, and the game chooses the tiles, so that the whole shape looks like one piece on any planet.
 
 - It uses the wave function in `WaveFunction.java`, one shape at a time. `Wildcards.java` runs it last, when the planet is finished.
-- **The rules are in `legend.toml`,** under `[fill]`: how often each tile is chosen, and what it accepts above, below, left and right. Two neighbours have to accept each other.
+- **The rules are in `_legend.toml`,** under `[fill]`: how often each tile is chosen, and what it accepts above, below, left and right. Two neighbours have to accept each other.
 - Every tile it can choose is plain solid ground. So it changes looks, and never where the player can go.
 - To offer a new tile to wildcards, give it a line there. A new kind of rock also goes in the `rock` group under `[groups]`, or it never mixes with the others. Planets without the tile leave it out.
 - At least one tile has to accept itself on every side, as rock does. The game falls back on it.

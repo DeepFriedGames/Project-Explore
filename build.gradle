@@ -101,4 +101,4 @@ project(":core") {
 }
 
 // Git can't store this, so every build does it: nobody should draw a room over the empty one by mistake
-file("android/assets/map/template.toml").setReadOnly()
+file("android/assets/map/_template.toml").setReadOnly()
