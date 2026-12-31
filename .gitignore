@@ -35,6 +35,8 @@ local.properties
 
 # The instructions for AI agents, which are in a private repository and linked here
 /.claude
+/.agents
+/AGENTS.md
 
 # Output of ./gradlew
 /build/
