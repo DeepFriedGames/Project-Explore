@@ -4,7 +4,7 @@ idea = "Walk the broken aqueduct for its midasium, over stones that crumble abov
 tiles = '''
 33323331233332333
   131       131  
-  1@2       2@1  
+  1@2       2+1  
                  
                  
                  

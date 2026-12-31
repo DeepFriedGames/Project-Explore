@@ -1,5 +1,5 @@
 kind = "shaft"
-idea = "A stone basket holds a hopper and midasium: climb round its rim, or drop in and shoot your way out through the crates."
+idea = "A stone basket holds a hopper and a switch: climb round its rim, or drop in and shoot your way out through the crates."
 
 tiles = '''
 2               2
@@ -10,7 +10,7 @@ tiles = '''
 2               2
 2               2
 2    **   **    2
-2    *@   ##    2
+2    *+   ##    2
 2    ** h ##    2
 231  *******  132
 2               2

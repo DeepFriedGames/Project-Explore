@@ -3,8 +3,8 @@ idea = "A wasp nest waits at the top, so climb either side, change height when t
 
 tiles = '''
 1      232      1
-1       w     1@1
-1             111
+1       w       1
+1               1
 1333         3231
 1               1
 1               1
