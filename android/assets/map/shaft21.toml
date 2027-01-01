@@ -1,0 +1,20 @@
+kind = "shaft"
+doors = ["left", "right"]
+idea = "Climb two great boulders, each with a crawler going round it, and shoot the midasium out of the upper one's belly."
+
+tiles = '''
+*          +    *
+*      c        *
+*      ***      *
+*     **@**     *
+***           ***
+*               *
+*        c      *
+*      ***      *
+*     *****     *
+*      ***      *
+***           ***
+*               *
+*               *
+*   ##     ##   *
+'''

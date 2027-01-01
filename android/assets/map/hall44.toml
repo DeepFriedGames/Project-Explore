@@ -1,0 +1,41 @@
+kind = "hall"
+idea = "Cross a meadow from mound to mound while crawlers creep out of the grass and over the mounds."
+worlds = ["terran"]
+doors = ["left", "right", "down"]
+
+tiles = '''
+22112222111122112
+    1  111  1    
+    2  121  2    
+    3  232  3    
+    2  3@3  2    
+    1       1    
+    +       +    
+                 
+                 
+                 
+        p        
+   *p* *** *p*   
+ %%***p***p***%% 
+22112222111122112
+'''
+
+foreground = '''
+ %  %%     %%  % 
+ %             % 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+'''
+
+[legend]
+p = { tile = "plant", thing = "crawler", chance = 0.7 }  # a crawler among the plants

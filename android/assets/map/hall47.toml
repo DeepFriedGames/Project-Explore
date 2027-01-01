@@ -1,0 +1,37 @@
+kind = "hall"
+doors = ["left", "right", "down"]
+idea = "Hop across the tops of broken pillars above the spikes, with gnats that catch whoever stands still."
+
+tiles = '''
+11221112231121112
+                 
+                 
+       1111      
+       1+21      
+        g        
+                 
+                 
+                 
+        32       
+    23  13  31   
+    31  21  12   
+   ^12^^32^^23   
+11221112231121112
+'''
+
+foreground = '''
+                 
+  %%         %%  
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+                 
+'''
