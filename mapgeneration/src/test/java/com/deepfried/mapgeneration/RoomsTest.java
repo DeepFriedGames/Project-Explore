@@ -23,7 +23,7 @@ public class RoomsTest {
         List<String> names = new ArrayList<>();
         for(String kind : new String[]{"hall", "shaft"})
             for(int i = 0; i < rooms.readAll(kind).size(); i++) names.add(kind + i);
-        names.remove("hall20"); //its floor is all spikes, which count as no way here, so it has no doors
+        names.remove("hall20"); //the owner crosses it with jumps that JumpCheck doesn't know
         String spoiled = names.parallelStream().filter(name -> {
             int doors = rooms.getDoors(name);
             boolean[] allowed = {(doors & RoomFile.LEFT) != 0, (doors & RoomFile.RIGHT) != 0, (doors & RoomFile.UP) != 0, (doors & RoomFile.DOWN) != 0};

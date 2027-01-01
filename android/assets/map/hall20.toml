@@ -1,5 +1,5 @@
 kind = "hall"
-doors = []
+doors = ["left", "right"]
 
 tiles = '''
 33333333333333333
