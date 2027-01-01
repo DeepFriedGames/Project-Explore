@@ -35,9 +35,7 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.PlanetMaker;
-import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.PlanetNames;
 import com.shdwfghtr.explore.StarType;
 import com.shdwfghtr.asset.InventoryService;
@@ -56,6 +54,8 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.Random;
 import java.util.Set;
+import com.shdwfghtr.asset.Text;
+import java.util.Locale;
 
 /**
  * This screen allows the player to move a ship about a galaxy and chose star systems to explore.
@@ -87,7 +87,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private static final int STAR_SIZE = 256;
 
     public TravelScreen() {
-        super("Destination");
+        super("");
     }
 
     @Override
@@ -110,7 +110,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         super.show();
         table.addActor(system);
 
-        title = new Label("Choose a Destination", new Label.LabelStyle(GdxGame.getUiService().getHeaderFont(), Color.WHITE));
+        title = new Label(Text.get("star_map.title"), new Label.LabelStyle(GdxGame.getUiService().getHeaderFont(), Color.WHITE));
         title.setTouchable(Touchable.disabled);
         table.addActor(title);
 
@@ -130,13 +130,13 @@ public class TravelScreen extends Menu implements Selector.Screen {
     }
 
     private void showSaveNotice() {
-        Dialog dialog = new Dialog(Messages.OLD_SAVE_TITLE, GdxGame.getUiService().getSkin()) {
+        Dialog dialog = new Dialog(Text.get("old_save.title"), GdxGame.getUiService().getSkin()) {
             @Override
             protected void result(Object object) {
                 DataService.clearSaveNotice();
             }
         };
-        dialog.text(Messages.OLD_SAVE).button("OK", 0).key(Input.Keys.ENTER, 0);
+        dialog.text(Text.get("old_save.message")).button(Text.get("common.ok"), 0).key(Input.Keys.ENTER, 0);
         dialog.show(GdxGame.getUiService().getStage());
         TapOutside.closes(dialog);
     }
@@ -236,13 +236,14 @@ public class TravelScreen extends Menu implements Selector.Screen {
                     };
 
                     Atmosphere air = loader.world.getAtmosphere();
+                    String effect = air.getEffect();
                     String text =
-                            "Type:  " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
-                                    "Gravity:  " + loader.world.getGravityLabel() + '\n' +
-                                    "Atmosphere:  " + air + (air.effect == null ? "" : "\n" + air.effect);
+                            Text.get("planet.type", World.getTypeName(loader.world.index).toUpperCase(Locale.ROOT)) + '\n' +
+                                    Text.get("planet.gravity", loader.world.getGravityLabel()) + '\n' +
+                                    Text.get("planet.atmosphere", air.getName()) + (effect == null ? "" : "\n" + effect);
                     dialog.text(text);
                     dialog.getContentTable().add(new UpgradeList(loader.world, true)).top().padLeft(12);
-                    dialog.button("Travel", 0).button("Return", 1);
+                    dialog.button(Text.get("planet.travel"), 0).button(Text.get("planet.return"), 1);
                     float width = Math.max(DIALOG_WIDTH, dialog.getPrefWidth() + 24), height = Math.max(DIALOG_HEIGHT, dialog.getPrefHeight());
                     dialog.setBounds(
                             MathUtils.clamp(planet.getX() + planet.getWidth() / 2, 0, table.getWidth() - width),
@@ -334,7 +335,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             }
         });
         buttonNew.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_new"))));
-        buttonNew.add("New System").padLeft(6);
+        buttonNew.add(Text.get("star_map.new_system")).padLeft(6);
         buttonNew.setName("New Button");
 
         buttonCollective = new ImageButton(GdxGame.getUiService().getSkin());
@@ -346,7 +347,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             }
         });
         buttonCollective.add(new Image(GdxGame.getTextureAtlasService().getEmblemRegion())).size(16);
-        buttonCollective.add(Messages.COLLECTIVE).padLeft(6);
+        buttonCollective.add(Text.get("star_map.collective")).padLeft(6);
         buttonCollective.setName("Collective Button");
 
         buttonSettings = new ImageButton(GdxGame.getUiService().getSkin());
@@ -358,7 +359,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             }
         });
         buttonSettings.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_settings"))));
-        buttonSettings.add("Options").padLeft(6);
+        buttonSettings.add(Text.get("star_map.options")).padLeft(6);
         buttonSettings.setName("Settings Button");
 
         buttonStats = new ImageButton(GdxGame.getUiService().getSkin());
@@ -382,7 +383,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
             }
         });
         buttonStats.add(new Image(new TextureRegionDrawable(GdxGame.getTextureAtlasService().findUIRegion("icon_stats"))));
-        buttonStats.add("Information").padLeft(6);
+        buttonStats.add(Text.get("star_map.information")).padLeft(6);
         buttonStats.setName("Stats Button");
 
         menu.addListener(new InputListener() {
@@ -454,10 +455,10 @@ public class TravelScreen extends Menu implements Selector.Screen {
         planetLabels.clear();
         if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
 
-        Label menuHeader = menu.addHeader("System " + ConversionService.toString(DataService.getSeed()));
+        Label menuHeader = menu.addHeader(Text.get("star_map.system", ConversionService.toString(DataService.getSeed())));
         menuHeader.setTouchable(Touchable.disabled);
 
-        menuCloseButton = menu.addCloseButton("Back");
+        menuCloseButton = menu.addCloseButton(Text.get("common.back"));
         menuCloseButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -480,9 +481,9 @@ public class TravelScreen extends Menu implements Selector.Screen {
             WorldLoader loader = byOrbit[i];
             final String name = "Planet " + loader.world.getName(); //what its picture is called
             Label label = new Label(loader.world.getDesignation() + '\n' +
-                    "  Type: " + LoreNames.planetType(loader.world.index).toUpperCase() + '\n' +
-                    "  Gravity: " + loader.world.getGravityLabel() + '\n' +
-                    "  Air: " + loader.world.getAtmosphere(), style); //what it does is in the planet's own window
+                    "  " + Text.get("planet.type", World.getTypeName(loader.world.index).toUpperCase(Locale.ROOT)) + '\n' +
+                    "  " + Text.get("planet.gravity", loader.world.getGravityLabel()) + '\n' +
+                    "  " + Text.get("planet.air", loader.world.getAtmosphere().getName()), style); //what it does is in the planet's own window
             float x = left + i / rows * COLUMN_WIDTH,
                     y = top - labelHeight * (i % rows) - 4;
             label.addListener(new ClickListener(){

@@ -4,13 +4,14 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.screens.TravelScreen;
+import com.shdwfghtr.asset.Text;
 
 public class LeavePlanetDialog extends Dialog {
     public LeavePlanetDialog() {
-        super("Leave Planet?", GdxGame.getUiService().getSkin());
-        text("Are you sure you want\nto leave this Planet?")
-                .button("Yes", 1)
-                .button("No", 0);
+        super(Text.get("leave_planet.title"), GdxGame.getUiService().getSkin());
+        text(Text.get("leave_planet.question"))
+                .button(Text.get("common.yes"), 1)
+                .button(Text.get("common.no"), 0);
     }
 
     @Override

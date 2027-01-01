@@ -17,9 +17,9 @@ import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.ui.TapOutside;
 import com.shdwfghtr.ui.TipLabel;
-import com.shdwfghtr.explore.Messages;
 
 import java.util.Locale;
+import com.shdwfghtr.asset.Text;
 
 /** The message screen on the ship, where the Collective sells its items. */
 public class CollectiveScreen extends Menu implements Selector.Screen {
@@ -28,7 +28,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
     private TextButton back;
     private TipLabel tip;
     private Selector selector;
-    private String message = Messages.COLLECTIVE_GREETING;
+    private String message = Text.get("collective.greeting");
 
     public CollectiveScreen() {
         super("");
@@ -45,7 +45,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         tip.change();
         table.addActor(tip);
 
-        back = new TextButton(Messages.BACK, GdxGame.getUiService().getSkin());
+        back = new TextButton(Text.get("common.back"), GdxGame.getUiService().getSkin());
         back.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -68,21 +68,25 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
 
         Table heading = new Table();
         heading.add(new Image(GdxGame.getTextureAtlasService().getEmblemRegion())).size(48).padRight(16);
-        heading.add(label(Messages.COLLECTIVE_TITLE, "title", Color.WHITE));
+        heading.add(label(Text.get("collective.title"), "title", Color.WHITE));
         content.add(heading).colspan(3).padBottom(12).row();
 
         Label text = label(message, "font", Color.WHITE);
         text.setAlignment(Align.center);
         content.add(text).colspan(3).padBottom(12).row();
-        content.add(label(Messages.MIDASIUM + ": " + format(DataService.getMidasium()), "font", Color.WHITE))
+        content.add(label(Text.get("collective.balance", format(DataService.getMidasium())), "font", Color.WHITE))
                 .colspan(3).padBottom(20).row();
 
-        addItem(Messages.GENERATOR, Messages.GENERATOR_TEXT, Economy.GENERATOR_PRICE, InventoryService.ANTI_GRAVITY);
-        addItem(Messages.BELL_JAR, Messages.BELL_JAR_TEXT, Economy.BELL_JAR_PRICE, InventoryService.BELL_JAR);
-        //LATER: the Nautilus and the Terra Firma go here, once their worlds are built. See Economy
-        addOffer(Messages.RETIRE, Messages.RETIRE_TEXT, Economy.RETIRE_PRICE, false, Messages.RETIRE_BUTTON,
-                Messages.CONFIRM_RETIRE + format(Economy.RETIRE_PRICE) + " " + Messages.MIDASIUM
-                        + Messages.CONFIRM_RETIRE_END, new Runnable() {
+        addItem(Text.get("collective.generator"), Text.get("collective.generator_offer"), Economy.GENERATOR_PRICE,
+                InventoryService.ANTI_GRAVITY);
+        //LATER: the Bell Jar also stops leaks and dust, which matter once Rocky and Barren worlds are built
+        addItem(Text.get("collective.bell_jar"), Text.get("collective.bell_jar_offer"), Economy.BELL_JAR_PRICE,
+                InventoryService.BELL_JAR);
+        //LATER: once their worlds are built (see Economy), the Nautilus, "Stroll through the deepest seas.", and the
+        //Terra Firma, "Firm footing on the finest storms."
+        addOffer(Text.get("collective.retirement"), Text.get("collective.retirement_offer"), Economy.RETIRE_PRICE, false,
+                Text.get("collective.retire"), Text.get("collective.retire_question", format(Economy.RETIRE_PRICE)),
+                new Runnable() {
             @Override
             public void run() {
                 if(DataService.getMidasium() >= Economy.RETIRE_PRICE) goToScreen(VictoryScreen.endRun());
@@ -109,8 +113,8 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
 
     /** @param key what the item is saved as */
     private void addItem(String name, String description, final long price, final String key) {
-        addOffer(name, description, price, InventoryService.has(key), Messages.BUY, Messages.CONFIRM_BUY + format(price)
-                + " " + Messages.MIDASIUM + "\nfor the " + name + Messages.CONFIRM_BUY_END, new Runnable() {
+        addOffer(name, description, price, InventoryService.has(key), Text.get("collective.buy"),
+                Text.get("collective.buy_question", format(price), name), new Runnable() {
             @Override
             public void run() {
                 buy(key, price);
@@ -133,9 +137,9 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         long missing = price - DataService.getMidasium();
         Actor state;
         if(owned)
-            state = label(Messages.OWNED, "font", Color.WHITE);
+            state = label(Text.get("collective.owned"), "font", Color.WHITE);
         else if(missing > 0)
-            state = label(Messages.SHORT_BY + format(missing) + Messages.SHORT_BY_END, "font", Color.LIGHT_GRAY);
+            state = label(Text.get("collective.short_by", format(missing)), "font", Color.LIGHT_GRAY);
         else {
             TextButton button = new TextButton(buttonText, GdxGame.getUiService().getSkin());
             button.addListener(new ChangeListener() {
@@ -156,7 +160,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
     /** There are no refunds, so the player is asked first. */
     private void confirm(String question, String buttonText, final Runnable accept) {
         GdxGame.getAudioService().playSound("select");
-        Dialog dialog = new Dialog(Messages.COLLECTIVE_TITLE, GdxGame.getUiService().getSkin()) {
+        Dialog dialog = new Dialog(Text.get("collective.title"), GdxGame.getUiService().getSkin()) {
             @Override
             protected void result(Object object) {
                 if(object.equals(0)) accept.run();
@@ -165,7 +169,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         dialog.text(question);
         dialog.getContentTable().pad(16);
         TextButton yes = new TextButton(buttonText, GdxGame.getUiService().getSkin()),
-                no = new TextButton(Messages.NOT_NOW, GdxGame.getUiService().getSkin());
+                no = new TextButton(Text.get("collective.not_now"), GdxGame.getUiService().getSkin());
         dialog.button(yes, 0).button(no, 1);
         dialog.getButtonTable().getCell(yes).size(120, 44).pad(8);
         dialog.getButtonTable().getCell(no).size(120, 44).pad(8);
@@ -177,7 +181,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
     private void buy(String key, long price) {
         if(!DataService.buy(key, price)) return;
         GdxGame.getAudioService().playSound("item", 0.6f);
-        message = Messages.COLLECTIVE_THANKS;
+        message = Text.get("collective.thanks");
         fill();
     }
 

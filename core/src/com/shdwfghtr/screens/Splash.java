@@ -13,6 +13,7 @@ import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.asset.Text;
 
 public class Splash implements Screen{
 	private int numDots;
@@ -30,11 +31,12 @@ public class Splash implements Screen{
             ((GdxGame) Gdx.app.getApplicationListener()).setScreen(new TravelScreen());
 		}
 
-		UserInterfaceService.GLYPH.setText(font, "Loading");
+		String loading = Text.get("game.loading");
+		UserInterfaceService.GLYPH.setText(font, loading);
 		numDots = Math.round(GdxGame.getAssetService().getProgress() * 3);
 		batch.setProjectionMatrix(GdxGame.getUiService().getStage().getCamera().combined);
 		batch.begin();
-		font.draw(batch, "Loading", 10, UserInterfaceService.GLYPH.height + 10);
+		font.draw(batch, loading, 10, UserInterfaceService.GLYPH.height + 10);
 		for(int i=0; i<numDots; i++)
 			font.draw(batch, ".", (UserInterfaceService.GLYPH.width + 4) + i*10, UserInterfaceService.GLYPH.height + 10);
 		batch.end();

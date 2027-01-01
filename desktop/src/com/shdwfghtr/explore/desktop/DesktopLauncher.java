@@ -24,7 +24,6 @@ class DesktopLauncher {
 		Cheats.available = Arrays.asList(arg).contains("cheats");
 		Cheats.generatedRooms = Arrays.asList(arg).contains("newrooms"); //does nothing without "cheats"
 		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
-		config.setTitle("Project Explore");
 		config.setWindowIcon(Files.FileType.Internal, "icon/icon48.png", "icon/icon96.png");
 		config.setForegroundFPS(60);
 		UserInterfaceService.windowScale = chooseScale();

@@ -21,8 +21,8 @@ import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.asset.PaletteService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.ShortNumber;
+import com.shdwfghtr.asset.Text;
 
 /** What the menus on a planet and on the star map have in common: the player, with statistics and items, on the
  *  left, and a title and a button to close the menu on the right. */
@@ -102,7 +102,7 @@ public class PauseMenuTable extends Table {
             public void draw(Batch batch, float parentAlpha) {
                 BitmapFont font = GdxGame.getUiService().getBodyFont();
                 font.setColor(1, 1, 1, parentAlpha);
-                font.draw(batch, "Inventory", getX(), getY());
+                font.draw(batch, Text.get("pause.inventory"), getX(), getY());
                 font.setColor(Color.WHITE);
             }
         };
@@ -120,11 +120,11 @@ public class PauseMenuTable extends Table {
                 || id.contains("armor") || id.contains("small")
                 || id.contains("large") || id.length() <= 0)
             return;
-        Actor item = new InventoryItem(key, getNameWidth());
-        item.setName(id.replace("item", "").replace("_", " ").toUpperCase());
+        String title = " " + Text.get("item." + id.replace("item_", ""));
+        Actor item = new InventoryItem(key, title, getNameWidth());
         //a name that's too long for the left part of a small screen goes on two lines
         BitmapFont font = GdxGame.getUiService().getBodyFont();
-        UserInterfaceService.GLYPH.setText(font, item.getName(), Color.WHITE, getNameWidth(), Align.left, true);
+        UserInterfaceService.GLYPH.setText(font, title, Color.WHITE, getNameWidth(), Align.left, true);
         float lines = UserInterfaceService.GLYPH.height > font.getLineHeight() ? 2 : 1;
         item.setSize(getBreak() - BORDER * 2, font.getLineHeight() * lines);
         items.add(item);
@@ -156,17 +156,17 @@ public class PauseMenuTable extends Table {
         public void draw(Batch batch, float parentAlpha) {
             BitmapFont font = GdxGame.getUiService().getBodyFont();
             font.setColor(1, 1, 1, parentAlpha);
-            font.draw(batch, "Statistics", getX(), getY());
+            font.draw(batch, Text.get("pause.statistics"), getX(), getY());
             float power = Player.CURRENT.power;
             power *= 100; //round power to the nearest 100th
             power = Math.round(power);
             power /= 100;
             String[] lines = {
-                    "Power: " + power + " k",
-                    "Range: " + Player.calculateBulletRange(Player.CURRENT.bullet_life) + " m",
-                    "Speed: " + Player.calculateSpeed(Player.CURRENT.speed) + " m/s",
-                    "Jump:  " + Player.calculateJumpHeight(Player.CURRENT.jump_speed) + " m",
-                    Messages.MIDASIUM + ": " + ShortNumber.format(DataService.getMidasium())
+                    Text.get("pause.power", power),
+                    Text.get("pause.range", Player.calculateBulletRange(Player.CURRENT.bullet_life)),
+                    Text.get("pause.speed", Player.calculateSpeed(Player.CURRENT.speed)),
+                    Text.get("pause.jump", Player.calculateJumpHeight(Player.CURRENT.jump_speed)),
+                    Text.get("pause.midasium", ShortNumber.format(DataService.getMidasium()))
             };
             for(int i=0; i<lines.length; i++)
                 font.draw(batch, lines[i], getX() + BORDER, getY() - font.getLineHeight() * (i + 1));
@@ -177,10 +177,12 @@ public class PauseMenuTable extends Table {
     /** Touching an item switches it on or off. One that's off is darker. */
     private static class InventoryItem extends Actor {
         private final String key;
+        private final String title;
         private final float nameWidth;
 
-        InventoryItem(String itemKey, float nameWidth) {
+        InventoryItem(String itemKey, String title, float nameWidth) {
             this.key = itemKey;
+            this.title = title;
             this.nameWidth = nameWidth;
             addListener(new ClickListener() {
                 @Override
@@ -196,7 +198,7 @@ public class PauseMenuTable extends Table {
             BitmapFont font = GdxGame.getUiService().getBodyFont();
             float light = InventoryService.isSwitchedOn(key) ? 1 : 0.3f;
             font.setColor(light, light, light, parentAlpha);
-            font.draw(batch, getName(), getX(), getY() + getHeight(), nameWidth, Align.left, true);
+            font.draw(batch, title, getX(), getY() + getHeight(), nameWidth, Align.left, true);
             font.setColor(Color.WHITE);
         }
     }

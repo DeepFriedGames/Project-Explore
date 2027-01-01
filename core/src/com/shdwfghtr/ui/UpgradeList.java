@@ -10,11 +10,11 @@ import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Upgrade;
 import com.shdwfghtr.explore.World;
+import com.shdwfghtr.asset.Text;
 
 /** The upgrades of a planet, one on each line. One that the player has never found in this run is a row of question
  *  marks. One they've taken from this planet has a tick instead of a bullet, and is darker. */
 public class UpgradeList extends Widget {
-    private static final String TITLE = "Upgrades", UNKNOWN = "?????";
     private static final float INDENT = 12, DARK = 0.5f;
     private static final int[][] TICK = {{0, 3}, {1, 2}, {2, 1}, {3, 2}, {4, 3}, {5, 4}, {6, 5}}; //pixels, each two tall
 
@@ -52,7 +52,7 @@ public class UpgradeList extends Widget {
     @Override
     public float getPrefWidth() {
         if(world.upgrades == null) return 0;
-        float width = new GlyphLayout(getFont(), TITLE).width;
+        float width = new GlyphLayout(getFont(), Text.get("planet.upgrades")).width;
         for(Upgrade upgrade : world.upgrades)
             width = Math.max(width, INDENT + new GlyphLayout(getFont(), upgrade.getTitle()).width);
         return width;
@@ -69,7 +69,7 @@ public class UpgradeList extends Widget {
         BitmapFont font = getFont();
         float line = font.getLineHeight(), x = Math.round(getX()), y = Math.round(getY() + getHeight());
         font.setColor(1, 1, 1, parentAlpha);
-        if(titled) font.draw(batch, TITLE, x, y);
+        if(titled) font.draw(batch, Text.get("planet.upgrades"), x, y);
         else y += line;
         for(int i = 0; i < known.length; i++) {
             y -= line;
@@ -77,7 +77,7 @@ public class UpgradeList extends Widget {
             font.setColor(light, light, light, parentAlpha);
             if(gone[i]) drawTick(batch, x, y - font.getCapHeight(), parentAlpha);
             else font.draw(batch, "\u2022", x, y);
-            font.draw(batch, known[i] ? world.upgrades[i].getTitle() : UNKNOWN, x + INDENT, y);
+            font.draw(batch, known[i] ? world.upgrades[i].getTitle() : Text.get("planet.upgrade_unknown"), x + INDENT, y);
         }
         font.setColor(1, 1, 1, 1);
     }

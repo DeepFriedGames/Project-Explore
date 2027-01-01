@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Random;
+import com.shdwfghtr.asset.Text;
 
 public class World {
     private static final Pool<RestoreTimer> BREAK_TIMER_POOL = new Pool<RestoreTimer>() {
@@ -643,8 +644,13 @@ public class World {
 
     /** What the player is told about the gravity, instead of a number. */
     public String getGravityLabel() {
-        if(gravity > STANDARD_GRAVITY) return "HEAVY";
-        return gravity < STANDARD_GRAVITY ? "LIGHT" : "STANDARD";
+        if(gravity > STANDARD_GRAVITY) return Text.get("gravity.heavy");
+        return Text.get(gravity < STANDARD_GRAVITY ? "gravity.light" : "gravity.standard");
+    }
+
+    /** What the player calls a type of planet. */
+    public static String getTypeName(int index) {
+        return Text.get("planet_type." + getType(index).replace("planet_", ""));
     }
 
     public void disruptTile(float x, float y) {

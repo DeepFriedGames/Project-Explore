@@ -19,11 +19,10 @@ import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.input.GamepadButtons;
-import com.shdwfghtr.explore.RunText;
 import com.shdwfghtr.explore.World;
+import com.shdwfghtr.asset.Text;
 
 /** What the death and victory screens share: the run's statistics, and buttons that work with a mouse, touch,
  *  keyboard and gamepad. */
@@ -82,9 +81,9 @@ abstract class RunEndScreen extends Menu {
             for(int type = 0; type < World.NUM_INDICES; type++)
                 if(DataService.isBossTypeBeaten(type)) {
                     if(names.length() > 0) names.append(", ");
-                    names.append(LoreNames.planetType(type));
+                    names.append(World.getTypeName(type));
                 }
-            bosses = names.length() > 0 ? names.toString() : RunText.NO_BOSSES;
+            bosses = names.length() > 0 ? names.toString() : Text.get("run_summary.no_bosses");
         }
 
         String getTime() {
@@ -145,15 +144,15 @@ abstract class RunEndScreen extends Menu {
     }
 
     void addLine(String name, String value) {
-        content.add(new Label(name + ":", GdxGame.getUiService().getSkin(), "font", Color.LIGHT_GRAY)).right().padRight(12).padBottom(6);
+        content.add(new Label(name, GdxGame.getUiService().getSkin(), "font", Color.LIGHT_GRAY)).right().padRight(12).padBottom(6);
         content.add(new Label(value, GdxGame.getUiService().getSkin(), "font", Color.WHITE)).left().padBottom(6).row();
     }
 
     void addStatistics(Summary summary) {
-        addLine(RunText.TIME, summary.getTime());
-        addLine(RunText.PLANETS, String.valueOf(summary.planets));
-        addLine(RunText.BOSSES, summary.bosses);
-        addLine(RunText.SEED, summary.seed);
+        addLine(Text.get("run_summary.time"), summary.getTime());
+        addLine(Text.get("run_summary.planets"), String.valueOf(summary.planets));
+        addLine(Text.get("run_summary.bosses"), summary.bosses);
+        addLine(Text.get("run_summary.seed"), summary.seed);
     }
 
     /** Adds the buttons in a row. The first is the one that's chosen to begin with. */

@@ -15,10 +15,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.StartHints;
 import com.shdwfghtr.explore.WorldLoader;
 import com.shdwfghtr.ui.TipLabel;
+import com.shdwfghtr.asset.Text;
 
 /** Shown between the star map and a planet that isn't made yet. There's no way back from it: the loader can't be
  *  stopped. Any button but back skips the wait for reading, even one pressed before the planet is ready. */
@@ -55,10 +55,10 @@ public class LoadingScreen extends Menu {
         BitmapFont header = GdxGame.getUiService().getHeaderFont(), body = GdxGame.getUiService().getBodyFont();
         content.setFillParent(true);
         content.pad(16);
-        addLine(Messages.LOADING_TITLE, header, Color.WHITE).padBottom(24).row();
+        addLine(Text.get("loading_screen.title"), header, Color.WHITE).padBottom(24).row();
         addLine(loader.world.getDesignation(), header, Color.WHITE).padBottom(48).row();
         addLine(TipLabel.next(), body, Color.WHITE).padBottom(48).row();
-        addLine(Messages.LOADING_BACK + StartHints.getName("back") + Messages.LOADING_BACK_END, body, Color.LIGHT_GRAY);
+        addLine(Text.get("hint.return_to_ship", StartHints.getName("back")), body, Color.LIGHT_GRAY);
         StartHints.setReturnTold();
         table.addActor(content);
 

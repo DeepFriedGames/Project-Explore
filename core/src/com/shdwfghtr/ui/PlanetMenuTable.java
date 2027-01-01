@@ -18,7 +18,6 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.MenuTimer;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.entity.Player;
-import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameState;
@@ -26,6 +25,8 @@ import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
+import com.shdwfghtr.asset.Text;
+import java.util.Locale;
 
 /** The pause menu on a planet: the player, the planet, and a map of the rooms that have been explored. */
 public class PlanetMenuTable extends PauseMenuTable {
@@ -56,7 +57,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         Label header = addHeader(world.getDesignation());
         title = header;
 
-        buttonResume = addCloseButton("Resume");
+        buttonResume = addCloseButton(Text.get("pause.resume"));
         buttonResume.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -66,9 +67,10 @@ public class PlanetMenuTable extends PauseMenuTable {
         if(Cheats.available) addCheats(buttonResume);
 
         Atmosphere air = world.getAtmosphere();
-        facts = new Label("  Type: " + LoreNames.planetType(world.index).toUpperCase() + '\n' +
-                "  Gravity: " + world.getGravityLabel() + '\n' +
-                "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
+        String effect = air.getEffect();
+        facts = new Label("  " + Text.get("planet.type", World.getTypeName(world.index).toUpperCase(Locale.ROOT)) + '\n' +
+                "  " + Text.get("planet.gravity", world.getGravityLabel()) + '\n' +
+                "  " + Text.get("planet.atmosphere", air.getName()) + (effect == null ? "" : "\n  " + effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
         //at the bottom, because a tall planet's map reaches up to where there's room for only three lines
         //a short screen has less room under the map, so the text sits lower there
@@ -232,7 +234,7 @@ public class PlanetMenuTable extends PauseMenuTable {
             @Override
             public void act(float delta) {
                 super.act(delta);
-                setText(Cheats.anyActive() ? "Cheats: ON" : "Cheats");
+                setText(Text.get(Cheats.anyActive() ? "cheats.title_on" : "cheats.title"));
             }
         };
         button.addListener(new ChangeListener() {

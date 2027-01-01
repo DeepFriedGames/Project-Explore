@@ -1,13 +1,17 @@
 package com.shdwfghtr.explore;
 
+import com.shdwfghtr.asset.Text;
+
+import java.util.Locale;
+
 /** The five kinds of air, and every number to tune them with. A planet's kind comes from its type, and is looked up
  *  each time it's needed, never stored. The effects are in Air. See "Air for each planet type" in docs/WORLDS.md. */
 public enum Atmosphere {
-    NONE(Messages.AIR_NONE, 0),
-    THIN(Messages.AIR_THIN, 0.08f),
-    STANDARD(null, 0.25f),
-    CRUSHING(Messages.AIR_CRUSHING, 0.45f),
-    LIQUID(Messages.AIR_LIQUID, 0.25f);
+    NONE(0),
+    THIN(0.08f),
+    STANDARD(0.25f),
+    CRUSHING(0.45f),
+    LIQUID(0.25f);
 
     //oxygen, the same on every planet: one unit every 1.5 seconds, plus half a second for each point of armor
     static final int DRAIN_STEPS = seconds(1.5f), DRAIN_STEPS_PER_ARMOR = seconds(0.5f);
@@ -20,14 +24,20 @@ public enum Atmosphere {
     //CRUSHING: one point of armor every 30 seconds
     static final int PRESSURE_STEPS = seconds(30);
 
-    /** What the player is told it does. STANDARD does nothing, so it has no line. */
-    public final String effect;
     /** How solid the fog layer is drawn. */
     public final float fog;
 
-    Atmosphere(String effect, float fog) {
-        this.effect = effect;
+    Atmosphere(float fog) {
         this.fog = fog;
+    }
+
+    public String getName() {
+        return Text.get("atmosphere." + name().toLowerCase(Locale.ROOT));
+    }
+
+    /** What the player is told it does. Null for STANDARD, which does nothing. */
+    public String getEffect() {
+        return this == STANDARD ? null : Text.get("atmosphere_effect." + name().toLowerCase(Locale.ROOT));
     }
 
     private static int seconds(float seconds) {

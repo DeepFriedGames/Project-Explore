@@ -19,6 +19,7 @@ import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.ShortNumber;
 import com.shdwfghtr.explore.World;
+import com.shdwfghtr.asset.Text;
 
 /** The bar at the top of the screen: oxygen, armor, missiles, messages and the small map. */
 public class HUDTable extends Table {
@@ -84,13 +85,13 @@ public class HUDTable extends Table {
 
     private static class OxygenLabel extends Label {
         OxygenLabel(Skin skin) {
-            super("O2: ", skin);
+            super(Text.get("hud.oxygen", ""), skin);
         }
 
         @Override
         public void act(float delta) {
             super.act(delta);
-            setText("O2: " + (int) Math.floor(Player.CURRENT.health % 100));
+            setText(Text.get("hud.oxygen", (int) Math.floor(Player.CURRENT.health % 100)));
         }
     }
 

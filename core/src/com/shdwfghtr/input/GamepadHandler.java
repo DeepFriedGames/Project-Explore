@@ -13,6 +13,8 @@ import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.asset.Text;
+import java.util.Locale;
 
 public class GamepadHandler extends InputHandler implements ControllerListener {
 	private static final float DEAD_ZONE = 0.2f;  //sticks rarely rest at exactly 0
@@ -130,9 +132,10 @@ public class GamepadHandler extends InputHandler implements ControllerListener {
 
 	@Override
 	public void disconnected(Controller controller) {
-		GdxGame.getUiService().addMessage(controller.getName().toUpperCase() + " DISCONNECTED");
+		GdxGame.getUiService().addMessage(Text.get("message.pad_disconnected", controller.getName().toUpperCase(Locale.ROOT)));
 		ControllerService.resetControls();
-		GdxGame.getUiService().addMessage("USING: " + ControllerService.getController().toUpperCase());
+		GdxGame.getUiService().addMessage(Text.get("message.using_device",
+				Text.get("controls." + ControllerService.getController()).toUpperCase(Locale.ROOT)));
 		
 	}
 

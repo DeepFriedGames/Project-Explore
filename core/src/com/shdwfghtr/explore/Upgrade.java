@@ -1,5 +1,7 @@
 package com.shdwfghtr.explore;
 
+import com.shdwfghtr.asset.Text;
+
 /** Everything a planet can hold for the player to keep, for StarDeal to hand out. */
 public enum Upgrade {
     //the major ones: where they turn up, and the room each lies in. Those without a room of their own share the mystery room
@@ -56,7 +58,7 @@ public enum Upgrade {
 
     /** What the player reads. It's the same as on the pause page and when picking it up. */
     public String getTitle() {
-        return id.replace('_', ' ').toUpperCase();
+        return Text.get("item." + id);
     }
 
     /** The major upgrade with this entity name. Null if it's anything else. */

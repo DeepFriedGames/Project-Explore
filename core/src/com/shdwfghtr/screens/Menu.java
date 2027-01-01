@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.asset.Text;
 
 class Menu implements Screen {
 	private final SpriteBatch BATCH = new SpriteBatch();
@@ -87,7 +88,7 @@ class Menu implements Screen {
 
 	/** Adds a button to the top right corner, for players who don't have or know about a back key. */
 	TextButton addBackButton() {
-		TextButton buttonBack = new TextButton("Back", GdxGame.getUiService().getSkin());
+		TextButton buttonBack = new TextButton(Text.get("common.back"), GdxGame.getUiService().getSkin());
 		buttonBack.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {

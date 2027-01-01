@@ -1,5 +1,8 @@
 package com.shdwfghtr.explore;
 
+import com.shdwfghtr.FakeGdx;
+import com.shdwfghtr.asset.Text;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.io.File;
@@ -16,6 +19,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class PlanetNamesTest {
+    @BeforeClass
+    public static void loadText() {
+        FakeGdx.install();
+        Text.load();
+    }
+
     @Test
     public void theSameSeedGivesTheSameNames() {
         for(long seed = -500; seed < 500; seed++)
