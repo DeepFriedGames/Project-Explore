@@ -1,6 +1,7 @@
 package com.shdwfghtr.explore;
 
-/** What the player is told. These are drafts, kept together so they're easy to rewrite. */
+/** What the player is told, kept together so it's easy to rewrite. Apart from the words for the Collective's screen,
+ *  these are drafts. */
 public class Messages {
     public static final String MIDASIUM = "Midasium";
     public static final String FIRST_MIDASIUM = "MIDASIUM";
