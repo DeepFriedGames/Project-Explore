@@ -62,7 +62,7 @@ import java.util.Locale;
  * These star systems will have loaders to explore which will take the player to the game screen.
  */
 public class TravelScreen extends Menu implements Selector.Screen {
-    private static final Random RANDOM = new Random(DataService.getSeed());
+    private static final Random RANDOM = new Random();
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
     private static final float COLUMN_WIDTH = 312; //of the Information page
     private static final PlanetMaker MAKER = new PlanetMaker(); //one for every star map, so only one thread is at it
@@ -82,7 +82,6 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private WorldLoader[] loaders;
     private WorldLoader[] byOrbit; //the same planets, the closest to the star first
     private WorldLoader loading;
-    private boolean newSystem; //made just now
     private static final int BUTTON_WIDTH = 150, BUTTON_HEIGHT = 48, BAR_HEIGHT = BUTTON_HEIGHT + 8, TITLE_HEIGHT = 40;
     private static final int STAR_SIZE = 256;
 
@@ -93,14 +92,8 @@ public class TravelScreen extends Menu implements Selector.Screen {
     @Override
     public void show() {
         //reset the random number generator, then reload the star system seeds
-        if(DataService.hasSeed())
-            RANDOM.setSeed(DataService.getSeed());
-        else {
-            long seed = World.RANDOM.nextLong();
-            RANDOM.setSeed(seed);
-            DataService.setSeed(seed);
-            newSystem = true;
-        }
+        if(!DataService.hasSeed()) DataService.setSeed(World.RANDOM.nextLong());
+        RANDOM.setSeed(DataService.getStarSeed());
 
         GdxGame.getAudioService().setMusic("Intro");
         GdxGame.getAudioService().setVolume(1); //a beaten boss may have been fading it out
@@ -165,7 +158,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     }
 
     private void createStarSystem() {
-        final StarType starType = StarType.of(DataService.getSeed());
+        final StarType starType = StarType.of(DataService.getStarSeed());
         int num_worlds = RANDOM.nextInt(4) + 3;
         loaders = new WorldLoader[num_worlds];
         IntArray types = new IntArray();
@@ -266,7 +259,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
 
         //the planets are named after their star, from the inside out
         byOrbit = new WorldLoader[num_worlds];
-        String[] designations = PlanetNames.of(DataService.getSeed(), num_worlds);
+        String[] designations = PlanetNames.of(DataService.getStarSeed(), num_worlds);
         int[] places = PlanetNames.places(radii);
         for(int i = 0; i < num_worlds; i++) {
             loaders[i].world.setDesignation(designations[places[i]]);
@@ -295,13 +288,13 @@ public class TravelScreen extends Menu implements Selector.Screen {
      *  stays as it was. */
     private void dealUpgrades() {
         if(DataService.getDeal().isEmpty()) {
-            if(!newSystem && DataService.getPlanetsVisited() > 0) return;
+            if(DataService.getStar() == 0 && DataService.getPlanetsVisited() > 0) return;
             Upgrade.Stage[] stages = new Upgrade.Stage[loaders.length];
             for(int i = 0; i < stages.length; i++) stages[i] = Economy.getStage(loaders[i].world.index);
             Set<Upgrade> owned = EnumSet.noneOf(Upgrade.class);
             for(Upgrade upgrade : Upgrade.values())
                 if(InventoryService.knows(upgrade)) owned.add(upgrade);
-            DataService.setDeal(StarDeal.write(StarDeal.deal(DataService.getSeed(), stages, owned)));
+            DataService.setDeal(StarDeal.write(StarDeal.deal(DataService.getStarSeed(), stages, owned)));
         }
         Upgrade[][] deal = StarDeal.read(DataService.getDeal());
         for(int i = 0; i < loaders.length && i < deal.length; i++) loaders[i].world.upgrades = deal[i];
@@ -329,8 +322,9 @@ public class TravelScreen extends Menu implements Selector.Screen {
         buttonNew.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
+                if(GdxGame.isLeaving()) return; //a second press would skip a star
                 GdxGame.getAudioService().playSound("select");
-                DataService.clearSeed();
+                DataService.goToNextStar();
                 goToScreen(new TravelScreen());
             }
         });
@@ -455,7 +449,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         planetLabels.clear();
         if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
 
-        Label menuHeader = menu.addHeader(PlanetNames.star(DataService.getSeed()));
+        Label menuHeader = menu.addHeader(PlanetNames.star(DataService.getStarSeed()));
         menuHeader.setTouchable(Touchable.disabled);
 
         menuCloseButton = menu.addCloseButton(Text.get("common.back"));

@@ -6,6 +6,7 @@ import com.shdwfghtr.entity.Door;
 import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Sector;
+import com.shdwfghtr.explore.StarSeed;
 import com.shdwfghtr.explore.Upgrade;
 import com.shdwfghtr.explore.World;
 
@@ -149,6 +150,7 @@ public class DataService {
         return data.contains("seed");
     }
 
+    /** The run's seed, which decides every star on the way. */
     public static long getSeed() {
         return data.getLong("seed");
     }
@@ -169,8 +171,18 @@ public class DataService {
         data.flush();
     }
 
-    public static void clearSeed() {
-        data.remove("seed");
+    /** How many stars of this run the player has left behind. */
+    public static int getStar() {
+        return data.getInteger("star", 0);
+    }
+
+    /** The seed of the star system that the player is in. */
+    public static long getStarSeed() {
+        return StarSeed.of(getSeed(), getStar());
+    }
+
+    public static void goToNextStar() {
+        data.putInteger("star", getStar() + 1);
         data.remove("deal");
         data.flush();
     }

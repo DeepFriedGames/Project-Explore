@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.entity.Player;
@@ -73,7 +74,8 @@ abstract class RunEndScreen extends Menu {
     static class Summary {
         final long steps = DataService.getPlaySteps();
         final int planets = DataService.getPlanetsVisited();
-        final String star = PlanetNames.star(DataService.getSeed());
+        final String star = PlanetNames.star(DataService.getStarSeed());
+        final String seed = ConversionService.toString(DataService.getSeed());
         final String bosses;
 
         Summary() {
@@ -153,6 +155,7 @@ abstract class RunEndScreen extends Menu {
         addLine(Text.get("run_summary.planets"), String.valueOf(summary.planets));
         addLine(Text.get("run_summary.bosses"), summary.bosses);
         addLine(Text.get("run_summary.star"), summary.star);
+        addLine(Text.get("run_summary.seed"), summary.seed);
     }
 
     /** Adds the buttons in a row. The first is the one that's chosen to begin with. */
