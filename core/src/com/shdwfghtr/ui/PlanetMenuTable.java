@@ -29,13 +29,17 @@ import com.shdwfghtr.screens.GameScreen;
 
 /** The pause menu on a planet: the player, the planet, and a map of the rooms that have been explored. */
 public class PlanetMenuTable extends PauseMenuTable {
-    private static final float FADE = 0.6f;
+    private static final float FADE = 0.6f,
+            TIP_GAP = 6; //over and under the tip
 
     private final GameScreen gameScreen;
     private final World world;
     private Image[][] mapImages;
     private UpgradeList upgrades;
-    private float mapLift; //how far the map is moved up to clear the list under it
+    private final TipLabel tip = new TipLabel(); //another one each time the player pauses
+    private Label title, facts; //the planet's name, and what it's like
+    private float listLift; //how far the map has to be up to clear the list under it
+    private float mapLift; //how far it is moved up, which can be further for the tip
     private Actor route; //only in a test build
     private boolean open = false;
     private TextButton buttonResume, buttonCheats; //no cheats button unless this is a test build
@@ -50,6 +54,7 @@ public class PlanetMenuTable extends PauseMenuTable {
     public void build(Stage stage) {
         reset(0, 0, stage.getWidth(), stage.getHeight() - HUDTable.HEIGHT - 1);
         Label header = addHeader(world.getDesignation());
+        title = header;
 
         buttonResume = addCloseButton("Resume");
         buttonResume.addListener(new ChangeListener() {
@@ -61,22 +66,23 @@ public class PlanetMenuTable extends PauseMenuTable {
         if(Cheats.available) addCheats(buttonResume);
 
         Atmosphere air = world.getAtmosphere();
-        Label label = new Label("  Type: " + LoreNames.planetType(world.index).toUpperCase() + '\n' +
+        facts = new Label("  Type: " + LoreNames.planetType(world.index).toUpperCase() + '\n' +
                 "  Gravity: " + world.getGravityLabel() + '\n' +
                 "  Atmosphere: " + air + (air.effect == null ? "" : "\n  " + air.effect),
                 new Label.LabelStyle(GdxGame.getUiService().getBodyFont(), Color.WHITE));
         //at the bottom, because a tall planet's map reaches up to where there's room for only three lines
         //a short screen has less room under the map, so the text sits lower there
         boolean isShort = stage.getHeight() < UserInterfaceService.UI_HEIGHT;
-        label.setPosition(header.getX(), getY() + (isShort ? 6 : BORDER));
-        addActor(label);
+        facts.setPosition(header.getX(), getY() + (isShort ? 6 : BORDER));
+        addActor(facts);
         upgrades = new UpgradeList(world, true);
-        upgrades.setPosition(header.getX() + 215, label.getY()); //low, so that it's under the map
+        upgrades.setPosition(header.getX() + 215, facts.getY()); //low, so that it's under the map
         addActor(upgrades);
         //there, the map also moves up if the list would cover it, but never over the title
         mapLift = 0;
+        listLift = 0;
         if(isShort)
-            mapLift = Math.max(0, Math.min(upgrades.getTop() - getMapY(0), header.getY() - getMapY(world.getHeight())));
+            listLift = Math.max(0, Math.min(upgrades.getTop() - getMapY(0), header.getY() - getMapY(world.getHeight())));
 
         //adds an image representation of each sector
         mapImages = new Image[world.getHeight()][world.getWidth()];
@@ -90,7 +96,9 @@ public class PlanetMenuTable extends PauseMenuTable {
             }
 
         if(Cheats.available) addRoute();
+        addActor(tip);
         addPlayer();
+        placeMap();
         if(open) fill();
     }
 
@@ -110,7 +118,41 @@ public class PlanetMenuTable extends PauseMenuTable {
         clearActions();
         addAction(Actions.sequence(Actions.alpha(0), Actions.fadeIn(FADE)));
         stage.addActor(this);
+        tip.change();
+        placeMap();
         fill();
+    }
+
+    /** Puts the map and the tip under it where they belong. A tall planet's map is moved up to make room for the tip,
+     *  but never over the planet's name or the Resume button. Without enough room, the tip is left out. */
+    private void placeMap() {
+        mapLift = 0;
+        float ceiling = title.getY();
+        if(getMapX(world.getWidth()) > buttonResume.getX()) ceiling = Math.min(ceiling, buttonResume.getY());
+        float width = getWidth() - getBreak() - BORDER * 2;
+        tip.setWidth(width);
+        tip.setSize(width, tip.getPrefHeight());
+        float lift = liftForTip(getMapY(0), getMapY(world.getHeight()), Math.max(facts.getTop(), upgrades.getTop()),
+                ceiling, tip.getHeight(), listLift);
+        tip.setShown(lift >= 0);
+        mapLift = lift >= 0 ? lift : listLift;
+        tip.setPosition(getBreak() + BORDER, Math.round(getMapY(0) - TIP_GAP - tip.getHeight()));
+
+        for(int yi = 0; yi < mapImages.length; yi++)
+            for(Image image : mapImages[yi])
+                image.setY(getMapY(yi));
+        if(route != null) route.setY(getMapY(0));
+    }
+
+    /** How far the map has to be moved up for the tip to fit between it and the text below. It's never less than the
+     *  lift that the map has anyway, and -1 if there's no room.
+     *  @param mapBottom where the map starts, and mapTop where it ends, before any lift
+     *  @param floor the top of the text below
+     *  @param ceiling how high the map may reach */
+    static float liftForTip(float mapBottom, float mapTop, float floor, float ceiling, float tipHeight, float lift) {
+        float needed = floor + TIP_GAP * 2 + tipHeight - mapBottom;
+        if(needed <= lift) return lift;
+        return needed <= ceiling - mapTop ? needed : -1;
     }
 
     public void close() {
