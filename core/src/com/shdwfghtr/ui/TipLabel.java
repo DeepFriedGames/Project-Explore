@@ -6,7 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.asset.Text;
 
 /** A quiet line with a tip, for the menus. All screens take their tips from here, the loading screen too, so that the
  *  same one doesn't come twice in a row. */
@@ -24,7 +24,7 @@ public class TipLabel extends Label {
     /** Takes another tip. */
     public void change() {
         before = lastTip;
-        setText(Messages.TIP + next());
+        setText(Text.get("tip.label", next()));
         tip = lastTip;
     }
 
@@ -36,8 +36,9 @@ public class TipLabel extends Label {
 
     /** A tip other than the last one. */
     public static String next() {
-        lastTip = pickTip(lastTip, Messages.TIPS.length, MathUtils.random);
-        return Messages.TIPS[lastTip];
+        String[] tips = Text.startingWith("tips.");
+        lastTip = pickTip(lastTip, tips.length, MathUtils.random);
+        return tips[lastTip];
     }
 
     /** A number other than the last one. -1 means there was none yet. */

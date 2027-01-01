@@ -4,13 +4,14 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.asset.Text;
 
 public class ExitGameDialog extends Dialog {
     private static final float WIDTH = 240, HEIGHT = 144;
 
     public ExitGameDialog() {
-        super("Exit Game", GdxGame.getUiService().getSkin());
-        text("Are you sure you want \n to exit the game?").button("Yes", 0).button("No", 1);
+        super(Text.get("exit.title"), GdxGame.getUiService().getSkin());
+        text(Text.get("exit.question")).button(Text.get("common.yes"), 0).button(Text.get("common.no"), 1);
         setSize(WIDTH, HEIGHT);
     }
 

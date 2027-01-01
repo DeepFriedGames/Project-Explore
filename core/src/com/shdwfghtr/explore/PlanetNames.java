@@ -1,6 +1,7 @@
 package com.shdwfghtr.explore;
 
 import java.util.Random;
+import com.shdwfghtr.asset.Text;
 
 /** What the planets of a star system are called, the way astronomers name them: the star, then a letter or a
  *  numeral for each planet, counted from the inside out. The stars are invented, so no name claims to be a real
@@ -8,17 +9,6 @@ import java.util.Random;
 public class PlanetNames {
     private static final long SALT = 0x4E414D45L; //any number, but changing it renames every system
 
-    //invented catalogues, written like Kepler-186 and HD 40307
-    static final String[] CATALOGUES = {"Ostrander-", "Halloran-", "Tessaly-", "Vell ", "Marrow ", "QD ", "XC "};
-    //the game's font has no Greek letters, so they're spelled out
-    static final String[] GREEK = {"Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota",
-            "Kappa", "Lambda", "Mu", "Sigma", "Tau", "Omega"};
-    //"of the lantern", "of the anchor" and so on, for constellations that aren't in our sky
-    static final String[] CONSTELLATIONS = {"Lanternae", "Ancorae", "Astrolabii", "Clepsydrae", "Cribri", "Mallei",
-            "Fusi", "Vitri", "Salamandrae"};
-    static final String[] PROPER = {"Aldrith", "Caldan", "Corvane", "Halcyra", "Isaura", "Maren", "Oriel", "Sunniva",
-            "Tamber", "Veyra", "Ysolde", "Zerin", "Amaranth", "Brisa", "Celandine", "Elowen", "Ferelith", "Ilvane", "Jessamy",
-            "Liorah", "Nerys", "Ottilie", "Quillon", "Seren"};
     static final String[] LETTERS = {"b", "c", "d", "e", "f", "g", "h", "i"};
     static final String[] NUMERALS = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII"};
 
@@ -30,18 +20,19 @@ public class PlanetNames {
         String[] suffixes = LETTERS;
         switch(random.nextInt(8)) {
             case 0: case 1: //Bayer's way, a Greek letter and a constellation
-                star = pick(GREEK, random) + " " + pick(CONSTELLATIONS, random);
+                star = pick(Text.list("star_name.greek"), random) + " " + pick(Text.list("star_name.constellations"), random);
                 break;
             case 2: case 3: //Flamsteed's way, a number and a constellation
-                star = (random.nextInt(98) + 2) + " " + pick(CONSTELLATIONS, random);
+                star = (random.nextInt(98) + 2) + " " + pick(Text.list("star_name.constellations"), random);
                 break;
             case 4: //a star with a name of its own
-                star = pick(PROPER, random);
+                star = pick(Text.list("star_name.proper"), random);
                 suffixes = NUMERALS;
                 break;
             default: //one of countless stars in a catalogue
-                String catalogue = pick(CATALOGUES, random);
-                star = catalogue + (random.nextInt(catalogue.endsWith("-") ? 900 : 49000) + 100);
+                String catalogue = pick(Text.list("star_name.catalogues"), random);
+                boolean joined = catalogue.endsWith("-"); //to the number, without a space
+                star = catalogue + (joined ? "" : " ") + (random.nextInt(joined ? 900 : 49000) + 100);
         }
         String[] names = new String[planets];
         for(int i = 0; i < planets; i++)

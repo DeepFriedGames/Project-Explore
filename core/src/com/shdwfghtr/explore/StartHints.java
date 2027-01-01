@@ -10,12 +10,15 @@ import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
+import com.shdwfghtr.asset.Text;
 
 /** A few short messages on the first planet of a run, one after the other, where messages always appear. After them
  *  comes the way back to the ship, for a player who never saw the loading screen say it. */
 public class StartHints {
     private static final int COUNT = 4;
     private static final int WAIT = 60; //steps of quiet before each one
+    private static final String[] TOUCH_BUTTONS = {"arrow_up", "arrow_down", "arrow_left", "arrow_right",
+            "y", "a", "x", "b", "pause", "back"}; //in the order of TouchHandler.BUTTONS
     private int wait = WAIT;
     private static boolean returnTold; //once while the program runs is enough
     private boolean returnDue;
@@ -45,7 +48,7 @@ public class StartHints {
             GdxGame.getUiService().addMessage(getText(next));
             DataService.setHintsShown(next + 1);
         } else {
-            GdxGame.getUiService().addMessage(Messages.LOADING_BACK + getName("back") + Messages.LOADING_BACK_END);
+            GdxGame.getUiService().addMessage(Text.get("hint.return_to_ship", getName("back")));
             returnTold = true;
             returnDue = false;
         }
@@ -60,34 +63,34 @@ public class StartHints {
 
     private static String getText(int index) {
         switch(index) {
-            case 0: return Messages.HINT_MOVE + getMoveName() + "\n" + Messages.HINT_AIM + getAimName();
-            case 1: return Messages.HINT_JUMP + getName("jump") + "\n" + Messages.HINT_JUMP_HIGHER;
-            case 2: return Messages.HINT_SHOOT + getName("shoot");
-            default: return Messages.HINT_OXYGEN;
+            case 0: return Text.get("hint.move_and_aim", getMoveName(), getAimName());
+            case 1: return Text.get("hint.jump", getName("jump"));
+            case 2: return Text.get("hint.shoot", getName("shoot"));
+            default: return Text.get("hint.oxygen");
         }
     }
 
     private static String getMoveName() {
         if(ControllerService.isTouch())
-            return ControllerService.isUsingAxis() ? Messages.HINT_STICK : Messages.HINT_ARROWS;
+            return Text.get(ControllerService.isUsingAxis() ? "hint_input.stick" : "hint_input.arrows");
         if(ControllerService.isGamepad()) {
-            if(ControllerService.isUsingAxis()) return Messages.HINT_STICK;
+            if(ControllerService.isUsingAxis()) return Text.get("hint_input.stick");
             ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
             if(ControllerService.getInput("left") == mapping.buttonDpadLeft
-                    && ControllerService.getInput("right") == mapping.buttonDpadRight) return Messages.HINT_DPAD;
+                    && ControllerService.getInput("right") == mapping.buttonDpadRight) return Text.get("hint_input.dpad");
         } else if(ControllerService.getInput("left") == Input.Keys.LEFT
-                && ControllerService.getInput("right") == Input.Keys.RIGHT) return Messages.HINT_ARROW_KEYS;
+                && ControllerService.getInput("right") == Input.Keys.RIGHT) return Text.get("hint_input.arrow_keys");
         return getName("left") + " / " + getName("right");
     }
 
     private static String getAimName() {
         //a stick or the arrows on the screen are already named on the line above
-        if(ControllerService.isUsingAxis() && !ControllerService.isKeyboard()) return Messages.HINT_STICK_AIM;
-        if(ControllerService.isTouch()) return Messages.HINT_ARROWS_AIM;
+        if(ControllerService.isUsingAxis() && !ControllerService.isKeyboard()) return Text.get("hint_input.stick_aim");
+        if(ControllerService.isTouch()) return Text.get("hint_input.arrows_aim");
         if(ControllerService.isGamepad()) {
             ControllerMapping mapping = GamepadHandler.GAMEPAD.getMapping();
             if(ControllerService.getInput("up") == mapping.buttonDpadUp
-                    && ControllerService.getInput("down") == mapping.buttonDpadDown) return Messages.HINT_DPAD_AIM;
+                    && ControllerService.getInput("down") == mapping.buttonDpadDown) return Text.get("hint_input.dpad_aim");
         }
         return getName("up") + " / " + getName("down");
     }
@@ -97,11 +100,11 @@ public class StartHints {
         int code = ControllerService.getInput(input);
         if(ControllerService.isTouch()) {
             //the number is a place among the buttons on the screen
-            String[] buttons = Messages.HINT_TOUCH_BUTTONS;
-            return code >= 0 && code < buttons.length ? buttons[code] : Messages.HINT_BUTTON + code;
+            if(code < 0 || code >= TOUCH_BUTTONS.length) return Text.get("hint_pad.other", code);
+            return Text.get("hint_touch." + TOUCH_BUTTONS[code]);
         }
         if(ControllerService.isGamepad()) return GamepadButtons.getHintName(GamepadHandler.GAMEPAD.getMapping(), code);
         String key = Input.Keys.toString(code);
-        return key != null ? key.toUpperCase() : Messages.HINT_BUTTON + code;
+        return key != null ? key.toUpperCase() : Text.get("hint_pad.other", code);
     }
 }

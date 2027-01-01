@@ -20,6 +20,7 @@ import com.shdwfghtr.screens.GameScreen;
 import com.shdwfghtr.screens.Splash;
 
 import java.awt.Desktop;
+import com.shdwfghtr.asset.Text;
 
 @SuppressWarnings("ALL")
 public class GdxGame extends com.badlogic.gdx.Game {
@@ -71,6 +72,7 @@ public class GdxGame extends com.badlogic.gdx.Game {
 
 	@Override
 	public void create () {
+		Text.load(); //before anything shows words
 		//Generates the loading screen which will load all assets asynchronously
 		assetService = new AssetManagerService();
 		audioService = new AudioService(assetService);

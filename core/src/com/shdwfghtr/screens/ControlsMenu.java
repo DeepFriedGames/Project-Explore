@@ -28,13 +28,13 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.ui.TapOutside;
 import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.input.TouchHandler;
 
 import java.util.HashMap;
+import com.shdwfghtr.asset.Text;
 
 public class ControlsMenu extends Menu {
 	private final Table touchTable = new Table(GdxGame.getUiService().getSkin());
@@ -42,7 +42,7 @@ public class ControlsMenu extends Menu {
 	private final Array<Button> touchButtons = new Array<Button>(TouchHandler.BUTTONS);
 	private final Array<Slider> touchSliders = new Array<Slider>(5);
 	private final Touchpad touchPad = new Touchpad(0, GdxGame.getUiService().getSkin());
-	private final Dialog inputDialog = new Dialog("Reset Input", GdxGame.getUiService().getSkin());
+	private final Dialog inputDialog = new Dialog(Text.get("controls.change_title"), GdxGame.getUiService().getSkin());
 	private String inputKey = null;
 	private CheckBox checkBox, swapBox;
 	private ControllerAdapter adapter;
@@ -66,7 +66,7 @@ public class ControlsMenu extends Menu {
 	};
 
 	ControlsMenu() {
-		super("Controls");
+		super(Text.get("controls.title"));
 	}
 
 	@Override
@@ -157,37 +157,49 @@ public class ControlsMenu extends Menu {
 		selectionTable = new Table(GdxGame.getUiService().getSkin());
 
 		//first a list of possible input devices to choose from
-		Label selectLabel = new Label("Choose Input Device:", GdxGame.getUiService().getSkin());
+		Label selectLabel = new Label(Text.get("controls.choose_device"), GdxGame.getUiService().getSkin());
 		final SelectBox<String> selectBox = new SelectBox<String>(GdxGame.getUiService().getSkin());
 		Array<String> items = new Array<String>();
-		if(Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard)) items.add(" Keyboard");
-		if(Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)) items.add(" Touch Screen");
+		//for each item, its kind of device, and which gamepad
+		final Array<String> kinds = new Array<String>();
+		final Array<Controller> pads = new Array<Controller>();
+		final String keyboard = " " + Text.get("controls.keyboard"), touch = " " + Text.get("controls.touch");
+		if(Gdx.input.isPeripheralAvailable(Peripheral.HardwareKeyboard)) {
+			items.add(keyboard);
+			kinds.add("keyboard");
+			pads.add(null);
+		}
+		if(Gdx.input.isPeripheralAvailable(Peripheral.MultitouchScreen)) {
+			items.add(touch);
+			kinds.add("touch");
+			pads.add(null);
+		}
 		Controller[] controllers = Controllers.getControllers().toArray(Controller.class);
 		for(Controller controller : controllers) {
 			String name = controller.getName();
 			if(name != null) {
 				if(name.length() > 13) name = " " + name.substring(0, 13);
 				items.add(name);
+				kinds.add("gamepad");
+				pads.add(controller);
 			}
 		}
 		selectBox.setItems(items);
-		if(ControllerService.isKeyboard()) selectBox.setSelected(" Keyboard");
-		if(ControllerService.isTouch()) selectBox.setSelected(" Touch Screen");
+		if(ControllerService.isKeyboard()) selectBox.setSelected(keyboard);
+		if(ControllerService.isTouch()) selectBox.setSelected(touch);
 		if(ControllerService.isGamepad()) selectBox.setSelected(items.peek());
 		selectBox.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
-				if(selectBox.getSelected().contains("Keyboard"))
-					ControllerService.setController("keyboard");
-				else if(selectBox.getSelected().contains("Touch Screen"))
-					ControllerService.setController("touch");
+				String kind = kinds.get(selectBox.getSelectedIndex());
+				if(!kind.equals("gamepad"))
+					ControllerService.setController(kind);
 				else {
-					Controller[] controllers = Controllers.getControllers().toArray(Controller.class);
-					for(Controller controller : controllers)
-						if(controller.getName().contains(selectBox.getSelected().substring(1, selectBox.getSelected().length() -  1))) {
-							GamepadHandler.GAMEPAD = controller;
-							ControllerService.setController("gamepad");
-						}
+					Controller pad = pads.get(selectBox.getSelectedIndex());
+					if(Controllers.getControllers().contains(pad, true)) { //it may have been unplugged
+						GamepadHandler.GAMEPAD = pad;
+						ControllerService.setController(kind);
+					}
 				}
 
 				checkBox.setChecked(ControllerService.isUsingAxis());
@@ -198,7 +210,7 @@ public class ControlsMenu extends Menu {
 		selectBox.setName("Select Box");
 
 		//a checkbox allowing users to use a controller's axis
-		checkBox = new CheckBox(" XY Axis", GdxGame.getUiService().getSkin());
+		checkBox = new CheckBox(" " + Text.get("controls.xy_axis"), GdxGame.getUiService().getSkin());
 		checkBox.setChecked(ControllerService.isUsingAxis());
 		checkBox.addListener(new ChangeListener() {
 			@Override
@@ -210,7 +222,7 @@ public class ControlsMenu extends Menu {
 		checkBox.setName("Check Box");
 
 		//trades the places of the pause and back buttons on the screen
-		swapBox = new CheckBox(" Swap pause and back", GdxGame.getUiService().getSkin());
+		swapBox = new CheckBox(" " + Text.get("controls.swap_bars"), GdxGame.getUiService().getSkin());
 		swapBox.setChecked(ControllerService.areBarsSwapped());
 		swapBox.addListener(new ChangeListener() {
 			@Override
@@ -222,7 +234,7 @@ public class ControlsMenu extends Menu {
 		swapBox.setName("Swap Box");
 
 		//puts back the usual buttons of the device that's chosen
-		TextButton buttonReset = new TextButton(Messages.RESET_BUTTONS, GdxGame.getUiService().getSkin());
+		TextButton buttonReset = new TextButton(Text.get("controls.reset_buttons"), GdxGame.getUiService().getSkin());
 		buttonReset.addListener(new ChangeListener() {
 			@Override
 			public void changed(ChangeEvent event, Actor actor) {
@@ -306,9 +318,11 @@ public class ControlsMenu extends Menu {
 		selectionTable.add(buttonReset).colspan(2).pad(pad).row();
 
 		Slider[] sliders = touchSliders.toArray(Slider.class);
-		for(Slider slider : sliders) {
-			slider.setUserObject(selectionTable.add(slider.getName().replace(" Slider", ": ")).getActor());
-			selectionTable.add(slider).pad(pad).row();
+		String[] sliderLabels = {Text.get("controls.sensitivity"), Text.get("controls.size"),
+				Text.get("controls.padding"), Text.get("controls.border"), Text.get("controls.position")};
+		for(int i = 0; i < sliders.length; i++) {
+			sliders[i].setUserObject(selectionTable.add(sliderLabels[i] + " ").getActor());
+			selectionTable.add(sliders[i]).pad(pad).row();
 		}
 
 		//creates a table with touchScreen input representations
@@ -351,8 +365,8 @@ public class ControlsMenu extends Menu {
 						inputDialog.getContentTable().clearChildren();
 						inputDialog.add(inputDialog.getContentTable()).row();
 						boolean onlyFree = ControllerService.isKeyboard() && ControllerService.getInput(key) == Input.Keys.ESCAPE;
-						inputDialog.text((onlyFree ? "Press a key that nothing uses \n" : "Press the desired input \n")
-								+ "for " + getLabel(key) + " now.");
+						inputDialog.text(Text.get(onlyFree ? "controls.change_question_unused" : "controls.change_question",
+								getLabel(key)));
 						table.addActor(inputDialog);
 						Controllers.addListener(adapter); //for every device, so that a pad can always cancel
 
@@ -378,7 +392,7 @@ public class ControlsMenu extends Menu {
 						}
 
 						//the window blocks everything outside of it, so it needs its own way out
-						TextButton buttonCancel = new TextButton("Cancel", GdxGame.getUiService().getSkin());
+						TextButton buttonCancel = new TextButton(Text.get("common.cancel"), GdxGame.getUiService().getSkin());
 						buttonCancel.addListener(new ChangeListener() {
 							@Override
 							public void changed(ChangeEvent event, Actor actor) {
@@ -461,10 +475,9 @@ public class ControlsMenu extends Menu {
 		inputDialog.setPosition((width - inputDialog.getWidth()) / 2, (height - inputDialog.getHeight()) / 2);
 	}
 
-	/** What an action is called here. "start" and "back" are only the names they're saved under. */
+	/** What an action is called here. */
 	private static String getLabel(String key) {
-		if(key.equals("start")) return Messages.PAUSE;
-		return key.equals("back") ? Messages.LEAVE : key.toUpperCase();
+		return Text.get("action." + key);
 	}
 
 	/** Shows the button of every action, since a change can move more than one. */

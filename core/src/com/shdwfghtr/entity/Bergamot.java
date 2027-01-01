@@ -6,11 +6,12 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.TimeService.Timer;
 import com.shdwfghtr.asset.TimeService;
-import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
+import com.shdwfghtr.asset.Text;
+import java.util.Locale;
 
 public class Bergamot extends Boss {
     //To be tuned
@@ -111,7 +112,7 @@ public class Bergamot extends Boss {
 
     @Override
     public void update(float delta) {
-        if(!startFight("-" + LoreNames.TERRAN_BOSS.toUpperCase() + "-")) return;
+        if(!startFight(Text.get("message.boss", Text.get("boss.terran").toUpperCase(Locale.ROOT)))) return;
         if(!main_music.isPlaying() && !intro_music.isPlaying()) {
             GdxGame.getAudioService().setVolume(1);
             GdxGame.getAudioService().setMusic(intro_music, false);

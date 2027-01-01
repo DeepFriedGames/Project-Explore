@@ -18,15 +18,15 @@ import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GameState;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.explore.DeathCause;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.Upgrade;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.screens.GameScreen;
 
 import java.util.HashMap;
+import com.shdwfghtr.asset.Text;
 
 public class Player extends Entity {
     //How movement feels, to be tuned. Speeds are in pixels per step of the game, of which there are 60 in a second.
@@ -162,7 +162,7 @@ public class Player extends Entity {
         takeDamage(amount, null);
     }
 
-    /** @param cause what did it, in words for the death screen */
+    /** @param cause what did it, from DeathCause */
     private void takeDamage(float amount, String cause) {
         if(Cheats.noDamage) return;
         if(!hurt) {
@@ -526,7 +526,7 @@ public class Player extends Entity {
                 else if(itemName.contains("range_up"))
                     bullet_life += 0.6f;
             }
-            final String message = itemName.replace("item_", "").toUpperCase().replace('_', ' ');
+            final String message = Text.get("item." + itemName.replace("item_", ""));
             GdxGame.getUiService().addMessage(message);
             addToInventory(item);
         } if (e instanceof Snail || e instanceof Dropper
@@ -554,7 +554,7 @@ public class Player extends Entity {
         } else if(e instanceof Enemy && !hurt && e.power > 0) {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
-            else hit(e, e.power, RunText.cause(e.getName()));
+            else hit(e, e.power, DeathCause.of(e.getName()));
         }
     }
 
@@ -583,7 +583,7 @@ public class Player extends Entity {
                 else if(d.x < 0) x += getX();
                 Rectangle box = World.getTileBox(x, y);
                 char c = World.CURRENT.getChar(x, y);
-                if(c == '^') takeDamage(2, RunText.CAUSE_SPIKES);
+                if(c == '^') takeDamage(2, DeathCause.SPIKES);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if((itemActive("razor_jump") && SPIN && Tile.isBreakable(c)) ||
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
@@ -633,7 +633,7 @@ public class Player extends Entity {
             if(d.y > 0) {
                 y = getTop() + d.y;
                 box.set(World.getTileBox(x, y));
-                if(c == '^') takeDamage(2, RunText.CAUSE_SPIKES);
+                if(c == '^') takeDamage(2, DeathCause.SPIKES);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if(itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);
@@ -800,7 +800,7 @@ public class Player extends Entity {
         DataService.sell(World.CURRENT, item, value);
         GoldFlecks.count(value);
         GdxGame.getAudioService().playSound("item", 0.6f);
-        GdxGame.getUiService().addMessage(Messages.sold(upgrade.getTitle(), value));
+        GdxGame.getUiService().addMessage(Text.get("message.sold", upgrade.getTitle(), value));
         item.destroy();
     }
 
@@ -816,7 +816,7 @@ public class Player extends Entity {
 
     public void save() {
         DataService.save(this);
-        GdxGame.getUiService().addMessage("Saved");
+        GdxGame.getUiService().addMessage(Text.get("message.saved"));
     }
 
     public static void load(Player player) {

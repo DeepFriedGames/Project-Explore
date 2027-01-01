@@ -1,7 +1,8 @@
 package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.graphics.Color;
-import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.asset.Text;
+import com.shdwfghtr.explore.DeathCause;
 
 /** Says how the run ended. The save is already gone by now, so closing the game here can't bring the player back. */
 public class GameOverScreen extends RunEndScreen {
@@ -17,16 +18,16 @@ public class GameOverScreen extends RunEndScreen {
     static GameOverScreen endRun(String cause) {
         Summary summary = new Summary();
         eraseRun();
-        return new GameOverScreen(summary, cause == null ? RunText.CAUSE_UNKNOWN : cause);
+        return new GameOverScreen(summary, cause == null ? DeathCause.UNKNOWN : cause);
     }
 
     @Override
     public void show() {
         super.show();
-        addHeading(RunText.DEATH_TITLE, Color.WHITE, RunText.DEATH_MESSAGE);
-        addLine(RunText.CAUSE, cause);
+        addHeading(Text.get("death.title"), Color.WHITE, Text.get("death.message"));
+        addLine(Text.get("death.cause"), DeathCause.describe(cause));
         addStatistics(summary);
-        addButtons(new String[]{RunText.NEW_RUN}, new Runnable() {
+        addButtons(new String[]{Text.get("run_summary.new_run")}, new Runnable() {
             @Override
             public void run() {
                 goToScreen(new TravelScreen());

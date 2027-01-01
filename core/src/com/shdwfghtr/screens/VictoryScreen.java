@@ -7,7 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.shdwfghtr.entity.GoldFlecks;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.asset.Text;
 
 /** The happy ending: the player has paid the Collective to retire. Like the death screen, but it's raining gold. The
  *  save is already gone by now, so closing the game here can't bring the run back. */
@@ -32,9 +32,9 @@ public class VictoryScreen extends RunEndScreen {
         Actor rain = new GoldRain();
         table.addActor(rain);
         rain.toBack(); //behind the words
-        addHeading(RunText.VICTORY_TITLE, GoldFlecks.GOLD, RunText.VICTORY_MESSAGE);
+        addHeading(Text.get("victory.title"), GoldFlecks.GOLD, Text.get("victory.message"));
         addStatistics(summary);
-        addButtons(new String[]{RunText.NEW_RUN}, new Runnable() {
+        addButtons(new String[]{Text.get("run_summary.new_run")}, new Runnable() {
             @Override
             public void run() {
                 goToScreen(new TravelScreen());

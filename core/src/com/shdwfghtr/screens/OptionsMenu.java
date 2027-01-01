@@ -18,14 +18,14 @@ import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.ui.TapOutside;
-import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.asset.Text;
 
 public class OptionsMenu extends Menu {
     private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
     private Selector selector;
 
     OptionsMenu() {
-        super("Options");
+        super(Text.get("options.title"));
     }
 
     @Override
@@ -34,7 +34,7 @@ public class OptionsMenu extends Menu {
 		final TextButton buttonBack = addBackButton();
 
         //creates a checkbox to turn particle effects on and off
-        final CheckBox checkParticles = new CheckBox(" Particles", GdxGame.getUiService().getSkin());
+        final CheckBox checkParticles = new CheckBox(" " + Text.get("options.particles"), GdxGame.getUiService().getSkin());
         checkParticles.setChecked(OptionsService.areParticlesEnabled());
         checkParticles.addListener(new ChangeListener() {
             @Override
@@ -44,7 +44,7 @@ public class OptionsMenu extends Menu {
         });
 
         //creates a checkbox to turn screen shake on and off
-        final CheckBox checkShake = new CheckBox(" Screen shake", GdxGame.getUiService().getSkin());
+        final CheckBox checkShake = new CheckBox(" " + Text.get("options.screen_shake"), GdxGame.getUiService().getSkin());
         checkShake.setChecked(OptionsService.isShakeEnabled());
         checkShake.addListener(new ChangeListener() {
             @Override
@@ -54,7 +54,7 @@ public class OptionsMenu extends Menu {
         });
 
         //creates a checkbox to turn the hints at the start of a run on and off
-        final CheckBox checkHints = new CheckBox(" Hints", GdxGame.getUiService().getSkin());
+        final CheckBox checkHints = new CheckBox(" " + Text.get("options.hints"), GdxGame.getUiService().getSkin());
         checkHints.setChecked(OptionsService.areHintsEnabled());
         checkHints.addListener(new ChangeListener() {
             @Override
@@ -64,7 +64,7 @@ public class OptionsMenu extends Menu {
         });
 
         //creates a checkbox to turn fullscreen on and off
-        final CheckBox checkFullscreen = new CheckBox(" Fullscreen", GdxGame.getUiService().getSkin());
+        final CheckBox checkFullscreen = new CheckBox(" " + Text.get("options.fullscreen"), GdxGame.getUiService().getSkin());
         checkFullscreen.setChecked(OptionsService.isFullscreen());
         checkFullscreen.addListener(new ChangeListener() {
             @Override
@@ -134,7 +134,7 @@ public class OptionsMenu extends Menu {
 
         //creates buttons for going back to the travel screen, to the controls screen, and to reset the player
         TextButton buttonControls, buttonReset, buttonExit;
-        buttonControls = new TextButton("Controls", GdxGame.getUiService().getSkin());
+        buttonControls = new TextButton(Text.get("options.controls"), GdxGame.getUiService().getSkin());
         buttonControls.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -142,14 +142,14 @@ public class OptionsMenu extends Menu {
 
             }
         });
-        buttonReset = new TextButton("New Player", GdxGame.getUiService().getSkin());
+        buttonReset = new TextButton(Text.get("options.new_player"), GdxGame.getUiService().getSkin());
         buttonReset.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
                 confirmReset();
             }
         });
-        buttonExit = new TextButton("Exit Game", GdxGame.getUiService().getSkin());
+        buttonExit = new TextButton(Text.get("options.exit"), GdxGame.getUiService().getSkin());
         buttonExit.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -157,11 +157,11 @@ public class OptionsMenu extends Menu {
 
             }
         });
-        table.add("Seed: ").right().pad(10);
+        table.add(Text.get("options.seed") + " ").right().pad(10);
         table.add(fieldSeed).pad(10).row();
-        table.add("Music: ").right().pad(10);
+        table.add(Text.get("options.music") + " ").right().pad(10);
         table.add(sliderMusic).pad(10).row();
-        table.add("Effects: ").right().pad(10);
+        table.add(Text.get("options.effects") + " ").right().pad(10);
         table.add(sliderEffects).pad(10).row();
         if(Gdx.app.getType() == Application.ApplicationType.Desktop)
             table.add(checkFullscreen).pad(10).colspan(2).row();
@@ -189,9 +189,9 @@ public class OptionsMenu extends Menu {
         });
     }
 
-    /** A new player erases the run, so the game asks first, in the words from RunText. */
+    /** A new player erases the run, so the game asks first. */
     private void confirmReset() {
-        Dialog dialog = new Dialog(RunText.CONFIRM_TITLE, GdxGame.getUiService().getSkin()) {
+        Dialog dialog = new Dialog(Text.get("new_run.title"), GdxGame.getUiService().getSkin()) {
             @Override
             protected void result(Object object) {
                 if(!object.equals(0)) return;
@@ -199,10 +199,10 @@ public class OptionsMenu extends Menu {
                 backButtonPressed = true;
             }
         };
-        dialog.text(RunText.CONFIRM_MESSAGE);
+        dialog.text(Text.get("new_run.message"));
         dialog.getContentTable().pad(16);
-        TextButton erase = new TextButton(RunText.ERASE, GdxGame.getUiService().getSkin()),
-                cancel = new TextButton(RunText.CANCEL, GdxGame.getUiService().getSkin());
+        TextButton erase = new TextButton(Text.get("new_run.confirm"), GdxGame.getUiService().getSkin()),
+                cancel = new TextButton(Text.get("common.cancel"), GdxGame.getUiService().getSkin());
         dialog.button(erase, 0).button(cancel, 1); //the last one is also what Escape and a gamepad's B press
         dialog.getButtonTable().getCell(erase).size(150, 44).pad(8);
         dialog.getButtonTable().getCell(cancel).size(150, 44).pad(8);

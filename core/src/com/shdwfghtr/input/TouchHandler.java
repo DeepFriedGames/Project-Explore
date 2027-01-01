@@ -22,6 +22,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ControllerService;
+import com.shdwfghtr.asset.Text;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
 
@@ -30,8 +31,8 @@ import java.util.HashMap;
 public class TouchHandler extends InputHandler {
     private static final Button ARROW_UP = new TouchButton("button_arrow_up"), ARROW_DOWN = new TouchButton("button_arrow_down"),
             ARROW_LEFT = new TouchButton("button_arrow_left"), ARROW_RIGHT = new TouchButton("button_arrow_right"),
-            CIRCLE_UP = new TouchButton("button_circle", "Y"), CIRCLE_DOWN = new TouchButton("button_circle", "A"),
-            CIRCLE_LEFT = new TouchButton("button_circle", "X"), CIRCLE_RIGHT = new TouchButton("button_circle", "B"),
+            CIRCLE_UP = new TouchButton("button_circle", "pad.y"), CIRCLE_DOWN = new TouchButton("button_circle", "pad.a"),
+            CIRCLE_LEFT = new TouchButton("button_circle", "pad.x"), CIRCLE_RIGHT = new TouchButton("button_circle", "pad.b"),
             BAR_LEFT = new TouchButton("button_bar", "icon_pause"), BAR_RIGHT = new TouchButton("button_bar", "icon_back");
 
     public static final float MIN_SIZE = 8, MAX_SIZE = 96;
@@ -288,7 +289,7 @@ public class TouchHandler extends InputHandler {
                 return arrow;
             }
             if(symbol.startsWith("icon")) return new Image(GdxGame.getTextureAtlasService().findUIRegion(symbol));
-            return new Label(symbol, GdxGame.getUiService().getSkin());
+            return new Label(Text.get(symbol), GdxGame.getUiService().getSkin());
         }
 
         @Override
@@ -305,7 +306,7 @@ public class TouchHandler extends InputHandler {
             } else {
                 BitmapFont font = GdxGame.getUiService().getBodyFont();
                 font.getData().setScale(1.6f * scale);
-                UserInterfaceService.GLYPH.setText(font, symbol, new Color(1, 1, 1, getColor().a * parentAlpha), 0, Align.left, false);
+                UserInterfaceService.GLYPH.setText(font, Text.get(symbol), new Color(1, 1, 1, getColor().a * parentAlpha), 0, Align.left, false);
                 font.draw(batch, UserInterfaceService.GLYPH, getX() + (getWidth() - UserInterfaceService.GLYPH.width) / 2, getY() + (getHeight() + UserInterfaceService.GLYPH.height) / 2);
                 font.getData().setScale(1);
             }

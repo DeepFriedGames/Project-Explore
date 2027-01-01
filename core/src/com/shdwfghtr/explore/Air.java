@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.entity.Player;
+import com.shdwfghtr.asset.Text;
 
 /** The player's oxygen, and what a planet's air does to them. Everything is counted in game steps, so it's the same
  *  at any frame rate and stands still while the game is paused. Each World has its own, so landing starts afresh.
@@ -58,7 +59,7 @@ public class Air {
         breath += 1.0 / (Atmosphere.DRAIN_STEPS + Atmosphere.DRAIN_STEPS_PER_ARMOR * Math.max(player.armor, 0));
         if(breath < 1 - 1e-9) return;
         breath -= 1;
-        if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_OXYGEN);
+        if(!Cheats.noDamage) player.loseHealth(1, DeathCause.OXYGEN);
         player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
     }
 
@@ -67,7 +68,7 @@ public class Air {
         if(world.getAtmosphere() != Atmosphere.NONE || isSealed(player)) return;
         leakLeft = Atmosphere.LEAK_STEPS; //a new hit starts the time again
         puff(player);
-        if(!toldOfLeak) GdxGame.getUiService().addMessage(Messages.SUIT_LEAK);
+        if(!toldOfLeak) GdxGame.getUiService().addMessage(Text.get("message.suit_leak"));
         toldOfLeak = true;
     }
 
@@ -81,7 +82,7 @@ public class Air {
         leakLeft--;
         if(++leakSteps >= Atmosphere.LEAK_STEPS_PER_UNIT) {
             leakSteps = 0;
-            if(!Cheats.noDamage) player.loseHealth(1, RunText.CAUSE_LEAK);
+            if(!Cheats.noDamage) player.loseHealth(1, DeathCause.SUIT_LEAK);
             player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
             puff(player);
         }
@@ -101,7 +102,7 @@ public class Air {
         player.armor--;
         GdxGame.getAudioService().playSound("armor");
         sparks.crackle();
-        if(!toldOfPressure) GdxGame.getUiService().addMessage(Messages.PRESSURE);
+        if(!toldOfPressure) GdxGame.getUiService().addMessage(Text.get("message.pressure"));
         toldOfPressure = true;
     }
 

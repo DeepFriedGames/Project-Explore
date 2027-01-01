@@ -1,10 +1,19 @@
 package com.shdwfghtr.explore;
 
+import com.shdwfghtr.FakeGdx;
+import com.shdwfghtr.asset.Text;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
 public class ShortNumberTest {
+    @BeforeClass
+    public static void loadText() {
+        FakeGdx.install();
+        Text.load();
+    }
+
     @Test
     public void smallNumbersAreWrittenInFull() {
         assertEquals("0", ShortNumber.format(0));

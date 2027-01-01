@@ -9,10 +9,10 @@ import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
+import com.shdwfghtr.asset.Text;
 
 public class Boss extends Enemy {
     private static final String ARMOR = "item_armor_up", OXYGEN_TANK = "item_oxygen_tank"; //its prizes
@@ -114,7 +114,7 @@ public class Boss extends Enemy {
         final long payment = Economy.getBossPayment(world);
         DataService.setBossBeaten(world, prizeX, prizeY, payment);
         if(DataService.isBossNewsOwed()) {
-            GdxGame.getUiService().addMessage(Messages.BOTH_BOSSES);
+            GdxGame.getUiService().addMessage(Text.get("message.both_bosses"));
             DataService.setBossNewsTold();
         }
         final Boss boss = this;

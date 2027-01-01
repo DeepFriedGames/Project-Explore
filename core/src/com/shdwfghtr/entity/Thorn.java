@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.explore.DeathCause;
 import com.shdwfghtr.explore.Tile;
 import com.shdwfghtr.explore.World;
 
@@ -163,7 +163,7 @@ public class Thorn extends Entity {
     @Override
     public void collideWith(Entity e) {
         if(phase == Phase.RISE && e == Player.CURRENT)
-            Player.CURRENT.hit(this, DAMAGE, RunText.cause(getName()));
+            Player.CURRENT.hit(this, DAMAGE, DeathCause.of(getName()));
     }
 
     @Override

@@ -35,6 +35,7 @@ public class ControllerServiceTest {
     @Before
     public void setUp() {
         FakeGdx.install();
+        Text.load();
         controls = FakeGdx.preferences("controls");
         controls.clear();
         controls.flush();

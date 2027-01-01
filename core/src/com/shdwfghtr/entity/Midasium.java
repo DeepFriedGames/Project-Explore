@@ -9,8 +9,8 @@ import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.World;
+import com.shdwfghtr.asset.Text;
 
 /** A piece of gold to pick up. It's counted, and never becomes an item in the inventory. */
 public class Midasium extends Item {
@@ -104,7 +104,7 @@ public class Midasium extends Item {
         pay(world);
         GoldFlecks.count(DataService.getMidasium() - before);
         GdxGame.getAudioService().playSound("item", 0.6f);
-        if(first) GdxGame.getUiService().addMessage(Messages.FIRST_MIDASIUM);
+        if(first) GdxGame.getUiService().addMessage(Text.get("message.first_midasium"));
         Rectangle box = getBoundingRectangle();
         int size = GoldFlecks.sizeOfFind(value);
         for(int i = 0; i < GoldFlecks.COUNTS[size]; i++) {

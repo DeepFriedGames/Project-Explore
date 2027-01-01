@@ -85,7 +85,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - **Anti-Gravity Field Generator:** only gravity, never air.
 - **Nothing they sell stops oxygen from running out.** Only armor slows it down.
 
-**Starting numbers, to tune by playing** (all in `Atmosphere.java`; the words are in `Messages.java`)
+**Starting numbers, to tune by playing** (all in `Atmosphere.java`; the words are in `text.properties`)
 
 | Number | Start with |
 |---|---|

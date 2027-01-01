@@ -6,7 +6,7 @@ import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
-import com.shdwfghtr.explore.RunText;
+import com.shdwfghtr.explore.DeathCause;
 import com.shdwfghtr.explore.World;
 
 /**
@@ -58,7 +58,7 @@ public class Gnats extends Enemy {
         super.collideWith(e);
         if(e instanceof Player && !e.hurt) {
             GdxGame.getAudioService().playSound("gnat", 0.4f, 1, (getCenterX() - e.getCenterX()) / 16f);
-            ((Player) e).loseHealth(2, RunText.cause(getName()));
+            ((Player) e).loseHealth(2, DeathCause.of(getName()));
             e.takeDamage(0);
         }
     }
