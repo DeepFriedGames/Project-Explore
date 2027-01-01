@@ -6,6 +6,7 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlParser;
 
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -13,6 +14,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** One room, as drawn in a file in assets/map. docs/ROOMS.md describes the format. The first row is the top one. */
 public final class RoomFile {
@@ -25,6 +28,7 @@ public final class RoomFile {
     public static final int LEFT = 1, RIGHT = 2, UP = 4, DOWN = 8, ALL_SIDES = LEFT | RIGHT | UP | DOWN;
     private static final List<String> SIDES = Arrays.asList("left", "right", "up", "down"); //in the same order
     private static final Map<String, RoomFile> ROOMS = new HashMap<String, RoomFile>();
+    private static final Map<String, List<RoomFile>> GROUPS = new HashMap<String, List<RoomFile>>(); //by folder and group
 
     /** What a room's own legend says about one place, beyond what its symbol says. */
     static final class Detail {
@@ -42,6 +46,10 @@ public final class RoomFile {
     }
 
     public final String kind;
+    final String name;
+    /** The rooms that the game picks one from: "hall" and "shaft", or else the start of the name, which says what it's
+     *  for, such as "itemA" or "doorL". Null for a room that doesn't say its kind. */
+    public final String group;
     static final int USUAL_WEIGHT = 100;
     /** How often it's picked, in hundredths: 10 is a tenth as often as the usual. */
     final int weight;
@@ -53,6 +61,39 @@ public final class RoomFile {
     /** Only looks, in front of the creatures and behind everything. */
     final char[][] foreground, background;
     final Detail[][] details = new Detail[Sector.HEIGHT][Sector.WIDTH]; //mostly null
+
+    /** All rooms of a group, in no order that matters.
+     *  @param folder "" for the game's own */
+    static synchronized List<RoomFile> getGroup(String folder, String group) {
+        if(!GROUPS.containsKey(folder)) {
+            GROUPS.put(folder, Collections.<RoomFile>emptyList()); //the folder has been read
+            for(String name : list(folder))
+                try {
+                    RoomFile room = get(name);
+                    if(room.group == null) throw new IllegalArgumentException("map/" + name + ".toml: it doesn't say its kind");
+                    List<RoomFile> rooms = GROUPS.get(folder + room.group);
+                    if(rooms == null) GROUPS.put(folder + room.group, rooms = new ArrayList<RoomFile>());
+                    rooms.add(room);
+                } catch(IllegalArgumentException e) {
+                    System.out.println("left out a room with a mistake: " + e.getMessage()); //or loading would never end
+                }
+        }
+        List<RoomFile> rooms = GROUPS.get(folder + group);
+        return rooms == null ? Collections.<RoomFile>emptyList() : rooms;
+    }
+
+    /** The names of all rooms in a folder. Nothing can look into a folder inside the game's jar, so the desktop build
+     *  puts a list there (desktop/build.gradle). */
+    private static List<String> list(String folder) {
+        List<String> names = new ArrayList<String>();
+        for(FileHandle file : Legend.file(folder).list())
+            if(file.name().endsWith(".toml") && !file.name().startsWith("_")) names.add(folder + file.nameWithoutExtension());
+        if(names.isEmpty())
+            for(String name : Legend.file("_rooms.txt").readString("UTF-8").split("\n"))
+                if(name.startsWith(folder) && name.indexOf('/') == folder.length() - 1) names.add(name);
+        Collections.sort(names);
+        return names;
+    }
 
     /** The room with this name, such as "hall3". Each file is read once. */
     static synchronized RoomFile get(String name) {
@@ -78,6 +119,7 @@ public final class RoomFile {
 
     /** @param name for messages about mistakes */
     public RoomFile(String name, Reader reader) {
+        this.name = name;
         try {
             UnmodifiableConfig file = new TomlParser().parse(reader);
             checkKeys(file, KEYS);
@@ -119,9 +161,25 @@ public final class RoomFile {
                     placeThing(x, y, legend);
                 }
             joinPatches();
+            group = kind == null ? null : findGroup(name.substring(name.lastIndexOf('/') + 1), kind);
         } catch(RuntimeException e) {
             throw new IllegalArgumentException("map/" + name + ".toml: " + e.getMessage(), e);
         }
+    }
+
+    /** A hall or shaft can have any name that doesn't look like another kind. check_rooms.py has the same rules. */
+    private static String findGroup(String name, String kind) {
+        if(kind.equals("hall") || kind.equals("shaft")) {
+            for(String other : new String[]{"hall", "shaft", "item", "boss", "start", "door", "dead"})
+                if(!other.equals(kind) && name.startsWith(other)) throw new IllegalArgumentException("the name of a " + kind + " can't start with " + other);
+            return kind;
+        }
+        String start = kind.equals("item") ? "item[A-Z]" : kind.equals("door") ? "door[LRUD]" : kind.equals("wall") ? "dead[RD]"
+                : kind.equals("boss") ? "boss[0-9]$" : kind.equals("start") || kind.equals("dead") ? kind : null;
+        if(start == null) throw new IllegalArgumentException("no kind is called " + kind);
+        Matcher matcher = Pattern.compile(start).matcher(name);
+        if(!matcher.lookingAt()) throw new IllegalArgumentException("the name of this kind has to start with " + start);
+        return matcher.group();
     }
 
     /** Whether it may be on planets of this type, as numbered by World.getType. */

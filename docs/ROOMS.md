@@ -10,7 +10,7 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 
 | Key | What it is |
 |---|---|
-| `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door`, `wall` or `dead`. It has to match the file name |
+| `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door`, `wall` or `dead`. For all but a hall or shaft, the file name starts with what it's for |
 | `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them |
 | `weight` | How often it's picked, compared with the usual 1. From 0.01 to 1000 |
 | `doors` | The sides where a door may go: any of `["left", "right", "up", "down"]`. Leave it out for all of them |
@@ -19,6 +19,10 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 | `foreground` | Only looks, in front of the player and the creatures |
 | `background` | Only looks, behind everything. The game darkens it, so it never looks like ground |
 | `[legend]` | Symbols of this room's own. Always last |
+
+**Names.** A hall or shaft can have any name, such as `acid-crumble`, in small letters, numbers and `-`. It can't start with the word for another kind. The other kinds need a start that says what they're for, and anything can follow: `itemA-vault`, `doorL1`, `deadR-rubble`, `start1`. A boss room is exactly `boss` and the number of its planet type. Names that start with `_` aren't rooms.
+
+**How the game picks.** Each room that fits a place draws a number from the planet's seed, the place and its own name, and the best one wins. So a new room only takes the places that it wins. On 60 planets with one more hall, all other rooms stayed as they were. A new name counts as a new room. Gold, creatures and switches draw their numbers from their own place too.
 
 `worlds` and `weight` only work for halls, shafts, item rooms and start rooms, and `doors` only for halls and shafts.
 
@@ -104,7 +108,7 @@ What's left is in the issues. Take them in this order, one for each branch.
 | 3. Rooms say which worlds they fit, and how often | Done |
 | 4. Wildcards, filled by the wave function | Done |
 | 5. More tiles in each planet's row | [#254](https://github.com/DeepFriedGames/Project-Explore/issues/254) |
-| 6. Rooms with real names, where a new one doesn't change every planet | [#255](https://github.com/DeepFriedGames/Project-Explore/issues/255) |
+| 6. Rooms with real names, where a new one doesn't change every planet | Done |
 | 7. Water, lava and acid | [#256](https://github.com/DeepFriedGames/Project-Explore/issues/256) |
 | 8. Gates that a switch opens inside a room | [#257](https://github.com/DeepFriedGames/Project-Explore/issues/257) |
 | 9. A room editor: Tiled, and a quick preview | [#258](https://github.com/DeepFriedGames/Project-Explore/issues/258) |
@@ -112,7 +116,7 @@ What's left is in the issues. Take them in this order, one for each branch.
 
 ## Rules for changing it
 
-1. **The same seeds have to give the same planets,** unless the change is meant to alter them. If it is, raise `SAVE_VERSION` in `DataService.java`.
+1. **The same seeds have to give the same planets,** unless the change is meant to alter them. If it is, raise `SAVE_VERSION` in `DataService.java`. A new or changed room also alters the places where it is, so raise it in a release that has any.
 2. **Read rooms in two places only:** `RoomFile.java` for the game, and `Room` in `tools/rooms/check_rooms.py` for the tools. Change both together. `RoomFileTest` and the checker both read every room.
 3. **Never list symbols in code.** Ask `Tile` or `Legend` what one does. `Letter` has the few that the code looks for.
 4. Run `check_rooms.py`, `./gradlew check` and the `soak-worlds` skill, before and after.

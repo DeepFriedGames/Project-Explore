@@ -13,13 +13,17 @@ import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Reads, writes and dresses rooms in the game's text format. The first row is the top one. */
 public class Rooms {
     public static final int WIDTH = Sector.WIDTH, HEIGHT = Sector.HEIGHT;
 
     private final File folder;
+    private final Map<String, RoomFile> files = new HashMap<>();
 
     public Rooms(File folder) {
         this.folder = folder;
@@ -34,7 +38,18 @@ public class Rooms {
         return readFile(name).doors;
     }
 
-    private RoomFile readFile(String name) {
+    /** What the game picks it for, as in RoomFile. */
+    public String getGroup(String name) {
+        return readFile(name).group;
+    }
+
+    private synchronized RoomFile readFile(String name) {
+        RoomFile file = files.get(name);
+        if(file == null) files.put(name, file = parse(name));
+        return file;
+    }
+
+    private RoomFile parse(String name) {
         try (Reader reader = new InputStreamReader(new FileInputStream(new File(folder, name + ".toml")), "UTF-8")) {
             return new RoomFile(name, reader);
         } catch(IOException e) {
@@ -42,11 +57,20 @@ public class Rooms {
         }
     }
 
-    /** All rooms of a kind, such as "hall". They're numbered from 0 without gaps, as in the game. */
-    public List<char[][]> readAll(String kind) {
+    /** The names of all rooms of a group, such as "hall" or "doorL". hall2 comes before hall10. */
+    public List<String> getNames(String group) {
+        List<String> names = new ArrayList<>();
+        for(String file : folder.list())
+            if(file.endsWith(".toml") && !file.startsWith("_")) names.add(file.substring(0, file.length() - 5));
+        names.removeIf(name -> !group.equals(getGroup(name)));
+        names.sort(Comparator.comparing((String name) -> name.replaceAll("[0-9]+$", "")).thenComparing(String::length).thenComparing(name -> name));
+        return names;
+    }
+
+    /** All rooms of a group, in the same order. */
+    public List<char[][]> readAll(String group) {
         List<char[][]> rooms = new ArrayList<>();
-        while(new File(folder, kind + rooms.size() + ".toml").exists())
-            rooms.add(read(kind + rooms.size()));
+        for(String name : getNames(group)) rooms.add(read(name));
         return rooms;
     }
 

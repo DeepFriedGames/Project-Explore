@@ -17,7 +17,7 @@ public class DataService {
     /** RAISE THIS NUMBER by one in any release where an older save would no longer fit: items, doors and gold blocks
      *  are saved by their place on a planet, so that means any change to room files, to how planets or star systems
      *  are made, or to the names that things are saved under. Players with an older save then start a new run. */
-    public static final int SAVE_VERSION = 4;
+    public static final int SAVE_VERSION = 5;
 
     /** Forgets everything, for a new player. */
     public static void reset() {

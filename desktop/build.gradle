@@ -14,6 +14,12 @@ project.ext.assetsDir = new File("../android/assets")
 processResources {
     from("../android/res/drawable-mdpi/ic_launcher.png") { into "icon"; rename { "icon48.png" } }
     from("../android/res/drawable-xhdpi/ic_launcher.png") { into "icon"; rename { "icon96.png" } }
+    // the game can't look into a folder inside its own jar, so this tells it which rooms there are
+    doLast {
+        def map = new File(destinationDir, "map")
+        def rooms = fileTree(map) { include "**/*.toml"; exclude "**/_*" }.collect { map.toPath().relativize(it.toPath()).toString() }
+        new File(map, "_rooms.txt").setText(rooms.collect { it.replace("\\", "/").replace(".toml", "") }.sort().join("\n") + "\n", "UTF-8")
+    }
 }
 
 // macOS only lets the first thread of a program open a window

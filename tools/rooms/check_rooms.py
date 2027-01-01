@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check Project-Explore room files. No installs needed.
   check_rooms.py                    check every room in android/assets/map
-  check_rooms.py hall39 shaft3      check only these (still read against all door pieces)
-  check_rooms.py --show hall39      also draw each room with its problem doors in place
+  check_rooms.py acid-crumble hall3 check only these (still read against all door pieces)
+  check_rooms.py --show acid-crumble also draw each room with its problem doors in place
   check_rooms.py --dir DIR ...      use another folder of rooms
   check_rooms.py --plain OUT        write every room as plain text to OUT, for paths.sh, and check nothing
   check_rooms.py --solid            print the solid symbols, for paths.sh
@@ -21,18 +21,24 @@ THINGS = {e["thing"]: s for s, e in LEGEND.items() if "thing" in e}
 SOLID = {s for s, e in LEGEND.items() if e.get("solid")}
 OPENABLE = {s for s, e in LEGEND.items() if e.get("breaks")}  # by shooting, or by landing on it
 MIRROR = {s: e["mirror"] for s, e in LEGEND.items() if "mirror" in e}
-NOT_ROOMS = {"_legend", "_template"}
-KINDS = r"(hall|shaft|start|boss|item[A-Z]|door[LRUD]|deadR|deadD|dead)(\d+)$"
+# How the name of each kind starts, except for a hall or shaft, which can have any other name. RoomFile.java has the same rules
+STARTS = {"item": "item[A-Z]", "door": "door[LRUD]", "wall": "dead[RD]", "boss": "boss[0-6]$", "start": "start", "dead": "dead(?![RD])"}
+RESERVED = ("hall", "shaft", "item", "boss", "start", "door", "dead")
 DOORS = {"L": (0, 8), "R": (W - 1, 8), "U": (7, 0), "D": (7, H - 1)}  # where each kind has its D: column and row
 LAYERS = ("tiles", "foreground", "background")
 WORLDS = ["terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"]  # in the order of World.getType
 SIDES = {"left": "L", "right": "R", "up": "U", "down": "D"}
 KEYS = {"kind", "worlds", "weight", "doors", "idea", "legend", *LAYERS}
 
-def kind_of(name):
-    """What the kind in the file has to say for a file with this name."""
-    k = re.sub(r"\d+$", "", name)
-    return "item" if k.startswith("item") else "door" if k.startswith("door") else {"deadR": "wall", "deadD": "wall"}.get(k, k)
+def group_of(name, kind):
+    """What the game picks this room for, such as "hall" or "itemA", and what's wrong with its name."""
+    if kind in ("hall", "shaft"):
+        other = next((r for r in RESERVED if r != kind and name.startswith(r)), None)
+        return kind, f"the name of a {kind} can't start with {other}" if other else None if re.fullmatch("[a-z0-9-]+", name) else "use only small letters, numbers and - in the name"
+    if kind not in STARTS: return None, "needs a kind: hall, shaft, " + ", ".join(STARTS)
+    m = re.match(STARTS[kind], name)
+    if not m: return None, f"the name of this kind has to start like {STARTS[kind].split('(')[0].rstrip('$')}"
+    return m[0], None if re.fullmatch("[a-z0-9-]*", name[m.end():]) else "use only small letters, numbers and - in the rest of the name"
 
 def stand_in(tile):
     """The symbol of a tile. One without a symbol counts as the usual one that does the same."""
@@ -42,10 +48,12 @@ def stand_in(tile):
 class Room:
     """A room as the game sees it (RoomFile.java), in the symbols of _legend.toml. Mistakes are kept, not raised."""
     def __init__(self, path):
-        self.errors = []; self.file = {}; self.doors = "LRUD"; self.rows = [" " * W] * H; err = self.errors.append
+        self.errors = []; self.file = {}; self.group = None; self.doors = "LRUD"; self.rows = [" " * W] * H; err = self.errors.append
         try:
             with open(path, "rb") as f: self.file = tomllib.load(f)
         except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e: err(f"isn't valid TOML: {e}"); return
+        self.group, wrong = group_of(os.path.basename(path)[:-5], self.file.get("kind"))
+        if wrong: err(wrong)
         for k in sorted(set(self.file) - KEYS): err(f"nothing uses '{k}'")
         if self.file.keys() & {"worlds", "weight"} and self.file.get("kind") not in ("hall", "shaft", "item", "start"):
             err("only a hall, shaft, item or start room can have worlds or a weight")
@@ -123,7 +131,7 @@ class Room:
                 g[at][m] = c; seen |= set(cells)
 
 def read_all(folder):
-    return {f[:-5]: Room(os.path.join(folder, f)) for f in sorted(os.listdir(folder)) if f.endswith(".toml") and f[:-5] not in NOT_ROOMS}
+    return {f[:-5]: Room(os.path.join(folder, f)) for f in sorted(os.listdir(folder)) if f.endswith(".toml") and not f.startswith("_")}
 
 def place(grid, lines, flip_x=False, flip_y=False):
     """Same rules as Sector.addTiles: a space keeps what is there, anything else replaces it."""
@@ -165,11 +173,11 @@ def doorway(g, side):
     """Where you come in on this side: the open tiles of that edge."""
     return [(x, y) for x, y in EDGE[side] if stands(g, x, y)]
 
-def count(pieces, kind): return [kind + str(i) for i in itertools.takewhile(lambda i: kind + str(i) in pieces, itertools.count())]
+def of_group(rooms, group): return [n for n, r in rooms.items() if r.group == group]
 
-def blocked_ways(name, pieces, doors="LRUD"):
+def blocked_ways(name, pieces, rooms):
     """Every way the generator may dress this room with doors on these sides, looking for two entrances with no path between them."""
-    hall = name.startswith("hall"); L, R, U, D, dR, dD = (count(pieces, k) for k in ("doorL", "doorR", "doorU", "doorD", "deadR", "deadD"))
+    hall = rooms[name].group == "hall"; doors = rooms[name].doors; L, R, U, D, dR, dD = (of_group(rooms, k) for k in ("doorL", "doorR", "doorU", "doorD", "deadR", "deadD"))
     choices = {"left": [("open", None)] + [("door", p) for p in L] + [("dead", p) for p in dR],
                "right": [("open", None)] + [("door", p) for p in R] + [("dead", p) for p in dR],
                "top": [("none", None)] + [("door", p) for p in U], "bottom": [("none", None)] + [("door", p) for p in D]} if hall else \
@@ -195,7 +203,7 @@ def blocked_ways(name, pieces, doors="LRUD"):
                 why[key] += 1; example.setdefault(key, (g, ", ".join(f"{s} {p or 'opening'}" for s, (k, p) in sides if k != "none")))
     return total, bad, why, example
 
-def looks(name, lines):
+def looks(group, lines):
     """What the owner asked for (#206): midasium set in rock, 1 or 2 at a time, and more than one kind of block."""
     g = [(l + " " * W)[:W] for l in (lines + [""] * H)[:H]]; gold = {(x, y) for y in range(H) for x in range(W) if g[y][x] == "@"}
     sides = lambda x, y: [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
@@ -210,7 +218,7 @@ def looks(name, lines):
             for n in sides(*at):
                 if n in left: left.remove(n); todo.append(n)
         if size > 2: yield f"{size} blocks of midasium touch; 1 or 2 at a time is usual"
-    if re.match("hall|shaft", name):
+    if group in ("hall", "shaft"):
         if len(gold) > 2: yield f"{len(gold)} blocks of midasium; hand-made halls and shafts have 2 at most"
         inside = [c for y in range(1, H - 1) for c in g[y][1:W - 1] if c in SOLID and c not in "@+"]
         kinds = collections.Counter(inside)
@@ -219,21 +227,16 @@ def looks(name, lines):
 
 def check(name, pieces, rooms):
     out = []; err = lambda m: out.append(("ERROR", m)); warn = lambda m: out.append(("WARN", m))
-    m = re.match(KINDS, name)
-    if not m: return [("ERROR", "file name must be a room kind and a number, like hall39 or itemB2")], None
-    kind, num = m[1], int(m[2]); lines = pieces[name]; text = "".join(lines)
+    kind = rooms[name].group or ""; lines = pieces[name]; text = "".join(lines)
     for e in rooms[name].errors: err(e)
-    if rooms[name].file.get("kind") != kind_of(name): err(f'needs kind = "{kind_of(name)}", to match its name')
-    if kind == "boss":
-        if num > 6: err("boss files are numbered by planet type, 0 to 6")
-    elif num and kind + str(num - 1) not in pieces: err(f"{kind}{num - 1} is missing, so the game never finds this file: numbers must have no gaps")
+    if not kind: return out, None
     for c in sorted(set(text)):
         if "later" in LEGEND.get(c, {}): warn(f"'{c}' {LEGEND[c]['later']}")
-    for m in looks(name, lines): warn(m)
+    for m in looks(kind, lines): warn(m)
     if kind == "start" and text.count("S") != 1: err("a start room needs exactly one S")
     if kind != "start" and "S" in text: err("S belongs only in a start room")
-    if kind == "boss" and text.count("$") != 1: err("a boss room needs exactly one $")
-    if kind != "boss" and "$" in text: err("$ belongs only in a boss room")
+    if kind.startswith("boss") and text.count("$") != 1: err("a boss room needs exactly one $")
+    if not kind.startswith("boss") and "$" in text: err("$ belongs only in a boss room")
     if kind.startswith("item") and not any(c.isupper() and c not in "SDI" for c in text) and kind[4] not in "I": err("no reward in this item room")
     if kind.startswith("door"):
         x, y = DOORS[kind[4]]
@@ -242,7 +245,7 @@ def check(name, pieces, rooms):
         if any(lines[r][c] not in "D!" for c, r in gap): err("the doorway has to be clear: " + ("rows 6-8 of" if kind[4] in "LR" else "columns 7-9 of") + " its side need ! beside the D")
     result = None
     if kind in ("hall", "shaft"):
-        result = blocked_ways(name, pieces, rooms[name].doors); total, bad, why, _ = result
+        result = blocked_ways(name, pieces, rooms); total, bad, why, _ = result
         if bad:
             worst = ", ".join(f"{k}" for k, _ in why.most_common(3))
             err(f"can trap the player: {bad} of {total} door layouts ({100 * bad / total:.0f}%) have no way through. Mostly: {worst}. If one side is to blame, leave it out of the room's doors")
@@ -260,12 +263,12 @@ def main():
         if bad: sys.exit("\n".join(bad))
         os.makedirs(a.plain, exist_ok=True)
         for n, rows in pieces.items():
-            with open(os.path.join(a.plain, n + ".toml"), "w", newline="\n") as f: f.write("\n".join(rows) + "\n" + rooms[n].doors + "\n")  # the last line is the sides where doors may go
+            with open(os.path.join(a.plain, n + ".toml"), "w", newline="\n") as f: f.write("\n".join(rows) + "\n" + rooms[n].doors + "\n" + rooms[n].group + "\n")  # the last lines are the sides where doors may go, and what it's picked for
         return
-    names = [os.path.basename(r).replace(".toml", "") for r in a.rooms] or sorted(pieces, key=lambda n: (re.sub(r"\d", "", n), int(re.sub(r"\D", "", n) or 0)))
+    names = [os.path.basename(r).replace(".toml", "") for r in a.rooms] or sorted(pieces, key=lambda n: (re.sub(r"\d+$", "", n), len(n), n))
     errors = 0
     for side in DOORS:  # else the rooms would only be tried without them
-        if a.dir == MAP and f"door{side}0" not in pieces: print(f"ERROR door{side}0 is missing: every side needs its own door"); errors += 1
+        if a.dir == MAP and not of_group(rooms, "door" + side): print(f"ERROR door{side} is missing: every side needs its own door"); errors += 1
     for n in names:
         if n not in pieces: print(f"ERROR {n}: no such file in {os.path.normpath(a.dir)}"); errors += 1; continue
         found, result = check(n, pieces, rooms)

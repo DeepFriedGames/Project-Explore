@@ -12,15 +12,15 @@ public class RoomPaths {
         Rooms doors = new Rooms(new File(args[0])), rooms = new Rooms(new File(args[1]));
         List<String> names = new ArrayList<>(Arrays.asList(args).subList(2, args.length));
         boolean pairsOnly = names.remove("--pairs"), quick = names.remove("--quick");
-        if (names.isEmpty()) for (String kind : new String[]{"hall", "shaft"}) for (int i = 0; i < rooms.readAll(kind).size(); i++) names.add(kind + i);
+        if (names.isEmpty()) for (String kind : new String[]{"hall", "shaft"}) names.addAll(rooms.getNames(kind));
         Layouts layouts = new Layouts(doors); // every room on its own, so they can run at the same time
-        if (!pairsOnly) names.parallelStream().map(name -> look(name, rooms.read(name), doorsOf(new File(args[1], name + ".toml")), layouts, quick)).forEachOrdered(System.out::print);
+        if (!pairsOnly) names.parallelStream().map(name -> look(name, rooms.read(name), rooms.getGroup(name).equals("hall"), doorsOf(new File(args[1], name + ".toml")), layouts, quick)).forEachOrdered(System.out::print);
         pairs(names, rooms, doors);
     }
 
-    static String look(String name, char[][] room, boolean[] allowed, Layouts layouts, boolean quick) {
+    static String look(String name, char[][] room, boolean hall, boolean[] allowed, Layouts layouts, boolean quick) {
         StringBuilder text = new StringBuilder();
-        boolean hall = name.startsWith("hall"); int in = hall ? JumpCheck.LEFT : JumpCheck.BOTTOM, out = hall ? JumpCheck.RIGHT : JumpCheck.TOP;
+        int in = hall ? JumpCheck.LEFT : JumpCheck.BOTTOM, out = hall ? JumpCheck.RIGHT : JumpCheck.TOP;
         Layouts.Layout plain = layouts.plain(room, hall); JumpCheck check = new JumpCheck(plain.room, plain.sides, 1, true);
         text.append("\n== " + name).append("\n");
         for (char[] row : room) text.append("  " + new String(row)).append("\n");
@@ -116,8 +116,8 @@ public class RoomPaths {
 
     /** Puts every shaft on top of and below every other one, and tries to climb through both and to fall back down. */
     static void pairs(List<String> names, Rooms rooms, Rooms doors) {
-        List<char[][]> shafts = new ArrayList<>(doors.readAll("shaft")); List<String> all = new ArrayList<>(); for (int i = 0; i < shafts.size(); i++) all.add("game's shaft" + i);
-        List<String> mine = new ArrayList<>(); for (String n : names) if (n.startsWith("shaft")) mine.add(n);
+        List<char[][]> shafts = new ArrayList<>(doors.readAll("shaft")); List<String> all = new ArrayList<>(); for (String n : doors.getNames("shaft")) all.add("game's " + n);
+        List<String> mine = new ArrayList<>(); for (String n : names) if (rooms.getGroup(n).equals("shaft")) mine.add(n);
         if (mine.isEmpty()) return;
         // a draft that's already in the game is only counted once
         for (String n : mine) { int same = all.indexOf("game's " + n); if (same >= 0 && Arrays.deepEquals(shafts.get(same), rooms.read(n))) { shafts.remove(same); all.remove(same); } shafts.add(rooms.read(n)); all.add(n); }

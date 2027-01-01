@@ -12,11 +12,12 @@ import org.junit.Test;
 import java.io.File;
 import java.io.StringReader;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
@@ -59,7 +60,7 @@ public class RoomFileTest {
                 String name = file.getName().replace(".toml", "");
                 if(file.isDirectory() || name.equals("_legend")) continue;
                 assertTrue(file + " isn't a TOML file", file.getName().endsWith(".toml"));
-                RoomFile.get(folder + name);
+                assertNotNull(name + " doesn't say its kind", name.startsWith("_") ? "" : RoomFile.get(folder + name).group);
                 count++;
             }
             assertTrue(count >= 20);
@@ -102,11 +103,51 @@ public class RoomFileTest {
         assertRefused("from 0.01", "kind = \"hall\"\nweight = 0.001\n" + tiles("1"));
         assertRefused("only a hall", "kind = \"boss\"\nweight = 2\n" + tiles("1"));
 
-        int[] counts = new int[3];
-        Random random = new Random(1);
-        for(int i = 0; i < 4000; i++) counts[WorldLoader.pick(new int[]{1, 0, 3}, random)]++;
-        assertEquals(0, counts[1]);
-        assertEquals(3, counts[2] / (float) counts[0], 0.3f);
+    }
+
+    private static RoomFile named(String name, String start) {
+        return new RoomFile(name, new StringReader(start + "\n" + tiles("1")));
+    }
+
+    private static void assertMisnamed(String why, String name, String kind) {
+        try {
+            named(name, "kind = \"" + kind + "\"");
+        } catch(IllegalArgumentException e) {
+            assertTrue(e.getMessage(), e.getMessage().contains(why));
+            return;
+        }
+        fail(name + " can't be the name of this kind: " + kind);
+    }
+
+    @Test
+    public void aHallCanHaveAnyName() {
+        assertEquals("hall", named("acid-crumble", "kind = \"hall\"").group);
+        assertEquals("shaft", named("undead-boss-item", "kind = \"shaft\"").group);
+        assertEquals("itemA", named("itemA-acid", "kind = \"item\"").group);
+        assertEquals("doorL", named("doorL0", "kind = \"door\"").group);
+        assertEquals("deadR", named("deadR-rubble", "kind = \"wall\"").group);
+        assertEquals("hall", named(Cheats.GENERATED_FOLDER + "acid-crumble", "kind = \"hall\"").group);
+        assertMisnamed("can't start with item", "item-hall", "hall");
+        assertMisnamed("can't start with hall", "hall-up", "shaft");
+        assertMisnamed("has to start with", "acid-crumble", "item");
+        assertMisnamed("has to start with", "boss-tower", "boss");
+        assertMisnamed("no kind is called", "acid-crumble", "tunnel");
+    }
+
+    /** A new room takes places from all the others, and they never swap among themselves. */
+    @Test
+    public void aNewRoomOnlyTakesThePlacesItWins() {
+        List<RoomFile> few = new ArrayList<RoomFile>();
+        for(int i = 0; i < 9; i++) few.add(named("hall" + i, "kind = \"hall\""));
+        List<RoomFile> more = new ArrayList<RoomFile>(few);
+        more.add(4, named("acid-crumble", "kind = \"hall\""));
+        int won = 0;
+        for(int place = 0; place < 10000; place++) {
+            RoomFile pick = WorldLoader.pick(more, PlaceSeed.at(1, place, 0));
+            if(pick.name.equals("acid-crumble")) won++;
+            else assertEquals(WorldLoader.pick(few, PlaceSeed.at(1, place, 0)), pick);
+        }
+        assertEquals(1000, won, 150);
     }
 
     @Test
@@ -128,10 +169,8 @@ public class RoomFileTest {
             for(String kind : new String[]{"hall", "shaft"})
                 for(int doors = 0; doors <= RoomFile.ALL_SIDES; doors++) {
                     int rooms = 0;
-                    for(int i = 0; RoomFile.exists(kind + i); i++) {
-                        RoomFile room = RoomFile.get(kind + i);
+                    for(RoomFile room : RoomFile.getGroup("", kind))
                         if(room.fits(type) && (room.takesDoors(doors, false) || room.takesDoors(doors, true))) rooms++;
-                    }
                     assertTrue("only " + rooms + " " + kind + "s take doors " + doors + " on " + World.getType(type), rooms >= 3);
                 }
     }
@@ -143,7 +182,7 @@ public class RoomFileTest {
         for(int type : World.TYPES)
             for(String kind : kinds) {
                 boolean any = false;
-                for(int i = 0; RoomFile.exists(kind + i); i++) any |= RoomFile.get(kind + i).fits(type);
+                for(RoomFile room : RoomFile.getGroup("", kind)) any |= room.fits(type);
                 assertTrue("no " + kind + " for " + World.getType(type), any);
             }
     }
@@ -200,13 +239,13 @@ public class RoomFileTest {
     /** @param x the column of the door's letter
      *  @param gapX the first of the three places of the doorway */
     private static void checkDoors(String kind, int x, int y, int gapX, int gapY) {
-        assertTrue("there's no " + kind + "0", RoomFile.exists(kind + 0));
-        for(int i = 0; RoomFile.exists(kind + i); i++) {
-            char[][] tiles = RoomFile.get(kind + i).tiles;
-            assertEquals(kind + i, Letter.DOOR, tiles[y][x]);
+        assertTrue("there's no " + kind, !RoomFile.getGroup("", kind).isEmpty());
+        for(RoomFile piece : RoomFile.getGroup("", kind)) {
+            char[][] tiles = piece.tiles;
+            assertEquals(piece.name, Letter.DOOR, tiles[y][x]);
             for(int n = 0; n < 3; n++) {
                 char c = gapX == 7 ? tiles[gapY][gapX + n] : tiles[gapY + n][gapX];
-                assertTrue(kind + i + " has " + c + " in the doorway", c == Letter.DOOR || c == Letter.ERASED);
+                assertTrue(piece.name + " has " + c + " in the doorway", c == Letter.DOOR || c == Letter.ERASED);
             }
         }
     }
@@ -223,19 +262,15 @@ public class RoomFileTest {
 
     @Test
     public void aRareRoomIsRare() {
-        int[] weights = new int[40], usual = new int[40], ones = new int[40], picked = new int[40];
-        Arrays.fill(weights, RoomFile.USUAL_WEIGHT);
-        Arrays.fill(usual, RoomFile.USUAL_WEIGHT);
-        Arrays.fill(ones, 1);
-        weights[7] = RoomFile.USUAL_WEIGHT / 10;
-        Random random = new Random(1);
-        for(int i = 0; i < 391000; i++) picked[WorldLoader.pick(weights, random)]++;
-        assertEquals(1000, picked[7], 150); //of 39.1 in all, it has 0.1
-        assertEquals(10000, picked[8], 500);
-        //without a rare room, planets stay as they were before weights could be this small
-        for(int seed = 0; seed < 100; seed++)
-            assertEquals(new Random(seed).nextInt(40), WorldLoader.pick(usual, new Random(seed)));
-        assertEquals(WorldLoader.pick(ones, new Random(5)), WorldLoader.pick(usual, new Random(5)));
+        List<RoomFile> rooms = new ArrayList<RoomFile>();
+        for(int i = 0; i < 39; i++) rooms.add(named("hall" + i, "kind = \"hall\""));
+        rooms.add(named("rare", "kind = \"hall\"\nweight = 0.1"));
+        rooms.add(named("common", "kind = \"hall\"\nweight = 3"));
+        Map<String, Integer> picked = new HashMap<String, Integer>();
+        for(int i = 0; i < 421000; i++) picked.merge(WorldLoader.pick(rooms, PlaceSeed.at(1, i, 0)).name, 1, Integer::sum);
+        assertEquals(1000, picked.get("rare"), 150); //of 42.1 in all, it has 0.1
+        assertEquals(10000, picked.get("hall8"), 500);
+        assertEquals(30000, picked.get("common"), 900);
     }
 
     /** A creature takes its disguise with it, in this room only and not in the next one from the same file. */

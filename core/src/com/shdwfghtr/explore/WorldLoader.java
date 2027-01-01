@@ -3,8 +3,9 @@ package com.shdwfghtr.explore;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.IntArray;
 
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
 
 public class WorldLoader implements Runnable {
@@ -12,7 +13,6 @@ public class WorldLoader implements Runnable {
     private static final int MAX_ADDED_DOORS = 6;
     private static final int MAX_PLANS = 60, MAX_ADDED_HALLS = 20, GOLD_ROUNDS = 4;
     private static final float MIN_LEFT = 0.9f; //of maxSectors
-    private static final HashMap<String, Integer> VARIATIONS = new HashMap<String, Integer>();
     //each planet starts with its own, because symmetric rooms keep the middle column of the room before them
     private int[][] noise = new int[Sector.HEIGHT][Sector.WIDTH];
     public long seed;
@@ -27,27 +27,15 @@ public class WorldLoader implements Runnable {
     private int nextTrialHall, nextTrialShaft;
     private final Array<Character> rewards = new Array<Character>(); //a letter of Room for each upgrade
 
-    private static int getNumberOfMapVariations(String name) {
-        if(VARIATIONS.containsKey(name))
-            return VARIATIONS.get(name);
-        else {
-            int n = 0;
-            while (RoomFile.exists(name + n))
-                n++;
-
-            VARIATIONS.put(name, n);
-            return n;
-        }
-    }
-
     @Override
     public void run() {
         world.random.setSeed(seed);
+        world.seed = seed;
         world.signs.setSeed(seed);
 
         //a planet type with no map for its boss doesn't get a boss room
         String boss = "boss" + world.index;
-        bossRoomMissing = !RoomFile.exists(boss) && getNumberOfMapVariations(boss) == 0;
+        bossRoomMissing = !RoomFile.exists(boss);
         Branches branches = generatePlan();
 
         //each sector's identity is procedurally generated.
@@ -62,21 +50,18 @@ public class WorldLoader implements Runnable {
 
                 String name = generateSectorName(x, y);
                 if(Cheats.usesGeneratedRooms()) name = mixInGenerated(name);
-                if (!name.contains("dead") || getChar(x + 1, y) != Room.NONE || getChar(x - 1, y) != Room.NONE || getChar(x, y + 1) != Room.NONE || getChar(x, y - 1) != Room.NONE)
-                    if(name.contains("start"))
+                if (!name.startsWith("dead") || getChar(x + 1, y) != Room.NONE || getChar(x - 1, y) != Room.NONE || getChar(x, y + 1) != Room.NONE || getChar(x, y - 1) != Room.NONE)
+                    if(name.startsWith("start"))
                         world.setSector(name, x, y, getChar(x + 1, y) == Room.HALL, false);
-                    else if(name.contains("boss") || name.contains("item"))
-                        if(name.contains("shaft"))
-                            world.setSector(name, x, y, false, (getChar(x, y - 1) == Room.SHAFT));
-                        else
-                            world.setSector(name, x, y, (getChar(x + 1, y) == Room.SHAFT || getChar(x + 1, y) == Room.HALL), false);
-                    else if(name.contains("new"))
+                    else if(name.startsWith("boss") || name.startsWith("item"))
+                        world.setSector(name, x, y, (getChar(x + 1, y) == Room.SHAFT || getChar(x + 1, y) == Room.HALL), false);
+                    else if(name.endsWith("_new"))
                         if(world.random.nextBoolean())
-                            world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.RANDOM));
+                            world.setSector(generateSector(x, y, 1, 1, name.startsWith("shaft"), Algorithm.RANDOM));
                         else
-                            world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.SYMMETRIC));
-                    else if(name.contains("tunnel"))
-                        world.setSector(generateSector(x, y, 1, 1, name.contains("shaft"), Algorithm.TUNNEL));
+                            world.setSector(generateSector(x, y, 1, 1, name.startsWith("shaft"), Algorithm.SYMMETRIC));
+                    else if(name.endsWith("_tunnel"))
+                        world.setSector(generateSector(x, y, 1, 1, name.startsWith("shaft"), Algorithm.TUNNEL));
                     else
                         world.setSector(name, x, y, isMirrored(name, x, y), false);
                 else
@@ -93,9 +78,8 @@ public class WorldLoader implements Runnable {
         climbs.addLedges(branches);
         world.switchSpots = climbs.findSwitchSpots();
         climbs.replaceNeededGold(); //first, so that addGold makes up for it
-        Random random = new Random(seed);
         for(int i = 0; i < GOLD_ROUNDS; i++) {
-            world.addedGold = climbs.addGold(random, branches);
+            world.addedGold = climbs.addGold(seed, branches);
             if(climbs.replaceNeededGold().isEmpty()) break; //or else there's less gold again
         }
         Wildcards.fill(world, seed);
@@ -185,9 +169,10 @@ public class WorldLoader implements Runnable {
         }
     }
 
-    private static Sector[] readPieces(String kind) {
-        Sector[] pieces = new Sector[getNumberOfMapVariations(kind)];
-        for(int i = 0; i < pieces.length; i++) pieces[i] = new Sector(kind + i, 0, 0, false, false);
+    private static Sector[] readPieces(String group) {
+        List<RoomFile> files = RoomFile.getGroup("", group);
+        Sector[] pieces = new Sector[files.size()];
+        for(int i = 0; i < pieces.length; i++) pieces[i] = new Sector(files.get(i).name, 0, 0, false, false);
         return pieces;
     }
 
@@ -432,55 +417,53 @@ public class WorldLoader implements Runnable {
         } else
             name = "dead";
 
-        int rooms = getNumberOfMapVariations(name);
-        if(rooms == 0) return name;
-        int[] weights = new int[rooms];
+        List<RoomFile> rooms = RoomFile.getGroup("", name);
+        if(rooms.isEmpty()) return name;
+        List<RoomFile> fitting = new ArrayList<RoomFile>();
         int doors = getDoorSides(x, y);
-        for(int i = 0; i < rooms; i++) {
-            try {
-                RoomFile room = RoomFile.get(name + i);
-                boolean takesDoors = room.takesDoors(doors, false) || room.takesDoors(doors, true);
-                weights[i] = room.fits(world.index) && takesDoors ? room.weight : 0;
-            } catch(IllegalArgumentException e) {
-                System.out.println("left out a room with a mistake: " + e.getMessage()); //or loading would never end
-            }
-        }
-        return name + pick(weights, world.random);
+        for(RoomFile room : rooms)
+            if(room.fits(world.index) && (room.takesDoors(doors, false) || room.takesDoors(doors, true))) fitting.add(room);
+        //if nothing fits, the planet needs a room all the same. Tests prevent it
+        return pick(fitting.isEmpty() ? rooms : fitting, PlaceSeed.at(seed, x, y)).name;
     }
 
-    /** One of these numbers, where a weight of 2 comes up twice as often as a 1, and a 0 never does. Only how they
-     *  compare matters: 100 and 200 give the same as 1 and 2, from the same random numbers. */
-    static int pick(int[] weights, Random random) {
-        int total = 0;
-        int unit = 0; //the largest number that goes into all of them
-        for(int weight : weights) {
-            total += weight;
-            for(int rest = weight; rest != 0; ) {
-                int next = unit % rest;
-                unit = rest;
-                rest = next;
-            }
+    /** One of these rooms, where a weight of 2 comes up twice as often as a 1. Each draws a number of its own, from the
+     *  place and its name, and the lowest wins. So a new room only takes the places where it wins, and changes no others.
+     *  Math.log could differ a little between devices, and StrictMath can't. */
+    static RoomFile pick(List<RoomFile> rooms, long place) {
+        RoomFile best = null;
+        double lowest = 0;
+        for(RoomFile room : rooms) {
+            double drawn = -StrictMath.log(PlaceSeed.toChance(PlaceSeed.of(place, room.name))) / room.weight;
+            if(best != null && drawn >= lowest) continue;
+            best = room;
+            lowest = drawn;
         }
-        if(total == 0) return random.nextInt(weights.length); //nothing fits, but the planet needs a room. Tests prevent it
-        int left = random.nextInt(total / unit) * unit, choice = 0;
-        while(left >= weights[choice]) left -= weights[choice++];
-        return choice;
+        return best;
+    }
+
+    /** A door or wall for this side of a room. */
+    private String pickPiece(String group, int side, int x, int y) {
+        List<RoomFile> pieces = RoomFile.getGroup("", group);
+        if(pieces.isEmpty()) throw new IllegalStateException("there's no " + group);
+        return pick(pieces, PlaceSeed.at(seed, x, y) + side).name;
     }
 
     /** For the trial: every other hall or shaft, on average, becomes a generated one, each in turn. It has random
      *  numbers of its own, so the map and the other rooms stay the same. */
     private String mixInGenerated(String name) {
-        if(!name.matches("(hall|shaft)[0-9]+")) return name;
+        if(!RoomFile.exists(name)) return name; //made by the game
+        String kind = RoomFile.get(name).kind;
+        boolean hall = kind.equals("hall");
+        if(!hall && !kind.equals("shaft")) return name;
         if(trialRandom == null) {
             trialRandom = new Random(seed);
             nextTrialHall = trialRandom.nextInt(1000);
             nextTrialShaft = trialRandom.nextInt(1000);
         }
         if(trialRandom.nextBoolean()) return name;
-        boolean hall = name.startsWith("hall");
-        String kind = Cheats.GENERATED_FOLDER + (hall ? "hall" : "shaft");
-        int variations = getNumberOfMapVariations(kind);
-        return variations == 0 ? name : kind + (hall ? nextTrialHall++ : nextTrialShaft++) % variations;
+        List<RoomFile> generated = RoomFile.getGroup(Cheats.GENERATED_FOLDER, kind);
+        return generated.isEmpty() ? name : generated.get((hall ? nextTrialHall++ : nextTrialShaft++) % generated.size()).name;
     }
 
     private void generateSectors() {
@@ -494,63 +477,49 @@ public class WorldLoader implements Runnable {
                 if(c == Room.SHAFT) {
                     if((doors & RoomFile.RIGHT) != 0) {
                         //addToInventory a door to the right hand side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
-                        addDoor(sector, "doorR" + var, false, x+1, y);
+                        addDoor(sector, pickPiece("doorR", RoomFile.RIGHT, x, y), false, x+1, y);
                     } if((doors & RoomFile.LEFT) != 0) {
                         //addToInventory a door to the left hand side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorL"));
-                        addDoor(sector, "doorL" + var, true, x-1, y);
+                        addDoor(sector, pickPiece("doorL", RoomFile.LEFT, x, y), true, x-1, y);
                     } if((doors & RoomFile.UP) != 0) {
                         //addToInventory a door to the top side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorU"));
-                        sector.addTiles("doorU" + var, false, false);
+                        sector.addTiles(pickPiece("doorU", RoomFile.UP, x, y), false, false);
                     } if((doors & RoomFile.DOWN) != 0) {
                         //addToInventory a door to the bottom side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
-                        sector.addTiles("doorD" + var, false, false);
+                        sector.addTiles(pickPiece("doorD", RoomFile.DOWN, x, y), false, false);
                     } if(getChar(x, y+1) == Room.NONE || getChar(x, y+1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("deadD"));
-                        sector.addTiles("deadD" + var, false, true);
+                        sector.addTiles(pickPiece("deadD", RoomFile.UP, x, y), false, true);
                     } if(getChar(x, y-1) == Room.NONE || getChar(x, y-1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("deadD"));
-                        sector.addTiles("deadD" + var, false, false);
+                        sector.addTiles(pickPiece("deadD", RoomFile.DOWN, x, y), false, false);
                     }
                 } else if(c == Room.HALL) {
                     if((doors & RoomFile.RIGHT) != 0) {
                         //addToInventory a door to the right hand side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
-                        addDoor(sector, "doorR" + var, false, x+1, y);
+                        addDoor(sector, pickPiece("doorR", RoomFile.RIGHT, x, y), false, x+1, y);
                     } if((doors & RoomFile.LEFT) != 0) {
                         //addToInventory a door to the left hand side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorL"));
-                        addDoor(sector, "doorL" + var, true, x-1, y);
+                        addDoor(sector, pickPiece("doorL", RoomFile.LEFT, x, y), true, x-1, y);
                     } if(getChar(x+1, y) == Room.NONE) {
                         //addToInventory a dead end to the right hand side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("deadR"));
-                        sector.addTiles("deadR" + var, false, false);
+                        sector.addTiles(pickPiece("deadR", RoomFile.RIGHT, x, y), false, false);
                     } if(getChar(x-1, y) == Room.NONE) {
                         //addToInventory a dead end to the left hand side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("deadR"));
-                        sector.addTiles("deadR" + var, true, false);
+                        sector.addTiles(pickPiece("deadR", RoomFile.LEFT, x, y), true, false);
                     } if((doors & RoomFile.UP) != 0) {
                         //addToInventory a door to the top side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorU"));
-                        sector.addTiles("doorU" + var, false, false);
+                        sector.addTiles(pickPiece("doorU", RoomFile.UP, x, y), false, false);
                     } if((doors & RoomFile.DOWN) != 0) {
                         //addToInventory a door to the bottom side of the sector
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorD"));
-                        sector.addTiles("doorD" + var, false, false);
+                        sector.addTiles(pickPiece("doorD", RoomFile.DOWN, x, y), false, false);
                     }
                 } else if(c == Room.MYSTERY) {
                     if(getChar(x+1, y) == Room.SHAFT || getChar(x+1, y) == Room.HALL) {
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorR"));
-                        sector.addTiles("doorR" + var, false, false);
+                        sector.addTiles(pickPiece("doorR", RoomFile.RIGHT, x, y), false, false);
                     }
                     if(getChar(x-1, y) == Room.SHAFT || getChar(x-1, y) == Room.HALL) {
-                        int var = world.random.nextInt(getNumberOfMapVariations("doorL"));
-                        sector.addTiles("doorL" + var, false, false);
+                        sector.addTiles(pickPiece("doorL", RoomFile.LEFT, x, y), false, false);
                     }
                 }
                 sector.setOpenness();
@@ -974,7 +943,7 @@ public class WorldLoader implements Runnable {
                         || (ty == 4 && ((left && tx < 3) || (right && tx >= Sector.WIDTH - 3)));
                 sector.setChar(solid ? '1' : ' ', tx, ty);
             }
-        sector.name = "cavern";
+        sector.name = "generated_cavern";
         return sector;
     }
 

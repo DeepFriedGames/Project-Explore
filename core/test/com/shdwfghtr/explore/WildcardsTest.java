@@ -98,8 +98,8 @@ public class WildcardsTest {
         String[] kinds = {"start", "hall", "shaft", "itemA", "itemI", "itemM", "itemO", "doorL", "doorR", "doorU", "doorD", "deadR", "deadD"};
         List<char[]> rows = new ArrayList<char[]>(), drawn = new ArrayList<char[]>();
         for(String kind : kinds)
-            for(int i = 0; RoomFile.exists(kind + i); i++)
-                for(char[] row : RoomFile.get(kind + i).tiles) {
+            for(RoomFile room : RoomFile.getGroup("", kind))
+                for(char[] row : room.tiles) {
                     rows.add(row);
                     drawn.add(row.clone());
                 }

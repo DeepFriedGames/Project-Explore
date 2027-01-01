@@ -15,15 +15,15 @@ The scripts here check rooms, and need Python 3.11 or later. Run them with `--he
 
 | File | Rules |
 |---|---|
-| `hallN` | Crossed left to right. Needs open tiles in both side columns. May get doors on any side |
-| `shaftN` | Climbed top to bottom. Needs open tiles in the top and bottom rows. Doors on any side |
-| `itemXN` | Holds reward `X`. Draw it with its way in on the **left**; the game mirrors it when needed |
-| `bossN` | `N` is the planet type, 0 to 6, not a running number. Way in on the left |
-| `startN` | Exactly one `S`. Way out on the left |
-| `doorLN`, `doorRN`, `doorUN`, `doorDN` | Pieces for a door on the left, right, top (up) and bottom (down). Drawn as they look in the room, and never mirrored |
-| `deadRN`, `deadDN` | Pieces that wall off an unused side. Drawn for the right and the bottom; mirrored for the left and top |
+| `kind = "hall"` | Crossed left to right. Needs open tiles in both side columns. May get doors on any side |
+| `kind = "shaft"` | Climbed top to bottom. Needs open tiles in the top and bottom rows. Doors on any side |
+| `itemX…` | Holds reward `X`. Draw it with its way in on the **left**; the game mirrors it when needed |
+| `bossN` | `N` is the planet type, 0 to 6. Way in on the left |
+| `start…` | Exactly one `S`. Way out on the left |
+| `doorL…`, `doorR…`, `doorU…`, `doorD…` | Pieces for a door on the left, right, top (up) and bottom (down). Drawn as they look in the room, and never mirrored |
+| `deadR…`, `deadD…` | Pieces that wall off an unused side. Drawn for the right and the bottom; mirrored for the left and top |
 
-Numbers have no gaps: the game counts up from 0, and stops at the first missing file. This doesn't apply to bosses.
+A hall or shaft can have any name, and `…` is any ending. `dead0` has to stay, because the map shows it for rooms that haven't been explored. [ROOMS.md](../../docs/ROOMS.md#a-room-file) has the rules for names.
 
 ## Where doors land
 
