@@ -30,6 +30,14 @@ public class WorldLoaderTest {
     }
 
     static World make(long seed, int type, Upgrade[] upgrades) {
+        WorldLoader loader = prepare(seed, type, upgrades);
+        plan = loader.charMap;
+        loader.run();
+        return loader.world;
+    }
+
+    /** The same, without making it yet. */
+    static WorldLoader prepare(long seed, int type, Upgrade[] upgrades) {
         Random random = new Random(seed);
         WorldLoader loader = new WorldLoader();
         loader.seed = seed;
@@ -42,13 +50,11 @@ public class WorldLoaderTest {
         world.index = type;
         world.upgrades = upgrades;
         loader.world = world;
-        plan = loader.charMap;
-        loader.run();
-        return world;
+        return loader;
     }
 
     /** Every room's name and tiles. */
-    private static String describe(World world) {
+    static String describe(World world) {
         StringBuilder text = new StringBuilder();
         for(Sector[] row : world.sectorMap)
             for(Sector sector : row) text.append(describe(sector)).append('\n');

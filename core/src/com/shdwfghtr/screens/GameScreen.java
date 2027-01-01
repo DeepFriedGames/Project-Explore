@@ -113,6 +113,11 @@ public class GameScreen implements Screen {
         });
     }
 
+    /** Has the player told how to get back to the ship, if they haven't been yet. */
+    void remindOfReturn() {
+        hints.remindOfReturn();
+    }
+
     /** Moves the game on by GdxGame.STEP seconds. Everything in the game that moves, does so here. */
     public void step() {
         Player player = Player.CURRENT;

@@ -2,6 +2,7 @@ package com.shdwfghtr.screens;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -35,6 +36,7 @@ import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.Atmosphere;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
+import com.shdwfghtr.explore.PlanetMaker;
 import com.shdwfghtr.explore.LoreNames;
 import com.shdwfghtr.explore.PlanetNames;
 import com.shdwfghtr.explore.StarType;
@@ -63,6 +65,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private static final Random RANDOM = new Random(DataService.getSeed());
     private static final float DIALOG_WIDTH = 240, DIALOG_HEIGHT = 144;
     private static final float COLUMN_WIDTH = 312; //of the Information page
+    private static final PlanetMaker MAKER = new PlanetMaker(); //one for every star map, so only one thread is at it
 
     private final PauseMenuTable menu = new PauseMenuTable();
     private final Array<Texture> planetTextures = new Array<Texture>();
@@ -112,6 +115,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         table.addActor(title);
 
         createStarSystem();
+        MAKER.readRooms(); //every planet needs them
         tip = new TipLabel(); //over the planets, and under the buttons and the Information page
         tip.change();
         table.addActor(tip);
@@ -219,6 +223,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
                     super.clicked(event, x, y);
+                    MAKER.make(loader); //so that it's likely ready by the time the player has read about it
                     Dialog dialog = new Dialog(loader.world.getDesignation(), GdxGame.getUiService().getSkin()) {
                         @Override
                         protected void result(Object object) {
@@ -301,11 +306,20 @@ public class TravelScreen extends Menu implements Selector.Screen {
         for(int i = 0; i < loaders.length && i < deal.length; i++) loaders[i].world.upgrades = deal[i];
     }
 
-    private void travel(WorldLoader loader) {
+    private void travel(final WorldLoader loader) {
         World.CURRENT = loader.world;
         loading = loader;
         GdxGame.getAudioService().fadeOut(0.5f);
-        goToScreen(new LoadingScreen(loader));
+        MAKER.make(loader);
+        goToScreen(new GdxGame.Choice() {
+            @Override
+            public Screen choose() {
+                if(loader.getProgress() < 1) return new LoadingScreen(loader);
+                GameScreen game = new GameScreen(loader.world);
+                game.remindOfReturn(); //the loading screen would have said it
+                return game;
+            }
+        });
     }
 
     private void createButtons() {
@@ -420,6 +434,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     @Override
     public void dispose() {
         selector.close();
+        MAKER.tossAllBut(loading);
         super.dispose();
         for(Texture texture : planetTextures)
             texture.dispose();
