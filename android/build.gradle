@@ -33,8 +33,9 @@ android {
         applicationId "com.shdwfghtr.explore"
         minSdkVersion 21
         targetSdkVersion 30
-        versionCode 1
-        versionName "1.0"
+        // Android only installs an update with a higher number: 0.1.0 is 100, and 1.2.3 is 10203
+        versionCode version.toString().tokenize(".")*.toInteger().inject(0) { sum, part -> sum * 100 + part }
+        versionName version.toString()
     }
     // GitHub's builds are signed with the owner's own key, so one can update the last on a phone.
     // Without it, each computer's own debug key is used.
@@ -51,8 +52,12 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
+            // The same code as the test build that's been tried on phones, without its cheats. Shrinking it could
+            // break something that only shows while playing
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // never with a key that differs from computer to computer: no update could be installed over it
+            if (ownKey) signingConfig signingConfigs.debug
         }
     }
 }

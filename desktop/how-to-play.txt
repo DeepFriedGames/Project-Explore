@@ -1,0 +1,22 @@
+PROJECT EXPLORE
+
+Windows:  open "ProjectExplore.exe". Unzip the whole folder first.
+          If Windows says it protected your PC, choose "More info", then "Run anyway".
+Linux:    run "bin/ProjectExplore".
+
+You don't need to install anything else. To remove the game, delete this folder.
+
+CONTROLS (you can change them in Options)
+                   Keyboard      Gamepad
+Move and aim       Arrow keys    Left stick or D-pad
+Jump               Z             A
+Shoot              X             B
+Pause              Enter         Start
+Leave the planet   Escape        Back or Select
+
+FOUND A PROBLEM?
+Say what happened and which version you have: it's in the window's title and in Options.
+https://github.com/DeepFriedGames/Project-Explore/issues
+
+Your run is saved in the folder ".prefs" in your own user folder, and not here.
+The licences are in LICENSE, LICENSE-ART.md, credits.txt and the folder "licences".

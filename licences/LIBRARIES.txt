@@ -1,0 +1,22 @@
+Project-Explore contains these libraries. Each keeps its own licence, whose text is in this folder.
+
+Library                                        Licence        Source
+libGDX, gdx-ai, Ashley, gdx-controllers        Apache-2.0     https://github.com/libgdx
+Jamepad and jnigen (desktop: gamepads)         Apache-2.0     https://github.com/libgdx
+VisUI                                          Apache-2.0     https://github.com/kotcrab/vis-ui
+gdx-gamesvcs                                   Apache-2.0     https://github.com/MrStahlfelge/gdx-gamesvcs
+Night Config                                   LGPL-3.0       https://github.com/TheElectronWizard/night-config
+FreeType (lettering)                           FreeType       https://freetype.org
+
+Only in the Windows and Linux downloads:
+LWJGL                                          LWJGL          https://github.com/LWJGL/lwjgl3
+GLFW                                           GLFW           https://github.com/glfw/glfw
+OpenAL Soft                                    LGPL-2.0       https://github.com/kcat/openal-soft
+jemalloc                                       jemalloc       https://github.com/jemalloc/jemalloc
+stb                                            public domain  https://github.com/nothings/stb
+SDL                                            SDL            https://github.com/libsdl-org/SDL
+JOrbis and JLayer (music)                      LGPL-2.0       https://github.com/libgdx
+Java, by Eclipse Temurin: see the "legal" folder of the Java that comes with the game
+
+The LGPL lets you use the game with your own version of those libraries: replace their files inside the game's jar.
+Portions of this software are copyright The FreeType Project (https://freetype.org). All rights reserved.

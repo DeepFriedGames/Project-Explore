@@ -132,7 +132,7 @@ public class TextTest {
                 "pause.range", "pause.speed", "pause.jump", "pause.midasium", "collective.balance",
                 "collective.short_by", "collective.retire_question", "controls.change_question",
                 "controls.change_question_unused", "pad.other_button", "pad.other_axis", "cheats.on", "cheats.off",
-                "cheats.doors_unlocked"})
+                "cheats.doors_unlocked", "options.version"})
             filled.put(key, 1);
         for(String key : new String[]{"hint.move_and_aim", "message.sold", "collective.buy_question"})
             filled.put(key, 2);

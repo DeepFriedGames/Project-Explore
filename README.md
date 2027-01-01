@@ -8,7 +8,11 @@ Pay the Collective 5,000 midasium to retire, and you win. It's still being made,
 
 ## Play it
 
-There's no ready-made download yet, so you build it yourself. It takes a few minutes the first time, and needs the internet then.
+Get it from [Releases](https://github.com/DeepFriedGames/Project-Explore/releases), for Windows, Linux or Android. You don't need to install anything else. While the page is empty, or on a Mac, build it yourself.
+
+### Build it yourself
+
+It takes a few minutes the first time, and needs the internet then.
 
 1. Install Java. You need the **JDK** (not just the "JRE"), version 17 or 21, for example from [Adoptium](https://adoptium.net). Versions 11 to 25 should also work.
 2. Download the game: on the GitHub page, press **Code**, then **Download ZIP**, and unzip it.
@@ -29,7 +33,7 @@ gradlew.bat desktop:dist      (Windows)
 ./gradlew desktop:dist        (Mac or Linux)
 ```
 
-This makes `desktop/build/libs/desktop-1.0.jar`. A computer with Java opens it with a double-click, or with `java -jar desktop-1.0.jar`.
+This makes `desktop/build/libs/desktop-0.1.0.jar`. A computer with Java opens it with a double-click, or with `java -jar desktop-0.1.0.jar`.
 
 ## Play it on an Android phone
 
@@ -57,6 +61,17 @@ The file is `android/build/outputs/apk/debug/android-debug.apk`. The command nee
 3. Unzip it, and tap the `.apk` to install it.
 
 Updates install over the old game only if the repository has the `ANDROID_KEYSTORE_BASE64` secret: a keystore in base64, with the alias `androiddebugkey` and the password `android`.
+
+## Make a release
+
+Each release has a version, such as `0.1.0`, which players see in Options. It's in one place: `build.gradle`.
+
+1. On `main`, raise the version in `build.gradle`, and write what's new in `.github/release-notes.md`. The first release is ready as it is.
+2. On github.com, open **Actions**, then **Release**, then **Run workflow**, on `main`. It tests the game, makes the downloads, and opens each one to see that it works.
+3. Open **Releases**. The draft there is only visible to you. Try its downloads, and change the notes if you like.
+4. Press **Publish**. Now anyone can download it. To start over instead, delete the draft.
+
+The Android download needs the `ANDROID_KEYSTORE_BASE64` secret described above. **Keep a copy of that key somewhere safe:** without it, nobody can update the game on their phone.
 
 ## Controls
 

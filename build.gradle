@@ -21,7 +21,7 @@ buildscript {
 allprojects {
     apply plugin: "eclipse"
 
-    version = '1.0'
+    version = '0.1.0'   // the game's version, for every download. Raise it after each release: major.minor.patch
     ext {
         appName = "Project Explore"
         gdxVersion = '1.14.2'
