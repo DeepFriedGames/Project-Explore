@@ -17,6 +17,8 @@ public class JumpCheck {
     private static final float WIDTH = 10, STAND_HEIGHT = 28, AIR_HEIGHT = 24.5f;
     private static final int LONGEST = 170, NEVER = 999;
     private static final int[] DELAYS = {0, 1, 10, 20, 30}, STOPS = {NEVER, 12, 24, 40}, CUTS = {NEVER, 14};
+    //a jump still counts for 6 steps after running off an edge (COYOTE_STEPS in Player). These leave some time to spare
+    private static final int[] LATE = {2, 4};
     private static final String BREAKABLE = "#@?I";
 
     private final char[][] tiles; //the room with a bit of what is around it
@@ -175,6 +177,16 @@ public class JumpCheck {
                 tryJumps(from, x, y, JUMP, direction);
                 if(x >= last) break;
             }
+            if(isOpenBeside(from, direction)) jumpLate(from, y, direction);
+        }
+    }
+
+    /** Runs off the edge and jumps just after it, which gets the player out from under a low ceiling first. */
+    private void jumpLate(int from, float y, int direction) {
+        float edge = direction < 0 ? floorFrom[from] * TILE - WIDTH : (floorTo[from] + 1) * TILE;
+        for(int steps : LATE) {
+            float fallen = gravity * steps * (steps + 1) / 2;
+            tryJumps(from, edge + direction * (steps - 0.5f) * WALK, y - fallen, JUMP, direction);
         }
     }
 

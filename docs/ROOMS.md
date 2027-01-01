@@ -13,13 +13,22 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 | `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door`, `wall` or `dead`. It has to match the file name |
 | `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them |
 | `weight` | How often it's picked, compared with the usual 1. From 0.01 to 1000 |
+| `doors` | The sides where a door may go: any of `["left", "right", "up", "down"]`. Leave it out for all of them |
 | `idea` | What the player does here, in one sentence |
 | `tiles` | The ground, and everything in it. The only drawing that can stop the player |
 | `foreground` | Only looks, in front of the player and the creatures |
 | `background` | Only looks, behind everything. The game darkens it, so it never looks like ground |
 | `[legend]` | Symbols of this room's own. Always last |
 
-`worlds` and `weight` only work for halls, shafts, item rooms and start rooms.
+`worlds` and `weight` only work for halls, shafts, item rooms and start rooms, and `doors` only for halls and shafts.
+
+**`doors`** keeps a room out of places where a door would spoil it. A hall that needs its ceiling has `doors = ["left", "right", "down"]`. Where a ceiling door is needed, the game then picks another hall.
+
+- Give the sides as you drew them. The game mirrors the room if its doors only fit that way round.
+- It's only about doors. A hall is still open to the halls beside it, and a shaft to those above and below.
+- `doors = []` is for a hall that's only ever between two others, or at the end of a row.
+- `tools/rooms/paths.sh` finds out which sides work. A test checks that every room works with the doors it allows.
+- No room is left out of that test. If you can cross a room and the test says you can't, suspect the test: draw the jumps it tries, compare them with yours, and teach it what it's missing.
 
 **How rare is rare?** A planet has about 40 halls and 24 shafts. For a hall that fits every world, with today's 39 halls:
 
@@ -78,7 +87,7 @@ No room uses wildcards yet. Changing the looks of a room that's there is for the
 
 - **The format is TOML** (31 December 2026).
 - **`!` erases.** In a door piece it clears the ground, creatures and items under it, so that the player can always get in and out. That's on purpose, and no checker should complain about what it erases.
-- **Doors stay as they are.** Don't change how they work.
+- **Each side has its own door files:** `doorL`, `doorR`, `doorU` and `doorD`. The game never mirrors them. The owner draws them.
 - **`:` is the empty place where the camera stops**, at the edge of a boss room. It used to be `!` too.
 - **Names are consistent.** An item has the same letter in its room's name, on the planet's plan and inside the room.
 - **Each row of the tile sheet is one planet's design.** Expand it, and keep it. A new tile doesn't have to be in every row: each planet chooses from what it has.

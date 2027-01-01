@@ -9,6 +9,9 @@ idea = ""            # what the player does here that's interesting, in one sent
 # worlds = ["terran", "ringed"]
 # weight = 0.1       # a rare one, on about 1 planet in 10
 
+# Take away the # and the sides where a door would spoil the room. Only for a hall or shaft
+# doors = ["left", "right", "up", "down"]
+
 # The ground, and everything in it. Use * for solid ground, and the game chooses tiles that suit the planet
 tiles = '''
                  

@@ -14,11 +14,11 @@ public class RoomPaths {
         boolean pairsOnly = names.remove("--pairs"), quick = names.remove("--quick");
         if (names.isEmpty()) for (String kind : new String[]{"hall", "shaft"}) for (int i = 0; i < rooms.readAll(kind).size(); i++) names.add(kind + i);
         Layouts layouts = new Layouts(doors); // every room on its own, so they can run at the same time
-        if (!pairsOnly) names.parallelStream().map(name -> look(name, rooms.read(name), layouts, quick)).forEachOrdered(System.out::print);
+        if (!pairsOnly) names.parallelStream().map(name -> look(name, rooms.read(name), doorsOf(new File(args[1], name + ".toml")), layouts, quick)).forEachOrdered(System.out::print);
         pairs(names, rooms, doors);
     }
 
-    static String look(String name, char[][] room, Layouts layouts, boolean quick) {
+    static String look(String name, char[][] room, boolean[] allowed, Layouts layouts, boolean quick) {
         StringBuilder text = new StringBuilder();
         boolean hall = name.startsWith("hall"); int in = hall ? JumpCheck.LEFT : JumpCheck.BOTTOM, out = hall ? JumpCheck.RIGHT : JumpCheck.TOP;
         Layouts.Layout plain = layouts.plain(room, hall); JumpCheck check = new JumpCheck(plain.room, plain.sides, 1, true);
@@ -62,12 +62,37 @@ public class RoomPaths {
             boolean worth = true; for (int f : avoid) worth &= pays.contains(f);
             if (safe <= best + 1 && safeBack <= bestBack + 1 && !worth) text.append("  EASILY AVOIDED: " + (critters ? "critters" : "crumbling blocks") + ". The safe way costs " + Math.max(0, safe - best) + " more jump(s), and the danger has no reward").append("\n");
         }
-        List<Layouts.Layout> all = layouts.all(room, hall), ordinary = Layouts.withoutFloorDoors(all); if (quick) all = ordinary; int works = 0, space = 0, usual = 0, heavy = 0;
+        List<Layouts.Layout> any = layouts.all(room, hall), all = Layouts.withDoorsOn(allowed, any), ordinary = Layouts.withoutFloorDoors(all); if (quick) all = ordinary; int works = 0, space = 0, usual = 0, heavy = 0;
         for (Layouts.Layout l : all) { if (l.isPassable(1, true)) works++; if (l.hasSpace()) space++; }
         for (Layouts.Layout l : ordinary) if (l.isPassable(1, true)) usual++;
         text.append("  Doors: crossable in " + usual + " of " + ordinary.size() + " ordinary layouts, " + works + " of " + all.size() + (quick ? " (floor and ceiling doors not tried); " : " with floor and ceiling doors; ")
                 + (all.size() - space) + " have no gap at all. HEAVY planet: " + (plain.isPassable(1.4f, true) ? "yes" : "no")).append("\n");
+        if (!quick) text.append("  " + doors(any, allowed)).append("\n");
         return text.toString();
+    }
+
+    static final String[] SIDES = {"left", "right", "up", "down"}; // as numbered by JumpCheck
+
+    /** The sides where the room lets a door go: the last line that check_rooms.py writes. */
+    static boolean[] doorsOf(File file) {
+        try { List<String> lines = java.nio.file.Files.readAllLines(file.toPath()); String last = lines.size() > H ? lines.get(H) : "LRUD";
+            return new boolean[]{last.contains("L"), last.contains("R"), last.contains("U"), last.contains("D")};
+        } catch (java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+
+    /** Which sides can have doors, in any mix, without spoiling the room for a player who only jumps. */
+    static String doors(List<Layouts.Layout> all, boolean[] allowed) {
+        boolean[] spoiled = new boolean[16]; int now = 0; List<String> best = new ArrayList<>(); int most = -1;
+        for (Layouts.Layout l : all) { int mix = 0; for (int s = 0; s < 4; s++) if (l.sides[s] == Side.DOOR) mix |= 1 << s; if (!spoiled[mix] && !l.isPassable(1, true)) spoiled[mix] = true; }
+        for (int s = 0; s < 4; s++) if (allowed[s]) now |= 1 << s;
+        boolean fine = true;
+        for (int m = 0; m < 16; m++) { boolean works = true; for (int k = 0; k < 16; k++) works &= (k & m) != k || !spoiled[k];
+            if (m == now) fine = works;
+            if (!works || Integer.bitCount(m) < most) continue;
+            if (Integer.bitCount(m) > most) { most = Integer.bitCount(m); best.clear(); }
+            List<String> names = new ArrayList<>(); for (int s = 0; s < 4; s++) if ((m & 1 << s) != 0) names.add('"' + SIDES[s] + '"'); best.add("doors = " + names); }
+        if (best.isEmpty()) return "NO DOORS fit, and the room can't be crossed without them either";
+        return (fine ? "The room's doors all fit." : "SPOILED by some of the room's doors.") + (most == 4 ? "" : " The most it can take: " + String.join(" or ", best));
     }
 
     /** The floor that a critter here stands on, or drops to. */

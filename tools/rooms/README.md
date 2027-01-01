@@ -20,8 +20,8 @@ The scripts here check rooms, and need Python 3.11 or later. Run them with `--he
 | `itemXN` | Holds reward `X`. Draw it with its way in on the **left**; the game mirrors it when needed |
 | `bossN` | `N` is the planet type, 0 to 6, not a running number. Way in on the left |
 | `startN` | Exactly one `S`. Way out on the left |
-| `doorR`, `doorD` | Pieces for the right side and bottom; mirrored for the left and top |
-| `deadR`, `deadD` | Pieces that wall off an unused side |
+| `doorLN`, `doorRN`, `doorUN`, `doorDN` | Pieces for a door on the left, right, top (up) and bottom (down). Drawn as they look in the room, and never mirrored |
+| `deadRN`, `deadDN` | Pieces that wall off an unused side. Drawn for the right and the bottom; mirrored for the left and top |
 
 Numbers have no gaps: the game counts up from 0, and stops at the first missing file. This doesn't apply to bosses.
 
@@ -29,9 +29,11 @@ Numbers have no gaps: the game counts up from 0, and stops at the first missing 
 
 Leave this space free, or build only steps there. Columns and rows count from 0 at the top left.
 
-| Piece | Clears | Adds solid tiles |
+| Piece | `D` | Doorway |
 |---|---|---|
-| Right door | columns 14-16, rows 6-8 (`doorR0`: 12-16, and 12-13 down to row 11) | column 16 above the door; the ledge at row 9; 14-16 down to the floor for `doorR1` |
-| Floor door | columns 7-9, rows 10-13 | all of row 13 beside the gap; a breakable step in the gap at row 10; **platforms at row 8 (columns 5-11) and row 4 (columns 4-12)** |
+| `doorL` | column 0, row 8 | column 0, rows 6-8 |
+| `doorR` | column 16, row 8 | column 16, rows 6-8 |
+| `doorU` | column 7, row 0 | columns 7-9, row 0 |
+| `doorD` | column 7, row 13 | columns 7-9, row 13 |
 
-A left door is the same with columns counted from the other side (0-2). A ceiling door is the floor door upside down: gap in rows 0-3 with a breakable step inside, platforms at rows 5 and 9 (see `doorD0` to `doorD2`). Those platforms can cut a route in two.
+These places never change, because the two halves of a door are in two rooms. The checker tests them. Open the door files to see what else a piece clears (`!`), and which ledges or steps it brings.

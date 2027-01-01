@@ -20,6 +20,7 @@ cat > "$STUBS/RoomFile.java" <<'JAVA'
 package com.shdwfghtr.explore;
 public class RoomFile {
     public final char[][] tiles = new char[Sector.HEIGHT][];
+    public final int doors = 15; // RoomPaths reads them itself
     public RoomFile(String name, java.io.Reader reader) {
         java.util.Scanner lines = new java.util.Scanner(reader);
         for (int y = 0; y < tiles.length; y++) tiles[y] = lines.nextLine().toCharArray();
