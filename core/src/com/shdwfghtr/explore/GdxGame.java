@@ -73,7 +73,6 @@ public class GdxGame extends com.badlogic.gdx.Game {
 	@Override
 	public void create () {
 		Text.load(); //before anything shows words
-		Gdx.graphics.setTitle(Text.get("game.title"));
 		//Generates the loading screen which will load all assets asynchronously
 		assetService = new AssetManagerService();
 		audioService = new AudioService(assetService);

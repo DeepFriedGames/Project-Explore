@@ -29,7 +29,13 @@ import static org.junit.Assert.assertFalse;
 
 /** Keeps text.properties and the code that reads it in step. */
 public class TextTest {
-    private static final Properties ENTRIES = new Properties();
+    private static final Properties ENTRIES = new Properties() {
+        @Override
+        public synchronized Object put(Object key, Object value) {
+            assertFalse(key + " is there twice", containsKey(key));
+            return super.put(key, value);
+        }
+    };
 
     @BeforeClass
     public static void load() throws IOException {
