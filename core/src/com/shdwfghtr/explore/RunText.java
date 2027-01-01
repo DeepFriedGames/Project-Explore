@@ -1,12 +1,13 @@
 package com.shdwfghtr.explore;
 
-/** Every word on the death and victory screens. These are drafts, for the owner to rewrite.
+/** Every word on the death and victory screens. Agents chose the victory title and message while the owner was away
+ *  (#207), and the owner can still change them. The rest are drafts, for the owner to rewrite.
  *  The Collective is always polite and cheerful. */
 public class RunText {
     public static final String DEATH_TITLE = "Signal Lost";
     public static final String DEATH_MESSAGE = "The Collective thanks you for your service.\nA new explorer is standing by!";
     public static final String VICTORY_TITLE = "Happy Retirement!";
-    public static final String VICTORY_MESSAGE = "You did it! The Collective thanks you for your service.\n"
+    public static final String VICTORY_MESSAGE = "You did it, Explorer! The Collective thanks you for your service.\n"
             + "Your cottage has a lovely view of the stars.";
     public static final String CONFIRM_TITLE = "Start a new run?";
     public static final String CONFIRM_MESSAGE = "This run will be erased for good.";
