@@ -2,7 +2,7 @@
 # docs/ROOMS.md explains the format, and _legend.toml has every symbol.
 # use the INSERT key for easy editing
 
-kind = "hall"        # hall, shaft, item, boss, start, door, wall or dead. The file name has to match, such as hall39
+kind = "hall"        # hall, shaft, item, boss, start or door. The file can have any name
 idea = ""            # what the player does here that's interesting, in one sentence
 
 # Take away the # for a room that only fits some worlds, or that should turn up more or less often than the usual 1

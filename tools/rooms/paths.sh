@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # paths.sh [--dir FOLDER] [ROOM...]   Maps every way through halls and shafts, and says which parts have no point.
-#   paths.sh hall39 shaft3            rooms in android/assets/map
+#   paths.sh acid-crumble shaft3      rooms in android/assets/map
 #   paths.sh --dir /my/drafts         all rooms of another folder, against the game's own door pieces
-#   paths.sh --quick hall39          while drafting: leaves out doors in the floor and ceiling, which take longest
+#   paths.sh --quick acid-crumble    while drafting: leaves out doors in the floor and ceiling, which take longest
 #   paths.sh --pairs shaft3           only put the shaft above and below every one in the game
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
@@ -21,9 +21,11 @@ package com.shdwfghtr.explore;
 public class RoomFile {
     public final char[][] tiles = new char[Sector.HEIGHT][];
     public final int doors = 15; // RoomPaths reads them itself
+    public final String group;
     public RoomFile(String name, java.io.Reader reader) {
         java.util.Scanner lines = new java.util.Scanner(reader);
         for (int y = 0; y < tiles.length; y++) tiles[y] = lines.nextLine().toCharArray();
+        lines.nextLine(); group = lines.nextLine();
     }
 }
 JAVA

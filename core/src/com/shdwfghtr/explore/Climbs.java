@@ -8,7 +8,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Random;
 
 /**
  * The last step in making a planet. Rooms and the door pieces on top of them sometimes leave a climb that's higher than
@@ -112,7 +111,7 @@ class Climbs {
         char tile = tiles[y][x];
         for(Upgrade upgrade : world.upgrades)
             if(upgrade.isMajor() && upgrade != Upgrade.BOMBS && upgrade.room == tile
-                    && getSector(x, y).getName().startsWith("item" + upgrade.room)) return true;
+                    && getSector(x, y).getItem() == upgrade.room) return true;
         return false;
     }
 
@@ -362,9 +361,9 @@ class Climbs {
     /** Turns some ground into gold blocks, where a player without upgrades can stand and shoot it, and get away again. Each one
      *  has solid ground behind and beside it, so breaking it opens no new way. Returns where they
      *  are, with those from earlier calls. A later call makes up for the ones that replaceNeededGold took away.
-     *  @param random its own numbers, so the rest of the planet stays the same
+     *  @param seed of the planet. Each place draws its own number from it, so a change in one room moves little gold in the others
      *  @param branches get theirs first, unless the upgrade there is reward enough */
-    HashSet<Integer> addGold(Random random, Branches branches) {
+    HashSet<Integer> addGold(final long seed, Branches branches) {
         ArrayList<JumpMap.Floor> start = getStart(map), reached = map.reachFrom(start);
         int boss = find(Letter.BOSS), blocks = 0;
         for(char[] row : tiles)
@@ -383,8 +382,15 @@ class Climbs {
                         places.add(place[1] * columns + place[0]);
             }
         }
-        Collections.sort(places); //the floors come in no particular order
-        Collections.shuffle(places, random);
+        Collections.sort(places, new Comparator<Integer>() {
+            @Override
+            public int compare(Integer a, Integer b) {
+                int order = Long.compare(draw(a), draw(b));
+                return order != 0 ? order : a.compareTo(b);
+            }
+
+            private long draw(int place) { return PlaceSeed.at(seed, place % columns, place / columns); }
+        });
         for(int i = 0; i < branches.ends.size; i++) {
             if(hasReward(branches.ends.get(i), reached, fine)) continue;
             int end = branches.ends.get(i), before = branches.before.get(i), left = Economy.BRANCH_BLOCKS;
@@ -447,12 +453,12 @@ class Climbs {
      *  @param fine the floors that lead back to the start or on to the boss */
     private boolean hasReward(int room, ArrayList<JumpMap.Floor> reached, HashSet<JumpMap.Floor> fine) {
         int left = room % world.getWidth() * Sector.WIDTH, bottom = room / world.getWidth() * Sector.HEIGHT;
-        String name = getSector(left, bottom).getName();
-        if(!name.startsWith("item")) return false;
+        if(!isItemRoom(left, bottom)) return false;
+        char item = getSector(left, bottom).getItem();
         for(int y = bottom; y < bottom + Sector.HEIGHT; y++)
             for(int x = left; x < left + Sector.WIDTH; x++)
-                if(tiles[y][x] == name.charAt(4)) {
-                    boolean small = name.charAt(4) == Room.OXYGEN_TANK || name.charAt(4) == Room.MISSILES || name.charAt(4) == Room.ARMOR;
+                if(tiles[y][x] == item) {
+                    boolean small = item == Room.OXYGEN_TANK || item == Room.MISSILES || item == Room.ARMOR;
                     for(JumpMap.Floor floor : reached)
                         if((!small || fine.contains(floor)) && touches(floor, x, y)) return true;
                 }
@@ -579,13 +585,12 @@ class Climbs {
     }
 
     private boolean isItemRoom(int x, int y) {
-        return getSector(x, y).getName().contains("item");
+        return getSector(x, y).isKind("item");
     }
 
     /** In the rooms of the ball, the bombs, the wall jump and the double jump. The others don't help anyone out of a pit. */
     private boolean isItemWayOut(int x, int y) {
-        String name = getSector(x, y).getName();
-        return name.startsWith("item") && "CBWJ".indexOf(name.charAt(4)) >= 0;
+        return "CBWJ".indexOf(getSector(x, y).getItem()) >= 0;
     }
 
     private int countRooms(ArrayList<JumpMap.Floor> floors) {

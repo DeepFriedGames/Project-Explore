@@ -72,6 +72,7 @@ public class World {
     /** Draws the numbers that make this planet: first its rooms, then what's in them. Nothing else may use it, or the
      *  same seed would give another planet. */
     public final Random random = new Random();
+    long seed;
     public final Sector[][] sectorMap;
 
     private final HashMap<Character, TextureRegion> tileRegions = new HashMap<Character, TextureRegion>();
@@ -412,6 +413,8 @@ public class World {
         ArrayList<Door> doorsWithoutSwitch = new ArrayList<Door>();
         for(Sector[] array : sectorMap)
             for(final Sector sector : array) {
+                if(sector.isKind("dead")) continue; //solid rock has nothing in it
+                random.setSeed(PlaceSeed.at(seed, sector.getXi(), sector.getYi())); //so no room changes what's in another
                 for (int y = 0; y < Sector.HEIGHT; y++)
                     for (int x = 0; x < Sector.WIDTH; x++) {
                         float worldX = sector.getX() + x * Tile.WIDTH,
@@ -546,7 +549,7 @@ public class World {
         for(Door door : switches.keySet())
             if(switchPositions.size() > 0) {
                 Switch s = switches.get(door);
-                int choice = findSwitchSpot(switchPositions, random.nextInt(switchPositions.size()));
+                int choice = findSwitchSpot(switchPositions, door);
                 if(choice < 0) continue; //a door that nobody could unlock is left open
                 float[] pos = switchPositions.remove(choice);
                 if(door == null) continue; //its switch is used up all the same, so the other switches stay put
@@ -569,20 +572,24 @@ public class World {
     boolean isLockable(int sectorX, int sectorY, int x, int y) {
         Sector sector = getSector(sectorX, sectorY), otherSector = getSector(sectorX + 1, sectorY);
         return x == Sector.WIDTH - 1 && y != Sector.HEIGHT - 1 && otherSector != null
-                && (sector.getName().contains("item") ^ otherSector.getName().contains("item")
-                ^ sector.getName().contains("boss") ^ otherSector.getName().contains("boss"));
+                && (sector.isKind("item") ^ otherSector.isKind("item")
+                ^ sector.isKind("boss") ^ otherSector.isKind("boss"));
     }
 
-    /** The drawn place for a switch, or the next one that the player can shoot. -1 if there is none. */
-    private int findSwitchSpot(ArrayList<float[]> positions, int drawn) {
-        if(switchSpots == null) return drawn;
+    /** A place for the switch of this door, out of those that the player can shoot. -1 if there is none. */
+    private int findSwitchSpot(ArrayList<float[]> positions, Door door) {
+        //each place draws a number for this door, and the lowest wins, so a new room seldom moves the other switches
+        long start = door == null ? seed : PlaceSeed.at(seed, (int) door.getX(), (int) door.getY()), lowest = 0;
+        int best = -1;
         for(int i = 0; i < positions.size(); i++) {
-            int choice = (drawn + i) % positions.size();
-            float[] pos = positions.get(choice);
-            if(switchSpots.contains((int) (pos[1] / Tile.HEIGHT) * getWidth() * Sector.WIDTH + (int) (pos[0] / Tile.WIDTH)))
-                return choice;
+            int x = (int) (positions.get(i)[0] / Tile.WIDTH), y = (int) (positions.get(i)[1] / Tile.HEIGHT);
+            if(switchSpots != null && !switchSpots.contains(y * getWidth() * Sector.WIDTH + x)) continue;
+            long drawn = PlaceSeed.at(start, x, y);
+            if(best >= 0 && drawn >= lowest) continue;
+            best = i;
+            lowest = drawn;
         }
-        return -1;
+        return best;
     }
 
     public void setName(String name) {

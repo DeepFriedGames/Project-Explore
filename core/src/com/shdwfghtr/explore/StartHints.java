@@ -33,7 +33,7 @@ public class StartHints {
     }
 
     private static boolean isBossNear(World world) {
-        if(world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY()).name.startsWith("boss")) return true;
+        if(world.getSector(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY()).isKind("boss")) return true;
         for(Entity e : world.getActiveEntities())
             if(e instanceof Boss && !e.isDead()) return true;
         return false;

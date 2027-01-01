@@ -12,11 +12,12 @@ import org.junit.Test;
 import java.io.File;
 import java.io.StringReader;
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
@@ -59,7 +60,7 @@ public class RoomFileTest {
                 String name = file.getName().replace(".toml", "");
                 if(file.isDirectory() || name.equals("_legend")) continue;
                 assertTrue(file + " isn't a TOML file", file.getName().endsWith(".toml"));
-                RoomFile.get(folder + name);
+                assertNotNull(name + " doesn't say its kind", name.startsWith("_") ? "" : RoomFile.get(folder + name).group);
                 count++;
             }
             assertTrue(count >= 20);
@@ -100,13 +101,51 @@ public class RoomFileTest {
         assertRefused("no world is called mars", "kind = \"hall\"\nworlds = [\"mars\"]\n" + tiles("1"));
         assertEquals(10, read("kind = \"hall\"\nweight = 0.1\n" + tiles("1")).weight);
         assertRefused("from 0.01", "kind = \"hall\"\nweight = 0.001\n" + tiles("1"));
-        assertRefused("only a hall", "kind = \"boss\"\nweight = 2\n" + tiles("1"));
+        assertRefused("only a hall", "kind = \"door\"\nweight = 2\n" + tiles("1"));
 
-        int[] counts = new int[3];
-        Random random = new Random(1);
-        for(int i = 0; i < 4000; i++) counts[WorldLoader.pick(new int[]{1, 0, 3}, random)]++;
-        assertEquals(0, counts[1]);
-        assertEquals(3, counts[2] / (float) counts[0], 0.3f);
+    }
+
+    private static RoomFile named(String name, String start) {
+        return new RoomFile(name, new StringReader(start + "\n" + tiles("1")));
+    }
+
+    /** The name says nothing, whatever it looks like. What a room is for is in its kind and its drawing. */
+    @Test
+    public void aRoomCanHaveAnyName() {
+        for(String name : new String[]{"acid-crumble", "item-hall", "boss0", "doorL0", Cheats.GENERATED_FOLDER + "acid-crumble"})
+            for(String kind : new String[]{"hall", "shaft", "start"})
+                assertEquals(kind, named(name, "kind = \"" + kind + "\"").group);
+        assertEquals("itemA", read("kind = \"item\"\n" + tiles("1 A 1")).group);
+        assertRefused("needs the letter", "kind = \"item\"\n" + tiles("1"));
+        assertRefused("not both A and B", "kind = \"item\"\n" + tiles("1 A B"));
+        assertRefused("no kind is called", "kind = \"tunnel\"\n" + tiles("1"));
+        assertRefused("say its worlds", "kind = \"boss\"\n" + tiles("1"));
+    }
+
+    @Test
+    public void aDoorIsWhereItIsDrawn() {
+        String none = "";
+        assertEquals("doorL", read("kind = \"door\"\n" + tiles(none, "D")).group);
+        assertEquals("doorR", read("kind = \"door\"\n" + tiles(none, "                D")).group);
+        assertEquals("doorU", read("kind = \"door\"\n" + tiles("1111D")).group);
+        assertEquals("doorD", read("kind = \"door\"\n" + tiles(none, none, none, none, none, none, none, none, none, none, none, none, none, "1111D")).group);
+        assertRefused("needs a D", "kind = \"door\"\n" + tiles(none, "  D"));
+    }
+
+    /** A new room takes places from all the others, and they never swap among themselves. */
+    @Test
+    public void aNewRoomOnlyTakesThePlacesItWins() {
+        List<RoomFile> few = new ArrayList<RoomFile>();
+        for(int i = 0; i < 9; i++) few.add(named("hall" + i, "kind = \"hall\""));
+        List<RoomFile> more = new ArrayList<RoomFile>(few);
+        more.add(4, named("acid-crumble", "kind = \"hall\""));
+        int won = 0;
+        for(int place = 0; place < 10000; place++) {
+            RoomFile pick = WorldLoader.pick(more, PlaceSeed.at(1, place, 0));
+            if(pick.name.equals("acid-crumble")) won++;
+            else assertEquals(WorldLoader.pick(few, PlaceSeed.at(1, place, 0)), pick);
+        }
+        assertEquals(1000, won, 150);
     }
 
     @Test
@@ -128,10 +167,8 @@ public class RoomFileTest {
             for(String kind : new String[]{"hall", "shaft"})
                 for(int doors = 0; doors <= RoomFile.ALL_SIDES; doors++) {
                     int rooms = 0;
-                    for(int i = 0; RoomFile.exists(kind + i); i++) {
-                        RoomFile room = RoomFile.get(kind + i);
+                    for(RoomFile room : RoomFile.getGroup("", kind))
                         if(room.fits(type) && (room.takesDoors(doors, false) || room.takesDoors(doors, true))) rooms++;
-                    }
                     assertTrue("only " + rooms + " " + kind + "s take doors " + doors + " on " + World.getType(type), rooms >= 3);
                 }
     }
@@ -143,7 +180,7 @@ public class RoomFileTest {
         for(int type : World.TYPES)
             for(String kind : kinds) {
                 boolean any = false;
-                for(int i = 0; RoomFile.exists(kind + i); i++) any |= RoomFile.get(kind + i).fits(type);
+                for(RoomFile room : RoomFile.getGroup("", kind)) any |= room.fits(type);
                 assertTrue("no " + kind + " for " + World.getType(type), any);
             }
     }
@@ -176,16 +213,38 @@ public class RoomFileTest {
         assertRefused("isn't the symbol of a tile", tiles("1") + "foreground = " + QUOTES + "c\n" + QUOTES);
     }
 
+    /** A room of this group that's on the first world. Tests mustn't know any file by its name. */
+    static String pick(String group) {
+        for(RoomFile room : RoomFile.getGroup("", group)) if(room.fits(0)) return room.name;
+        throw new IllegalStateException("no " + group);
+    }
+
     /** What a door piece puts down clears everything that was there: ground, things and looks. */
     @Test
     public void aPieceOnTopClearsWhatItCovers() {
-        Sector sector = new Sector("boss0", 0, 0, false, false);
+        Sector sector = new Sector(pick("boss"), 0, 0, false, false);
         assertEquals('%', sector.getBackground(10, 10));
         sector.setChar('c', 15, 6);
-        sector.addTiles("doorR0", false, false);
+        sector.addTiles(pick("doorR"), false, false);
         assertEquals(Letter.ERASED, sector.getChar(15, 6));
-        sector.addTiles("dead0", false, false);
+        String rock = "11111111111111111";
+        sector.addTiles(read(tiles(rock, rock, rock, rock)), false, false);
         assertEquals(' ', sector.getBackground(10, 10));
+    }
+
+    /** A wall is one line of wildcards on its own side, over whatever was there. */
+    @Test
+    public void aWallClosesOneSide() {
+        for(int side : new int[]{RoomFile.LEFT, RoomFile.RIGHT, RoomFile.UP, RoomFile.DOWN}) {
+            Sector sector = new Sector(0, 0);
+            sector.addWall(side);
+            for(int y = 0; y < Sector.HEIGHT; y++)
+                for(int x = 0; x < Sector.WIDTH; x++) {
+                    boolean wall = side == RoomFile.LEFT ? x == 0 : side == RoomFile.RIGHT ? x == Sector.WIDTH - 1
+                            : side == RoomFile.DOWN ? y == 0 : y == Sector.HEIGHT - 1;
+                    assertEquals(wall ? Wildcards.WILDCARD : '1', sector.getChar(x, y));
+                }
+        }
     }
 
     /** The two halves of a door are in two rooms, so every piece has it in the same place, with the doorway clear. */
@@ -200,13 +259,13 @@ public class RoomFileTest {
     /** @param x the column of the door's letter
      *  @param gapX the first of the three places of the doorway */
     private static void checkDoors(String kind, int x, int y, int gapX, int gapY) {
-        assertTrue("there's no " + kind + "0", RoomFile.exists(kind + 0));
-        for(int i = 0; RoomFile.exists(kind + i); i++) {
-            char[][] tiles = RoomFile.get(kind + i).tiles;
-            assertEquals(kind + i, Letter.DOOR, tiles[y][x]);
+        assertTrue("there's no " + kind, !RoomFile.getGroup("", kind).isEmpty());
+        for(RoomFile piece : RoomFile.getGroup("", kind)) {
+            char[][] tiles = piece.tiles;
+            assertEquals(piece.name, Letter.DOOR, tiles[y][x]);
             for(int n = 0; n < 3; n++) {
                 char c = gapX == 7 ? tiles[gapY][gapX + n] : tiles[gapY + n][gapX];
-                assertTrue(kind + i + " has " + c + " in the doorway", c == Letter.DOOR || c == Letter.ERASED);
+                assertTrue(piece.name + " has " + c + " in the doorway", c == Letter.DOOR || c == Letter.ERASED);
             }
         }
     }
@@ -214,7 +273,7 @@ public class RoomFileTest {
     /** A switch can look like rock, until the game picks it for a door. Then the player has to see it. */
     @Test
     public void aPickedSwitchIsNeverHidden() {
-        Sector sector = new Sector("dead0", 0, 0, false, false);
+        Sector sector = new Sector(0, 0);
         sector.addTiles(read(tiles("k") + "[legend]\nk = { tile = \"rock2\", thing = \"switch\" }\n"), false, false);
         assertEquals('2', sector.getTileAround(0, Sector.HEIGHT - 1));
         sector.setChar(Letter.SHUT, 0, Sector.HEIGHT - 1);
@@ -223,26 +282,22 @@ public class RoomFileTest {
 
     @Test
     public void aRareRoomIsRare() {
-        int[] weights = new int[40], usual = new int[40], ones = new int[40], picked = new int[40];
-        Arrays.fill(weights, RoomFile.USUAL_WEIGHT);
-        Arrays.fill(usual, RoomFile.USUAL_WEIGHT);
-        Arrays.fill(ones, 1);
-        weights[7] = RoomFile.USUAL_WEIGHT / 10;
-        Random random = new Random(1);
-        for(int i = 0; i < 391000; i++) picked[WorldLoader.pick(weights, random)]++;
-        assertEquals(1000, picked[7], 150); //of 39.1 in all, it has 0.1
-        assertEquals(10000, picked[8], 500);
-        //without a rare room, planets stay as they were before weights could be this small
-        for(int seed = 0; seed < 100; seed++)
-            assertEquals(new Random(seed).nextInt(40), WorldLoader.pick(usual, new Random(seed)));
-        assertEquals(WorldLoader.pick(ones, new Random(5)), WorldLoader.pick(usual, new Random(5)));
+        List<RoomFile> rooms = new ArrayList<RoomFile>();
+        for(int i = 0; i < 39; i++) rooms.add(named("hall" + i, "kind = \"hall\""));
+        rooms.add(named("rare", "kind = \"hall\"\nweight = 0.1"));
+        rooms.add(named("common", "kind = \"hall\"\nweight = 3"));
+        Map<String, Integer> picked = new HashMap<String, Integer>();
+        for(int i = 0; i < 421000; i++) picked.merge(WorldLoader.pick(rooms, PlaceSeed.at(1, i, 0)).name, 1, Integer::sum);
+        assertEquals(1000, picked.get("rare"), 150); //of 42.1 in all, it has 0.1
+        assertEquals(10000, picked.get("hall8"), 500);
+        assertEquals(30000, picked.get("common"), 900);
     }
 
     /** A creature takes its disguise with it, in this room only and not in the next one from the same file. */
     @Test
     public void aCreatureTakesItsDisguiseAlong() {
         RoomFile room = read(tiles("p") + "[legend]\np = { tile = \"plant\", thing = \"crawler\" }\n");
-        Sector sector = new Sector("dead0", 0, 0, false, false), next = new Sector("dead0", 0, 0, false, false);
+        Sector sector = new Sector(0, 0), next = new Sector(0, 0);
         sector.addTiles(room, false, false);
         next.addTiles(room, false, false);
         assertEquals('%', sector.takeTileAround(0, Sector.HEIGHT - 1));

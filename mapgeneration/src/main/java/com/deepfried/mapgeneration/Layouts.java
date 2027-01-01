@@ -9,12 +9,9 @@ import java.util.Random;
 /** All the ways in which the game can add doors and walls to a room. */
 public class Layouts {
     private final List<List<char[][]>> doors = new ArrayList<>(); //for each side, as numbered by JumpCheck
-    private final List<char[][]> sideWalls, floorWalls; //drawn for the right and the bottom
 
     public Layouts(Rooms rooms) {
         for(String kind : new String[]{"doorL", "doorR", "doorU", "doorD"}) doors.add(rooms.readAll(kind));
-        sideWalls = rooms.readAll("deadR");
-        floorWalls = rooms.readAll("deadD");
     }
 
     /** One room with its doors and walls, and what is on each side. */
@@ -36,23 +33,24 @@ public class Layouts {
     private Layout dress(char[][] room, boolean hall, int right, int left, int top, int bottom) {
         Layout layout = new Layout();
         layout.room = Rooms.copy(room);
-        layout.sides[JumpCheck.RIGHT] = add(layout.room, right, hall, sideWalls, JumpCheck.RIGHT);
-        layout.sides[JumpCheck.LEFT] = add(layout.room, left, hall, sideWalls, JumpCheck.LEFT);
-        layout.sides[JumpCheck.TOP] = add(layout.room, top, !hall, floorWalls, JumpCheck.TOP);
-        layout.sides[JumpCheck.BOTTOM] = add(layout.room, bottom, !hall, floorWalls, JumpCheck.BOTTOM);
+        layout.sides[JumpCheck.RIGHT] = add(layout.room, right, hall, JumpCheck.RIGHT);
+        layout.sides[JumpCheck.LEFT] = add(layout.room, left, hall, JumpCheck.LEFT);
+        layout.sides[JumpCheck.TOP] = add(layout.room, top, !hall, JumpCheck.TOP);
+        layout.sides[JumpCheck.BOTTOM] = add(layout.room, bottom, !hall, JumpCheck.BOTTOM);
         return layout;
     }
 
-    //choice 0 leaves the side as it is: open at the ends of the room, closed elsewhere
-    private Side add(char[][] room, int choice, boolean end, List<char[][]> walls, int side) {
+    //choice 0 leaves the side as it is: open at the ends of the room, closed elsewhere. The one after the doors is a wall
+    private Side add(char[][] room, int choice, boolean end, int side) {
         if(choice == 0) return end ? Side.OPEN : Side.CLOSED;
-        int count = doors.get(side).size();
-        boolean door = choice <= count;
-        char[][] piece = door ? doors.get(side).get(choice - 1) : walls.get(choice - 1 - count);
-        if(!door && side == JumpCheck.LEFT) piece = Rooms.mirror(piece);
-        if(!door && side == JumpCheck.TOP) piece = Rooms.flip(piece);
-        Rooms.dress(room, piece);
-        return door ? Side.DOOR : Side.CLOSED;
+        if(choice <= doors.get(side).size()) {
+            Rooms.dress(room, doors.get(side).get(choice - 1));
+            return Side.DOOR;
+        }
+        boolean upright = side == JumpCheck.LEFT || side == JumpCheck.RIGHT;
+        for(int i = 0; i < (upright ? Rooms.HEIGHT : Rooms.WIDTH); i++)
+            room[upright ? i : side == JumpCheck.TOP ? 0 : Rooms.HEIGHT - 1][!upright ? i : side == JumpCheck.LEFT ? 0 : Rooms.WIDTH - 1] = '*';
+        return Side.CLOSED;
     }
 
     /** The room as it is in its file. */
@@ -64,7 +62,7 @@ public class Layouts {
         int[] choices = new int[4];
         for(int side = 0; side < 4; side++) {
             boolean sideways = side == JumpCheck.LEFT || side == JumpCheck.RIGHT;
-            choices[side] = 1 + doors.get(side).size() + (sideways != hall ? 0 : sideways ? sideWalls.size() : floorWalls.size());
+            choices[side] = 1 + doors.get(side).size() + (sideways == hall ? 1 : 0);
         }
         List<Layout> layouts = new ArrayList<>();
         for(int right = 0; right < choices[JumpCheck.RIGHT]; right++)

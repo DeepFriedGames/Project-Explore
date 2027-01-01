@@ -6,6 +6,7 @@ import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.toml.TomlParser;
 
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -20,11 +21,12 @@ public final class RoomFile {
             "kind", "worlds", "weight", "doors", "idea", "tiles", "foreground", "background", "legend")),
             LEGEND_KEYS = new HashSet<String>(Arrays.asList("tile", "thing", "chance"));
     /** The kinds that the game picks from by world and weight. The others go where they fit, on every planet. */
-    private static final Set<String> PICKED = new HashSet<String>(Arrays.asList("hall", "shaft", "item", "start"));
+    private static final Set<String> PICKED = new HashSet<String>(Arrays.asList("hall", "shaft", "item", "start", "boss"));
     /** Sides of a room, to add up. */
     public static final int LEFT = 1, RIGHT = 2, UP = 4, DOWN = 8, ALL_SIDES = LEFT | RIGHT | UP | DOWN;
     private static final List<String> SIDES = Arrays.asList("left", "right", "up", "down"); //in the same order
     private static final Map<String, RoomFile> ROOMS = new HashMap<String, RoomFile>();
+    private static final Map<String, List<RoomFile>> GROUPS = new HashMap<String, List<RoomFile>>(); //by folder and group
 
     /** What a room's own legend says about one place, beyond what its symbol says. */
     static final class Detail {
@@ -42,6 +44,10 @@ public final class RoomFile {
     }
 
     public final String kind;
+    final String name;
+    /** The rooms that the game picks one from: the kind, with the letter of what an item room holds, or the side of a
+     *  door, such as "hall", "itemA" or "doorL". Null for a room that doesn't say its kind. */
+    public final String group;
     static final int USUAL_WEIGHT = 100;
     /** How often it's picked, in hundredths: 10 is a tenth as often as the usual. */
     final int weight;
@@ -53,6 +59,39 @@ public final class RoomFile {
     /** Only looks, in front of the creatures and behind everything. */
     final char[][] foreground, background;
     final Detail[][] details = new Detail[Sector.HEIGHT][Sector.WIDTH]; //mostly null
+
+    /** All rooms of a group, in no order that matters.
+     *  @param folder "" for the game's own */
+    static synchronized List<RoomFile> getGroup(String folder, String group) {
+        if(!GROUPS.containsKey(folder)) {
+            GROUPS.put(folder, Collections.<RoomFile>emptyList()); //the folder has been read
+            for(String name : list(folder))
+                try {
+                    RoomFile room = get(name);
+                    if(room.group == null) throw new IllegalArgumentException("map/" + name + ".toml: it doesn't say its kind");
+                    List<RoomFile> rooms = GROUPS.get(folder + room.group);
+                    if(rooms == null) GROUPS.put(folder + room.group, rooms = new ArrayList<RoomFile>());
+                    rooms.add(room);
+                } catch(IllegalArgumentException e) {
+                    System.out.println("left out a room with a mistake: " + e.getMessage()); //or loading would never end
+                }
+        }
+        List<RoomFile> rooms = GROUPS.get(folder + group);
+        return rooms == null ? Collections.<RoomFile>emptyList() : rooms;
+    }
+
+    /** The names of all rooms in a folder. Nothing can look into a folder inside the game's jar, so the desktop build
+     *  puts a list there (desktop/build.gradle). */
+    private static List<String> list(String folder) {
+        List<String> names = new ArrayList<String>();
+        for(FileHandle file : Legend.file(folder).list())
+            if(file.name().endsWith(".toml") && !file.name().startsWith("_")) names.add(folder + file.nameWithoutExtension());
+        if(names.isEmpty())
+            for(String name : Legend.file("_rooms.txt").readString("UTF-8").split("\n"))
+                if(name.startsWith(folder) && name.indexOf('/') == folder.length() - 1) names.add(name);
+        Collections.sort(names);
+        return names;
+    }
 
     /** The room with this name, such as "hall3". Each file is read once. */
     static synchronized RoomFile get(String name) {
@@ -72,12 +111,9 @@ public final class RoomFile {
         return Legend.file(name + ".toml");
     }
 
-    static boolean exists(String name) {
-        return file(name).exists();
-    }
-
     /** @param name for messages about mistakes */
     public RoomFile(String name, Reader reader) {
+        this.name = name;
         try {
             UnmodifiableConfig file = new TomlParser().parse(reader);
             checkKeys(file, KEYS);
@@ -86,7 +122,8 @@ public final class RoomFile {
             weight = often == null ? USUAL_WEIGHT : (int) Math.round(often.doubleValue() * USUAL_WEIGHT);
             worlds = file.get("worlds");
             if((worlds != null || file.get("weight") != null) && !PICKED.contains(kind))
-                throw new IllegalArgumentException("only a hall, shaft, item or start room can have worlds or a weight");
+                throw new IllegalArgumentException("only a hall, shaft, item, start or boss room can have worlds or a weight");
+            if(worlds == null && "boss".equals(kind)) throw new IllegalArgumentException("a boss room has to say its worlds");
             if(weight < 1 || weight > 1000 * USUAL_WEIGHT) throw new IllegalArgumentException("the weight has to be from 0.01 to 1000");
             if(worlds != null)
                 for(String world : worlds) checkWorld(world);
@@ -111,7 +148,7 @@ public final class RoomFile {
             tiles = readPicture(file, "tiles");
             foreground = readPicture(file, "foreground");
             background = readPicture(file, "background");
-            for(char[][] picture : new char[][][]{tiles, foreground, background}) checkTiles(picture, name, legend);
+            for(char[][] picture : new char[][][]{tiles, foreground, background}) checkTiles(picture, legend);
             for(int y = 0; y < Sector.HEIGHT; y++)
                 for(int x = 0; x < Sector.WIDTH; x++) {
                     foreground[y][x] = findPicture(foreground[y][x], legend);
@@ -119,9 +156,44 @@ public final class RoomFile {
                     placeThing(x, y, legend);
                 }
             joinPatches();
+            group = kind == null ? null : findGroup();
         } catch(RuntimeException e) {
             throw new IllegalArgumentException("map/" + name + ".toml: " + e.getMessage(), e);
         }
+    }
+
+    /** The name of a file says nothing. What a room is for is in its kind and its drawing. check_rooms.py has the same rules. */
+    private String findGroup() {
+        switch(kind) {
+            case "hall": case "shaft": case "start": case "boss": return kind;
+            case "item": return kind + findReward();
+            case "door": return kind + findDoorSide();
+            default: throw new IllegalArgumentException("no kind is called " + kind);
+        }
+    }
+
+    private char findReward() {
+        char reward = Room.NONE;
+        for(char[] row : tiles)
+            for(char c : row)
+                if(Character.isUpperCase(c)) {
+                    if(reward != Room.NONE) throw new IllegalArgumentException("an item room has one letter for what it holds, not both " + reward + " and " + c);
+                    reward = c;
+                }
+        if(reward == Room.NONE) throw new IllegalArgumentException("an item room needs the letter of what it holds");
+        return reward;
+    }
+
+    private char findDoorSide() {
+        for(int y = 0; y < Sector.HEIGHT; y++)
+            for(int x = 0; x < Sector.WIDTH; x++)
+                if(tiles[y][x] == Letter.DOOR) {
+                    if(x == 0) return 'L';
+                    if(x == Sector.WIDTH - 1) return 'R';
+                    if(y == 0) return 'U';
+                    if(y == Sector.HEIGHT - 1) return 'D';
+                }
+        throw new IllegalArgumentException("a door needs a D at one side");
     }
 
     /** Whether it may be on planets of this type, as numbered by World.getType. */
@@ -136,15 +208,15 @@ public final class RoomFile {
         return (sides & ~mine) == 0;
     }
 
-    /** Every tile has to be on all the planets where the room can be. The number of a boss room is its planet's type. */
-    private void checkTiles(char[][] picture, String name, Map<String, Object> legend) {
+    /** Every tile has to be on all the planets where the room can be. */
+    private void checkTiles(char[][] picture, Map<String, Object> legend) {
         for(char[] row : picture)
             for(char symbol : row) {
                 UnmodifiableConfig own = (UnmodifiableConfig) legend.get(String.valueOf(symbol));
                 Legend.Entry tile = own != null && own.get("tile") != null ? Legend.getTile(own.<String>get("tile")) : Legend.get(symbol);
                 if(tile == null) continue; //a space, or a mistake that's found later
                 for(int type = 0; type < World.NUM_INDICES; type++)
-                    if(("boss".equals(kind) ? name.equals("boss" + type) : fits(type)) && !tile.isIn(type))
+                    if(fits(type) && !tile.isIn(type))
                         throw new IllegalArgumentException(World.getType(type) + " has no " + tile.tile + ", so the room can't be there");
             }
     }

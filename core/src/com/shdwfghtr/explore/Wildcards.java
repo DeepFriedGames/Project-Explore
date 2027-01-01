@@ -47,6 +47,7 @@ final class Wildcards {
         for(int y = 0; y < world.getHeight(); y++)
             for(int x = 0; x < world.getWidth(); x++) {
                 Sector sector = world.getSector(x, y);
+                wildcards.random.setSeed(PlaceSeed.at(seed, x, y)); //so that a new room elsewhere changes nothing here
                 if(!wildcards.fillRoom(x * Sector.WIDTH, y * Sector.HEIGHT)) continue;
                 for(int ty = 0; ty < Sector.HEIGHT; ty++)
                     for(int tx = 0; tx < Sector.WIDTH; tx++)

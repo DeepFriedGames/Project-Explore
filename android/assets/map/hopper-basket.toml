@@ -1,0 +1,23 @@
+kind = "shaft"
+idea = "A stone basket holds a hopper and midasium: climb round its rim, or drop in and shoot your way out through the crates."
+doors = ["left", "right", "down"]
+
+tiles = '''
+2               2
+2               2
+2     31213     2
+22             22
+232           232
+2               2
+2    **   **    2
+2    **   **    2
+2    *@   ##    2
+2    ** h ##    2
+231  *******  132
+2               2
+2               2
+2  ##       ##  2
+'''
+
+[legend]
+h = { chance = 0.8 }

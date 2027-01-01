@@ -22,11 +22,11 @@ public class RoomsTest {
         final Layouts layouts = new Layouts(rooms);
         List<String> names = new ArrayList<>();
         for(String kind : new String[]{"hall", "shaft"})
-            for(int i = 0; i < rooms.readAll(kind).size(); i++) names.add(kind + i);
+            names.addAll(rooms.getNames(kind));
         String spoiled = names.parallelStream().filter(name -> {
             int doors = rooms.getDoors(name);
             boolean[] allowed = {(doors & RoomFile.LEFT) != 0, (doors & RoomFile.RIGHT) != 0, (doors & RoomFile.UP) != 0, (doors & RoomFile.DOWN) != 0};
-            for(Layouts.Layout layout : Layouts.withDoorsOn(allowed, layouts.all(rooms.read(name), name.startsWith("hall"))))
+            for(Layouts.Layout layout : Layouts.withDoorsOn(allowed, layouts.all(rooms.read(name), rooms.getGroup(name).equals("hall"))))
                 if(!layout.isPassable(1, true)) return true;
             return false;
         }).collect(Collectors.joining(", "));
@@ -41,7 +41,8 @@ public class RoomsTest {
         assertTrue(Rooms.isSolid('1') && !Rooms.isSolid('c'));
         File folder = new File("mapgeneration/build/test-rooms"), file = new File(folder, "hall0.toml");
         folder.mkdirs();
-        Rooms.write("hall", rooms.read("hall3"), file);
-        assertArrayEquals(rooms.read("hall3"), new Rooms(folder).read("hall0"));
+        char[][] hall = rooms.readAll("hall").get(0);
+        Rooms.write("hall", hall, file);
+        assertArrayEquals(hall, new Rooms(folder).read("hall0"));
     }
 }
