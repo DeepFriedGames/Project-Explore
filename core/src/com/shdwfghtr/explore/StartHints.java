@@ -11,16 +11,24 @@ import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 
-/** A few short messages on the first planet of a run, one after the other, where messages always appear. */
+/** A few short messages on the first planet of a run, one after the other, where messages always appear. After them
+ *  comes the way back to the ship, for a player who never saw the loading screen say it. */
 public class StartHints {
     private static final int COUNT = 4;
     private static final int WAIT = 60; //steps of quiet before each one
     private int wait = WAIT;
+    private static boolean returnTold; //once while the program runs is enough
+    private boolean returnDue;
+
+    public void remindOfReturn() {
+        returnDue = !returnTold;
+    }
 
     /** Called once a step while playing. */
     public void step(World world) {
         int next = DataService.getHintsShown();
-        if(next >= COUNT || DataService.getPlanetsVisited() > 1 || !OptionsService.areHintsEnabled()) return;
+        boolean starting = next < COUNT && DataService.getPlanetsVisited() <= 1;
+        if(!starting && !returnDue || !OptionsService.areHintsEnabled()) return;
         //other messages go first
         if(GdxGame.getUiService().hasMessage() || isBossNear(world)) {
             wait = WAIT;
@@ -28,8 +36,14 @@ public class StartHints {
         }
         if(--wait > 0) return;
         wait = WAIT;
-        GdxGame.getUiService().addMessage(getText(next));
-        DataService.setHintsShown(next + 1);
+        if(starting) {
+            GdxGame.getUiService().addMessage(getText(next));
+            DataService.setHintsShown(next + 1);
+        } else {
+            GdxGame.getUiService().addMessage(Messages.LOADING_BACK + getName("back") + Messages.LOADING_BACK_END);
+            returnTold = true;
+            returnDue = false;
+        }
     }
 
     private static boolean isBossNear(World world) {

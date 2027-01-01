@@ -20,11 +20,11 @@ import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.StartHints;
 import com.shdwfghtr.explore.WorldLoader;
 
-/** Shown while a planet is made, between the star map and the planet. There's no way back from it: the loader can't
- *  be stopped. Once the planet is ready, any button but back skips the rest of the wait. */
+/** Shown between the star map and a planet that isn't made yet. There's no way back from it: the loader can't be
+ *  stopped. Any button but back skips the wait for reading, even one pressed before the planet is ready. */
 public class LoadingScreen extends Menu {
     /** The least time this is on screen, in seconds of game time, so that it can be read. */
-    private static final float MIN_SECONDS = 2;
+    private static final float MIN_SECONDS = 1;
     private static int lastHint = -1; //so that the next landing gets another one
 
     private final WorldLoader loader;
@@ -52,7 +52,6 @@ public class LoadingScreen extends Menu {
     @Override
     public void show() {
         super.show();
-        new Thread(loader).start();
 
         lastHint = pickHint(lastHint, Messages.LOADING_HINTS.length, MathUtils.random);
         BitmapFont header = GdxGame.getUiService().getHeaderFont(), body = GdxGame.getUiService().getBodyFont();
@@ -96,14 +95,15 @@ public class LoadingScreen extends Menu {
         return pick < last ? pick : pick + 1;
     }
 
-    /** A press from before the planet is ready doesn't count. */
     private void skip() {
-        if(loader.getProgress() >= 1) skipped = true;
+        skipped = true;
     }
 
     @Override
     public void render(float delta) {
         super.render(delta);
+        //or this screen would stay for good
+        if(loader.getFailure() != null) throw new IllegalStateException("the planet couldn't be made", loader.getFailure());
         age += Math.min(delta, 1/30f); //a moment's hitch shouldn't use up the time for reading
         if(loader.getProgress() >= 1 && (skipped || age >= MIN_SECONDS) && !GdxGame.isLeaving())
             goToScreen(new GameScreen(loader.world));

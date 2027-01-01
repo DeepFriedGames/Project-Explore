@@ -5,6 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
@@ -123,6 +124,11 @@ public class GdxGame extends com.badlogic.gdx.Game {
 		uiService.loadSkin();
 	}
 
+	/** Stands for the next screen until the display is black, and only then picks it. */
+	public abstract static class Choice extends ScreenAdapter {
+		public abstract Screen choose();
+	}
+
 	/** Fades to black, changes the screen, and fades in again. Nothing can be touched until then. */
 	public static void goToScreen(Screen screen) {
 		GdxGame game = (GdxGame) Gdx.app.getApplicationListener();
@@ -158,7 +164,8 @@ public class GdxGame extends com.badlogic.gdx.Game {
 			shade.end();
 			Gdx.gl.glDisable(GL20.GL_BLEND);
 		}
-		if(nextScreen != null && dark == 1) setScreen(nextScreen);
+		if(nextScreen != null && dark == 1)
+			setScreen(nextScreen instanceof Choice ? ((Choice) nextScreen).choose() : nextScreen);
 	}
 
 	/** Takes the steps that are due: usually one per frame at 60 fps, one every other frame at 120, and two at 30. */

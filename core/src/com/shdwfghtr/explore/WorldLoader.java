@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class WorldLoader implements Runnable {
     private static final int OVERFLOW_LIMIT = 800;
@@ -20,15 +21,28 @@ public class WorldLoader implements Runnable {
     public int width, height, area;
     public int maxSectors;
     private int x1, x2, y1, y2, sectorCount;
-    private float progress;
+    private volatile float progress; //read by the screens while another thread makes the planet
+    private volatile Throwable failure;
+    private final AtomicBoolean started = new AtomicBoolean();
     private boolean bossRoomMissing;
     public World world;
     private Random trialRandom; //only for the trial of generated rooms
     private int nextTrialHall, nextTrialShaft;
     private final Array<Character> rewards = new Array<Character>(); //a letter of Room for each upgrade
 
+    /** Makes the planet. Only the first call does anything, as it can't be made twice. */
     @Override
     public void run() {
+        if(!started.compareAndSet(false, true)) return;
+        try {
+            generate();
+        } catch(Throwable t) {
+            failure = t;
+            throw t;
+        }
+    }
+
+    private void generate() {
         world.random.setSeed(seed);
         world.seed = seed;
         world.signs.setSeed(seed);
@@ -945,6 +959,11 @@ public class WorldLoader implements Runnable {
 
     public float getProgress() {
         return progress;
+    }
+
+    /** What stopped the planet from being made, or null. */
+    public Throwable getFailure() {
+        return failure;
     }
 
     public enum Algorithm {
