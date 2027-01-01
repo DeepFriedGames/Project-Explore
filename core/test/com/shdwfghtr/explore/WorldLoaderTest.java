@@ -9,6 +9,7 @@ import java.util.Random;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 public class WorldLoaderTest {
@@ -74,6 +75,26 @@ public class WorldLoaderTest {
             for(int type : World.TYPES)
                 if(!hasBossRoom(make(seed * 104729, type)))
                     fail("no boss room on seed " + seed * 104729 + ", type " + type);
+    }
+
+    /** No door is on a side that its room leaves out. */
+    @Test
+    public void doorsGoWhereRoomsAllowThem() {
+        for(long seed = 1; seed <= 100; seed++)
+            for(int type : World.TYPES)
+                for(Sector[] row : make(seed * 7919, type).sectorMap)
+                    for(Sector room : row) {
+                        if(!room.getName().matches("(hall|shaft)[0-9]+")) continue;
+                        int doors = (isDoor(room, 0, 5) ? RoomFile.LEFT : 0) | (isDoor(room, Sector.WIDTH - 1, 5) ? RoomFile.RIGHT : 0)
+                                | (isDoor(room, 7, Sector.HEIGHT - 1) ? RoomFile.UP : 0) | (isDoor(room, 7, 0) ? RoomFile.DOWN : 0);
+                        RoomFile file = RoomFile.get(room.getName());
+                        assertTrue(room.getName() + ", doors " + doors + ", seed " + seed * 7919,
+                                file.takesDoors(doors, false) || file.takesDoors(doors, true));
+                    }
+    }
+
+    private static boolean isDoor(Sector room, int x, int y) {
+        return room.getChar(x, y) == Letter.DOOR;
     }
 
     private static boolean hasBossRoom(World world) {

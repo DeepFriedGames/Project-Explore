@@ -26,8 +26,17 @@ public class Rooms {
     }
 
     public char[][] read(String name) {
+        return copy(readFile(name).tiles);
+    }
+
+    /** The sides where the room lets a door go, as in RoomFile. */
+    public int getDoors(String name) {
+        return readFile(name).doors;
+    }
+
+    private RoomFile readFile(String name) {
         try (Reader reader = new InputStreamReader(new FileInputStream(new File(folder, name + ".toml")), "UTF-8")) {
-            return copy(new RoomFile(name, reader).tiles);
+            return new RoomFile(name, reader);
         } catch(IOException e) {
             throw new IllegalStateException("can't read " + name, e);
         }

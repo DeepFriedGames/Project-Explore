@@ -26,7 +26,8 @@ KINDS = r"(hall|shaft|start|boss|item[A-Z]|door[LRUD]|deadR|deadD|dead)(\d+)$"
 DOORS = {"L": (0, 8), "R": (W - 1, 8), "U": (7, 0), "D": (7, H - 1)}  # where each kind has its D: column and row
 LAYERS = ("tiles", "foreground", "background")
 WORLDS = ["terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"]  # in the order of World.getType
-KEYS = {"kind", "worlds", "weight", "idea", "legend", *LAYERS}
+SIDES = {"left": "L", "right": "R", "up": "U", "down": "D"}
+KEYS = {"kind", "worlds", "weight", "doors", "idea", "legend", *LAYERS}
 
 def kind_of(name):
     """What the kind in the file has to say for a file with this name."""
@@ -41,7 +42,7 @@ def stand_in(tile):
 class Room:
     """A room as the game sees it (RoomFile.java), in the symbols of _legend.toml. Mistakes are kept, not raised."""
     def __init__(self, path):
-        self.errors = []; self.file = {}; self.rows = [" " * W] * H; err = self.errors.append
+        self.errors = []; self.file = {}; self.doors = "LRUD"; self.rows = [" " * W] * H; err = self.errors.append
         try:
             with open(path, "rb") as f: self.file = tomllib.load(f)
         except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e: err(f"isn't valid TOML: {e}"); return
@@ -51,6 +52,11 @@ class Room:
         for w in self.file.get("worlds", []):
             if w not in WORLDS: err(f"no world is called '{w}'")
         if type(self.file.get("weight", 1)) not in (int, float) or not 0.01 <= self.file.get("weight", 1) <= 1000: err("the weight has to be a number from 0.01 to 1000")
+        if "doors" in self.file:
+            if self.file.get("kind") not in ("hall", "shaft"): err("only a hall or shaft can say where its doors go")
+            for d in self.file["doors"]:
+                if d not in SIDES: err(f"no side is called '{d}': use left, right, up and down")
+            self.doors = "".join(c for d, c in SIDES.items() if d in self.file["doors"])
         own = self.file.get("legend", {}); layers = {}
         if "tiles" not in self.file: err("has no tiles")
         for layer in LAYERS:
@@ -161,8 +167,8 @@ def doorway(g, side):
 
 def count(pieces, kind): return [kind + str(i) for i in itertools.takewhile(lambda i: kind + str(i) in pieces, itertools.count())]
 
-def blocked_ways(name, pieces):
-    """Every way the generator may dress this room, looking for two entrances with no path between them."""
+def blocked_ways(name, pieces, doors="LRUD"):
+    """Every way the generator may dress this room with doors on these sides, looking for two entrances with no path between them."""
     hall = name.startswith("hall"); L, R, U, D, dR, dD = (count(pieces, k) for k in ("doorL", "doorR", "doorU", "doorD", "deadR", "deadD"))
     choices = {"left": [("open", None)] + [("door", p) for p in L] + [("dead", p) for p in dR],
                "right": [("open", None)] + [("door", p) for p in R] + [("dead", p) for p in dR],
@@ -172,9 +178,10 @@ def blocked_ways(name, pieces):
                "left": [("none", None)] + [("door", p) for p in L], "right": [("none", None)] + [("door", p) for p in R]}
     total, bad, why, example = 0, 0, collections.Counter(), {}
     for flip in (False, True):
+        may = {"left": doors.count("R" if flip else "L"), "right": doors.count("L" if flip else "R"), "top": doors.count("U"), "bottom": doors.count("D")}
         for combo in itertools.product(*choices.values()):
             sides = list(zip(choices, combo)); ways = [s for s, (k, _) in sides if k in ("open", "door")]
-            if len(ways) < 2: continue
+            if len(ways) < 2 or any(k == "door" and not may[s] for s, (k, _) in sides): continue
             total += 1; g = build(name, flip, [(s, p) for s, (_, p) in sides], pieces)
             seen = None; cut = None
             for s in ways:
@@ -235,10 +242,10 @@ def check(name, pieces, rooms):
         if any(lines[r][c] not in "D!" for c, r in gap): err("the doorway has to be clear: " + ("rows 6-8 of" if kind[4] in "LR" else "columns 7-9 of") + " its side need ! beside the D")
     result = None
     if kind in ("hall", "shaft"):
-        result = blocked_ways(name, pieces); total, bad, why, _ = result
+        result = blocked_ways(name, pieces, rooms[name].doors); total, bad, why, _ = result
         if bad:
             worst = ", ".join(f"{k}" for k, _ in why.most_common(3))
-            err(f"can trap the player: {bad} of {total} door layouts ({100 * bad / total:.0f}%) have no way through. Mostly: {worst}")
+            err(f"can trap the player: {bad} of {total} door layouts ({100 * bad / total:.0f}%) have no way through. Mostly: {worst}. If one side is to blame, leave it out of the room's doors")
     return out, result
 
 def main():
@@ -253,7 +260,7 @@ def main():
         if bad: sys.exit("\n".join(bad))
         os.makedirs(a.plain, exist_ok=True)
         for n, rows in pieces.items():
-            with open(os.path.join(a.plain, n + ".toml"), "w", newline="\n") as f: f.write("\n".join(rows) + "\n")
+            with open(os.path.join(a.plain, n + ".toml"), "w", newline="\n") as f: f.write("\n".join(rows) + "\n" + rooms[n].doors + "\n")  # the last line is the sides where doors may go
         return
     names = [os.path.basename(r).replace(".toml", "") for r in a.rooms] or sorted(pieces, key=lambda n: (re.sub(r"\d", "", n), int(re.sub(r"\D", "", n) or 0)))
     errors = 0

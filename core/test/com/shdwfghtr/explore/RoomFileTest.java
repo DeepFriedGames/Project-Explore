@@ -109,6 +109,33 @@ public class RoomFileTest {
         assertEquals(3, counts[2] / (float) counts[0], 0.3f);
     }
 
+    @Test
+    public void aRoomSaysWhereItsDoorsGo() {
+        RoomFile room = read("kind = \"hall\"\ndoors = [\"left\", \"down\"]\n" + tiles("1"));
+        assertTrue(room.takesDoors(0, false) && room.takesDoors(RoomFile.LEFT | RoomFile.DOWN, false));
+        assertTrue(!room.takesDoors(RoomFile.RIGHT, false) && !room.takesDoors(RoomFile.UP, false));
+        assertTrue(room.takesDoors(RoomFile.RIGHT | RoomFile.DOWN, true) && !room.takesDoors(RoomFile.LEFT, true));
+        assertTrue(read("kind = \"hall\"\n" + tiles("1")).takesDoors(RoomFile.ALL_SIDES, true));
+        assertTrue(!read("kind = \"hall\"\ndoors = []\n" + tiles("1")).takesDoors(RoomFile.UP, true));
+        assertRefused("no side is called top", "kind = \"hall\"\ndoors = [\"top\"]\n" + tiles("1"));
+        assertRefused("only a hall or shaft", "kind = \"item\"\ndoors = []\n" + tiles("1"));
+    }
+
+    /** Whatever doors a place needs, the game has a few rooms to choose from on every world. */
+    @Test
+    public void everyMixOfDoorsHasRooms() {
+        for(int type : World.TYPES)
+            for(String kind : new String[]{"hall", "shaft"})
+                for(int doors = 0; doors <= RoomFile.ALL_SIDES; doors++) {
+                    int rooms = 0;
+                    for(int i = 0; RoomFile.exists(kind + i); i++) {
+                        RoomFile room = RoomFile.get(kind + i);
+                        if(room.fits(type) && (room.takesDoors(doors, false) || room.takesDoors(doors, true))) rooms++;
+                    }
+                    assertTrue("only " + rooms + " " + kind + "s take doors " + doors + " on " + World.getType(type), rooms >= 3);
+                }
+    }
+
     /** Every world in the game needs at least one of each kind that it uses. */
     @Test
     public void everyWorldHasRoomsOfEveryKind() {
