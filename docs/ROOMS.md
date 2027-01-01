@@ -28,6 +28,7 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 - It's only about doors. A hall is still open to the halls beside it, and a shaft to those above and below.
 - `doors = []` is for a hall that's only ever between two others, or at the end of a row.
 - `tools/rooms/paths.sh` finds out which sides work. A test checks that every room works with the doors it allows.
+- No room is left out of that test. If you can cross a room and the test says you can't, suspect the test: draw the jumps it tries, compare them with yours, and teach it what it's missing.
 
 **How rare is rare?** A planet has about 40 halls and 24 shafts. For a hall that fits every world, with today's 39 halls:
 
