@@ -21,7 +21,8 @@ buildscript {
 allprojects {
     apply plugin: "eclipse"
 
-    version = '1.0'
+    // GitHub counts the releases and gives each its version. A build on your own computer isn't a release, and says 0.0.0
+    version = System.getenv('GAME_VERSION') ?: '0.0.0'
     ext {
         appName = "Project Explore"
         gdxVersion = '1.14.2'

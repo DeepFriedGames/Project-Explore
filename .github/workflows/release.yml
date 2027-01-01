@@ -1,0 +1,206 @@
+# Makes the downloads for players, opens each one to see that it works, and puts them in a draft release.
+# Run it by hand on main: Actions, Release, Run workflow. Only the owner sees a draft, until they publish it.
+# A pull request that changes the downloads runs everything except the last step.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "How much is new? After 0.1.0: small is 0.1.1, medium 0.2.0, big 1.0.0. Anything below 1.0.0 is a beta"
+        type: choice
+        options: [small, medium, big]
+        default: small
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/scripts/try-*
+      - .github/release-notes.md
+      - "**/*.gradle"
+      - gradle.properties
+      - gradle/**
+      - desktop/**
+      - licences/**
+      - android/AndroidManifest.xml
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: next
+        env:
+          STEP: ${{ inputs.step || 'small' }}
+        run: |
+          version=$(.github/scripts/version.sh "$STEP")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version" >> "$GITHUB_STEP_SUMMARY"
+
+  desktop:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      GAME_VERSION: ${{ needs.version.outputs.version }}
+      ANDROID_HOME: ""
+      ANDROID_SDK_ROOT: ""
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Otherwise Windows would change the ends of the lines in the rooms and texts
+      - run: git config --global core.autocrlf false && git config --global core.eol lf
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Check the rooms and the game
+        if: runner.os == 'Linux'
+        run: python3 tools/rooms/check_rooms.py && ./gradlew check
+
+      - name: Make the download
+        run: ./gradlew :desktop:packageGame
+
+      - name: Open it (Linux)
+        if: runner.os == 'Linux'
+        run: SCREEN="$(mktemp -d)" && export SCREEN && xvfb-run -a -s "-screen 0 1280x720x24 -fbdir $SCREEN" .github/scripts/try-desktop.sh desktop/build/release/*.zip
+
+      - name: Get drivers that draw without a graphics card, for the test only
+        if: runner.os == 'Windows'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download 24.3.4 --repo pal1000/mesa-dist-win --pattern "mesa3d-24.3.4-release-msvc.7z"
+          echo "7ebc711ad1896ac88ab21e142f1017f8ff035f0f342bdb72fbb5e2eb881ba363  mesa3d-24.3.4-release-msvc.7z" | sha256sum -c
+          7z x -omesa mesa3d-*.7z > /dev/null
+
+      - name: Open it (Windows)
+        if: runner.os == 'Windows'
+        env:
+          MESA: mesa/x64
+          PICTURE: windows.png
+        run: MESA="$PWD/$MESA" PICTURE="$PWD/$PICTURE" .github/scripts/try-desktop.sh desktop/build/release/*.zip
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: download-${{ runner.os }}
+          path: desktop/build/release/*.zip
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
+        if: always() && runner.os == 'Windows'
+        with:
+          name: picture-windows
+          path: windows.png
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GAME_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      # An update only installs over the game if both have the same key, so a release must have the owner's
+      - name: Get the signing key
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 secret first. The README says what it is."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/app.keystore"
+
+      - name: Make a key to throw away, for trying a pull request
+        if: github.event_name != 'workflow_dispatch'
+        run: >
+          keytool -genkeypair -keystore "$RUNNER_TEMP/app.keystore" -alias androiddebugkey
+          -storepass android -keypass android -dname CN=Test -keyalg RSA -validity 2
+
+      - name: Make the download
+        run: |
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/app.keystore"
+          ./gradlew :android:assembleRelease
+          mkdir release
+          cp android/build/outputs/apk/release/android-release.apk "release/ProjectExplore-$GAME_VERSION-android.apk"
+
+      - name: Let the pretend phone use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Open it
+        run: .github/scripts/try-android.sh release/*.apk android.png
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: download-Android
+          path: release/*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: picture-android
+          path: android.png
+
+  draft:
+    needs: [version, desktop, android]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # to make the draft
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GAME_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: download-*
+          path: release
+          merge-multiple: true
+
+      # Publishing the draft is what makes the tag
+      - name: Make the draft release
+        run: |
+          if gh release view "v$GAME_VERSION" > /dev/null 2>&1; then
+            echo "::error::There's already a release or draft $GAME_VERSION. Publish or delete it first."
+            exit 1
+          fi
+          sed "s/VERSION/$GAME_VERSION/g" .github/release-notes.md > notes.md
+          if [ "$GAME_VERSION" != 0.1.0 ]; then sed -i 's/^- The first version to download.*/- WRITE WHAT IS NEW HERE/' notes.md; fi
+          # below 1.0.0 it's a beta: GitHub labels it Pre-release, and the notes say that it's an early test
+          beta=()
+          if [[ $GAME_VERSION == 0.* ]]; then beta=(--prerelease); else sed -i '/^\*\*This is an early test version/d' notes.md; fi
+          gh release create "v$GAME_VERSION" release/* --draft "${beta[@]}" --target "$GITHUB_SHA" \
+            --title "Project Explore $GAME_VERSION" --notes-file notes.md
+          echo "Draft ready: look under Releases, try the downloads, and press Publish." >> "$GITHUB_STEP_SUMMARY"

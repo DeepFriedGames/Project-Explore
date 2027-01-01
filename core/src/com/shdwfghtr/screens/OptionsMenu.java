@@ -17,6 +17,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Version;
 import com.shdwfghtr.ui.TapOutside;
 import com.shdwfghtr.asset.Text;
 
@@ -162,7 +163,8 @@ public class OptionsMenu extends Menu {
         table.add(checkShake).pad(10).colspan(2).row();
         table.add(checkHints).pad(10).colspan(2).row();
         table.add(buttonControls).fill().pad(10).colspan(2).left().row();
-        table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left();
+        table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left().row();
+        table.add(Text.get("options.version", Version.get())).pad(10).colspan(2);
 
         //for a keyboard or gamepad. In the order they're chosen
         final Actor[] choices = {fieldSeed, buttonNewRun, sliderMusic, sliderEffects, checkFullscreen, checkParticles,

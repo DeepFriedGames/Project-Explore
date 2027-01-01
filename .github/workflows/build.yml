@@ -72,8 +72,11 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/app.keystore"
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/app.keystore" >> "$GITHUB_ENV"
 
+      # Android refuses an app with a lower number than the one that's installed, so this has the last release's
       - name: Build the phone version
-        run: ./gradlew :android:assembleDebug
+        run: |
+          version=$(.github/scripts/version.sh last)
+          GAME_VERSION=$version ./gradlew :android:assembleDebug
 
       - name: Keep the app
         if: github.event_name == 'workflow_dispatch'

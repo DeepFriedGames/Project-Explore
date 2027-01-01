@@ -8,6 +8,7 @@ import com.shdwfghtr.asset.UserInterfaceService;
 import com.shdwfghtr.explore.Cheats;
 import com.shdwfghtr.explore.DesktopServices;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.Version;
 
 import org.lwjgl.glfw.GLFW;
 
@@ -24,7 +25,7 @@ class DesktopLauncher {
 		Cheats.available = Arrays.asList(arg).contains("cheats");
 		Cheats.generatedRooms = Arrays.asList(arg).contains("newrooms"); //does nothing without "cheats"
 		Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
-		config.setTitle("Project Explore");
+		config.setTitle("Project Explore " + Version.get());
 		config.setWindowIcon(Files.FileType.Internal, "icon/icon48.png", "icon/icon96.png");
 		config.setForegroundFPS(60);
 		UserInterfaceService.windowScale = chooseScale();
