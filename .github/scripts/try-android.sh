@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# try-android.sh APK PICTURE   Installs the game on a pretend phone and fails if it closes within half a minute.
+# try-android.sh APK PICTURE   Installs the game on a pretend phone and fails if it closes within 40 seconds,
+# or if the sky behind the star map isn't dark.
 # Needs ANDROID_HOME, and a computer that can run the emulator (KVM).
 set -euo pipefail
 APK="$1"; PICTURE="$2"; APP=com.shdwfghtr.explore; IMAGE="system-images;android-30;default;x86_64"
@@ -14,10 +15,20 @@ timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)
 "$ADB" install "$APK"
 "$ADB" logcat -c
 "$ADB" shell am start -W -n $APP/.AndroidLauncher
-sleep 30
+# Space has to stay dark. Its glow comes and goes in 36 seconds, and once turned the whole sky white for half of them
+bright=""
+for _ in $(seq 8); do
+  sleep 5
+  # the first dot of the screen, after the 16 bytes in front of the picture: red, green and blue
+  dot=$({ "$ADB" exec-out screencap || true; } 2> /dev/null | od -An -tu1 -j16 -N3)   # od stops reading early, which is fine
+  echo "Top left corner:$dot"
+  if [ -z "$dot" ]; then echo "FAILED: no picture of the screen"; exit 1; fi
+  for part in $dot; do if [ "$part" -gt 80 ]; then bright=1; fi; done
+done
 "$ADB" exec-out screencap -p > "$PICTURE"
+if [ -n "$bright" ]; then echo "FAILED: the sky behind the star map isn't dark"; exit 1; fi
 if "$ADB" shell pidof $APP && ! "$ADB" logcat -d | grep -q "FATAL EXCEPTION"; then
-  echo "OPENS: the game kept running for 30 seconds"
+  echo "OPENS: the game kept running for 40 seconds, and its sky stayed dark"
 else
   echo "FAILED: the game closed"; "$ADB" logcat -d | grep -E "AndroidRuntime|libc|DEBUG" | tail -60; exit 1
 fi

@@ -103,11 +103,9 @@ public class GdxGame extends com.badlogic.gdx.Game {
 
 		//clear the display with blackness that slowly fades to world Color
 		//why? because it's cool, that's why.
-		float r, g, b;
-		r = (float) Math.sin(Math.toRadians(TimeService.getTime() * 10)) * fadeColor.r / 10;
-		g = (float) Math.sin(Math.toRadians(TimeService.getTime() * 10)) * fadeColor.g / 10;
-		b = (float) Math.sin(Math.toRadians(TimeService.getTime() * 10)) * fadeColor.b / 10;
-		Gdx.gl.glClearColor(r, g, b, 1);
+		//never below 0: a computer shows that as black, but some Android devices as almost white
+		float glow = Math.max(0, MathUtils.sinDeg(TimeService.getTime() * 10)) / 10;
+		Gdx.gl.glClearColor(glow * fadeColor.r, glow * fadeColor.g, glow * fadeColor.b, 1);
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
 		//draws the current screen to the display
