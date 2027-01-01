@@ -79,7 +79,7 @@ jobs:
 
       - name: Open it (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run -a -s "-screen 0 1280x720x24" .github/scripts/try-desktop.sh desktop/build/release/*.zip
+        run: SCREEN="$(mktemp -d)" && export SCREEN && xvfb-run -a -s "-screen 0 1280x720x24 -fbdir $SCREEN" .github/scripts/try-desktop.sh desktop/build/release/*.zip
 
       - name: Get drivers that draw without a graphics card, for the test only
         if: runner.os == 'Windows'

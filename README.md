@@ -65,7 +65,7 @@ Updates install over the old game only if the repository has the `ANDROID_KEYSTO
 ## Make a release
 
 1. On github.com, open **Actions**, then **Release**, then **Run workflow**, on `main`. Say how much is new: after `0.1.0`, a small step is `0.1.1`, a medium one `0.2.0` and a big one `1.0.0`. GitHub works out the number, and the first release is always `0.1.0`. Everything below `1.0.0` is marked as a beta, and a big step from there makes the finished game's `1.0.0`.
-2. Wait while it tests the game, makes the downloads, and opens each one to see that it works.
+2. Wait while it tests the game, makes the downloads, and opens each one to see that it starts and keeps moving. It doesn't play the game.
 3. Open **Releases**. The draft there is only visible to you. Try its downloads, and write what's new.
 4. Press **Publish**. Now anyone can download it. To start over instead, delete the draft: its number will be used again.
 

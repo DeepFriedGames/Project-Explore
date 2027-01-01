@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # try-android.sh APK PICTURE   Installs the game on a pretend phone and fails if it closes within 40 seconds,
-# or if the sky behind the star map isn't dark.
+# freezes, or has a sky behind the star map that isn't dark.
 # Needs ANDROID_HOME, and a computer that can run the emulator (KVM).
 set -euo pipefail
 APK="$1"; PICTURE="$2"; APP=com.shdwfghtr.explore; IMAGE="system-images;android-30;default;x86_64"
@@ -16,19 +16,25 @@ timeout 300 "$ADB" wait-for-device shell 'while [ "$(getprop sys.boot_completed)
 "$ADB" logcat -c
 "$ADB" shell am start -W -n $APP/.AndroidLauncher
 # Space has to stay dark. Its glow comes and goes in 36 seconds, and once turned the whole sky white for half of them
-bright=""
+bright=""; pictures=""; raw="$(mktemp)"
 for _ in $(seq 8); do
   sleep 5
   # the first dot of the screen, after the 16 bytes in front of the picture: red, green and blue
-  dot=$({ "$ADB" exec-out screencap || true; } 2> /dev/null | od -An -tu1 -j16 -N3)   # od stops reading early, which is fine
+  "$ADB" exec-out screencap > "$raw"
+  dot=$(od -An -tu1 -j16 -N3 "$raw" 2> /dev/null || true)
   echo "Top left corner:$dot"
   if [ -z "$dot" ]; then echo "FAILED: no picture of the screen"; exit 1; fi
   for part in $dot; do if [ "$part" -gt 80 ]; then bright=1; fi; done
+  pictures+="$(md5sum < "$raw")"$'\n'
 done
 "$ADB" exec-out screencap -p > "$PICTURE"
 if [ -n "$bright" ]; then echo "FAILED: the sky behind the star map isn't dark"; exit 1; fi
-if "$ADB" shell pidof $APP && ! "$ADB" logcat -d | grep -q "FATAL EXCEPTION"; then
-  echo "OPENS: the game kept running for 40 seconds, and its sky stayed dark"
+# the star and its planets always move, so nearly every picture has to be a new one
+different=$(printf %s "$pictures" | sort -u | wc -l)
+if [ "$different" -lt 6 ]; then echo "FAILED: the game stands still: $different different picture(s) out of 8"; exit 1; fi
+"$ADB" logcat -d > phone.log
+if "$ADB" shell pidof $APP && ! grep -q "FATAL EXCEPTION" phone.log; then
+  echo "OPENS: the game kept running for 40 seconds, kept moving, and its sky stayed dark"
 else
-  echo "FAILED: the game closed"; "$ADB" logcat -d | grep -E "AndroidRuntime|libc|DEBUG" | tail -60; exit 1
+  echo "FAILED: the game closed"; grep -E "AndroidRuntime|libc|DEBUG" phone.log | tail -60; exit 1
 fi

@@ -63,6 +63,15 @@ android {
 }
 
 
+// Whoever gets the app gets the licences too, in its folder assets/licences. credits.txt is there already
+def licencesDir = layout.buildDirectory.dir("licences").get().asFile
+task copyLicences(type: Sync) {
+    from "../licences", "../LICENSE", "../LICENSE-ART.md"
+    into new File(licencesDir, "licences")
+}
+android.sourceSets.main.assets.srcDir licencesDir
+preBuild.dependsOn copyLicences
+
 // takes the native dependencies of the natives configuration, and unpacks them by processor type,
 // so they get packed with the APK.
 task copyAndroidNatives {

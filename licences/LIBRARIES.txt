@@ -18,5 +18,16 @@ SDL                                            SDL            https://github.com
 JOrbis and JLayer (music)                      LGPL-2.0       https://github.com/libgdx
 Java, by Eclipse Temurin: see the "legal" folder of the Java that comes with the game
 
-The LGPL lets you use the game with your own version of those libraries: replace their files inside the game's jar.
+Only in the Android app:
+AndroidX, and Android's older support library  Apache-2.0     https://github.com/androidx/androidx
+Kotlin and its coroutines                      Apache-2.0     https://github.com/JetBrains/kotlin
+Guava's ListenableFuture, JSpecify             Apache-2.0     https://github.com/google/guava
+desugar_jdk_libs (newer Java on older phones)  GPL-2.0 with the Classpath Exception
+                                                              https://github.com/google/desugar_jdk_libs
+Google Play services (not used by the game)    Android Software Development Kit License
+                                                              https://developer.android.com/studio/terms.html
+
+The LGPL lets you use the game with your own version of those libraries. In the Windows and Linux downloads,
+replace their files inside the game's jar. For Android, build the app from the source, which also says how:
+https://github.com/DeepFriedGames/Project-Explore
 Portions of this software are copyright The FreeType Project (https://freetype.org). All rights reserved.
