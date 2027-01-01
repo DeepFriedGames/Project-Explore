@@ -455,7 +455,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
         planetLabels.clear();
         if(!menu.hasParent()) menu.setTouchable(Touchable.disabled); //it may be open when the screen folds
 
-        Label menuHeader = menu.addHeader(Text.get("star_map.system", PlanetNames.star(DataService.getSeed())));
+        Label menuHeader = menu.addHeader(PlanetNames.star(DataService.getSeed()));
         menuHeader.setTouchable(Touchable.disabled);
 
         menuCloseButton = menu.addCloseButton(Text.get("common.back"));
