@@ -10,8 +10,8 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 
 | Key | What it is |
 |---|---|
-| `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door`, `wall` or `dead`. For all but a hall or shaft, the file name starts with what it's for |
-| `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them |
+| `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door` or `wall`. |
+| `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them. A boss room always needs it |
 | `weight` | How often it's picked, compared with the usual 1. From 0.01 to 1000 |
 | `doors` | The sides where a door may go: any of `["left", "right", "up", "down"]`. Leave it out for all of them |
 | `idea` | What the player does here, in one sentence |
@@ -20,11 +20,16 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 | `background` | Only looks, behind everything. The game darkens it, so it never looks like ground |
 | `[legend]` | Symbols of this room's own. Always last |
 
-**Names.** A hall or shaft can have any name, such as `acid-crumble`, in small letters, numbers and `-`. It can't start with the word for another kind. The other kinds need a start that says what they're for, and anything can follow: `itemA-vault`, `doorL1`, `deadR-rubble`, `start1`. A boss room is exactly `boss` and the number of its planet type. Names that start with `_` aren't rooms.
+**Names.** A file can have any name of letters, numbers and `-`, such as `acid-crumble`. The game never looks at what the name says. It goes by the `kind` and the drawing:
+- An item room holds the one item whose letter is in it.
+- A door belongs to the side where its `D` is.
+- A wall is for the sides if it's drawn on the right, and for the top and bottom if it's drawn at the bottom.
+
+Names that start with `_` aren't rooms.
 
 **How the game picks.** Each room that fits a place draws a number from the planet's seed, the place and its own name, and the best one wins. So a new room only takes the places that it wins. On 60 planets with one more hall, all other rooms stayed as they were. A new name counts as a new room. Gold, creatures and switches draw their numbers from their own place too.
 
-`worlds` and `weight` only work for halls, shafts, item rooms and start rooms, and `doors` only for halls and shafts.
+`worlds` and `weight` only work for halls, shafts, item, start and boss rooms, and `doors` only for halls and shafts.
 
 **`doors`** keeps a room out of places where a door would spoil it. A hall that needs its ceiling has `doors = ["left", "right", "down"]`. Where a ceiling door is needed, the game then picks another hall.
 

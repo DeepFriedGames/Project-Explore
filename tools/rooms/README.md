@@ -13,27 +13,27 @@ The scripts here check rooms, and need Python 3.11 or later. Run them with `--he
 
 ## Kinds of room
 
-| File | Rules |
+| Kind | Rules |
 |---|---|
 | `kind = "hall"` | Crossed left to right. Needs open tiles in both side columns. May get doors on any side |
 | `kind = "shaft"` | Climbed top to bottom. Needs open tiles in the top and bottom rows. Doors on any side |
-| `itemX…` | Holds reward `X`. Draw it with its way in on the **left**; the game mirrors it when needed |
-| `bossN` | `N` is the planet type, 0 to 6. Way in on the left |
-| `start…` | Exactly one `S`. Way out on the left |
-| `doorL…`, `doorR…`, `doorU…`, `doorD…` | Pieces for a door on the left, right, top (up) and bottom (down). Drawn as they look in the room, and never mirrored |
-| `deadR…`, `deadD…` | Pieces that wall off an unused side. Drawn for the right and the bottom; mirrored for the left and top |
+| `kind = "item"` | Exactly one item letter, for what it holds. Draw it with its way in on the **left**; the game mirrors it when needed |
+| `kind = "boss"` | Exactly one `$`. `worlds` says which planets it's for. Way in on the left |
+| `kind = "start"` | Exactly one `S`. Way out on the left |
+| `kind = "door"` | A piece for a door on the side where its `D` is. Drawn as they look in the room, and never mirrored |
+| `kind = "wall"` | A piece that walls off an unused side. Drawn for the right and the bottom; mirrored for the left and top |
 
-A hall or shaft can have any name, and `…` is any ending. `dead0` has to stay, because the map shows it for rooms that haven't been explored. [ROOMS.md](../../docs/ROOMS.md#a-room-file) has the rules for names.
+Any room can have any name. [ROOMS.md](../../docs/ROOMS.md#a-room-file) has the rules for names.
 
 ## Where doors land
 
 Leave this space free, or build only steps there. Columns and rows count from 0 at the top left.
 
-| Piece | `D` | Doorway |
+| Door | `D` | Doorway |
 |---|---|---|
-| `doorL` | column 0, row 8 | column 0, rows 6-8 |
-| `doorR` | column 16, row 8 | column 16, rows 6-8 |
-| `doorU` | column 7, row 0 | columns 7-9, row 0 |
-| `doorD` | column 7, row 13 | columns 7-9, row 13 |
+| Left | column 0, row 8 | column 0, rows 6-8 |
+| Right | column 16, row 8 | column 16, rows 6-8 |
+| Top | column 7, row 0 | columns 7-9, row 0 |
+| Bottom | column 7, row 13 | columns 7-9, row 13 |
 
 These places never change, because the two halves of a door are in two rooms. The checker tests them. Open the door files to see what else a piece clears (`!`), and which ledges or steps it brings.

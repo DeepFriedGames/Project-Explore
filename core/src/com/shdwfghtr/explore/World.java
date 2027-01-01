@@ -413,6 +413,7 @@ public class World {
         ArrayList<Door> doorsWithoutSwitch = new ArrayList<Door>();
         for(Sector[] array : sectorMap)
             for(final Sector sector : array) {
+                if(sector.isKind("dead")) continue; //solid rock has nothing in it
                 random.setSeed(PlaceSeed.at(seed, sector.getXi(), sector.getYi())); //so no room changes what's in another
                 for (int y = 0; y < Sector.HEIGHT; y++)
                     for (int x = 0; x < Sector.WIDTH; x++) {

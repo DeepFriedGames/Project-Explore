@@ -34,8 +34,9 @@ public class WorldLoader implements Runnable {
         world.signs.setSeed(seed);
 
         //a planet type with no map for its boss doesn't get a boss room
-        String boss = "boss" + world.index;
-        bossRoomMissing = !RoomFile.exists(boss);
+        bossRoomMissing = true;
+        for(RoomFile boss : RoomFile.getGroup("", "boss"))
+            if(boss.fits(world.index)) bossRoomMissing = false;
         Branches branches = generatePlan();
 
         //each sector's identity is procedurally generated.
@@ -48,26 +49,22 @@ public class WorldLoader implements Runnable {
                     continue;
                 }
 
-                String name = generateSectorName(x, y);
-                if(Cheats.usesGeneratedRooms()) name = mixInGenerated(name);
-                //the name of a room that the game makes up itself has no file
-                String kind = RoomFile.exists(name) ? RoomFile.get(name).kind : "";
-                if (!"dead".equals(kind) || getChar(x + 1, y) != Room.NONE || getChar(x - 1, y) != Room.NONE || getChar(x, y + 1) != Room.NONE || getChar(x, y - 1) != Room.NONE)
-                    if("start".equals(kind))
-                        world.setSector(name, x, y, getChar(x + 1, y) == Room.HALL, false);
-                    else if("boss".equals(kind) || "item".equals(kind))
-                        world.setSector(name, x, y, (getChar(x + 1, y) == Room.SHAFT || getChar(x + 1, y) == Room.HALL), false);
-                    else if(name.endsWith("_new"))
-                        if(world.random.nextBoolean())
-                            world.setSector(generateSector(x, y, 1, 1, name.startsWith("shaft"), Algorithm.RANDOM));
-                        else
-                            world.setSector(generateSector(x, y, 1, 1, name.startsWith("shaft"), Algorithm.SYMMETRIC));
-                    else if(name.endsWith("_tunnel"))
-                        world.setSector(generateSector(x, y, 1, 1, name.startsWith("shaft"), Algorithm.TUNNEL));
-                    else
-                        world.setSector(name, x, y, isMirrored(name, x, y), false);
-                else
+                if(getChar(x, y) == Room.NONE) {
                     world.setSector(new Sector(x, y));
+                    progress += 1 / ((float) area + 4);
+                    continue;
+                }
+
+                RoomFile room = pickRoom(x, y);
+                if(room != null && Cheats.usesGeneratedRooms()) room = mixInGenerated(room);
+                if(room == null)
+                    world.setSector(generateSector(x, y, 1, 1, getChar(x, y) == Room.SHAFT, world.random.nextBoolean() ? Algorithm.RANDOM : Algorithm.SYMMETRIC));
+                else if(room.kind.equals("start"))
+                    world.setSector(room.name, x, y, getChar(x + 1, y) == Room.HALL, false);
+                else if(room.kind.equals("boss") || room.kind.equals("item"))
+                    world.setSector(room.name, x, y, getChar(x + 1, y) == Room.SHAFT || getChar(x + 1, y) == Room.HALL, false);
+                else
+                    world.setSector(room.name, x, y, isMirrored(room, x, y), false);
 
                 progress += 1 / ((float) area + 4);
             }
@@ -386,47 +383,37 @@ public class WorldLoader implements Runnable {
     }
 
     /** At random, unless the room's doors only fit one way round. */
-    private boolean isMirrored(String name, int x, int y) {
+    private boolean isMirrored(RoomFile room, int x, int y) {
         boolean mirrored = world.random.nextBoolean();
-        RoomFile room = RoomFile.get(name);
         int doors = getDoorSides(x, y);
         return !room.takesDoors(doors, mirrored) && room.takesDoors(doors, !mirrored) ? !mirrored : mirrored;
     }
 
-    private String generateSectorName(int x, int y) {
-        //the name of the sector will determine which file to use in assets.
-        //sectors are separated by hall, shaft, item, start, boss, and dead
-        //any sector may be pulled, the tileset and palette are determined at random.
-        String name;
+    /** The room file for this place, or null if the game makes up the room itself. */
+    private RoomFile pickRoom(int x, int y) {
         char c = getChar(x, y);
-        //determine from this table look up which type of txt map to use
-        if(c == Room.START)
-            name = "start";
-        else if(Character.isLetter(c))
-            name = "item" + c;
-        else if(c == Room.BOSS)
-            name = "boss" + world.index;
+        boolean alone = getChar(x + 1, y) == Room.NONE && getChar(x - 1, y) == Room.NONE;
+        String group;
+        if(c == Room.START) group = "start";
+        else if(Character.isLetter(c)) group = "item" + c;
+        else if(c == Room.BOSS) group = "boss";
         else if(c == Room.SHAFT) {
-            name = "shaft";
-            if(getChar(x + 1, y) == Room.NONE && getChar(x - 1, y) == Room.NONE
-                    && (getChar(x, y + 1) == Room.NONE || getChar(x, y - 1) == Room.NONE))
-                name = name.concat("_new");
-        } else if(c == Room.HALL) {
-            name = "hall";
+            if(alone && (getChar(x, y + 1) == Room.NONE || getChar(x, y - 1) == Room.NONE)) return null;
+            group = "shaft";
+        } else {
             if(getChar(x, y + 1) != Room.SHAFT && getChar(x, y - 1) != Room.SHAFT
-                    && (getChar(x + 1, y) == Room.NONE || getChar(x - 1, y) == Room.NONE))
-                name = name.concat("_new");
-        } else
-            name = "dead";
+                    && (getChar(x + 1, y) == Room.NONE || getChar(x - 1, y) == Room.NONE)) return null;
+            group = "hall";
+        }
 
-        List<RoomFile> rooms = RoomFile.getGroup("", name);
-        if(rooms.isEmpty()) return name;
+        List<RoomFile> rooms = RoomFile.getGroup("", group);
+        if(rooms.isEmpty()) throw new IllegalStateException("there's no " + group);
         List<RoomFile> fitting = new ArrayList<RoomFile>();
         int doors = getDoorSides(x, y);
         for(RoomFile room : rooms)
             if(room.fits(world.index) && (room.takesDoors(doors, false) || room.takesDoors(doors, true))) fitting.add(room);
         //if nothing fits, the planet needs a room all the same. Tests prevent it
-        return pick(fitting.isEmpty() ? rooms : fitting, PlaceSeed.at(seed, x, y)).name;
+        return pick(fitting.isEmpty() ? rooms : fitting, PlaceSeed.at(seed, x, y));
     }
 
     /** One of these rooms, where a weight of 2 comes up twice as often as a 1. Each draws a number of its own, from the
@@ -453,19 +440,17 @@ public class WorldLoader implements Runnable {
 
     /** For the trial: every other hall or shaft, on average, becomes a generated one, each in turn. It has random
      *  numbers of its own, so the map and the other rooms stay the same. */
-    private String mixInGenerated(String name) {
-        if(!RoomFile.exists(name)) return name; //made by the game
-        String kind = RoomFile.get(name).kind;
-        boolean hall = kind.equals("hall");
-        if(!hall && !kind.equals("shaft")) return name;
+    private RoomFile mixInGenerated(RoomFile room) {
+        boolean hall = room.kind.equals("hall");
+        if(!hall && !room.kind.equals("shaft")) return room;
         if(trialRandom == null) {
             trialRandom = new Random(seed);
             nextTrialHall = trialRandom.nextInt(1000);
             nextTrialShaft = trialRandom.nextInt(1000);
         }
-        if(trialRandom.nextBoolean()) return name;
-        List<RoomFile> generated = RoomFile.getGroup(Cheats.GENERATED_FOLDER, kind);
-        return generated.isEmpty() ? name : generated.get((hall ? nextTrialHall++ : nextTrialShaft++) % generated.size()).name;
+        if(trialRandom.nextBoolean()) return room;
+        List<RoomFile> generated = RoomFile.getGroup(Cheats.GENERATED_FOLDER, room.kind);
+        return generated.isEmpty() ? room : generated.get((hall ? nextTrialHall++ : nextTrialShaft++) % generated.size());
     }
 
     private void generateSectors() {
@@ -475,6 +460,7 @@ public class WorldLoader implements Runnable {
             for(int x=0; x<width; x++) {
                 sector = world.getSector(x, y);
                 c = getChar(x, y);
+                if(c == Room.NONE) continue;
                 int doors = getDoorSides(x, y);
                 if(c == Room.SHAFT) {
                     if((doors & RoomFile.RIGHT) != 0) {
@@ -491,10 +477,10 @@ public class WorldLoader implements Runnable {
                         sector.addTiles(pickPiece("doorD", RoomFile.DOWN, x, y), false, false);
                     } if(getChar(x, y+1) == Room.NONE || getChar(x, y+1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
-                        sector.addTiles(pickPiece("deadD", RoomFile.UP, x, y), false, true);
+                        sector.addTiles(pickPiece("wallD", RoomFile.UP, x, y), false, true);
                     } if(getChar(x, y-1) == Room.NONE || getChar(x, y-1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
-                        sector.addTiles(pickPiece("deadD", RoomFile.DOWN, x, y), false, false);
+                        sector.addTiles(pickPiece("wallD", RoomFile.DOWN, x, y), false, false);
                     }
                 } else if(c == Room.HALL) {
                     if((doors & RoomFile.RIGHT) != 0) {
@@ -505,10 +491,10 @@ public class WorldLoader implements Runnable {
                         addDoor(sector, pickPiece("doorL", RoomFile.LEFT, x, y), true, x-1, y);
                     } if(getChar(x+1, y) == Room.NONE) {
                         //addToInventory a dead end to the right hand side of the sector
-                        sector.addTiles(pickPiece("deadR", RoomFile.RIGHT, x, y), false, false);
+                        sector.addTiles(pickPiece("wallR", RoomFile.RIGHT, x, y), false, false);
                     } if(getChar(x-1, y) == Room.NONE) {
                         //addToInventory a dead end to the left hand side of the sector
-                        sector.addTiles(pickPiece("deadR", RoomFile.LEFT, x, y), true, false);
+                        sector.addTiles(pickPiece("wallR", RoomFile.LEFT, x, y), true, false);
                     } if((doors & RoomFile.UP) != 0) {
                         //addToInventory a door to the top side of the sector
                         sector.addTiles(pickPiece("doorU", RoomFile.UP, x, y), false, false);
@@ -931,7 +917,7 @@ public class WorldLoader implements Runnable {
      *  through, so it's a bare room with a floor level with the doors, open towards the same neighbours. */
     private Sector replaceBossRoom(int x, int y) {
         Sector sector = new Sector(x, y);
-        if(waysInto(x, y) <= 1) return sector;
+        if(waysInto(x, y) <= 1) return sector; //all rock
 
         boolean left = getChar(x - 1, y) == Room.HALL || getChar(x - 1, y) == Room.SHAFT,
                 right = getChar(x + 1, y) == Room.HALL || getChar(x + 1, y) == Room.SHAFT,

@@ -1,4 +1,5 @@
 kind = "boss"
+worlds = ["terran"]
 
 tiles = '''
 12211211211211221

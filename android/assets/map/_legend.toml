@@ -71,7 +71,7 @@ w    = { thing = "wasp-nest", chance = 0.5 }
 g    = { thing = "gnats", chance = 0.5 }
 t    = { thing = "turret", chance = 0.5 }
 
-# Items. The same letter is in the name of the room, such as itemA0
+# Items. An item room has one of these, and is picked for it
 A    = { thing = "armor" }
 B    = { thing = "bomb" }
 C    = { thing = "compression-orb" }

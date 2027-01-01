@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.DataService;
+import com.shdwfghtr.asset.TextureAtlasService;
 import com.shdwfghtr.asset.TimeService;
 import com.shdwfghtr.asset.TimeService.MenuTimer;
 import com.shdwfghtr.asset.UserInterfaceService;
@@ -83,7 +84,7 @@ public class PlanetMenuTable extends PauseMenuTable {
         for(Sector[] array : world.sectorMap)
             for(Sector sector : array) {
                 TextureRegion region = sector.isExplored() ? world.sectorAtlas.findRegion(sector.name) : null;
-                if(region == null) region = world.sectorAtlas.findRegion("dead0");
+                if(region == null) region = world.sectorAtlas.findRegion(TextureAtlasService.UNEXPLORED);
                 addMapImage(region, sector.getXi(), sector.getYi()).setTouchable(Touchable.disabled);
                 sector.setExplored(DataService.isExplored(sector)); //this calls setMapImage
             }

@@ -5,6 +5,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.screens.GameScreen;
 
+import java.util.Arrays;
+
 public class Sector {
 	public static final int WIDTH = 17, HEIGHT = 14;
 	public static final int pHEIGHT = HEIGHT * Tile.HEIGHT;
@@ -15,7 +17,7 @@ public class Sector {
 	private final char[][] foreground = new char[HEIGHT][WIDTH], background = new char[HEIGHT][WIDTH]; //only looks
 	private final RoomFile.Detail[][] details = new RoomFile.Detail[HEIGHT][WIDTH]; //mostly null
 	public String name;
-	/** What its room file says it is: "hall", "shaft", "item", "boss", "start" or "dead". */
+	/** What its room file says it is: "hall", "shaft", "item", "boss" or "start". Or "dead", for solid rock without a file. */
 	String kind;
 	private char item = Room.NONE;
 	private boolean explored;
@@ -30,14 +32,24 @@ public class Sector {
         try {
             RoomFile room = RoomFile.get(name);
             kind = room.kind;
-            if(isKind("item")) item = room.group.charAt(4); //itemA has A
+            if(isKind("item")) item = room.group.charAt(4); //the A of itemA
         } catch(Exception e) {
             //addTiles has already said what's wrong
         }
 	}
 
+	/** Solid rock, where a planet has no room. The player can only glimpse its edge when the screen shakes, so it has no
+	 *  file. The game also makes rooms of its own from it. */
 	Sector(int x, int y) {
-    	this("dead0", x*pWIDTH, y*pHEIGHT, false, false);
+		this.x = x * pWIDTH;
+		this.y = y * pHEIGHT;
+		name = "generated_rock";
+		kind = "dead";
+		for(int row = 0; row < HEIGHT; row++) {
+			Arrays.fill(charMap[row], '1');
+			Arrays.fill(foreground[row], ' ');
+			Arrays.fill(background[row], ' ');
+		}
 	}
 
 	public char getChar(int xi, int yi) {

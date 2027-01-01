@@ -13,8 +13,8 @@ public class Layouts {
 
     public Layouts(Rooms rooms) {
         for(String kind : new String[]{"doorL", "doorR", "doorU", "doorD"}) doors.add(rooms.readAll(kind));
-        sideWalls = rooms.readAll("deadR");
-        floorWalls = rooms.readAll("deadD");
+        sideWalls = rooms.readAll("wallR");
+        floorWalls = rooms.readAll("wallD");
     }
 
     /** One room with its doors and walls, and what is on each side. */

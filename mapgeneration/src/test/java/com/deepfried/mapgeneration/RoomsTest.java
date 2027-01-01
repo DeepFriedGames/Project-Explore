@@ -41,7 +41,8 @@ public class RoomsTest {
         assertTrue(Rooms.isSolid('1') && !Rooms.isSolid('c'));
         File folder = new File("mapgeneration/build/test-rooms"), file = new File(folder, "hall0.toml");
         folder.mkdirs();
-        Rooms.write("hall", rooms.read("hall3"), file);
-        assertArrayEquals(rooms.read("hall3"), new Rooms(folder).read("hall0"));
+        char[][] hall = rooms.readAll("hall").get(0);
+        Rooms.write("hall", hall, file);
+        assertArrayEquals(hall, new Rooms(folder).read("hall0"));
     }
 }

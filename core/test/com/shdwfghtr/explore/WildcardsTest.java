@@ -95,7 +95,7 @@ public class WildcardsTest {
     /** A planet drawn with wildcards in place of rock is the same planet, with the same gold. Only its looks differ. */
     @Test
     public void rockAndWildcardsMakeTheSamePlanet() {
-        String[] kinds = {"start", "hall", "shaft", "itemA", "itemI", "itemM", "itemO", "doorL", "doorR", "doorU", "doorD", "deadR", "deadD"};
+        String[] kinds = {"start", "hall", "shaft", "itemA", "itemI", "itemM", "itemO", "doorL", "doorR", "doorU", "doorD", "wallR", "wallD"};
         List<char[]> rows = new ArrayList<char[]>(), drawn = new ArrayList<char[]>();
         for(String kind : kinds)
             for(RoomFile room : RoomFile.getGroup("", kind))

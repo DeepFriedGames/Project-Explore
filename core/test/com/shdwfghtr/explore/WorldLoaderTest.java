@@ -89,7 +89,7 @@ public class WorldLoaderTest {
             for(int y = 0; y < after.getHeight(); y++)
                 for(int x = 0; x < after.getWidth(); x++) {
                     Sector is = after.getSector(x, y), was = before.getSector(x, y);
-                    if(is.getName().startsWith("dead")) continue;
+                    if(is.isKind("dead")) continue;
                     rooms++;
                     if(is.getName().equals(added.name)) {
                         assertNotEquals("seed " + seed * 7919, was.getName(), is.getName());
@@ -111,13 +111,13 @@ public class WorldLoaderTest {
             for(int y = 0; y < world.getHeight(); y++)
                 for(int x = 0; x < world.getWidth(); x++) {
                     Sector sector = world.getSector(x, y);
-                    if(RoomFile.exists(sector.getName())) assertEquals(sector.getName(), RoomFile.get(sector.getName()).kind, sector.kind);
-                    else assertTrue(sector.getName(), sector.isKind("hall") || sector.isKind("shaft"));
-                    assertEquals(sector.getName(), sector.isKind("item") ? sector.getName().charAt(4) : Room.NONE, sector.getItem());
+                    if(!sector.getName().startsWith("generated_")) assertEquals(sector.getName(), RoomFile.get(sector.getName()).kind, sector.kind);
+                    else assertTrue(sector.getName(), sector.isKind("hall") || sector.isKind("shaft") || sector.isKind("dead"));
+                    assertEquals(sector.getName(), sector.isKind("item"), sector.getItem() != Room.NONE);
                 }
         }
-        Sector hall = new Sector("lantern", 0, 0, false, false), item = new Sector("itemA0", 0, 0, false, false);
-        assertTrue(hall.isKind("shaft"));
+        Sector shaft = new Sector(RoomFileTest.pick("shaft"), 0, 0, false, false), item = new Sector(RoomFileTest.pick("itemA"), 0, 0, false, false);
+        assertTrue(shaft.isKind("shaft"));
         assertEquals('A', item.getItem());
     }
 
@@ -143,7 +143,7 @@ public class WorldLoaderTest {
             for(int type : World.TYPES)
                 for(Sector[] row : make(seed * 7919, type).sectorMap)
                     for(Sector room : row) {
-                        if(!RoomFile.exists(room.getName())) continue; //made by the game
+                        if(room.getName().startsWith("generated_")) continue; //made by the game
                         RoomFile file = RoomFile.get(room.getName());
                         if(!file.kind.equals("hall") && !file.kind.equals("shaft")) continue;
                         int doors = (isDoor(room, 0, 5) ? RoomFile.LEFT : 0) | (isDoor(room, Sector.WIDTH - 1, 5) ? RoomFile.RIGHT : 0)

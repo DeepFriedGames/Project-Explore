@@ -2,6 +2,7 @@ package com.shdwfghtr.ui;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.shdwfghtr.asset.TextureAtlasService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.World;
@@ -29,7 +30,7 @@ class MiniMap extends Table {
                 if(x >= 0 && y >= 0 && x < world.getWidth() && y < world.getHeight()) {
                     Sector sector = world.getSector(x, y);
                     if(world.sectorAtlas.findRegion(sector.name) != null)
-                        batch.draw(world.sectorAtlas.findRegion(sector.isExplored() ? sector.name : "dead0"),
+                        batch.draw(world.sectorAtlas.findRegion(sector.isExplored() ? sector.name : TextureAtlasService.UNEXPLORED),
                                 getX() + col*width, getY() + row*height, width, height);
                 }
             }

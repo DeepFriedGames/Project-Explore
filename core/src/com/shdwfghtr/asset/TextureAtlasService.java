@@ -120,6 +120,22 @@ public class TextureAtlasService {
         return bgAtlas.findRegion(name);
     }
 
+    /** The picture on the map for a room that hasn't been explored. No room's name can have a _ in it. */
+    public static final String UNEXPLORED = "_unexplored";
+
+    private Pixmap drawEmptyCell(Pixmap.Format format) {
+        Pixmap pixmap = new Pixmap(Sector.WIDTH, Sector.HEIGHT, format);
+        TextureRegion tr = findUIRegion("hud_empty_cell");
+        TextureData texData = tr.getTexture().getTextureData();
+        if (!texData.isPrepared()) texData.prepare();
+        Pixmap texMap = texData.consumePixmap();
+        for (int ty = 0; ty < Sector.HEIGHT; ty++)
+            for (int tx = 0; tx < Sector.WIDTH; tx++)
+                pixmap.drawPixel(tx, ty, texMap.getPixel(tr.getRegionX() + tx, tr.getRegionY() + ty));
+        texMap.dispose();
+        return pixmap;
+    }
+
     /** Draws a small picture of each of the planet's rooms, for the map. */
     public TextureAtlas generateSectorAtlas(World world) {
         Pixmap.Format format = Pixmap.Format.RGB565;
@@ -128,26 +144,15 @@ public class TextureAtlasService {
                 new PixmapPacker(width * Sector.WIDTH, height * Sector.HEIGHT,
                         format, 2, true);
 
+        Pixmap empty = drawEmptyCell(format);
+        packer.pack(UNEXPLORED, empty);
         for(int yi=0; yi < height; yi++)
             for(int xi=0; xi < width; xi++) {
                 Sector sector = world.getSector(xi, yi);
                 if(packer.getPageIndex(sector.name) < 0) {
-                    Pixmap pixmap = new Pixmap(Sector.WIDTH, Sector.HEIGHT, format);
+                    Pixmap pixmap = sector.isKind("dead") ? empty : new Pixmap(Sector.WIDTH, Sector.HEIGHT, format);
 
-                    if (sector.isKind("dead")) {
-                        TextureRegion tr = findUIRegion("hud_empty_cell");
-                        Texture tex = tr.getTexture();
-                        TextureData texData = tex.getTextureData();
-                        if (!texData.isPrepared()) texData.prepare();
-                        Pixmap texMap = texData.consumePixmap();
-
-                        for (int ty = 0; ty < Sector.HEIGHT; ty++)
-                            for (int tx = 0; tx < Sector.WIDTH; tx++)
-                                pixmap.drawPixel(tx, ty,
-                                        texMap.getPixel(tr.getRegionX() + tx, tr.getRegionY() + ty));
-                        texMap.dispose();
-
-                    } else {
+                    if(!sector.isKind("dead")) {
                         pixmap.setColor(world.palette[1]);
                         pixmap.fill();
                         pixmap.setColor(Color.WHITE);
@@ -159,9 +164,10 @@ public class TextureAtlasService {
                     }
                     //pack the pixmap
                     packer.pack(sector.name, pixmap);
-                    pixmap.dispose();
+                    if(pixmap != empty) pixmap.dispose();
                 }
             }
+        empty.dispose();
 
         TextureAtlas atlas = packer.generateTextureAtlas(
                 Texture.TextureFilter.Linear, Texture.TextureFilter.Linear, false);

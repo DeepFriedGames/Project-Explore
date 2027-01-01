@@ -101,7 +101,7 @@ public class RoomFileTest {
         assertRefused("no world is called mars", "kind = \"hall\"\nworlds = [\"mars\"]\n" + tiles("1"));
         assertEquals(10, read("kind = \"hall\"\nweight = 0.1\n" + tiles("1")).weight);
         assertRefused("from 0.01", "kind = \"hall\"\nweight = 0.001\n" + tiles("1"));
-        assertRefused("only a hall", "kind = \"boss\"\nweight = 2\n" + tiles("1"));
+        assertRefused("only a hall", "kind = \"wall\"\nweight = 2\n" + tiles("1"));
 
     }
 
@@ -109,29 +109,30 @@ public class RoomFileTest {
         return new RoomFile(name, new StringReader(start + "\n" + tiles("1")));
     }
 
-    private static void assertMisnamed(String why, String name, String kind) {
-        try {
-            named(name, "kind = \"" + kind + "\"");
-        } catch(IllegalArgumentException e) {
-            assertTrue(e.getMessage(), e.getMessage().contains(why));
-            return;
-        }
-        fail(name + " can't be the name of this kind: " + kind);
+    /** The name says nothing, whatever it looks like. What a room is for is in its kind and its drawing. */
+    @Test
+    public void aRoomCanHaveAnyName() {
+        for(String name : new String[]{"acid-crumble", "item-hall", "boss0", "doorL0", Cheats.GENERATED_FOLDER + "acid-crumble"})
+            for(String kind : new String[]{"hall", "shaft", "start"})
+                assertEquals(kind, named(name, "kind = \"" + kind + "\"").group);
+        assertEquals("itemA", read("kind = \"item\"\n" + tiles("1 A 1")).group);
+        assertRefused("needs the letter", "kind = \"item\"\n" + tiles("1"));
+        assertRefused("not both A and B", "kind = \"item\"\n" + tiles("1 A B"));
+        assertRefused("no kind is called", "kind = \"tunnel\"\n" + tiles("1"));
+        assertRefused("say its worlds", "kind = \"boss\"\n" + tiles("1"));
     }
 
     @Test
-    public void aHallCanHaveAnyName() {
-        assertEquals("hall", named("acid-crumble", "kind = \"hall\"").group);
-        assertEquals("shaft", named("undead-boss-item", "kind = \"shaft\"").group);
-        assertEquals("itemA", named("itemA-acid", "kind = \"item\"").group);
-        assertEquals("doorL", named("doorL0", "kind = \"door\"").group);
-        assertEquals("deadR", named("deadR-rubble", "kind = \"wall\"").group);
-        assertEquals("hall", named(Cheats.GENERATED_FOLDER + "acid-crumble", "kind = \"hall\"").group);
-        assertMisnamed("can't start with item", "item-hall", "hall");
-        assertMisnamed("can't start with hall", "hall-up", "shaft");
-        assertMisnamed("has to start with", "acid-crumble", "item");
-        assertMisnamed("has to start with", "boss-tower", "boss");
-        assertMisnamed("no kind is called", "acid-crumble", "tunnel");
+    public void aDoorOrWallIsWhereItIsDrawn() {
+        String none = "", bottom = "11111111111111111";
+        assertEquals("doorL", read("kind = \"door\"\n" + tiles(none, "D")).group);
+        assertEquals("doorR", read("kind = \"door\"\n" + tiles(none, "                D")).group);
+        assertEquals("doorU", read("kind = \"door\"\n" + tiles("1111D")).group);
+        assertEquals("doorD", read("kind = \"door\"\n" + tiles(none, none, none, none, none, none, none, none, none, none, none, none, none, "1111D")).group);
+        assertRefused("needs a D", "kind = \"door\"\n" + tiles(none, "  D"));
+        assertEquals("wallR", read("kind = \"wall\"\n" + tiles(none, none, none, none, none, none, none, "                1")).group);
+        assertEquals("wallD", read("kind = \"wall\"\n" + tiles(none, none, none, none, none, none, none, none, none, none, none, none, none, bottom)).group);
+        assertRefused("on the right or at the bottom", "kind = \"wall\"\n" + tiles("1"));
     }
 
     /** A new room takes places from all the others, and they never swap among themselves. */
@@ -215,15 +216,22 @@ public class RoomFileTest {
         assertRefused("isn't the symbol of a tile", tiles("1") + "foreground = " + QUOTES + "c\n" + QUOTES);
     }
 
+    /** A room of this group that's on the first world. Tests mustn't know any file by its name. */
+    static String pick(String group) {
+        for(RoomFile room : RoomFile.getGroup("", group)) if(room.fits(0)) return room.name;
+        throw new IllegalStateException("no " + group);
+    }
+
     /** What a door piece puts down clears everything that was there: ground, things and looks. */
     @Test
     public void aPieceOnTopClearsWhatItCovers() {
-        Sector sector = new Sector("boss0", 0, 0, false, false);
+        Sector sector = new Sector(pick("boss"), 0, 0, false, false);
         assertEquals('%', sector.getBackground(10, 10));
         sector.setChar('c', 15, 6);
-        sector.addTiles("doorR0", false, false);
+        sector.addTiles(pick("doorR"), false, false);
         assertEquals(Letter.ERASED, sector.getChar(15, 6));
-        sector.addTiles("dead0", false, false);
+        String rock = "11111111111111111";
+        sector.addTiles(read(tiles(rock, rock, rock, rock)), false, false);
         assertEquals(' ', sector.getBackground(10, 10));
     }
 
@@ -253,7 +261,7 @@ public class RoomFileTest {
     /** A switch can look like rock, until the game picks it for a door. Then the player has to see it. */
     @Test
     public void aPickedSwitchIsNeverHidden() {
-        Sector sector = new Sector("dead0", 0, 0, false, false);
+        Sector sector = new Sector(0, 0);
         sector.addTiles(read(tiles("k") + "[legend]\nk = { tile = \"rock2\", thing = \"switch\" }\n"), false, false);
         assertEquals('2', sector.getTileAround(0, Sector.HEIGHT - 1));
         sector.setChar(Letter.SHUT, 0, Sector.HEIGHT - 1);
@@ -277,7 +285,7 @@ public class RoomFileTest {
     @Test
     public void aCreatureTakesItsDisguiseAlong() {
         RoomFile room = read(tiles("p") + "[legend]\np = { tile = \"plant\", thing = \"crawler\" }\n");
-        Sector sector = new Sector("dead0", 0, 0, false, false), next = new Sector("dead0", 0, 0, false, false);
+        Sector sector = new Sector(0, 0), next = new Sector(0, 0);
         sector.addTiles(room, false, false);
         next.addTiles(room, false, false);
         assertEquals('%', sector.takeTileAround(0, Sector.HEIGHT - 1));
