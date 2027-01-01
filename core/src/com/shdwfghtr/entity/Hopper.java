@@ -56,7 +56,8 @@ public class Hopper extends Enemy {
 		for(float y : ys) {
 			if(d.x > 0 && World.CURRENT.isBlocked(getRight() + d.x, y)) {
 				box = World.getTileBox(getRight() + d.x, y);
-				setPosition(box.x - getWidth(), getY());
+				//a hair away from the wall, or the wall would count as ground and the hopper could climb it
+				setPosition(box.x - getWidth() - 0.01f, getY());
 				d.x = 0;
 			}
 			if(d.x < 0 && World.CURRENT.isBlocked(getX() + d.x, y)) {
