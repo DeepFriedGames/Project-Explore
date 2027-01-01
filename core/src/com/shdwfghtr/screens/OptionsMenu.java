@@ -11,7 +11,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
-import com.badlogic.gdx.scenes.scene2d.utils.FocusListener;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.ConversionService;
 import com.shdwfghtr.asset.DataService;
@@ -25,7 +24,6 @@ public class OptionsMenu extends Menu {
     private static final int MAX_SEED_LENGTH = 12; //a minus sign and the 11 characters of the largest number
     private Selector selector;
     private TextField fieldSeed;
-    private boolean doneTyping;
 
     OptionsMenu() {
         super(Text.get("options.title"));
@@ -116,12 +114,6 @@ public class OptionsMenu extends Menu {
         //creates an input box to type a seed. It has letters, digits and maybe a minus sign in front
         fieldSeed = new TextField(ConversionService.toString(DataService.getSeed()), GdxGame.getUiService().getSkin());
         fieldSeed.setMessageText(Text.get("options.seed_empty"));
-        fieldSeed.addListener(new FocusListener() {
-            @Override
-            public void keyboardFocusChanged(FocusEvent event, Actor actor, boolean focused) {
-                if(!focused) doneTyping = true;
-            }
-        });
         fieldSeed.setTextFieldFilter(new TextField.TextFieldFilter() {
             @Override
             public boolean acceptChar(TextField textField, char c) {
@@ -129,6 +121,14 @@ public class OptionsMenu extends Menu {
             }
         });
         fieldSeed.setMaxLength(MAX_SEED_LENGTH);
+        //what's typed in the box does nothing until this is clicked
+        final TextButton buttonNewRun = new TextButton(Text.get("options.new_run"), GdxGame.getUiService().getSkin());
+        buttonNewRun.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                confirmNewRun();
+            }
+        });
 
         //creates buttons for going back to the travel screen, to the controls screen, and out of the game
         TextButton buttonControls, buttonExit;
@@ -150,6 +150,8 @@ public class OptionsMenu extends Menu {
         });
         table.add(Text.get("options.seed") + " ").right().pad(10);
         table.add(fieldSeed).pad(10).row();
+        table.add();
+        table.add(buttonNewRun).fill().pad(10).padTop(0).row();
         table.add(Text.get("options.music") + " ").right().pad(10);
         table.add(sliderMusic).pad(10).row();
         table.add(Text.get("options.effects") + " ").right().pad(10);
@@ -163,8 +165,8 @@ public class OptionsMenu extends Menu {
         table.add(buttonExit).fill().pad(10).padTop(40).colspan(2).left();
 
         //for a keyboard or gamepad. In the order they're chosen
-        final Actor[] choices = {fieldSeed, sliderMusic, sliderEffects, checkFullscreen, checkParticles, checkShake,
-                checkHints, buttonControls, buttonExit, buttonBack};
+        final Actor[] choices = {fieldSeed, buttonNewRun, sliderMusic, sliderEffects, checkFullscreen, checkParticles,
+                checkShake, checkHints, buttonControls, buttonExit, buttonBack};
         selector = new Selector(new Selector.Screen() {
             @Override
             public void addChoices(Array<Actor> list) {
@@ -179,34 +181,13 @@ public class OptionsMenu extends Menu {
         });
     }
 
-    @Override
-    public void render(float delta) {
-        super.render(delta);
-        if(!doneTyping || GdxGame.isLeaving()) return;
-        doneTyping = false;
-        if(isSeedChanged()) confirmNewRun();
-    }
-
-    private boolean isSeedEmpty() {
-        return fieldSeed.getText().replace("-", "").isEmpty();
-    }
-
-    private boolean isSeedChanged() {
-        return isSeedEmpty() || ConversionService.toLong(fieldSeed.getText()) != DataService.getSeed();
-    }
-
-    /** Another seed is another run. That erases this one, so the game asks first. */
+    /** Starts a run with the seed in the box, or a random one. That erases this one, so the game asks first. */
     private void confirmNewRun() {
-        GdxGame.getUiService().getStage().setKeyboardFocus(table);
-        doneTyping = false;
         Dialog dialog = new Dialog(Text.get("new_run.title"), GdxGame.getUiService().getSkin()) {
             @Override
             protected void result(Object object) {
-                if(!object.equals(0)) {
-                    fieldSeed.setText(ConversionService.toString(DataService.getSeed()));
-                    return;
-                }
-                boolean random = isSeedEmpty();
+                if(!object.equals(0)) return;
+                boolean random = fieldSeed.getText().replace("-", "").isEmpty();
                 long seed = ConversionService.toLong(fieldSeed.getText());
                 RunEndScreen.eraseRun();
                 if(!random) DataService.setSeed(seed);
@@ -233,8 +214,7 @@ public class OptionsMenu extends Menu {
 	
 	@Override
 	void goToPreviousScreen() {
-		if(isSeedChanged()) confirmNewRun();
-		else goToScreen(new TravelScreen());
+		goToScreen(new TravelScreen());
 	}
 	
 }
