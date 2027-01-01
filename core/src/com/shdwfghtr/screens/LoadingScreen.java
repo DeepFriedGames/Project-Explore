@@ -61,6 +61,7 @@ public class LoadingScreen extends Menu {
         addLine(loader.world.getDesignation(), header, Color.WHITE).padBottom(48).row();
         addLine(Messages.LOADING_HINTS[lastHint], body, Color.WHITE).padBottom(48).row();
         addLine(Messages.LOADING_BACK + StartHints.getName("back") + Messages.LOADING_BACK_END, body, Color.LIGHT_GRAY);
+        StartHints.setReturnTold();
         table.addActor(content);
 
         table.setTouchable(Touchable.enabled); //so that a tap anywhere reaches it

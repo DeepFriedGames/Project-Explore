@@ -20,6 +20,11 @@ public class StartHints {
     private static boolean returnTold; //once while the program runs is enough
     private boolean returnDue;
 
+    /** The loading screen has said how to get back to the ship. */
+    public static void setReturnTold() {
+        returnTold = true;
+    }
+
     public void remindOfReturn() {
         returnDue = !returnTold;
     }
