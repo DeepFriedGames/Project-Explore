@@ -62,7 +62,7 @@ public class TextTest {
 
     private static Set<String> writtenKeys() throws IOException {
         Set<String> groups = new TreeSet<String>(), found = new TreeSet<String>();
-        for(String key : ENTRIES.stringPropertyNames()) groups.add(key.substring(0, key.indexOf('.')));
+        for(String key : ENTRIES.stringPropertyNames()) groups.add(key.split("\\.")[0]);
         String group = "\"((?:" + String.join("|", groups) + ")\\.[A-Za-z0-9_.-]*)\"";
         findKeys(new File("src"), Pattern.compile(group), found);
         findKeys(new File("src"), Pattern.compile("Text\\.(?:get|list)\\(\\s*\"([^\"]*)\""), found);
