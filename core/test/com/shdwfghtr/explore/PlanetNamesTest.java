@@ -36,6 +36,7 @@ public class PlanetNamesTest {
         for(long seed = 0; seed < 2000; seed++) {
             String[] names = PlanetNames.of(seed, 6);
             String star = names[0].substring(0, names[0].lastIndexOf(' '));
+            assertEquals(star, PlanetNames.star(seed));
             Set<String> different = new HashSet<String>();
             for(String name : names) {
                 assertEquals(star, name.substring(0, name.lastIndexOf(' ')));

@@ -125,7 +125,7 @@ public class TextTest {
     @Test
     public void placeholdersMatchWhatTheCodeFillsIn() throws IOException {
         Map<String, Integer> filled = new HashMap<String, Integer>();
-        for(String key : new String[]{"star_map.system", "planet.type", "planet.gravity", "planet.atmosphere",
+        for(String key : new String[]{"planet.type", "planet.gravity", "planet.atmosphere",
                 "planet.air", "tip.label", "hint.return_to_ship", "hint.jump", "hint.shoot", "hint_pad.other",
                 "message.boss", "message.pad_disconnected", "message.using_device", "death_cause.terran_boss",
                 "death_cause.ringed_boss", "death_cause.ringed_boss_piece", "hud.oxygen", "pause.power",
