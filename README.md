@@ -33,7 +33,7 @@ gradlew.bat desktop:dist      (Windows)
 ./gradlew desktop:dist        (Mac or Linux)
 ```
 
-This makes `desktop/build/libs/desktop-0.1.0.jar`. A computer with Java opens it with a double-click, or with `java -jar desktop-0.1.0.jar`.
+This makes `desktop/build/libs/desktop-0.0.0.jar`. A computer with Java opens it with a double-click, or with `java -jar desktop-0.0.0.jar`.
 
 ## Play it on an Android phone
 
@@ -64,12 +64,12 @@ Updates install over the old game only if the repository has the `ANDROID_KEYSTO
 
 ## Make a release
 
-Each release has a version, such as `0.1.0`, which players see in Options. It's in one place: `build.gradle`.
+1. On github.com, open **Actions**, then **Release**, then **Run workflow**, on `main`. Say how much is new: after `0.1.0`, a small step is `0.1.1`, a medium one `0.2.0` and a big one `1.0.0`. GitHub works out the number, and the first release is always `0.1.0`. Everything below `1.0.0` is marked as a beta, and a big step from there makes the finished game's `1.0.0`.
+2. Wait while it tests the game, makes the downloads, and opens each one to see that it works.
+3. Open **Releases**. The draft there is only visible to you. Try its downloads, and write what's new.
+4. Press **Publish**. Now anyone can download it. To start over instead, delete the draft: its number will be used again.
 
-1. On `main`, raise the version in `build.gradle`, and write what's new in `.github/release-notes.md`. The first release is ready as it is.
-2. On github.com, open **Actions**, then **Release**, then **Run workflow**, on `main`. It tests the game, makes the downloads, and opens each one to see that it works.
-3. Open **Releases**. The draft there is only visible to you. Try its downloads, and change the notes if you like.
-4. Press **Publish**. Now anyone can download it. To start over instead, delete the draft.
+Players see the version in Options. A game you build yourself says `0.0.0`.
 
 The Android download needs the `ANDROID_KEYSTORE_BASE64` secret described above. **Keep a copy of that key somewhere safe:** without it, nobody can update the game on their phone.
 

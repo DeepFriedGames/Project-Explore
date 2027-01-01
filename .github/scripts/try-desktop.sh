@@ -3,7 +3,7 @@
 # game doesn't get as far as the star map. Works on Linux (needs a screen, such as xvfb-run) and in Windows' Git Bash.
 set -euo pipefail
 ZIP="$(realpath "$1")"; D="$(mktemp -d)"; cd "$D"; mkdir home
-unzip -q "$ZIP"
+if command -v unzip > /dev/null; then unzip -q "$ZIP"; else 7z x "$ZIP" > /dev/null; fi   # Windows only has 7z
 case "$(uname)" in
   Linux) EXE="$D/ProjectExplore/bin/ProjectExplore"; HOME_FOLDER="$D/home"; CLEAN_PATH=/nowhere;;
   *) EXE="$D/ProjectExplore/ProjectExplore.exe"; HOME_FOLDER="$(cygpath -m "$D/home")"; CLEAN_PATH="$PATH"

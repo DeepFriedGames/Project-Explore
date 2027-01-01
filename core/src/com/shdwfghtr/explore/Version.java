@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.util.Scanner;
 
 /** Which version of the game this is, such as 0.1.0, so that a report of a problem can name it.
- *  The number is in build.gradle, and the build writes it into version.txt. */
+ *  GitHub's Release workflow chooses the number, and the build writes it into version.txt. */
 public class Version {
     private static final String NUMBER = read();
 

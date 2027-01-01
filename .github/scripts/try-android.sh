@@ -4,7 +4,8 @@
 set -euo pipefail
 APK="$1"; PICTURE="$2"; APP=com.shdwfghtr.explore; IMAGE="system-images;android-30;default;x86_64"
 TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"; ADB="$ANDROID_HOME/platform-tools/adb"
-(yes || true) | "$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # or the two tools look in different places
+(yes 2> /dev/null || true) | "$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
 echo no | "$TOOLS/avdmanager" create avd --force --name phone --package "$IMAGE" > /dev/null
 "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
 trap '"$ADB" emu kill > /dev/null 2>&1 || true' EXIT

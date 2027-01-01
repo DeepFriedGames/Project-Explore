@@ -34,7 +34,7 @@ android {
         minSdkVersion 21
         targetSdkVersion 30
         // Android only installs an update with a higher number: 0.1.0 is 100, and 1.2.3 is 10203
-        versionCode version.toString().tokenize(".")*.toInteger().inject(0) { sum, part -> sum * 100 + part }
+        versionCode Math.max(1, version.toString().tokenize(".")*.toInteger().inject(0) { sum, part -> sum * 100 + part })
         versionName version.toString()
     }
     // GitHub's builds are signed with the owner's own key, so one can update the last on a phone.

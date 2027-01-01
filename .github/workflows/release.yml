@@ -5,6 +5,12 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      step:
+        description: "How much is new? After 0.1.0: small is 0.1.1, medium 0.2.0, big 1.0.0. Anything below 1.0.0 is a beta"
+        type: choice
+        options: [small, medium, big]
+        default: small
   pull_request:
     paths:
       - .github/workflows/release.yml
@@ -21,13 +27,31 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: next
+        env:
+          STEP: ${{ inputs.step || 'small' }}
+        run: |
+          version=$(.github/scripts/version.sh "$STEP")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version" >> "$GITHUB_STEP_SUMMARY"
+
   desktop:
+    needs: version
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
+      GAME_VERSION: ${{ needs.version.outputs.version }}
       ANDROID_HOME: ""
       ANDROID_SDK_ROOT: ""
     defaults:
@@ -63,7 +87,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download 24.3.4 --repo pal1000/mesa-dist-win --pattern "mesa3d-24.3.4-release-msvc.7z"
-          sha256sum mesa3d-*.7z
+          echo "7ebc711ad1896ac88ab21e142f1017f8ff035f0f342bdb72fbb5e2eb881ba363  mesa3d-24.3.4-release-msvc.7z" | sha256sum -c
           7z x -omesa mesa3d-*.7z > /dev/null
 
       - name: Open it (Windows)
@@ -86,8 +110,11 @@ jobs:
           path: windows.png
 
   android:
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      GAME_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
 
@@ -120,9 +147,8 @@ jobs:
         run: |
           export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/app.keystore"
           ./gradlew :android:assembleRelease
-          version=$(sed -nE "s/^ *version = '([^']+)'.*/\1/p" build.gradle)
           mkdir release
-          cp android/build/outputs/apk/release/android-release.apk "release/ProjectExplore-$version-android.apk"
+          cp android/build/outputs/apk/release/android-release.apk "release/ProjectExplore-$GAME_VERSION-android.apk"
 
       - name: Let the pretend phone use the processor directly
         run: |
@@ -145,7 +171,7 @@ jobs:
           path: android.png
 
   draft:
-    needs: [desktop, android]
+    needs: [version, desktop, android]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -153,6 +179,7 @@ jobs:
       contents: write   # to make the draft
     env:
       GH_TOKEN: ${{ github.token }}
+      GAME_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
 
@@ -165,12 +192,15 @@ jobs:
       # Publishing the draft is what makes the tag
       - name: Make the draft release
         run: |
-          version=$(sed -nE "s/^ *version = '([^']+)'.*/\1/p" build.gradle)
-          if gh release view "v$version" > /dev/null 2>&1; then
-            echo "::error::There's already a release or draft $version. Delete the draft, or raise the version in build.gradle."
+          if gh release view "v$GAME_VERSION" > /dev/null 2>&1; then
+            echo "::error::There's already a release or draft $GAME_VERSION. Publish or delete it first."
             exit 1
           fi
-          sed "s/VERSION/$version/g" .github/release-notes.md > notes.md
-          gh release create "v$version" release/* --draft --prerelease --target "$GITHUB_SHA" \
-            --title "Project Explore $version" --notes-file notes.md
+          sed "s/VERSION/$GAME_VERSION/g" .github/release-notes.md > notes.md
+          if [ "$GAME_VERSION" != 0.1.0 ]; then sed -i 's/^- The first version to download.*/- WRITE WHAT IS NEW HERE/' notes.md; fi
+          # below 1.0.0 it's a beta: GitHub labels it Pre-release, and the notes say that it's an early test
+          beta=()
+          if [[ $GAME_VERSION == 0.* ]]; then beta=(--prerelease); else sed -i '/^\*\*This is an early test version/d' notes.md; fi
+          gh release create "v$GAME_VERSION" release/* --draft "${beta[@]}" --target "$GITHUB_SHA" \
+            --title "Project Explore $GAME_VERSION" --notes-file notes.md
           echo "Draft ready: look under Releases, try the downloads, and press Publish." >> "$GITHUB_STEP_SUMMARY"
