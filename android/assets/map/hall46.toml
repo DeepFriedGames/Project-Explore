@@ -1,4 +1,5 @@
 kind = "hall"
+doors = ["left", "right"]
 idea = "The way over the wall is a stair of crates with a hopper loose below, and a stray shot takes your own step away."
 
 tiles = '''

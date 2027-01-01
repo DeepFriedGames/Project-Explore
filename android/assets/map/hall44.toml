@@ -1,6 +1,7 @@
 kind = "hall"
 idea = "Cross a meadow from mound to mound while crawlers creep out of the grass and over the mounds."
 worlds = ["terran"]
+doors = ["left", "right", "down"]
 
 tiles = '''
 22112222111122112

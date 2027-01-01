@@ -1,4 +1,5 @@
 kind = "hall"
+doors = ["left", "right", "down"]
 idea = "Hop across the tops of broken pillars above the spikes, with gnats that catch whoever stands still."
 
 tiles = '''

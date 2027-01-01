@@ -1,4 +1,5 @@
 kind = "hall"
+doors = ["left", "right", "up"]
 idea = "Turrets fire whenever you do, so hop over the stone cap and leave in peace, or shoot from under it for the midasium."
 
 tiles = '''

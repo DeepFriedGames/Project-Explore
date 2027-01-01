@@ -1,4 +1,5 @@
 kind = "hall"
+doors = ["left", "right", "down"]
 idea = "The wasp nest hangs right under the midasium, so a shot has to get through the hive first, while its wasp comes for you."
 
 tiles = '''

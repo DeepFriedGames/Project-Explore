@@ -1,4 +1,5 @@
 kind = "hall"
+doors = ["left", "right", "down"]
 idea = "Midasium lies at the end of a low slot in a high rock, for a player who has the compression orb, while a crawler circles the rock."
 
 tiles = '''

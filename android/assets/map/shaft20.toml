@@ -1,4 +1,5 @@
 kind = "shaft"
+doors = ["left", "right", "down"]
 idea = "Midasium waits at the end of a walk of crumbling stones high in the shaft, with a bed of spikes far below them."
 
 tiles = '''
