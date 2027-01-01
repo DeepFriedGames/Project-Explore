@@ -32,7 +32,7 @@ public class TextTest {
     private static final Properties ENTRIES = new Properties() {
         @Override
         public synchronized Object put(Object key, Object value) {
-            assertFalse(key + " is there twice, and the game reads only the last one. Ask the owner which to keep",
+            assertFalse(key + " is there twice, and the game reads only the last one. Open a separate issue to determine which is intended.",
                     containsKey(key));
             return super.put(key, value);
         }
@@ -113,13 +113,13 @@ public class TextTest {
         return unused;
     }
 
-    /** Never fails, because the owner may write words before the game needs them. GitHub shows the warning. */
+    /** Never fails, because words may be written before the game needs them. GitHub shows the warning. */
     @Test
     public void unusedEntriesAreReported() throws IOException {
         Set<String> unused = unusedKeys();
         if(!unused.isEmpty())
             System.out.println("::warning file=android/assets/text.properties::Nothing reads these yet: " + unused
-                    + ". They may be for something that isn't built, so ask the owner before deleting any");
+                    + ". Open a separate issue before removing.");
     }
 
     @Test
