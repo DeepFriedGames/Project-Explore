@@ -92,12 +92,6 @@ public class Rooms {
         return mirrored;
     }
 
-    public static char[][] flip(char[][] room) {
-        char[][] flipped = new char[room.length][];
-        for(int y = 0; y < room.length; y++) flipped[y] = room[room.length - 1 - y].clone();
-        return flipped;
-    }
-
     /** Puts a door or a wall on top of a room, by the same rules as Sector.addTiles. */
     public static void dress(char[][] room, char[][] piece) {
         for(int y = 0; y < room.length; y++)

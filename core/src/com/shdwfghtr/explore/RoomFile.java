@@ -46,7 +46,7 @@ public final class RoomFile {
     public final String kind;
     final String name;
     /** The rooms that the game picks one from: the kind, with the letter of what an item room holds, or the side of a
-     *  door or wall, such as "hall", "itemA", "doorL" or "wallR". Null for a room that doesn't say its kind. */
+     *  door, such as "hall", "itemA" or "doorL". Null for a room that doesn't say its kind. */
     public final String group;
     static final int USUAL_WEIGHT = 100;
     /** How often it's picked, in hundredths: 10 is a tenth as often as the usual. */
@@ -168,10 +168,6 @@ public final class RoomFile {
             case "hall": case "shaft": case "start": case "boss": return kind;
             case "item": return kind + findReward();
             case "door": return kind + findDoorSide();
-            case "wall":
-                boolean right = tiles[Sector.HEIGHT / 2][Sector.WIDTH - 1] != ' ', bottom = tiles[Sector.HEIGHT - 1][Sector.WIDTH / 2] != ' ';
-                if(right == bottom) throw new IllegalArgumentException("a wall has to be on the right or at the bottom");
-                return kind + (right ? 'R' : 'D');
             default: throw new IllegalArgumentException("no kind is called " + kind);
         }
     }

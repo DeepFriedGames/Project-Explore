@@ -21,7 +21,6 @@ The scripts here check rooms, and need Python 3.11 or later. Run them with `--he
 | `kind = "boss"` | Exactly one `$`. `worlds` says which planets it's for. Way in on the left |
 | `kind = "start"` | Exactly one `S`. Way out on the left |
 | `kind = "door"` | A piece for a door on the side where its `D` is. Drawn as they look in the room, and never mirrored |
-| `kind = "wall"` | A piece that walls off an unused side. Drawn for the right and the bottom; mirrored for the left and top |
 
 Any room can have any name. [ROOMS.md](../../docs/ROOMS.md#a-room-file) has the rules for names.
 

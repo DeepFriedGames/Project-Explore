@@ -125,6 +125,18 @@ public class Sector {
 			}
 	}
 
+	/** Closes this side, as numbered by RoomFile, with one line of wildcards. They're filled in later, to go with the room. */
+	void addWall(int side) {
+		boolean upright = side == RoomFile.LEFT || side == RoomFile.RIGHT;
+		for(int i = 0; i < (upright ? HEIGHT : WIDTH); i++) {
+			int x = side == RoomFile.LEFT ? 0 : side == RoomFile.RIGHT ? WIDTH - 1 : i,
+					y = side == RoomFile.DOWN ? 0 : side == RoomFile.UP ? HEIGHT - 1 : i;
+			charMap[y][x] = Wildcards.WILDCARD;
+			details[y][x] = null;
+			foreground[y][x] = background[y][x] = ' ';
+		}
+	}
+
 	/** The picture of ground around the thing at this place, or a space for none. Once the game picks a switch for a
 	 *  door, the player has to see it, so it isn't covered any more. */
 	char getTileAround(int x, int y) {

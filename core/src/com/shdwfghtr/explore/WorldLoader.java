@@ -431,7 +431,7 @@ public class WorldLoader implements Runnable {
         return best;
     }
 
-    /** A door or wall for this side of a room. */
+    /** A door for this side of a room. */
     private String pickPiece(String group, int side, int x, int y) {
         List<RoomFile> pieces = RoomFile.getGroup("", group);
         if(pieces.isEmpty()) throw new IllegalStateException("there's no " + group);
@@ -477,10 +477,10 @@ public class WorldLoader implements Runnable {
                         sector.addTiles(pickPiece("doorD", RoomFile.DOWN, x, y), false, false);
                     } if(getChar(x, y+1) == Room.NONE || getChar(x, y+1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
-                        sector.addTiles(pickPiece("wallD", RoomFile.UP, x, y), false, true);
+                        sector.addWall(RoomFile.UP);
                     } if(getChar(x, y-1) == Room.NONE || getChar(x, y-1) == Room.MYSTERY) {
                         //addToInventory a dead end to the top side of the sector
-                        sector.addTiles(pickPiece("wallD", RoomFile.DOWN, x, y), false, false);
+                        sector.addWall(RoomFile.DOWN);
                     }
                 } else if(c == Room.HALL) {
                     if((doors & RoomFile.RIGHT) != 0) {
@@ -491,10 +491,10 @@ public class WorldLoader implements Runnable {
                         addDoor(sector, pickPiece("doorL", RoomFile.LEFT, x, y), true, x-1, y);
                     } if(getChar(x+1, y) == Room.NONE) {
                         //addToInventory a dead end to the right hand side of the sector
-                        sector.addTiles(pickPiece("wallR", RoomFile.RIGHT, x, y), false, false);
+                        sector.addWall(RoomFile.RIGHT);
                     } if(getChar(x-1, y) == Room.NONE) {
                         //addToInventory a dead end to the left hand side of the sector
-                        sector.addTiles(pickPiece("wallR", RoomFile.LEFT, x, y), true, false);
+                        sector.addWall(RoomFile.LEFT);
                     } if((doors & RoomFile.UP) != 0) {
                         //addToInventory a door to the top side of the sector
                         sector.addTiles(pickPiece("doorU", RoomFile.UP, x, y), false, false);

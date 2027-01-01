@@ -10,7 +10,7 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 
 | Key | What it is |
 |---|---|
-| `kind` | `hall`, `shaft`, `item`, `boss`, `start`, `door` or `wall`. |
+| `kind` | `hall`, `shaft`, `item`, `boss`, `start` or `door`. |
 | `worlds` | The worlds it may be on, such as `["terran", "ringed"]`. Leave it out for all of them. A boss room always needs it |
 | `weight` | How often it's picked, compared with the usual 1. From 0.01 to 1000 |
 | `doors` | The sides where a door may go: any of `["left", "right", "up", "down"]`. Leave it out for all of them |
@@ -23,7 +23,6 @@ One [TOML](https://toml.io) file for each room. Copy [`_template.toml`](../andro
 **Names.** A file can have any name of letters, numbers and `-`, such as `acid-crumble`. The game never looks at what the name says. It goes by the `kind` and the drawing:
 - An item room holds the one item whose letter is in it.
 - A door belongs to the side where its `D` is.
-- A wall is for the sides if it's drawn on the right, and for the top and bottom if it's drawn at the bottom.
 
 Names that start with `_` aren't rooms.
 

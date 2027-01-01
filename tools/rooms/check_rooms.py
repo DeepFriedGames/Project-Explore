@@ -21,7 +21,8 @@ THINGS = {e["thing"]: s for s, e in LEGEND.items() if "thing" in e}
 SOLID = {s for s, e in LEGEND.items() if e.get("solid")}
 OPENABLE = {s for s, e in LEGEND.items() if e.get("breaks")}  # by shooting, or by landing on it
 MIRROR = {s: e["mirror"] for s, e in LEGEND.items() if "mirror" in e}
-KINDS = ("hall", "shaft", "item", "boss", "start", "door", "wall")
+KINDS = ("hall", "shaft", "item", "boss", "start", "door")
+WALL = "a wall"  # the game makes it: one line of wildcards. No file can have this name
 DOORS = {"L": (0, 8), "R": (W - 1, 8), "U": (7, 0), "D": (7, H - 1)}  # where each kind has its D: column and row
 LAYERS = ("tiles", "foreground", "background")
 WORLDS = ["terran", "rocky", "ringed", "gaseous", "living", "station", "aquatic"]  # in the order of World.getType
@@ -38,9 +39,6 @@ def group_of(kind, rows):
     if kind == "door":
         sides = [s for y, l in enumerate(rows) for x, c in enumerate(l) if c == "D" for s, on in (("L", x == 0), ("R", x == W - 1), ("U", y == 0), ("D", y == H - 1)) if on]
         return (kind + sides[0], None) if sides else (None, "a door needs a D at one side")
-    if kind == "wall":
-        right, bottom = rows[H // 2][W - 1] != " ", rows[H - 1][W // 2] != " "
-        return (kind + ("R" if right else "D"), None) if right != bottom else (None, "a wall has to be on the right or at the bottom")
     return kind, None
 
 def stand_in(tile):
@@ -137,13 +135,13 @@ class Room:
 def read_all(folder):
     return {f[:-5]: Room(os.path.join(folder, f)) for f in sorted(os.listdir(folder)) if f.endswith(".toml") and not f.startswith("_")}
 
-def place(grid, lines, flip_x=False, flip_y=False):
+def place(grid, lines, flip_x=False):
     """Same rules as Sector.addTiles: a space keeps what is there, anything else replaces it."""
     for row in range(H):
         line = lines[row] if row < len(lines) else ""
         for col in range(W):
             c = line[col] if col < len(line) else " "
-            x, y = (W - 1 - col if flip_x else col), (H - 1 - row if flip_y else row)
+            x, y = (W - 1 - col if flip_x else col), row
             if c == " " and grid[y][x] is not None: continue
             grid[y][x] = MIRROR.get(c, c) if flip_x else c
     return grid
@@ -152,8 +150,9 @@ def build(room, flip, sides, pieces):
     g = place([[None] * W for _ in range(H)], pieces[room], flip_x=flip)
     order = ["right", "left", "top", "bottom"]  # the order WorldLoader.generateSectors uses; later pieces win
     for side, piece in sorted(sides, key=lambda s: order.index(s[0])):
-        wall = piece and "D" not in "".join(pieces[piece])  # one file for both sides, unlike doors
-        if piece: place(g, pieces[piece], flip_x=wall and side == "left", flip_y=wall and side == "top")
+        if piece == WALL:
+            for x, y in EDGE[side]: g[y][x] = "*"
+        elif piece: place(g, pieces[piece])
     return g
 
 EDGE = {"left": [(0, y) for y in range(H)], "right": [(W - 1, y) for y in range(H)],
@@ -181,12 +180,12 @@ def of_group(rooms, group): return [n for n, r in rooms.items() if r.group == gr
 
 def blocked_ways(name, pieces, rooms):
     """Every way the generator may dress this room with doors on these sides, looking for two entrances with no path between them."""
-    hall = rooms[name].group == "hall"; doors = rooms[name].doors; L, R, U, D, dR, dD = (of_group(rooms, k) for k in ("doorL", "doorR", "doorU", "doorD", "wallR", "wallD"))
-    choices = {"left": [("open", None)] + [("door", p) for p in L] + [("dead", p) for p in dR],
-               "right": [("open", None)] + [("door", p) for p in R] + [("dead", p) for p in dR],
+    hall = rooms[name].group == "hall"; doors = rooms[name].doors; L, R, U, D = (of_group(rooms, k) for k in ("doorL", "doorR", "doorU", "doorD"))
+    choices = {"left": [("open", None)] + [("door", p) for p in L] + [("dead", WALL)],
+               "right": [("open", None)] + [("door", p) for p in R] + [("dead", WALL)],
                "top": [("none", None)] + [("door", p) for p in U], "bottom": [("none", None)] + [("door", p) for p in D]} if hall else \
-              {"top": [("open", None)] + [("door", p) for p in U] + [("dead", p) for p in dD],
-               "bottom": [("open", None)] + [("door", p) for p in D] + [("dead", p) for p in dD],
+              {"top": [("open", None)] + [("door", p) for p in U] + [("dead", WALL)],
+               "bottom": [("open", None)] + [("door", p) for p in D] + [("dead", WALL)],
                "left": [("none", None)] + [("door", p) for p in L], "right": [("none", None)] + [("door", p) for p in R]}
     total, bad, why, example = 0, 0, collections.Counter(), {}
     for flip in (False, True):

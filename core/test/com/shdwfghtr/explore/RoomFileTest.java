@@ -101,7 +101,7 @@ public class RoomFileTest {
         assertRefused("no world is called mars", "kind = \"hall\"\nworlds = [\"mars\"]\n" + tiles("1"));
         assertEquals(10, read("kind = \"hall\"\nweight = 0.1\n" + tiles("1")).weight);
         assertRefused("from 0.01", "kind = \"hall\"\nweight = 0.001\n" + tiles("1"));
-        assertRefused("only a hall", "kind = \"wall\"\nweight = 2\n" + tiles("1"));
+        assertRefused("only a hall", "kind = \"door\"\nweight = 2\n" + tiles("1"));
 
     }
 
@@ -123,16 +123,13 @@ public class RoomFileTest {
     }
 
     @Test
-    public void aDoorOrWallIsWhereItIsDrawn() {
-        String none = "", bottom = "11111111111111111";
+    public void aDoorIsWhereItIsDrawn() {
+        String none = "";
         assertEquals("doorL", read("kind = \"door\"\n" + tiles(none, "D")).group);
         assertEquals("doorR", read("kind = \"door\"\n" + tiles(none, "                D")).group);
         assertEquals("doorU", read("kind = \"door\"\n" + tiles("1111D")).group);
         assertEquals("doorD", read("kind = \"door\"\n" + tiles(none, none, none, none, none, none, none, none, none, none, none, none, none, "1111D")).group);
         assertRefused("needs a D", "kind = \"door\"\n" + tiles(none, "  D"));
-        assertEquals("wallR", read("kind = \"wall\"\n" + tiles(none, none, none, none, none, none, none, "                1")).group);
-        assertEquals("wallD", read("kind = \"wall\"\n" + tiles(none, none, none, none, none, none, none, none, none, none, none, none, none, bottom)).group);
-        assertRefused("on the right or at the bottom", "kind = \"wall\"\n" + tiles("1"));
     }
 
     /** A new room takes places from all the others, and they never swap among themselves. */
@@ -233,6 +230,21 @@ public class RoomFileTest {
         String rock = "11111111111111111";
         sector.addTiles(read(tiles(rock, rock, rock, rock)), false, false);
         assertEquals(' ', sector.getBackground(10, 10));
+    }
+
+    /** A wall is one line of wildcards on its own side, over whatever was there. */
+    @Test
+    public void aWallClosesOneSide() {
+        for(int side : new int[]{RoomFile.LEFT, RoomFile.RIGHT, RoomFile.UP, RoomFile.DOWN}) {
+            Sector sector = new Sector(0, 0);
+            sector.addWall(side);
+            for(int y = 0; y < Sector.HEIGHT; y++)
+                for(int x = 0; x < Sector.WIDTH; x++) {
+                    boolean wall = side == RoomFile.LEFT ? x == 0 : side == RoomFile.RIGHT ? x == Sector.WIDTH - 1
+                            : side == RoomFile.DOWN ? y == 0 : y == Sector.HEIGHT - 1;
+                    assertEquals(wall ? Wildcards.WILDCARD : '1', sector.getChar(x, y));
+                }
+        }
     }
 
     /** The two halves of a door are in two rooms, so every piece has it in the same place, with the doorway clear. */
