@@ -36,7 +36,7 @@ public class Cheats {
         Sector room = null;
         for(Sector[] row : world.sectorMap)
             for(Sector sector : row)
-                if(sector.getName().startsWith("boss")) room = sector;
+                if(sector.isKind("boss")) room = sector;
         if(room == null) return false;
 
         float doorX = room.getX();

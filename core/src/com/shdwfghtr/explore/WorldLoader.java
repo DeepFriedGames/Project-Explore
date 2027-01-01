@@ -50,10 +50,12 @@ public class WorldLoader implements Runnable {
 
                 String name = generateSectorName(x, y);
                 if(Cheats.usesGeneratedRooms()) name = mixInGenerated(name);
-                if (!name.startsWith("dead") || getChar(x + 1, y) != Room.NONE || getChar(x - 1, y) != Room.NONE || getChar(x, y + 1) != Room.NONE || getChar(x, y - 1) != Room.NONE)
-                    if(name.startsWith("start"))
+                //the name of a room that the game makes up itself has no file
+                String kind = RoomFile.exists(name) ? RoomFile.get(name).kind : "";
+                if (!"dead".equals(kind) || getChar(x + 1, y) != Room.NONE || getChar(x - 1, y) != Room.NONE || getChar(x, y + 1) != Room.NONE || getChar(x, y - 1) != Room.NONE)
+                    if("start".equals(kind))
                         world.setSector(name, x, y, getChar(x + 1, y) == Room.HALL, false);
-                    else if(name.startsWith("boss") || name.startsWith("item"))
+                    else if("boss".equals(kind) || "item".equals(kind))
                         world.setSector(name, x, y, (getChar(x + 1, y) == Room.SHAFT || getChar(x + 1, y) == Room.HALL), false);
                     else if(name.endsWith("_new"))
                         if(world.random.nextBoolean())
@@ -845,8 +847,8 @@ public class WorldLoader implements Runnable {
 
         //turns the noise into tile indices
         Sector sector = new Sector(sectorX, sectorY);
-        if(shaft) sector.name = "generated_shaft";
-        else sector.name = "generated_hall";
+        sector.kind = shaft ? "shaft" : "hall";
+        sector.name = "generated_" + sector.kind;
 
         for(int y=0; y<Sector.HEIGHT; y++) {
             for (int x = 0; x < Sector.WIDTH; x++) {
@@ -943,6 +945,7 @@ public class WorldLoader implements Runnable {
                         || (ty == 4 && ((left && tx < 3) || (right && tx >= Sector.WIDTH - 3)));
                 sector.setChar(solid ? '1' : ' ', tx, ty);
             }
+        sector.kind = "hall";
         sector.name = "generated_cavern";
         return sector;
     }

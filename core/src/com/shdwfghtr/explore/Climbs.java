@@ -111,7 +111,7 @@ class Climbs {
         char tile = tiles[y][x];
         for(Upgrade upgrade : world.upgrades)
             if(upgrade.isMajor() && upgrade != Upgrade.BOMBS && upgrade.room == tile
-                    && getSector(x, y).getName().startsWith("item" + upgrade.room)) return true;
+                    && getSector(x, y).getItem() == upgrade.room) return true;
         return false;
     }
 
@@ -453,12 +453,12 @@ class Climbs {
      *  @param fine the floors that lead back to the start or on to the boss */
     private boolean hasReward(int room, ArrayList<JumpMap.Floor> reached, HashSet<JumpMap.Floor> fine) {
         int left = room % world.getWidth() * Sector.WIDTH, bottom = room / world.getWidth() * Sector.HEIGHT;
-        String name = getSector(left, bottom).getName();
-        if(!name.startsWith("item")) return false;
+        if(!isItemRoom(left, bottom)) return false;
+        char item = getSector(left, bottom).getItem();
         for(int y = bottom; y < bottom + Sector.HEIGHT; y++)
             for(int x = left; x < left + Sector.WIDTH; x++)
-                if(tiles[y][x] == name.charAt(4)) {
-                    boolean small = name.charAt(4) == Room.OXYGEN_TANK || name.charAt(4) == Room.MISSILES || name.charAt(4) == Room.ARMOR;
+                if(tiles[y][x] == item) {
+                    boolean small = item == Room.OXYGEN_TANK || item == Room.MISSILES || item == Room.ARMOR;
                     for(JumpMap.Floor floor : reached)
                         if((!small || fine.contains(floor)) && touches(floor, x, y)) return true;
                 }
@@ -585,13 +585,12 @@ class Climbs {
     }
 
     private boolean isItemRoom(int x, int y) {
-        return getSector(x, y).getName().startsWith("item");
+        return getSector(x, y).isKind("item");
     }
 
     /** In the rooms of the ball, the bombs, the wall jump and the double jump. The others don't help anyone out of a pit. */
     private boolean isItemWayOut(int x, int y) {
-        String name = getSector(x, y).getName();
-        return name.startsWith("item") && "CBWJ".indexOf(name.charAt(4)) >= 0;
+        return "CBWJ".indexOf(getSector(x, y).getItem()) >= 0;
     }
 
     private int countRooms(ArrayList<JumpMap.Floor> floors) {

@@ -134,7 +134,7 @@ public class TextureAtlasService {
                 if(packer.getPageIndex(sector.name) < 0) {
                     Pixmap pixmap = new Pixmap(Sector.WIDTH, Sector.HEIGHT, format);
 
-                    if (sector.name.contains("dead")) {
+                    if (sector.isKind("dead")) {
                         TextureRegion tr = findUIRegion("hud_empty_cell");
                         Texture tex = tr.getTexture();
                         TextureData texData = tex.getTextureData();

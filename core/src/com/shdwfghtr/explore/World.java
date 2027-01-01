@@ -571,8 +571,8 @@ public class World {
     boolean isLockable(int sectorX, int sectorY, int x, int y) {
         Sector sector = getSector(sectorX, sectorY), otherSector = getSector(sectorX + 1, sectorY);
         return x == Sector.WIDTH - 1 && y != Sector.HEIGHT - 1 && otherSector != null
-                && (sector.getName().startsWith("item") ^ otherSector.getName().startsWith("item")
-                ^ sector.getName().startsWith("boss") ^ otherSector.getName().startsWith("boss"));
+                && (sector.isKind("item") ^ otherSector.isKind("item")
+                ^ sector.isKind("boss") ^ otherSector.isKind("boss"));
     }
 
     /** A place for the switch of this door, out of those that the player can shoot. -1 if there is none. */

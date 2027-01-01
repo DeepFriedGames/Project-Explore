@@ -15,6 +15,9 @@ public class Sector {
 	private final char[][] foreground = new char[HEIGHT][WIDTH], background = new char[HEIGHT][WIDTH]; //only looks
 	private final RoomFile.Detail[][] details = new RoomFile.Detail[HEIGHT][WIDTH]; //mostly null
 	public String name;
+	/** What its room file says it is: "hall", "shaft", "item", "boss", "start" or "dead". */
+	String kind;
+	private char item = Room.NONE;
 	private boolean explored;
 	boolean UP, DOWN, RIGHT;
 	public boolean LEFT;
@@ -24,6 +27,13 @@ public class Sector {
         this.y = y;
 		this.name = name;
         addTiles(name, flipX, flipY);
+        try {
+            RoomFile room = RoomFile.get(name);
+            kind = room.kind;
+            if(isKind("item")) item = room.group.charAt(4); //itemA has A
+        } catch(Exception e) {
+            //addTiles has already said what's wrong
+        }
 	}
 
 	Sector(int x, int y) {
@@ -155,4 +165,9 @@ public class Sector {
 	}
     
     public String getName() {return name;}
+
+    public boolean isKind(String kind) { return kind.equals(this.kind); }
+
+    /** The letter of what an item room holds, or Room.NONE for any other room. */
+    char getItem() { return item; }
 }

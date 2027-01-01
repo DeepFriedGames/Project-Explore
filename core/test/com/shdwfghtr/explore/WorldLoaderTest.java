@@ -103,6 +103,24 @@ public class WorldLoaderTest {
         assertTrue(same + " of " + (rooms - places), same >= 0.97 * (rooms - places));
     }
 
+    /** A room is what its file says, whatever its name looks like. */
+    @Test
+    public void everyRoomKnowsItsKind() {
+        for(int type : World.TYPES) {
+            World world = make(7919, type);
+            for(int y = 0; y < world.getHeight(); y++)
+                for(int x = 0; x < world.getWidth(); x++) {
+                    Sector sector = world.getSector(x, y);
+                    if(RoomFile.exists(sector.getName())) assertEquals(sector.getName(), RoomFile.get(sector.getName()).kind, sector.kind);
+                    else assertTrue(sector.getName(), sector.isKind("hall") || sector.isKind("shaft"));
+                    assertEquals(sector.getName(), sector.isKind("item") ? sector.getName().charAt(4) : Room.NONE, sector.getItem());
+                }
+        }
+        Sector hall = new Sector("lantern", 0, 0, false, false), item = new Sector("itemA0", 0, 0, false, false);
+        assertTrue(hall.isKind("shaft"));
+        assertEquals('A', item.getItem());
+    }
+
     /** Whoever changes how rooms are picked changes every planet, on purpose or not. Then SAVE_VERSION has to go up. */
     @Test
     public void everyDeviceDrawsTheSameNumbers() {

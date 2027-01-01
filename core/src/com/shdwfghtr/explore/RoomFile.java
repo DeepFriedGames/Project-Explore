@@ -113,8 +113,8 @@ public final class RoomFile {
         return Legend.file(name + ".toml");
     }
 
-    static boolean exists(String name) {
-        return file(name).exists();
+    static synchronized boolean exists(String name) {
+        return ROOMS.containsKey(name) || file(name).exists();
     }
 
     /** @param name for messages about mistakes */

@@ -94,8 +94,7 @@ public class Signs {
     }
 
     private static boolean isKeyItem(Sector sector, char c) {
-        String name = sector.getName();
-        return name.startsWith("item") && name.length() > 4 && name.charAt(4) == c && KEY_ITEMS.indexOf(c) >= 0;
+        return sector.getItem() == c && KEY_ITEMS.indexOf(c) >= 0;
     }
 
     private int getPlace(float x, float y) {
