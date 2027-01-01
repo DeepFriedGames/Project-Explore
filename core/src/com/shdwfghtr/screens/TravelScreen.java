@@ -48,6 +48,7 @@ import com.shdwfghtr.explore.WorldLoader;
 import com.shdwfghtr.ui.ExitGameDialog;
 import com.shdwfghtr.ui.PauseMenuTable;
 import com.shdwfghtr.ui.TapOutside;
+import com.shdwfghtr.ui.TipLabel;
 
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -70,6 +71,7 @@ public class TravelScreen extends Menu implements Selector.Screen {
     private Actor star;
     private Label title;
     private Table buttonBar;
+    private TipLabel tip;
     private Selector selector;
     private Actor menuCloseButton;
     private final Array<Actor> planetLabels = new Array<Actor>(); //on the Information page
@@ -110,6 +112,9 @@ public class TravelScreen extends Menu implements Selector.Screen {
         table.addActor(title);
 
         createStarSystem();
+        tip = new TipLabel(); //over the planets, and under the buttons and the Information page
+        tip.change();
+        table.addActor(tip);
         createButtons();
         selector = new Selector(this) { //for keyboard and gamepad
             @Override
@@ -140,6 +145,8 @@ public class TravelScreen extends Menu implements Selector.Screen {
         title.setPosition(Math.round((table.getWidth() - title.getWidth()) / 2),
                 Math.round(table.getHeight() - (TITLE_HEIGHT + title.getHeight()) / 2));
         buttonBar.setBounds(0, 0, table.getWidth(), BAR_HEIGHT);
+        tip.setWidth(table.getWidth() - 32);
+        tip.setBounds(16, BAR_HEIGHT + 12, table.getWidth() - 32, tip.getPrefHeight());
 
         createPauseMenu();
     }

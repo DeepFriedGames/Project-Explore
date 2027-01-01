@@ -28,12 +28,14 @@ public class Messages {
     public static final String HINT_JUMP_HIGHER = "HOLD IT TO JUMP HIGHER";
     public static final String HINT_SHOOT = "SHOOT: ";
     public static final String HINT_OXYGEN = "YOUR OXYGEN IS RUNNING OUT\nARMOR MAKES IT LAST LONGER";
-    //the screen between the star map and a planet. One of the hints is shown each time
+    //the screen between the star map and a planet. One of the tips is shown each time
     public static final String LOADING_TITLE = "TELEPORTING TO THE WORLD SURFACE";
     /** Followed by the player's back button. */
     public static final String LOADING_BACK = "PRESS ";
     public static final String LOADING_BACK_END = " TO RETURN TO SHIP";
-    public static final String[] LOADING_HINTS = {
+    //one tip at a time is also shown on the star map, in the Collective and in the pause menu, after this
+    public static final String TIP = "TIP: ";
+    public static final String[] TIPS = {
             "Armor makes your oxygen last longer.",
             "Gold-flecked blocks hold midasium.",
             "Shoot a switch to open its locked door.",

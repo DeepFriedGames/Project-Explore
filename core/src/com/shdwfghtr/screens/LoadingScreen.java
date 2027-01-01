@@ -6,7 +6,6 @@ import com.badlogic.gdx.controllers.ControllerAdapter;
 import com.badlogic.gdx.controllers.Controllers;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
@@ -19,13 +18,13 @@ import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.explore.Messages;
 import com.shdwfghtr.explore.StartHints;
 import com.shdwfghtr.explore.WorldLoader;
+import com.shdwfghtr.ui.TipLabel;
 
 /** Shown while a planet is made, between the star map and the planet. There's no way back from it: the loader can't
  *  be stopped. Once the planet is ready, any button but back skips the rest of the wait. */
 public class LoadingScreen extends Menu {
     /** The least time this is on screen, in seconds of game time, so that it can be read. */
     private static final float MIN_SECONDS = 2;
-    private static int lastHint = -1; //so that the next landing gets another one
 
     private final WorldLoader loader;
     private final Table content = new Table();
@@ -54,13 +53,12 @@ public class LoadingScreen extends Menu {
         super.show();
         new Thread(loader).start();
 
-        lastHint = pickHint(lastHint, Messages.LOADING_HINTS.length, MathUtils.random);
         BitmapFont header = GdxGame.getUiService().getHeaderFont(), body = GdxGame.getUiService().getBodyFont();
         content.setFillParent(true);
         content.pad(16);
         addLine(Messages.LOADING_TITLE, header, Color.WHITE).padBottom(24).row();
         addLine(loader.world.getDesignation(), header, Color.WHITE).padBottom(48).row();
-        addLine(Messages.LOADING_HINTS[lastHint], body, Color.WHITE).padBottom(48).row();
+        addLine(TipLabel.next(), body, Color.WHITE).padBottom(48).row();
         addLine(Messages.LOADING_BACK + StartHints.getName("back") + Messages.LOADING_BACK_END, body, Color.LIGHT_GRAY);
         table.addActor(content);
 
@@ -87,13 +85,6 @@ public class LoadingScreen extends Menu {
         label.setAlignment(Align.center);
         label.setWrap(true);
         return content.add(label).growX();
-    }
-
-    /** A hint other than the last one. -1 means there was none yet. */
-    static int pickHint(int last, int count, java.util.Random random) {
-        if(last < 0) return random.nextInt(count);
-        int pick = random.nextInt(count - 1);
-        return pick < last ? pick : pick + 1;
     }
 
     /** A press from before the planet is ready doesn't count. */

@@ -16,6 +16,7 @@ import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.explore.Economy;
 import com.shdwfghtr.explore.GdxGame;
 import com.shdwfghtr.ui.TapOutside;
+import com.shdwfghtr.ui.TipLabel;
 import com.shdwfghtr.explore.Messages;
 
 import java.util.Locale;
@@ -25,6 +26,7 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
     private final Table content = new Table();
     private final Array<TextButton> buttons = new Array<TextButton>(); //the ones that sell something now
     private TextButton back;
+    private TipLabel tip;
     private Selector selector;
     private String message = Messages.COLLECTIVE_GREETING;
 
@@ -39,6 +41,9 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
         content.setFillParent(true);
         content.pad(0, 16, 0, 16); //off the edges of a small screen
         table.addActor(content);
+        tip = new TipLabel(); //here rather than in fill, so that buying doesn't change it
+        tip.change();
+        table.addActor(tip);
 
         back = new TextButton(Messages.BACK, GdxGame.getUiService().getSkin());
         back.addListener(new ChangeListener() {
@@ -83,6 +88,23 @@ public class CollectiveScreen extends Menu implements Selector.Screen {
                 if(DataService.getMidasium() >= Economy.RETIRE_PRICE) goToScreen(VictoryScreen.endRun());
             }
         });
+        placeTip();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        super.resize(width, height);
+        placeTip();
+    }
+
+    /** At the bottom, or lower on a short screen, and left out where the list reaches too far down. */
+    private void placeTip() {
+        tip.setWidth(table.getWidth() - 32);
+        float height = tip.getPrefHeight(),
+                under = (table.getHeight() - content.getPrefHeight()) / 2, //what's written is in the middle
+                y = Math.round(Math.min(24, under - height));
+        tip.setBounds(16, y, table.getWidth() - 32, height);
+        tip.setShown(y >= 4);
     }
 
     /** @param key what the item is saved as */
