@@ -42,8 +42,8 @@ class Climbs {
     private int goldGoal; //how many blocks the planet should have
     private final HashSet<Integer> gold = new HashSet<Integer>(); //the blocks that were added, by column and row
     private final HashMap<Integer, Character> ground = new HashMap<Integer, Character>(); //what was there before each of them
-    private JumpMap without; //the same planet without its gold blocks, and its tiles
-    private char[][] goneBefore;
+    private JumpMap without, with; //the same planet without its gold blocks and with them, and the tiles of each
+    private char[][] goneBefore, goldBefore;
 
     Climbs(World world) {
         this.world = world;
@@ -304,41 +304,65 @@ class Climbs {
     // ---- gold ------------------------------------------------------------
 
     /** Broken gold blocks never come back. Where the player couldn't get out again without them, or on to the boss, they
-     *  become breakable blocks without gold, which do come back, or the ground that addGold made them from. Returns those, by column and row like addGold. */
+     *  become breakable blocks without gold, which do come back, or the ground that addGold made them from. So does gold
+     *  that addGold put into the floor of a hollow, if the deeper hollow could only be left by way of a breakable block.
+     *  Returns those, by column and row like addGold. */
     HashSet<Integer> replaceNeededGold() {
         HashSet<Integer> replaced = new HashSet<Integer>();
         int boss = find(Letter.BOSS);
         HashSet<Integer> stuckBefore = new HashSet<Integer>();
         for(JumpMap.Floor floor : getStuck(map, boss)) stuckBefore.add(getRoom(floor));
+        if(without == null) { //the map fits the tiles, as the first time is before addGold
+            without = with = map;
+            goneBefore = goldBefore = copy(tiles);
+        }
         for(int near = 2; near <= GOLD_FAR; near *= 2) {
-            char[][] gone = new char[rows][];
-            ArrayList<int[]> changed = new ArrayList<int[]>();
-            for(int y = 0; y < rows; y++) {
-                gone[y] = new String(tiles[y]).replace('@', ' ').toCharArray();
-                for(int x = 0; x < columns; x++)
-                    if(gone[y][x] != (goneBefore == null ? tiles : goneBefore)[y][x]) changed.add(new int[]{y, x});
-            }
+            char[][] gone = new char[rows][], now = copy(tiles);
+            for(int y = 0; y < rows; y++) gone[y] = new String(tiles[y]).replace('@', ' ').toCharArray();
             //most of the jumps are the same as the last time, which saves working them out
-            without = new JumpMap(without == null ? map : without, gone, changed);
+            without = update(without, goneBefore, gone);
             goneBefore = gone;
-            boolean fine = true;
-            for(JumpMap.Floor floor : getStuck(without, boss)) {
-                if(stuckBefore.contains(getRoom(floor))) continue; //that has another reason
-                fine = false;
-                int left = floor.from / JumpMap.PER_TILE - near, right = floor.to / JumpMap.PER_TILE + near;
-                for(int y = Math.max(0, floor.row - near); y < Math.min(rows, floor.row + near); y++)
-                    for(int x = Math.max(0, left); x <= Math.min(columns - 1, right); x++)
-                        if(tiles[y][x] == '@') {
-                            Character before = ground.get(y * columns + x);
-                            setTile(x, y, before == null ? '#' : before); //what addGold added becomes ground again
-                            replaced.add(y * columns + x);
-                        }
+            boolean fine = replaceGoldNear(getStuck(without, boss), stuckBefore, near, false, replaced);
+            if(!gold.isEmpty()) {
+                with = update(with, goldBefore, now);
+                goldBefore = now;
+                fine &= replaceGoldNear(getStuck(with, boss), stuckBefore, near, true, replaced);
             }
             if(fine) break;
         }
         gold.removeAll(replaced);
-        //# is as solid and breakable as @, and the map of the jumps was made before addGold, so it's still right
+        //map is still the one from before addGold, which is right because breaking the gold that's left opens no new pit
         return replaced;
+    }
+
+    /** The jumps with these tiles.
+     *  @param old from the last time, with the tiles of then */
+    private JumpMap update(JumpMap old, char[][] before, char[][] now) {
+        ArrayList<int[]> changed = new ArrayList<int[]>();
+        for(int y = 0; y < rows; y++)
+            for(int x = 0; x < columns; x++)
+                if(now[y][x] != before[y][x]) changed.add(new int[]{y, x});
+        return new JumpMap(old, now, changed);
+    }
+
+    /** Returns false if the player is stuck in a room where they weren't before.
+     *  @param onlyAdded leaves the gold alone that was drawn in the room */
+    private boolean replaceGoldNear(ArrayList<JumpMap.Floor> stuck, HashSet<Integer> stuckBefore, int near, boolean onlyAdded, HashSet<Integer> replaced) {
+        boolean fine = true;
+        for(JumpMap.Floor floor : stuck) {
+            if(stuckBefore.contains(getRoom(floor))) continue; //that has another reason
+            fine = false;
+            int left = floor.from / JumpMap.PER_TILE - near, right = floor.to / JumpMap.PER_TILE + near;
+            for(int y = Math.max(0, floor.row - near); y < Math.min(rows, floor.row + near); y++)
+                for(int x = Math.max(0, left); x <= Math.min(columns - 1, right); x++)
+                    if(tiles[y][x] == '@') {
+                        Character before = ground.get(y * columns + x);
+                        if(before == null && onlyAdded) continue;
+                        setTile(x, y, before == null ? '#' : before); //what addGold added becomes ground again
+                        replaced.add(y * columns + x);
+                    }
+        }
+        return fine;
     }
 
     /** Where the player can get to, but neither back from nor on to the boss. Places where an item is the way out don't count. */
