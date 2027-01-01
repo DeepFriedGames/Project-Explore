@@ -1,7 +1,7 @@
 package com.shdwfghtr.explore;
 
-/** What the player is told, kept together so it's easy to rewrite. Apart from the words for the Collective's screen,
- *  these are drafts. */
+/** What the player is told, kept together so it's easy to rewrite. Agents chose the words for the Collective's screen
+ *  while the owner was away (#207), and the owner can still change them. The rest are drafts. */
 public class Messages {
     public static final String MIDASIUM = "Midasium";
     public static final String FIRST_MIDASIUM = "MIDASIUM";
