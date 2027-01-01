@@ -18,7 +18,7 @@ You may read, change and share the code and rooms, but not sell them ([licence](
 2. Copy `_template.toml`, or the room closest to your idea, and give it the next free number, such as `hall50.toml`. The game stops looking at the first missing number, so don't leave a gap.
 3. Draw your room: **17 characters wide and 14 lines tall**. Press the INSERT key first, so that typing replaces the spaces. [`_legend.toml`](android/assets/map/_legend.toml) says what each symbol means, and the [room guide](tools/rooms/README.md) where doors will land.
 
-The game may mirror your room, and adds doors on different sides. Nobody should get stuck, whichever way they come in.
+The game may mirror your room, and adds doors on different sides. If a door spoils your room, add a line such as `doors = ["left", "right", "down"]`, which leaves out the ceiling. Nobody should get stuck, whichever way they come in.
 
 ## Check it
 
