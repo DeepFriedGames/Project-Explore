@@ -68,10 +68,11 @@ Source: https://ray3k.wordpress.com/neutralizer-ui-skin-for-visui/
 Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Status: confirmed
 Notes: Copyright 2017 Raymond Buckley. This licence requires the credit, and saying what was changed. Changed for
-  this game: a darker button was added for buttons that are switched off, and the 2 in font-export.png was made
-  smaller. The rest matches the original in https://github.com/raeleus/Ray3K-Skins. The lettering is made from
-  two fonts under the SIL Open Font License 1.1 (http://scripts.sil.org/OFL): Spinnaker, copyright 2011
-  Sorkin Type Co, and Passion One, copyright 2011 Fontstage.
+  this game: a darker button was added for buttons that are switched off, the 2 in font-export.png was made
+  smaller, and a subscript 2 made from it was added to font-export.png, font-export.fnt and neutralizer-ui.png. The
+  rest matches the original in https://github.com/raeleus/Ray3K-Skins. The lettering is made from two fonts under the
+  SIL Open Font License 1.1 (http://scripts.sil.org/OFL): Spinnaker, copyright 2011 Sorkin Type Co, and Passion One,
+  copyright 2011 Fontstage.
 
 Title: Colors and particle effects
 Files: palette/* particle/*

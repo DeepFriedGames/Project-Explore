@@ -23,7 +23,6 @@ public class Snail extends Enemy {
     public Snail(float x, float y) {
         super("enemy_snail", x, y);
         this.health = 4;
-        this.power = 0;
         this.speed = 0.11f;
     }
 

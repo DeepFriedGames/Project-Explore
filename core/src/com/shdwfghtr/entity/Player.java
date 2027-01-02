@@ -157,30 +157,37 @@ public class Player extends Entity {
         }
     }
 
-    @Override
-    void takeDamage(float amount) {
-        takeDamage(amount, null);
-    }
-
-    /** @param cause what did it, from DeathCause */
-    private void takeDamage(float amount, String cause) {
+    /** Tears the suit, so that oxygen leaks out over the next moments, and then takes some of the armor.
+     *  @param cause what did it, from DeathCause
+     *  @param from the creature that did it, which the air escapes away from, or null */
+    void takeDamage(Damage damage, String cause, Entity from) {
         if(Cheats.noDamage) return;
         if(!hurt) {
-            GdxGame.getAudioService().playSound("player_damage");
-            if(amount > 0) {
-                if(armor > 0) armor--; //below 0 it would add to the damage
-                World.CURRENT.air.hit(this);
-            }
-            amount -= armor;
-            if(amount <= 0) amount = 0;
+            wound(damage, cause, from);
             hurt = true;
-            loseHealth(amount, cause);
             Entity.HurtTimer hurtTimer = HURT_TIMER_POOL.obtain();
             hurtTimer.entity = this;
             hurtTimer.duration = 0.8f;
             hurtTimer.reset();
-            GameCamera.CURRENT.addTrauma(amount * TRAUMA_RATIO);
         }
+    }
+
+    /** A gnat bite. Unlike a hit it leaves the player open to everything else, and they don't flash: the gnats wait
+     *  on their own before the next one. They don't bite while the player is hurt by something else.
+     *  @return whether they bit */
+    boolean bite(Damage damage, String cause, Entity from) {
+        if(hurt || Cheats.noDamage || !World.CURRENT.air.bite()) return false;
+        wound(damage, cause, from);
+        return true;
+    }
+
+    private void wound(Damage damage, String cause, Entity from) {
+        GdxGame.getAudioService().playSound("player_damage");
+        float oxygen = damage.getOxygen(armor);
+        World.CURRENT.air.leak(oxygen, cause);
+        World.CURRENT.air.tearSuit(this, from);
+        armor = Math.max(armor - damage.armor, 0);
+        GameCamera.CURRENT.addTrauma((oxygen + damage.armor) * TRAUMA_RATIO);
     }
 
     /** All oxygen is lost through here, so that the death screen can say what took the last of it. */
@@ -265,6 +272,11 @@ public class Player extends Entity {
 
     private static float approach(float value, float target, float step) {
         return value < target ? Math.min(value + step, target) : Math.max(value - step, target);
+    }
+
+    /** Whether the speed to the side is the player's own, and not from a hit or a ride. */
+    public boolean isSteering() {
+        return walking;
     }
 
     /** Stops at once, such as to crouch. */
@@ -551,17 +563,18 @@ public class Player extends Entity {
                 else d.y = Math.abs(e.d.y) < 0.01f ? 0 : e.d.y;
                 if (e.d.y > 0.01f) slideIntoGap();
             }
-        } else if(e instanceof Enemy && !hurt && e.power > 0) {
+        } else if(e instanceof Enemy && !hurt && ((Enemy) e).damage != null) {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
-            else hit(e, e.power, DeathCause.of(e.getName()));
+            else if(!(e instanceof Gnats)) //too small to throw anyone. They bite for themselves
+                hit(e, ((Enemy) e).damage, DeathCause.of(e.getName()));
         }
     }
 
     /** Hurts the player and throws them away from what did it, unless they were hurt just now. */
-    void hit(Entity e, float amount, String cause) {
+    void hit(Entity e, Damage damage, String cause) {
         if(hurt || Cheats.noDamage) return;
-        takeDamage(amount, cause);
+        takeDamage(damage, cause, e);
         World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
         World.VECTOR2.limit(1.8f);
         d.set(World.VECTOR2);
@@ -583,7 +596,7 @@ public class Player extends Entity {
                 else if(d.x < 0) x += getX();
                 Rectangle box = World.getTileBox(x, y);
                 char c = World.CURRENT.getChar(x, y);
-                if(c == '^') takeDamage(2, DeathCause.SPIKES);
+                if(c == '^') takeDamage(Damage.SPIKES, DeathCause.SPIKES, null);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if((itemActive("razor_jump") && SPIN && Tile.isBreakable(c)) ||
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
@@ -633,7 +646,7 @@ public class Player extends Entity {
             if(d.y > 0) {
                 y = getTop() + d.y;
                 box.set(World.getTileBox(x, y));
-                if(c == '^') takeDamage(2, DeathCause.SPIKES);
+                if(c == '^') takeDamage(Damage.SPIKES, DeathCause.SPIKES, null);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if(itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);

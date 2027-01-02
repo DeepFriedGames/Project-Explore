@@ -25,7 +25,6 @@ public class Turret extends Enemy {
         if(world.random.nextBoolean()) this.name = "enemy_turret";
         this.health = 12;
         this.speed = 0;
-        this.power = 0;
         if(world.isBlocked(tile.x - 1, tile.y + tile.height / 2)) {
             this.angle = 270;
             this.pivot.set(getX() + 4, getCenterY()); //this represents the arm's pivot point
@@ -94,7 +93,7 @@ public class Turret extends Enemy {
         
         private Projectile() {
             super("enemy_turret_bullet", 0, 0);
-            this.power = 4;
+            this.damage = Damage.TURRET_SHOT;
             this.health = 1;
             this.speed = SPEED;
         }

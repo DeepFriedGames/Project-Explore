@@ -15,6 +15,7 @@ import com.shdwfghtr.screens.GameScreen;
 public class Enemy extends Entity {
     private static final float MAX_FALL = 9; //as fast as a falling Dropper
     boolean falling; //a crawler that has lost its hold
+    Damage damage; //to a player who touches it. Null for none
     String dropsAs; //its row in drops.txt, if that isn't the one for its picture
 
 	Enemy(String name) {

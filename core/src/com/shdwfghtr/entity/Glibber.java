@@ -33,7 +33,7 @@ public class Glibber extends Boss {
         this.spawnY = y;
         this.health = 50;
         this.speed = 1.2f;
-        this.power = 12;
+        this.damage = Damage.GLIBBER_EYE;
         this.intro = true;
         initialize(world);
         this.world = world;
@@ -217,7 +217,7 @@ public class Glibber extends Boss {
             super("boss_glibber_body", x, y);
             this.speed = 0.6f;
             this.health = BODY_HEALTH;
-            this.power = 8;
+            this.damage = Damage.GLIBBER_BODY;
             this.drawLayer = DrawLayer.FOREGROUND;
         }
 
@@ -307,7 +307,7 @@ public class Glibber extends Boss {
 
         private Goop() {
             super("boss_glibber_piece");
-            this.power = 3;
+            this.damage = Damage.GOOP;
             this.health = 1;
             this.speed = 2.8f;
             this.d.set(0, -speed);

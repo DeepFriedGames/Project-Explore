@@ -56,8 +56,8 @@ The game sells the first two so far, and leaves out the others until their world
 
 **Decided by the owner:** one item cancels what the air does, and it's separate from the generator. One deals with gravity, the other with air. The name, price and place in the order are suggestions.
 
-- **What it cancels:** the leaks on Rocky worlds, the dust storms on Barren ones, and the pressure on Ringed and Gaseous ones. The effects are in [WORLDS.md](WORLDS.md#air-for-each-planet-type).
-- **What it doesn't cancel:** water. LIQUID belongs to the Nautilus, and so does the pressure that keeps explorers in the shallows. Oxygen also still runs out at the normal rate.
+- **What it cancels:** the oxygen drain on Rocky worlds, the dust storms on Barren ones, and the pressure on Ringed and Gaseous ones. The effects are in [WORLDS.md](WORLDS.md#air-for-each-planet-type).
+- **What it doesn't cancel:** water. LIQUID belongs to the Nautilus, and so does the pressure that keeps explorers in the shallows. On every world but Rocky, oxygen also still runs out at the normal rate, and hits still cost oxygen everywhere.
 - **It fills an old gap.** Rocky is LIGHT and Barren is STANDARD, so the generator does nothing there. Their problem was always the air.
 - **The name:** a bell jar is a glass dome that keeps the air inside apart from the air outside. Scientists use them to make a vacuum, and to put things on display. The Collective would only mention the first use.
 

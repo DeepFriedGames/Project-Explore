@@ -7,16 +7,15 @@ import java.util.Locale;
 /** The five kinds of air, and every number to tune them with. A planet's kind comes from its type, and is looked up
  *  each time it's needed, never stored. The effects are in Air. See "Air for each planet type" in docs/WORLDS.md. */
 public enum Atmosphere {
-    NONE(0),
-    THIN(0.08f),
-    STANDARD(0.25f),
-    CRUSHING(0.45f),
-    LIQUID(0.25f);
+    //how thick the fog is, and the seconds in which a unit of oxygen runs out, without armor. 0 for never
+    NONE(0, 0.6f),
+    THIN(0.08f, 1.5f),
+    STANDARD(0.25f, 0),
+    CRUSHING(0.45f, 1.5f),
+    LIQUID(0.25f, 0.6f);
 
-    //oxygen, the same on every planet: one unit every 1.5 seconds, plus half a second for each point of armor
-    static final int DRAIN_STEPS = seconds(1.5f), DRAIN_STEPS_PER_ARMOR = seconds(0.5f);
-    //NONE: after a hit, one extra unit every half second, for 3 seconds
-    static final int LEAK_STEPS = seconds(3), LEAK_STEPS_PER_UNIT = seconds(0.5f);
+    //on every planet: what a hit costs leaks out at one unit every 30 milliseconds
+    static final int LEAK_STEPS_PER_UNIT = 2;
     //THIN: a dust storm at the end of every minute on the planet. It takes 2 seconds to fade in, and to fade out
     static final int STORM_EVERY = seconds(60), STORM_STEPS = seconds(12), STORM_FADE = seconds(2);
     /** How thick the dust gets, from 0 to 1, and how far from the player it starts and is at its thickest, in pixels. */
@@ -26,13 +25,21 @@ public enum Atmosphere {
 
     /** How solid the fog layer is drawn. */
     public final float fog;
+    /** How many steps of the game a unit of oxygen lasts without armor. 0 if it doesn't run out. */
+    final int drainSteps;
 
-    Atmosphere(float fog) {
+    Atmosphere(float fog, float drainSeconds) {
         this.fog = fog;
+        this.drainSteps = seconds(drainSeconds);
     }
 
     public String getName() {
         return Text.get("atmosphere." + name().toLowerCase(Locale.ROOT));
+    }
+
+    /** Whether oxygen runs out all the time. Where the air can be breathed, only hits cost any. */
+    public boolean drainsOxygen() {
+        return drainSteps > 0;
     }
 
     /** What the player is told it does. Null for STANDARD, which does nothing. */

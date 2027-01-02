@@ -67,11 +67,12 @@ public class Sector {
 		return explored;
 	}
 
-	public void setExplored(boolean bool) {
+	/** @param world the planet this room is on. It may not be World.CURRENT yet while that planet is loading. */
+	public void setExplored(World world, boolean bool) {
         if(bool)
             ((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).setMapImage(name, getXi(), getYi());
         this.explored = bool;
-        DataService.setExplored(this, bool);
+        DataService.setExplored(world, this, bool);
 	}
     
 	public Rectangle getBox() {

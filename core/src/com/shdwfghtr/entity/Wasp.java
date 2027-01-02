@@ -19,7 +19,7 @@ public class Wasp extends Enemy implements Pool.Poolable {
     private Wasp() {
         super("enemy_wasp");
         this.health = 3;
-        this.power = 18;
+        this.damage = Damage.WASP;
         this.speed = 0.6f;
     }
 

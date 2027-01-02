@@ -4,7 +4,7 @@ import com.shdwfghtr.asset.Text;
 
 /** What took the last of the oxygen, as the name of its text. */
 public class DeathCause {
-    public static final String OXYGEN = "death_cause.oxygen", SUIT_LEAK = "death_cause.suit_leak",
+    public static final String OXYGEN = "death_cause.oxygen",
             SPIKES = "death_cause.spikes", UNKNOWN = "death_cause.unknown";
 
     /** @param enemy the name of its picture */

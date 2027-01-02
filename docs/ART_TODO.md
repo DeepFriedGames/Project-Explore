@@ -82,7 +82,7 @@
 - **Background pieces for single rooms:** larger, darker shapes that lead the eye the same way, such as a row of pillars or a long canal.
 - **Contrast:** when drawing any tile, keep the brightest colours for doors, items, dangers and signs.
 - **Midasium pickup:** a small gold piece that comes out of the gold-flecked blocks, and a matching symbol for the total on screen. Until it's drawn, the game makes a plain gold nugget in code (`TextureAtlasService.getMidasiumRegion`), and picking it up plays the `item` sound.
-- **What the air does:** gas escaping from a torn suit (Rocky), a wall of blowing dust (Barren), and armor creaking and cracking under pressure (Ringed, Gaseous). See [the kinds of air](WORLDS.md#air-for-each-planet-type).
+- **What the air does:** gas escaping from a torn suit (after a hit, on any planet; a thin jet of pixels, made in code, serves for now), a wall of blowing dust (Barren), and armor creaking and cracking under pressure (Ringed, Gaseous). See [the kinds of air](WORLDS.md#air-for-each-planet-type).
 - **The Collective's four items:** a picture of each for the shop, including the Bell Jar (workshopping): a clear dome around the explorer, faint enough to see through.
 - **Local civilizations:** a trading post for the star map, a trading screen, and the traders themselves. They are all human.
 - **The Collective's message screen:** until it's drawn, the emblem is a white ring around a small planet, made in code (`TextureAtlasService.getEmblemRegion`). Wanted: its emblem and a clean, official look, with no faces. It should feel like the opposite of a settlement's trading screen, which is warm, worn and full of people. See [the contrast](ECONOMY.md#the-contrast-with-the-collective).

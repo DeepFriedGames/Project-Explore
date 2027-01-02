@@ -12,8 +12,8 @@ import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.asset.Text;
 
-/** A few short messages on the first planet of a run, one after the other, where messages always appear. After them
- *  comes the way back to the ship, for a player who never saw the loading screen say it. */
+/** A few short messages on the first planet of a run, one after the other, where messages always appear. The one about
+ *  oxygen may come on a later planet, and does even if the player left the first before seeing the others. After them comes the way back to the ship, for a player who never saw the loading screen say it. */
 public class StartHints {
     private static final int COUNT = 4;
     private static final int WAIT = 60; //steps of quiet before each one
@@ -34,8 +34,9 @@ public class StartHints {
 
     /** Called once a step while playing. */
     public void step(World world) {
-        int next = DataService.getHintsShown();
-        boolean starting = next < COUNT && DataService.getPlanetsVisited() <= 1;
+        int next = nextHint(DataService.getHintsShown(), DataService.getPlanetsVisited(),
+                world.getAtmosphere().drainsOxygen());
+        boolean starting = next >= 0;
         if(!starting && !returnDue || !OptionsService.areHintsEnabled()) return;
         //other messages go first
         if(GdxGame.getUiService().hasMessage() || isBossNear(world)) {
@@ -52,6 +53,17 @@ public class StartHints {
             returnTold = true;
             returnDue = false;
         }
+    }
+
+    /** Which hint comes next, or -1 for none.
+     *  @param shown how far through them this run has got
+     *  @param planets how many planets the run has been to, counting this one
+     *  @param drains whether oxygen runs out here */
+    static int nextHint(int shown, int planets, boolean drains) {
+        //the ones about the controls are only for the first planet. Any that were missed there are skipped
+        if(shown < COUNT - 1 && planets <= 1) return shown;
+        //the last one says that oxygen is running out, so it waits for the first planet where that's so
+        return shown < COUNT && drains ? COUNT - 1 : -1;
     }
 
     private static boolean isBossNear(World world) {

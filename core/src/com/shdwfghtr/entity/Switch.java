@@ -30,7 +30,8 @@ public abstract class Switch extends Entity {
 		this.lockedAnimation = new Animation<TextureRegion>(0.1f,
 				world.entityAtlas.findRegions(lockedName), Animation.PlayMode.NORMAL);
 
-		setAnimation(this.lockedAnimation);
+		//the world has already taken "_locked" out of the name, if the door was unlocked on an earlier visit
+		setAnimation(name.contains("_locked") ? lockedAnimation : unlockedAnimation);
 
 	}
 

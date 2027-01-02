@@ -18,7 +18,6 @@ public class Dropper extends Enemy {
 	public Dropper(float x, float y) {
         super("enemy_dropper", x, y);
 		this.health = 10;
-		this.power = 5;
 		this.speed = 0.14f;
 	}
 
@@ -100,7 +99,7 @@ public class Dropper extends Enemy {
         
         private Rock() {
             super("enemy_rock", 0, 0);
-            this.power = 6;
+            this.damage = Damage.ROCK;
             this.health = 1;
             this.speed = 3.2f;
             this.d.set(0, -speed);
