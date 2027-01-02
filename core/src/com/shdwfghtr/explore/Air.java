@@ -74,6 +74,11 @@ public class Air {
         leakCause = cause;
     }
 
+    /** How far above the player's feet the air comes out, for a picture this tall. Gnats make for it. */
+    public static float getHoleHeight(float tall) {
+        return LeakBubbles.holeUp(tall);
+    }
+
     /** Where the air comes out after a hit.
      *  @param from what hit the player, or null if it wasn't a creature */
     public void tearSuit(Player player, Entity from) {

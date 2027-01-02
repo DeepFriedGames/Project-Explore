@@ -93,7 +93,7 @@ class LeakBubbles {
         Bubble b = bubbles[next];
         next = (next + 1) % MOST;
         b.x = x + side * (width / 2 - HOLE_IN);
-        b.y = y + (tall > BALL_TALL ? tall - SHOULDER_DOWN : BALL_UP);
+        b.y = y + holeUp(tall);
         //drawn between two steps, it comes out of where the player is drawn
         b.lastX = b.x - movedX;
         b.lastY = b.y - movedY;
@@ -107,6 +107,11 @@ class LeakBubbles {
         b.life = LIFE_MIN + random.nextInt(LIFE_MAX - LIFE_MIN + 1);
         b.shade = SHADES[random.nextInt(SHADES.length)];
         return true;
+    }
+
+    /** How far above their feet the hole is, for a player whose picture is this tall. */
+    static float holeUp(float tall) {
+        return tall > BALL_TALL ? tall - SHOULDER_DOWN : BALL_UP;
     }
 
     int showing() {
