@@ -46,6 +46,7 @@ public class Player extends Entity {
     //how far from the middle the gun's end and the back foot are in the pictures
     private static final float MUZZLE = 7, STEP_BEHIND = 7, STEP_AHEAD = 2;
     private static final float WALL_REACH = 11; //how far beside the body a wall can still be jumped off
+    private static final float WALL_GAP = 1.01f; //just over the pixel that stopping at a wall leaves
     private static final float TRAUMA_RATIO = 0.1f / 3;  //the amount of trauma per damage
     public static Player CURRENT;
     private static long soundID = -1;
@@ -128,6 +129,17 @@ public class Player extends Entity {
     private boolean isByWall(float heading) {
         return (World.CURRENT.isBlocked(getX() - WALL_REACH, getY()) && heading > 0)
                 || (World.CURRENT.isBlocked(getRight() + WALL_REACH, getY()) && heading < 0);
+    }
+
+    /** Whether the player is walking into something solid beside them. The speed doesn't tell: after a stop at a
+     *  wall there can be a little room left, which takes a few more steps to close. */
+    boolean isPushingWall() {
+        float heading = push != 0 ? push : d.x;
+        //a run that's faster than walking may be about to break through
+        if(heading == 0 || Math.abs(d.x) > speed || !super.onGround()) return false;
+        float x = heading > 0 ? getRight() + WALL_GAP : getX() - WALL_GAP;
+        return World.CURRENT.isBlocked(x, getY()) || World.CURRENT.isBlocked(x, getCenterY())
+                || World.CURRENT.isBlocked(x, getTop());
     }
 
     public void loadAnimations() {
@@ -430,7 +442,7 @@ public class Player extends Entity {
             else if (((GdxGame) Gdx.app.getApplicationListener()).getScreen() instanceof GameScreen)
                 if (((GameScreen) ((GdxGame) Gdx.app.getApplicationListener()).getScreen()).getState() == GameState.PAUSE)
                     newName = newName.concat("stand_front");
-                else if (isRiding() ? Math.abs(d.x - ride.d.x) > 0.01f : d.x != 0)
+                else if (isRiding() ? Math.abs(d.x - ride.d.x) > 0.01f : d.x != 0 && !isPushingWall())
                     if (UP) newName = newName.concat("walk_up");
                     else if (RUN) newName = newName.concat("run");
                     else newName = newName.concat("walk");
