@@ -548,7 +548,8 @@ public class Player extends Entity {
         } else if(e instanceof Enemy && !hurt && ((Enemy) e).damage != null) {
             if((itemActive("razor_jump") && SPIN) || (itemActive("mach_boots") && Math.abs(d.x) > speed*2))
                 e.takeDamage(12);
-            else hit(e, ((Enemy) e).damage, DeathCause.of(e.getName()));
+            else if(!(e instanceof Gnats)) //too small to throw anyone. They bite for themselves
+                hit(e, ((Enemy) e).damage, DeathCause.of(e.getName()));
         }
     }
 
