@@ -70,25 +70,63 @@ public class LeakBubblesTest {
     public void eachParticleIsDrawnOnceAsOneOpaquePixel() {
         air.leak(8, "crawler");
         play(8 * Atmosphere.LEAK_STEPS_PER_UNIT);
-        final List<Object[]> drawn = new ArrayList<Object[]>();
+        List<float[]> drawn = draw();
+        assertEquals(8, drawn.size());
+        for(float[] pixel : drawn) {
+            assertEquals(1, pixel[2], 0); //wide
+            assertEquals(1, pixel[3], 0); //high
+        }
+    }
+
+    @Test
+    public void theHoleIsAtTheShoulderAndTheJetGoesUpAndAway() {
+        for(boolean left : new boolean[]{false, true}) {
+            for(int away = -1; away <= 1; away += 2) {
+                LeakBubbles bubbles = new LeakBubbles();
+                bubbles.tear(away, left);
+                bubbles.lose();
+                bubbles.step(100, 50, 10, 32, left, 0, 0);
+                float[] start = draw(bubbles).get(0);
+                assertEquals(100, start[0], 0);
+                assertEquals(50 + 21, start[1], 0);
+                for(int i = 0; i < 6; i++) bubbles.step(100, 50, 10, 32, left, 0, 0);
+                float[] later = draw(bubbles).get(0);
+                float out = (later[0] - start[0]) * away, up = later[1] - start[1];
+                assertTrue(out > 4);
+                assertEquals(1, up / out, 0.4f); //45 degrees, give or take the spread and the pixel grid
+            }
+        }
+    }
+
+    @Test
+    public void theMorphBallLeaksNearItsTop() {
+        LeakBubbles bubbles = new LeakBubbles();
+        bubbles.lose();
+        bubbles.step(100, 50, 10, 16, false, 0, 0);
+        assertEquals(50 + 10, draw(bubbles).get(0)[1], 0);
+    }
+
+    private List<float[]> draw() {
+        return draw(air.bubbles);
+    }
+
+    /** Where each particle is drawn, and how large. Fails if one isn't opaque. */
+    private List<float[]> draw(LeakBubbles bubbles) {
+        final List<float[]> drawn = new ArrayList<float[]>();
         final float[] alpha = new float[1];
-        air.bubbles.draw((Batch) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Batch.class},
+        bubbles.draw((Batch) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Batch.class},
                 new InvocationHandler() {
             @Override
             public Object invoke(Object proxy, Method method, Object[] args) {
                 if(method.getName().equals("setColor") && args.length == 4) alpha[0] = (Float) args[3];
                 if(method.getName().equals("draw")) {
                     assertEquals(1, alpha[0], 0);
-                    drawn.add(args);
+                    drawn.add(new float[]{(Float) args[1], (Float) args[2], (Float) args[3], (Float) args[4]});
                 }
                 return method.getReturnType() == float.class ? 0f : null;
             }
         }), null, 1);
-        assertEquals(8, drawn.size());
-        for(Object[] call : drawn) {
-            assertEquals(1, (Float) call[3], 0); //wide
-            assertEquals(1, (Float) call[4], 0); //high
-        }
+        return drawn;
     }
 
     @Test

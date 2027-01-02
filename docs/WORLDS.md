@@ -74,7 +74,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 **Oxygen and armor** ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193))
 
 - **The air drains oxygen all the time**, one unit every so many seconds: NONE and LIQUID 0.6, THIN and CRUSHING 1.5. STANDARD never does.
-- **Every hit is a suit leak.** What it costs leaks out at one unit every 30 milliseconds. New hits add to what's still leaking, and the air's drain carries on at the same time. A thin jet shows it, one pixel for each unit, out of a hole in the suit on the side away from what hit.
+- **Every hit is a suit leak.** What it costs leaks out at one unit every 30 milliseconds. New hits add to what's still leaking, and the air's drain carries on at the same time. A thin jet shows it, one pixel for each unit, out of a hole at the shoulder, up at 45 degrees and away from what hit.
 - **Armor lowers both.** Armor ÷ (armor + 3) of the oxygen is saved: half of it with 3 points, never quite all. A plate on the screen is two points. Gnats ignore armor.
 - **Hits also take armor,** a fixed amount for each creature, after the armor has done its work.
 - With no armor, a full tank of 99 lasts about two and a half minutes in CRUSHING air, and one minute in NONE. With two plates, it's nearly six minutes, and over two.

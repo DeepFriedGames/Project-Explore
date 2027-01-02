@@ -15,13 +15,14 @@ import java.util.Random;
 class LeakBubbles {
     //what to tune. A step is a sixtieth of a second, and distances are the game's pixels
     static final int LIFE_MIN = 22, LIFE_MAX = 34;      //how long a particle lasts, in steps
-    private static final float SPEED_MIN = 1.6f, SPEED_MAX = 2.3f; //out of the hole, in pixels a step
-    private static final float DRAG = 0.93f;            //how much of that is left after each step. Nearer 1 goes further
-    private static final float TILT = 4, SPREAD = 5;    //degrees the jet points up, and how far each side of that
-    private static final float RISE_MIN = 0.002f, RISE_MAX = 0.016f; //how much faster one floats up with each step
-    private static final float RISE_MOST = 0.35f;       //the fastest they float up
-    private static final float HOLE_LOW = 0.4f, HOLE_HIGH = 0.65f; //how far up the body a hit can tear the suit
-    private static final float HOLE_IN = 2;             //how far in from the side of the body the hole is
+    private static final float SPEED_MIN = 1.8f, SPEED_MAX = 2.4f; //out of the hole, in pixels a step
+    private static final float DRAG = 0.92f;            //how much of that is left after each step. Nearer 1 goes further
+    private static final float TILT = 45, SPREAD = 5;   //degrees up from straight out, and how far each side of that
+    private static final float RISE_MIN = 0.001f, RISE_MAX = 0.008f; //how much faster one floats up with each step
+    private static final float RISE_MOST = 0.2f;        //the fastest they float up
+    private static final int SHOULDER_DOWN = 11;        //from the top of the player's picture to the shoulder
+    private static final int BALL_TALL = 16, BALL_UP = 10; //pictures no taller are the morph ball, torn near its top
+    private static final float HOLE_IN = 5;             //how far in from the side of the body the hole is
     private static final int SIZE = 1;                  //how wide and high a particle is
     //the light blue of the oxygen when it's breathed, and how bright the sprite's other pixels make it
     private static final Color COLOR = new Color(0.73f, 0.94f, 0.92f, 1);
@@ -41,7 +42,6 @@ class LeakBubbles {
     private int next;
     private boolean owed; //a unit of oxygen has just gone, and its bubble hasn't
     private boolean front; //which side of the suit the hole is on
-    private float height = (HOLE_LOW + HOLE_HIGH) / 2;
 
     LeakBubbles() {
         for(int i = 0; i < MOST; i++) bubbles[i] = new Bubble();
@@ -52,7 +52,6 @@ class LeakBubbles {
      *              puts the hole in the player's back */
     void tear(float away, boolean facingLeft) {
         front = away != 0 && (away < 0) == facingLeft;
-        height = HOLE_LOW + random.nextFloat() * (HOLE_HIGH - HOLE_LOW);
     }
 
     /** A unit of oxygen has leaked. Its bubble comes out in this step, once the player has moved. */
@@ -62,6 +61,7 @@ class LeakBubbles {
 
     /** Called once for each step of play, after the player has moved.
      *  @param x the middle of the player, and y their feet
+     *  @param tall the height of their picture
      *  @param movedX how far they went in this step, and movedY the same upwards
      *  @return whether a bubble came out */
     boolean step(float x, float y, float width, float tall, boolean facingLeft, float movedX, float movedY) {
@@ -87,13 +87,13 @@ class LeakBubbles {
         Bubble b = bubbles[next];
         next = (next + 1) % MOST;
         b.x = x + side * (width / 2 - HOLE_IN);
-        b.y = y + tall * height;
+        b.y = y + (tall > BALL_TALL ? tall - SHOULDER_DOWN : BALL_UP);
         //drawn between two steps, it comes out of where the player is drawn
         b.lastX = b.x - movedX;
         b.lastY = b.y - movedY;
-        //someone moving the way the jet points would run into it, so it leaves that much faster
-        b.dx = side * speed * MathUtils.cosDeg(angle) + (movedX * side > 0 ? movedX : 0);
-        b.dy = speed * MathUtils.sinDeg(angle);
+        //the player's own movement goes with it, so it leaves at this angle from them however they're moving
+        b.dx = side * speed * MathUtils.cosDeg(angle) + movedX;
+        b.dy = speed * MathUtils.sinDeg(angle) + movedY;
         b.rise = 0;
         b.lift = MathUtils.lerp(RISE_MIN, RISE_MAX, random.nextFloat());
         b.age = 0;

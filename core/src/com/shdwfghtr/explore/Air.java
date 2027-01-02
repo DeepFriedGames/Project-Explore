@@ -107,7 +107,7 @@ public class Air {
     /** Called once for each step of play, after the player has moved, so that the bubbles leave from where they are. */
     public void stepBubbles(Player player) {
         Vector2 lag = player.getLag(); //back to where they were
-        bubbles.step(player.getCenterX(), player.getY(), player.getWidth(), player.getHeight(), player.left,
+        bubbles.step(player.getCenterX(), player.getY(), player.getWidth(), player.getRegionHeight(), player.left,
                 -lag.x, -lag.y);
     }
 
