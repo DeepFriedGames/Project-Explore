@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Preferences;
 import com.shdwfghtr.entity.Door;
 import com.shdwfghtr.entity.Entity;
+import com.shdwfghtr.entity.Item;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.Sector;
 import com.shdwfghtr.explore.StarSeed;
@@ -97,20 +98,21 @@ public class DataService {
         data.flush();
     }
 
-    /** Whether the player already took the midasium from this gold block. */
-    public static boolean isEmptied(World world, Entity gold) {
-        return data.contains(getSaveString(world, gold));
+    /** Whether the player already took the midasium from this gold block, or sold this upgrade. Only for items: a door
+     *  saves its lock under the same kind of name, so it would seem to be taken too. */
+    public static boolean isEmptied(World world, Item item) {
+        return data.contains(getSaveString(world, item));
     }
 
     /** Takes the midasium from a gold block, which stays empty from then on. */
-    public static void emptyBlock(World world, Entity gold, long value) {
+    public static void emptyBlock(World world, Item gold, long value) {
         if(isEmptied(world, gold)) return;
         data.putBoolean(getSaveString(world, gold), true);
         addMidasium(value); //saves both together
     }
 
     /** Sells an upgrade that the player has already, from its place on this planet. */
-    public static void sell(World world, Entity item, long value) {
+    public static void sell(World world, Item item, long value) {
         emptyBlock(world, item, value); //saved the same way
     }
 
