@@ -9,7 +9,7 @@
 # The refills are: small oxygen, large oxygen, missile, armor. Missiles and armor only drop once you can carry them.
 # Bosses aren't listed here: a boss pays on its own (see docs/ECONOMY.md). What fights beside a boss, or is part
 # of one, is listed: it gives refills to keep the player going through the fight, but no midasium ("midasium 0").
-# Only a nest does: what never stops coming out of it pays nothing.
+# What never stops coming out of a nest pays no midasium either ("midasium 0"), though a wasp can give a refill.
 
 crawler                midasium 1-2,  small oxygen 50%
 crawler on ringed      midasium 1-2 of 3,  small oxygen 50%
@@ -32,7 +32,7 @@ bergamot vine          midasium 0,  large oxygen 22%,  small oxygen 23%
 glibber body           midasium 0,  large oxygen 22%,  small oxygen 23%
 glibber piece          midasium 0,  large oxygen 22%,  small oxygen 23%    # splashes off the body when it's shot
 
-wasp                   nothing    # its nest never stops making them
+wasp                   midasium 0,  small oxygen 40%,  missile 20%,  large oxygen 10%    # its nest never stops making them
 rock                   nothing    # thrown out by a dropper
 turret bullet          nothing
 burrower head          nothing    # not on any planet yet

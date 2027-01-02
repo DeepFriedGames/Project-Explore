@@ -99,6 +99,21 @@ public class DropTableTest {
     }
 
     @Test
+    public void waspsGiveRefillsAndNoMidasium() throws IOException {
+        DropTable.Row row = read().getRow("enemy_wasp", "planet_ringed");
+        Map<String, Integer> percent = new HashMap<String, Integer>();
+        for(int roll = 0; roll < 100; roll++) {
+            String item = row.getRefill(roll, 3, 0);
+            percent.put(item, percent.containsKey(item) ? percent.get(item) + 1 : 1);
+        }
+        assertEquals(0, row.most);
+        assertEquals(40, (int) percent.get("item_O2_small"));
+        assertEquals(20, (int) percent.get("item_ammo"));
+        assertEquals(10, (int) percent.get("item_O2_large"));
+        assertEquals(30, (int) percent.get(null));
+    }
+
+    @Test
     public void oneRefillAtMostAndOnlyWhatCanBeCarried() {
         DropTable.Row row = DropTable.parse("snail  midasium 1-3,  armor 35%,  small oxygen 20%")
                 .getRow("enemy_snail", "planet_terran");
