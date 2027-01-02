@@ -158,13 +158,15 @@ public class Player extends Entity {
     }
 
     /** Tears the suit, so that oxygen leaks out over the next moments, and then takes some of the armor.
-     *  @param cause what did it, from DeathCause */
-    void takeDamage(Damage damage, String cause) {
+     *  @param cause what did it, from DeathCause
+     *  @param from the creature that did it, which the air escapes away from, or null */
+    void takeDamage(Damage damage, String cause, Entity from) {
         if(Cheats.noDamage) return;
         if(!hurt) {
             GdxGame.getAudioService().playSound("player_damage");
             float oxygen = damage.getOxygen(armor);
-            World.CURRENT.air.leak(this, oxygen, cause);
+            World.CURRENT.air.leak(oxygen, cause);
+            World.CURRENT.air.tearSuit(this, from);
             armor = Math.max(armor - damage.armor, 0);
             hurt = true;
             Entity.HurtTimer hurtTimer = HURT_TIMER_POOL.obtain();
@@ -553,7 +555,7 @@ public class Player extends Entity {
     /** Hurts the player and throws them away from what did it, unless they were hurt just now. */
     void hit(Entity e, Damage damage, String cause) {
         if(hurt || Cheats.noDamage) return;
-        takeDamage(damage, cause);
+        takeDamage(damage, cause, e);
         World.VECTOR2.set(getCenterX() - e.getCenterX(), 16);
         World.VECTOR2.limit(1.8f);
         d.set(World.VECTOR2);
@@ -575,7 +577,7 @@ public class Player extends Entity {
                 else if(d.x < 0) x += getX();
                 Rectangle box = World.getTileBox(x, y);
                 char c = World.CURRENT.getChar(x, y);
-                if(c == '^') takeDamage(Damage.SPIKES, DeathCause.SPIKES);
+                if(c == '^') takeDamage(Damage.SPIKES, DeathCause.SPIKES, null);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if((itemActive("razor_jump") && SPIN && Tile.isBreakable(c)) ||
                         (itemActive("mach_boots") && Math.abs(d.x) > speed * 2 && c == '>'))
@@ -625,7 +627,7 @@ public class Player extends Entity {
             if(d.y > 0) {
                 y = getTop() + d.y;
                 box.set(World.getTileBox(x, y));
-                if(c == '^') takeDamage(Damage.SPIKES, DeathCause.SPIKES);
+                if(c == '^') takeDamage(Damage.SPIKES, DeathCause.SPIKES, null);
                 if(!World.CURRENT.isBlocked(x, y)) continue;
                 if(itemActive("razor_jump") && SPIN && Tile.isBreakable(World.CURRENT.getChar(x, y)))
                     World.CURRENT.breakTile(x, y);

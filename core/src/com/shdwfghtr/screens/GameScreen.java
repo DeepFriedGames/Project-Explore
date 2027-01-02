@@ -153,6 +153,7 @@ public class GameScreen implements Screen {
 
             GameCamera.CURRENT.update();
             world.update(GdxGame.STEP);
+            world.air.stepBubbles(player);
             if(OptionsService.areParticlesEnabled()) GdxGame.getParticleService().update(GdxGame.STEP);
             if(!player.hasFallen()) startCrossing(room);
         } else if(getState() == GameState.PLAY && crossing == null) {
@@ -227,6 +228,7 @@ public class GameScreen implements Screen {
         if(getState() == GameState.PLAY && OptionsService.areParticlesEnabled()) {
             GdxGame.getParticleService().draw(batch);
             world.air.drawSparks(batch, blend, world.entityAtlas);
+            world.air.drawBubbles(batch, blend);
         }
         batch.end();
         GameCamera.CURRENT.endView();

@@ -4,14 +4,13 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
-import com.shdwfghtr.asset.OptionsService;
-import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.entity.Armor;
+import com.shdwfghtr.entity.Entity;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.asset.Text;
 
@@ -32,6 +31,8 @@ public class Air {
     private final float[] vertices = new float[20];
     private final ArmorSparks sparks = new ArmorSparks(); //when the pressure takes armor
     private Array<TextureAtlas.AtlasRegion> sparkPictures;
+    final LeakBubbles bubbles = new LeakBubbles(); //the air escaping after a hit
+    private TextureRegion speckPicture, bubblePicture;
 
     Air(World world) {
         this.world = world;
@@ -69,12 +70,16 @@ public class Air {
 
     /** A hit tears the suit. This much oxygen leaks out, after what's still leaking from earlier hits.
      *  @param cause what did it, from DeathCause */
-    public void leak(Player player, float oxygen, String cause) {
+    public void leak(float oxygen, String cause) {
         if(oxygen <= 0) return;
         leaking += oxygen;
         leakCause = cause;
-        puff(player);
-        player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
+    }
+
+    /** Where the air comes out after a hit.
+     *  @param from what hit the player, or null if it wasn't a creature */
+    public void tearSuit(Player player, Entity from) {
+        bubbles.tear(from == null ? 0 : Math.signum(player.getCenterX() - from.getCenterX()), player.left);
     }
 
     /** Whether oxygen is escaping from the last hits. */
@@ -82,24 +87,39 @@ public class Air {
         return leaking >= 1 - ROUNDING;
     }
 
-    /** Lets out whole units only, as that's what the screen shows. What's left of one waits for the next hit. */
     private void leak(Player player) {
+        if(leakStep()) player.loseHealth(1, leakCause);
+    }
+
+    /** Lets out whole units only, as that's what the screen shows. What's left of one waits for the next hit.
+     *  @return whether a unit of oxygen went in this step */
+    boolean leakStep() {
         if(Cheats.noDamage) leaking = 0;
         if(!isLeaking()) {
             leakSteps = 0;
-            return;
+            return false;
         }
-        if(++leakSteps < Atmosphere.LEAK_STEPS_PER_UNIT) return;
+        if(++leakSteps < Atmosphere.LEAK_STEPS_PER_UNIT) return false;
         leakSteps = 0;
         leaking -= 1;
-        player.loseHealth(1, leakCause);
+        bubbles.lose();
+        return true;
     }
 
-    private void puff(Player player) {
-        if(!OptionsService.areParticlesEnabled()) return;
-        ParticleEffectPool.PooledEffect effect = GdxGame.getParticleService().obtain("dust", true);
-        ParticleService.colorEffect(effect, Color.WHITE);
-        effect.setPosition(player.getCenterX(), player.getCenterY());
+    /** Called once for each step of play, after the player has moved, so that the bubbles leave from where they are. */
+    public void stepBubbles(Player player) {
+        Vector2 lag = player.getLag(); //back to where they were
+        bubbles.step(player.getCenterX(), player.getY(), player.getWidth(), player.getHeight(), player.left,
+                -lag.x, -lag.y);
+    }
+
+    /** The bubbles from a leak, in front of the player. */
+    public void drawBubbles(Batch batch, float blend) {
+        if(bubblePicture == null) {
+            speckPicture = GdxGame.getParticleService().getPicture("particle");
+            bubblePicture = GdxGame.getParticleService().getPicture("bubble");
+        }
+        bubbles.draw(batch, speckPicture, bubblePicture, blend);
     }
 
     private void press(Player player) {

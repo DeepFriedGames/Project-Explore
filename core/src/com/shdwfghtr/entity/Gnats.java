@@ -63,7 +63,7 @@ public class Gnats extends Enemy {
         super.collideWith(e);
         if(e instanceof Player && !e.hurt) {
             GdxGame.getAudioService().playSound("gnat", 0.4f, 1, (getCenterX() - e.getCenterX()) / 16f);
-            ((Player) e).takeDamage(damage, DeathCause.of(getName())); //too small to throw them
+            ((Player) e).takeDamage(damage, DeathCause.of(getName()), this); //too small to throw them
         }
     }
 
