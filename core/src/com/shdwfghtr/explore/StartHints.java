@@ -12,8 +12,8 @@ import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.input.GamepadHandler;
 import com.shdwfghtr.asset.Text;
 
-/** A few short messages on the first planet of a run, one after the other, where messages always appear. After them
- *  comes the way back to the ship, for a player who never saw the loading screen say it. */
+/** A few short messages on the first planet of a run, one after the other, where messages always appear. The one about
+ *  oxygen may come on a later planet. After them comes the way back to the ship, for a player who never saw the loading screen say it. */
 public class StartHints {
     private static final int COUNT = 4;
     private static final int WAIT = 60; //steps of quiet before each one
@@ -35,9 +35,9 @@ public class StartHints {
     /** Called once a step while playing. */
     public void step(World world) {
         int next = DataService.getHintsShown();
-        //the last one says that oxygen is running out, which isn't so on every planet
-        int count = world.getAtmosphere().drainsOxygen() ? COUNT : COUNT - 1;
-        boolean starting = next < count && DataService.getPlanetsVisited() <= 1;
+        //the last one says that oxygen is running out, so it waits for the first planet where that's so
+        boolean starting = next < COUNT - 1 ? DataService.getPlanetsVisited() <= 1
+                : next < COUNT && world.getAtmosphere().drainsOxygen();
         if(!starting && !returnDue || !OptionsService.areHintsEnabled()) return;
         //other messages go first
         if(GdxGame.getUiService().hasMessage() || isBossNear(world)) {

@@ -3,6 +3,7 @@ package com.shdwfghtr.entity;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
+import com.badlogic.gdx.math.Vector2;
 import com.shdwfghtr.asset.ParticleService;
 import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
@@ -15,11 +16,14 @@ import com.shdwfghtr.explore.World;
  */
 public class Gnats extends Enemy {
 	private static final float MIN_DST2_TO_PLAYER = 6400; //(5 * Tile.WIDTH)^2
+    //faster than the player, but they take half a second to get there, and as long to turn back
+    private static final float CHASE_SPEED = 2, ACCELERATION = CHASE_SPEED / 30;
+    private final Vector2 wanted = new Vector2(); //the speed that it's working up to
     private transient ParticleEffectPool.PooledEffect effect;
     
     public Gnats(float x, float y) {
         super("enemy_gnats", x, y);
-        this.power = 0;
+        this.damage = Damage.GNATS;
         this.health = 1;
         this.speed = 0.5f;
         this.d.set(speed, 0);
@@ -45,12 +49,13 @@ public class Gnats extends Enemy {
             setDelete(true);            
         effect.setPosition(getCenterX(), getCenterY());
 
-        if(d.isZero(0.01f))
-            d.set(World.RANDOM.nextFloat(), World.RANDOM.nextFloat()).setLength(speed);
-        else if(getCenter().dst2(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY()) < MIN_DST2_TO_PLAYER)
-			d.set(Player.CURRENT.getCenterX() - getCenterX(), Player.CURRENT.getCenterY() - getCenterY()).setLength(3 * speed);
-		else
-            d.setAngle(World.RANDOM.nextInt(20) + (d.angle() - 10)).setLength(speed);
+        if(getCenter().dst2(Player.CURRENT.getCenterX(), Player.CURRENT.getCenterY()) < MIN_DST2_TO_PLAYER)
+            wanted.set(Player.CURRENT.getCenterX() - getCenterX(), Player.CURRENT.getCenterY() - getCenterY()).setLength(CHASE_SPEED);
+        else if(d.isZero(0.01f))
+            wanted.set(World.RANDOM.nextFloat(), World.RANDOM.nextFloat()).setLength(speed);
+        else
+            wanted.set(d).setAngle(World.RANDOM.nextInt(20) + (d.angle() - 10)).setLength(speed);
+        d.add(wanted.sub(d).limit(ACCELERATION));
     }
     
     @Override
@@ -58,8 +63,7 @@ public class Gnats extends Enemy {
         super.collideWith(e);
         if(e instanceof Player && !e.hurt) {
             GdxGame.getAudioService().playSound("gnat", 0.4f, 1, (getCenterX() - e.getCenterX()) / 16f);
-            ((Player) e).loseHealth(2, DeathCause.of(getName()));
-            e.takeDamage(0);
+            ((Player) e).takeDamage(damage, DeathCause.of(getName())); //too small to throw them
         }
     }
 

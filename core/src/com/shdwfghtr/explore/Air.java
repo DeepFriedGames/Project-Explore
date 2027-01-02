@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.shdwfghtr.asset.OptionsService;
 import com.shdwfghtr.asset.ParticleService;
+import com.shdwfghtr.entity.Armor;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.asset.Text;
 
@@ -19,11 +20,14 @@ import com.shdwfghtr.asset.Text;
  *  The numbers are in Atmosphere. */
 public class Air {
     private static final int CELL = 16; //the size of the squares that the dust is drawn in
+    private static final double ROUNDING = 1e-5; //parts of a unit don't always add up to quite a whole one
 
     private final World world;
     private double breath; //how much of the next unit of oxygen has been used
-    private int leakLeft, leakSteps, stormSteps, pressureSteps;
-    private boolean toldOfLeak, toldOfPressure;
+    private double leaking; //how much oxygen the last hits still cost
+    private String leakCause;
+    private int leakSteps, stormSteps, pressureSteps;
+    private boolean toldOfPressure;
     private Texture white; //made when the first storm is drawn
     private final float[] vertices = new float[20];
     private final ArmorSparks sparks = new ArmorSparks(); //when the pressure takes armor
@@ -38,10 +42,9 @@ public class Air {
         sparks.step();
 
         Atmosphere air = world.getAtmosphere();
-        if(air.drainsOxygen()) breathe(player);
         boolean sealed = isSealed(player);
-        if(air == Atmosphere.NONE && !sealed) leak(player);
-        else leakLeft = leakSteps = 0;
+        if(air.drainsOxygen() && !(air == Atmosphere.NONE && sealed)) breathe(player, air);
+        leak(player);
 
         if(air == Atmosphere.THIN) stormSteps = (stormSteps + 1) % Atmosphere.STORM_EVERY;
 
@@ -49,44 +52,47 @@ public class Air {
         else pressureSteps = 0; //armor that's just been picked up lasts the full time
     }
 
-    /** The Bell Jar keeps out leaks, dust and pressure. It doesn't help with water, or make oxygen last longer. */
+    /** The Bell Jar keeps oxygen in where there is no air, and dust and pressure out. It doesn't help with water, or
+     *  with hits. */
     private boolean isSealed(Player player) {
         return player.itemActive("bell_jar");
     }
 
-    private void breathe(Player player) {
+    private void breathe(Player player, Atmosphere air) {
         //a part of a unit each step, so a change of armor neither skips a unit nor uses two
-        breath += 1.0 / (Atmosphere.DRAIN_STEPS + Atmosphere.DRAIN_STEPS_PER_ARMOR * Math.max(player.armor, 0));
-        if(breath < 1 - 1e-9) return;
+        breath += Armor.getShare(player.armor) / air.drainSteps;
+        if(breath < 1 - ROUNDING) return;
         breath -= 1;
         if(!Cheats.noDamage) player.loseHealth(1, DeathCause.OXYGEN);
         player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
     }
 
-    /** A hit that reaches the player's armor or oxygen. Where there is no air, it tears the suit. */
-    public void hit(Player player) {
-        if(world.getAtmosphere() != Atmosphere.NONE || isSealed(player)) return;
-        leakLeft = Atmosphere.LEAK_STEPS; //a new hit starts the time again
+    /** A hit tears the suit. This much oxygen leaks out, after what's still leaking from earlier hits.
+     *  @param cause what did it, from DeathCause */
+    public void leak(Player player, float oxygen, String cause) {
+        if(oxygen <= 0) return;
+        leaking += oxygen;
+        leakCause = cause;
         puff(player);
-        if(!toldOfLeak) GdxGame.getUiService().addMessage(Text.get("message.suit_leak"));
-        toldOfLeak = true;
+        player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
     }
 
-    /** Whether extra oxygen is escaping through a torn suit. */
+    /** Whether oxygen is escaping from the last hits. */
     public boolean isLeaking() {
-        return leakLeft > 0;
+        return leaking >= 1 - ROUNDING;
     }
 
+    /** Lets out whole units only, as that's what the screen shows. What's left of one waits for the next hit. */
     private void leak(Player player) {
-        if(leakLeft <= 0) return;
-        leakLeft--;
-        if(++leakSteps >= Atmosphere.LEAK_STEPS_PER_UNIT) {
+        if(Cheats.noDamage) leaking = 0;
+        if(!isLeaking()) {
             leakSteps = 0;
-            if(!Cheats.noDamage) player.loseHealth(1, DeathCause.SUIT_LEAK);
-            player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
-            puff(player);
+            return;
         }
-        if(leakLeft == 0) leakSteps = 0;
+        if(++leakSteps < Atmosphere.LEAK_STEPS_PER_UNIT) return;
+        leakSteps = 0;
+        leaking -= 1;
+        player.loseHealth(1, leakCause);
     }
 
     private void puff(Player player) {

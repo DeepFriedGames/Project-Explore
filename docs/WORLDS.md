@@ -49,13 +49,13 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 *Design, 27 December 2026. It replaces the atmosphere percentage. The categories, the effects and the names are a proposal, except where it says decided.*
 
-**Built (#126):** all five kinds and their labels, the leak, the dust storms, the pressure, the oxygen drain and the Bell Jar's protection. **Not built:** the slow movement in LIQUID, which belongs to the Aquatic work. Until then the game only says "The whole world is water".
+**Built (#126):** all five kinds and their labels, the dust storms, the pressure, the oxygen drain and the Bell Jar's protection. **Not built:** the slow movement in LIQUID, which belongs to the Aquatic work. Until then the game only says "The whole world is water".
 
-**Decided by the owner:** air comes in categories, like gravity. Each has one effect of its own. Early worlds have STANDARD air, which does nothing special. Nothing drains there: the air can be breathed, so only hits cost oxygen ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193)). Everywhere else, how fast oxygen drains depends on armor, not on the planet.
+**Decided by the owner:** air comes in categories, like gravity. Each has one effect of its own. Early worlds have STANDARD air, which does nothing special. Nothing drains there: the air can be breathed, so only hits cost oxygen ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193)). Elsewhere, both the air and the armor decide how fast it drains.
 
 | Air | Worlds | What it does | Real density, kg per m³ |
 |---|---|---|---|
-| **NONE** | 1 Rocky | **Leaks.** A hit tears the suit, and extra oxygen escapes until it seals itself | Close to 0, like the Moon |
+| **NONE** | 1 Rocky | **Fastest drain.** With nothing outside, oxygen is sucked out of the suit | Close to 0, like the Moon |
 | **THIN** | 3 Barren | **Dust storms.** Every so often, dust hides most of the view for a while | About 0.02, like Mars |
 | **STANDARD** | 0 Terran, 4 Living, 5 Artificial | Nothing. The air can be breathed, so only hits cost oxygen. The world to learn on | 1.2, like Earth |
 | **CRUSHING** | 2 Ringed, 7 Gaseous | **Pressure.** Armor slowly gives way, one point at a time. Armor refills bring it back | About 65, like Venus |
@@ -69,32 +69,32 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - **THIN:** there's just enough air on Mars to lift dust, and too little to breathe. In 2018 a storm there [blotted out the sunlight](https://www.jpl.nasa.gov/news/opportunity-hunkers-down-during-dust-storm/) that kept the Opportunity rover running. With no air at all, dust drops straight back down.
 - **CRUSHING:** Venus's air presses with [92 times Earth's pressure](https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html). The Venera 13 lander was built to last [32 minutes there, and was still working after 127](https://en.wikipedia.org/wiki/Venera_13).
 
-**Where the science is loose:** Mars's air is so thin that a torn suit would leak there almost as fast as on the Moon. The leak belongs only to NONE so that each kind of air stays easy to recognise. The Mars density is given as 0.016 to 0.020, depending on the source.
+**Where the science is loose:** Mars's air is so thin that a torn suit would leak there almost as fast as on the Moon. THIN drains more slowly so that each kind of air stays easy to recognise. The Mars density is given as 0.016 to 0.020, depending on the source.
 
-**Oxygen, the same everywhere but in STANDARD air**
+**Oxygen and armor** ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193))
 
-- In STANDARD air, none is used. Hits still cost oxygen.
-- On every other world, one unit is used every **1.5 seconds, plus half a second for each point of armor** the player has at that moment. A plate on the screen is two points.
-- This is the old rule on a planet at 100%, with the planet taken out of it. The old rule ignored an odd point of armor; now every point counts.
-- With no armor, a full tank of 99 lasts about two and a half minutes. With two plates, it's nearly six.
-- **It fits CRUSHING air:** pressure never hurts the player directly. It takes armor, and with less armor, oxygen runs out sooner.
+- **The air drains oxygen all the time**, one unit every so many seconds: NONE and LIQUID 0.6, THIN and CRUSHING 1.5. STANDARD never does.
+- **Every hit is a suit leak.** What it costs leaks out at one unit every 30 milliseconds. New hits add to what's still leaking, and the air's drain carries on at the same time.
+- **Armor lowers both.** Armor ÷ (armor + 3) of the oxygen is saved: half of it with 3 points, never quite all. A plate on the screen is two points. Gnats ignore armor.
+- **Hits also take armor,** a fixed amount for each creature, after the armor has done its work.
+- With no armor, a full tank of 99 lasts about two and a half minutes in CRUSHING air, and one minute in NONE. With two plates, it's nearly six minutes, and over two.
 
 **What the Collective's items change**
 
-- **Bell Jar (workshopping):** no leaks, no dust in the way, and no pressure, on any world except Aquatic. See [ECONOMY.md](ECONOMY.md#the-collectives-four-items).
+- **Bell Jar (workshopping):** no drain where there is no air, no dust in the way, and no pressure, on any world except Aquatic. See [ECONOMY.md](ECONOMY.md#the-collectives-four-items).
 - **Nautilus:** undoes the slow movement in LIQUID. The Bell Jar doesn't help there.
 - **Anti-Gravity Field Generator:** only gravity, never air.
 - **Nothing they sell stops oxygen from running out** where it does. Only armor slows it down.
 
-**Starting numbers, to tune by playing** (all in `Atmosphere.java`; the words are in `text.properties`)
+**Starting numbers, to tune by playing** (the air is in `Atmosphere.java`, what each creature does is in `Damage.java`, and what armor saves is in `Armor.java`; the words are in `text.properties`)
 
 | Number | Start with |
 |---|---|
-| Leak after a hit | 1 extra oxygen every half second, for 3 seconds (6 in all). A new hit starts the 3 seconds again. A hit is anything that damages armor, so a gnat bite doesn't tear the suit |
+| Leak from a hit | 1 oxygen every 30 milliseconds |
 | Dust storm | The last 12 seconds of every 60 on the planet, so the first comes after 48. It takes 2 seconds to fade in and 2 to fade out. It's clear within 2 tiles of the player and thickest from 5.5 |
 | Pressure | 1 point of armor every 30 seconds. The time only counts while the player has armor |
 
-The game says "SUIT LEAK!" and "PRESSURE! ARMOR -1" the first time on each visit. A death by leak is named on the death screen.
+The game says "PRESSURE! ARMOR -1" the first time on each visit. The death screen names what made the last hit, not the leak.
 
 **For builders**
 

@@ -16,7 +16,6 @@ import java.util.Locale;
 public class Bergamot extends Boss {
     //To be tuned
     private static final float HEALTH = 40,
-            TOUCH_DAMAGE = 10,          //the same as a vine, so standing inside it to shoot is costly
             SIDE_LIMIT = HEALTH / 2;    //more damage than this from one side, and that side is shut off
     private static final int BURST_STEPS = 9; //between a vine or nest blowing up and the next, once it's dead
 
@@ -33,7 +32,7 @@ public class Bergamot extends Boss {
     public Bergamot(World world, float x, float y) {
         super("boss_bergamot_body", x, y);
         this.health = HEALTH;
-        this.power = TOUCH_DAMAGE;
+        this.damage = Damage.GORGEBLOOM;
         this.world = world;
         initialize(world);
 
@@ -84,7 +83,7 @@ public class Bergamot extends Boss {
             else
                 vine.setPosition(right + Tile.WIDTH * (i - 1), getTop() - vine.getHeight());
             vine.health = 6;
-            vine.power = 10;
+            vine.damage = Damage.GORGEBLOOM;
             if(vine.getX() > middle) vine.left = true;
             vines[i] = vine;
             world.addEntity(vine);
@@ -96,7 +95,6 @@ public class Bergamot extends Boss {
         petals.setBounds(getX(), getY() + 2, 64, 16);
         //sets the petal shield tiles to be solid, all the way across so Bergamot can't be shot from below
         setShield('=');
-        petals.power = 4;
         world.addEntity(petals);
 
         int size = crawlers.length;

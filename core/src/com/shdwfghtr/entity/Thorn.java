@@ -24,8 +24,7 @@ public class Thorn extends Entity {
             FIRST_STEPS = 40,           //from the start of the fight to the first thorn
             GAP_STEPS = 70,             //between thorns. Keep it above WARN + RISE, so there's only one warning at once
             MOST_AT_ONCE = 4;
-    static final float DAMAGE = 10,     //the same as a vine. Armor lowers it
-            LENGTH = 48,                //how far it comes out: a floor thorn's height. A jump is 68
+    static final float LENGTH = 48,     //how far it comes out: a floor thorn's height. A jump is 68
             THICKNESS = 16,
             WALL_HEIGHT = 48;           //how far above the floor the top of a wall thorn is
     private static final char SOLID = '='; //can't be seen
@@ -163,7 +162,7 @@ public class Thorn extends Entity {
     @Override
     public void collideWith(Entity e) {
         if(phase == Phase.RISE && e == Player.CURRENT)
-            Player.CURRENT.hit(this, DAMAGE, DeathCause.of(getName()));
+            Player.CURRENT.hit(this, Damage.GORGEBLOOM, DeathCause.of(getName()));
     }
 
     @Override

@@ -12,7 +12,7 @@ public class Burrower extends ChainEnemy {
 
     public Burrower(float x, float y, int length) {
         super("enemy_burrower_head", x, y, new Entity[length]);
-        this.power = 18;
+        this.damage = Damage.BURROWER;
         this.speed = 1.7f;
         this.persistent = true;
         for(int n = 0; n < length ; n++) {
@@ -21,8 +21,9 @@ public class Burrower extends ChainEnemy {
                 body = new Entity("enemy_burrower_body", x, y);
                 body.health = 15;
             } else {
-                body = new Enemy("enemy_burrower_tail", x, y);
-                body.power = 18;
+                Enemy tail = new Enemy("enemy_burrower_tail", x, y);
+                tail.damage = Damage.BURROWER;
+                body = tail;
             }
 
             body.persistent = true;

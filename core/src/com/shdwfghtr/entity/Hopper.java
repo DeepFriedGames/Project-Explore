@@ -13,7 +13,7 @@ public class Hopper extends Enemy {
 
 	public Hopper(float x, float y) {
 		super("enemy_hopper", x, y);
-		this.power = 4;
+		this.damage = Damage.HOPPER;
 		this.health = 8;
 		this.speed = 0.8f;
 	}

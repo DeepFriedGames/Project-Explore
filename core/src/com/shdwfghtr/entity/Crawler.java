@@ -15,7 +15,7 @@ public class Crawler extends Enemy {
     public Crawler(float x, float y) {
         super("enemy_crawler", x, y);
         this.health = 2;
-        this.power = 8;
+        this.damage = Damage.CRAWLER;
         this.speed = 0.45f;
     }
 
