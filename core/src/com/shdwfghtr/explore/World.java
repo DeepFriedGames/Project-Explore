@@ -816,11 +816,14 @@ public class World {
                     }
                 }
 
+                if(!(cameraBox.overlaps(entity.getBox())
+                        || cameraBox.overlaps(getSector(entity.getCenterX(), entity.getCenterY()).getBox()))
+                        //a dead wasp is back with the pool, so it mustn't stay among the inactive
+                        && !(entity instanceof Wasp && entity.isDead()))
+                    deactivate.add(entity);
+
                 if(entity.isDead())
                     dead.add(entity);
-                else if(!(cameraBox.overlaps(entity.getBox())
-                        || cameraBox.overlaps(getSector(entity.getCenterX(), entity.getCenterY()).getBox())))
-                    deactivate.add(entity); //never a dead one, which would stay among the inactive
             }
 
             for(Spawner spawner : getSpawners())
