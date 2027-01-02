@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.ParticleEffectPool;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 
@@ -32,13 +31,6 @@ public class ParticleService implements Disposable {
         ParticleEffect effect = new ParticleEffect();
         effect.load(handle, atlas);
         POOLS.put(handle.nameWithoutExtension(), new ParticleEffectPool(effect, 1, 5));
-    }
-
-    /** One of the pictures that the effects are made of. */
-    public TextureRegion getPicture(String name) {
-        TextureRegion picture = atlas.findRegion(name);
-        if(picture == null) throw new IllegalArgumentException("no particle picture called " + name);
-        return picture;
     }
 
     public ParticleEffectPool.PooledEffect obtain(String key, Boolean add) {

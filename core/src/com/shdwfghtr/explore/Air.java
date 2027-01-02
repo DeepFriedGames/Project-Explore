@@ -5,7 +5,6 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -27,12 +26,11 @@ public class Air {
     private String leakCause;
     private int leakSteps, stormSteps, pressureSteps;
     private boolean toldOfPressure;
-    private Texture white; //made when the first storm is drawn
+    private Texture white; //one white pixel, made when it's first drawn with
     private final float[] vertices = new float[20];
     private final ArmorSparks sparks = new ArmorSparks(); //when the pressure takes armor
     private Array<TextureAtlas.AtlasRegion> sparkPictures;
     final LeakBubbles bubbles = new LeakBubbles(); //the air escaping after a hit
-    private TextureRegion speckPicture, bubblePicture;
 
     Air(World world) {
         this.world = world;
@@ -113,13 +111,9 @@ public class Air {
                 -lag.x, -lag.y);
     }
 
-    /** The bubbles from a leak, in front of the player. */
+    /** The particles from a leak, in front of the player. */
     public void drawBubbles(Batch batch, float blend) {
-        if(bubblePicture == null) {
-            speckPicture = GdxGame.getParticleService().getPicture("particle");
-            bubblePicture = GdxGame.getParticleService().getPicture("bubble");
-        }
-        bubbles.draw(batch, speckPicture, bubblePicture, blend);
+        bubbles.draw(batch, getWhite(), blend);
     }
 
     private void press(Player player) {
@@ -146,8 +140,7 @@ public class Air {
         return Math.min(1, Math.min(into, Atmosphere.STORM_STEPS - into) / (float) Atmosphere.STORM_FADE);
     }
 
-    /** A haze over the view, clear around the player. Its color changes smoothly from corner to corner of each square. */
-    void drawHaze(Batch batch, Color color, float storm, float blend) {
+    private Texture getWhite() {
         if(white == null) {
             Pixmap pixel = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
             pixel.setColor(Color.WHITE);
@@ -155,6 +148,12 @@ public class Air {
             white = new Texture(pixel);
             pixel.dispose();
         }
+        return white;
+    }
+
+    /** A haze over the view, clear around the player. Its color changes smoothly from corner to corner of each square. */
+    void drawHaze(Batch batch, Color color, float storm, float blend) {
+        Texture pixel = getWhite();
         //the middle of the player, where they are drawn
         Vector2 lag = Player.CURRENT.getLag().scl(1 - blend);
         float x0 = Player.CURRENT.getCenterX() + lag.x, y0 = Player.CURRENT.getCenterY() + lag.y;
@@ -165,7 +164,7 @@ public class Air {
                 corner(5, x, y + CELL, x0, y0, color, storm);
                 corner(10, x + CELL, y + CELL, x0, y0, color, storm);
                 corner(15, x + CELL, y, x0, y0, color, storm);
-                batch.draw(white, vertices, 0, vertices.length);
+                batch.draw(pixel, vertices, 0, vertices.length);
             }
     }
 

@@ -1,38 +1,39 @@
 package com.shdwfghtr.explore;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.shdwfghtr.asset.OptionsService;
 
 import java.util.Random;
 
-/** The air escaping from a hole in the suit after a hit: one bubble for each unit of oxygen, in the step it's lost.
- *  They shoot out in a narrow jet, slow down, drift up and fade. It's only for show. The hole is a place on the suit,
- *  so it goes wherever the player goes and turns round with them, and the bubbles that are out stay in the air.
- *  Everything is counted in game steps. */
+/** The air escaping from a hole in the suit after a hit: one particle of a single pixel for each unit of oxygen, in
+ *  the step it's lost. They shoot out in a thin jet, slow down, drift up, turn darker and are gone. It's only for
+ *  show. The hole is a place on the suit, so it goes wherever the player goes and turns round with them, and the
+ *  particles that are out stay in the air. Everything is counted in game steps. */
 class LeakBubbles {
     //what to tune. A step is a sixtieth of a second, and distances are the game's pixels
-    static final int LIFE_MIN = 30, LIFE_MAX = 42;      //how long a bubble lasts, in steps
-    private static final float SPEED_MIN = 2.1f, SPEED_MAX = 4.2f; //out of the hole, in pixels a step
-    private static final float DRAG = 0.9f;             //how much of that is left after each step. Nearer 1 goes further
-    private static final float TILT = 5, SPREAD = 11;   //degrees the jet points up, and how far each side of that
-    private static final float RISE_MIN = 0.004f, RISE_MAX = 0.022f; //how much faster one floats up with each step
-    private static final float RISE_MOST = 0.5f;        //the fastest they float up
-    private static final float WOBBLE = 0.35f;          //how far they jiggle to each side once they've slowed down
-    private static final int SPECK = 5, SMALL = 13;     //steps before a speck turns into a bubble, and a small one grows
-    private static final int SPECK_SIZE = 3, SMALL_SIZE = 4, BIG_MIN = 4, BIG_MAX = 6; //how wide they're drawn
-    private static final float STREAK_SPEED = 0.9f;     //faster than this, a bubble leaves a short streak
-    private static final float FADE = 0.6f;             //the last part of its life, in which it fades away
+    static final int LIFE_MIN = 22, LIFE_MAX = 34;      //how long a particle lasts, in steps
+    private static final float SPEED_MIN = 1.6f, SPEED_MAX = 2.3f; //out of the hole, in pixels a step
+    private static final float DRAG = 0.93f;            //how much of that is left after each step. Nearer 1 goes further
+    private static final float TILT = 4, SPREAD = 5;    //degrees the jet points up, and how far each side of that
+    private static final float RISE_MIN = 0.002f, RISE_MAX = 0.016f; //how much faster one floats up with each step
+    private static final float RISE_MOST = 0.35f;       //the fastest they float up
     private static final float HOLE_LOW = 0.4f, HOLE_HIGH = 0.65f; //how far up the body a hit can tear the suit
     private static final float HOLE_IN = 2;             //how far in from the side of the body the hole is
-    private static final Color COLOR = new Color(0.73f, 0.94f, 0.92f, 1); //the same as the oxygen when it's breathed
+    private static final int SIZE = 1;                  //how wide and high a particle is
+    //the light blue of the oxygen when it's breathed, and how bright the sprite's other pixels make it
+    private static final Color COLOR = new Color(0.73f, 0.94f, 0.92f, 1);
+    private static final float[] SHADES = {1, 0.86f, 0.72f}; //each particle gets one of these
+    private static final float END = 0.25f;             //the last part of its life, in which it's darker
+    private static final float END_SHADE = 0.65f;
     static final int MOST = 48;                         //at once. The oldest goes if there are more
 
     private static class Bubble {
         float x, y, lastX, lastY, dx, dy, rise, lift;
-        int age, life, size;
+        int age, life;
+        float shade;
     }
 
     private final Bubble[] bubbles = new Bubble[MOST];
@@ -70,7 +71,6 @@ class LeakBubbles {
             b.lastX = b.x;
             b.lastY = b.y;
             b.x += b.dx;
-            if(b.age >= SMALL) b.x += (random.nextFloat() * 2 - 1) * WOBBLE;
             b.y += b.dy + b.rise;
             b.dx *= DRAG;
             b.dy *= DRAG;
@@ -98,7 +98,7 @@ class LeakBubbles {
         b.lift = MathUtils.lerp(RISE_MIN, RISE_MAX, random.nextFloat());
         b.age = 0;
         b.life = LIFE_MIN + random.nextInt(LIFE_MAX - LIFE_MIN + 1);
-        b.size = BIG_MIN + random.nextInt(BIG_MAX - BIG_MIN + 1);
+        b.shade = SHADES[random.nextInt(SHADES.length)];
         return true;
     }
 
@@ -108,27 +108,17 @@ class LeakBubbles {
         return count;
     }
 
-    void draw(Batch batch, TextureRegion speck, TextureRegion bubble, float blend) {
+    /** @param pixel a white picture, which is drawn in each particle's color */
+    void draw(Batch batch, Texture pixel, float blend) {
         float color = batch.getPackedColor();
         for(Bubble b : bubbles) {
             if(b.age >= b.life) continue;
-            float x = MathUtils.lerp(b.lastX, b.x, blend), y = MathUtils.lerp(b.lastY, b.y, blend);
-            float alpha = Math.min(1, (b.life - b.age) / (b.life * FADE));
-            if(b.age > 0 && Math.abs(b.dx) > STREAK_SPEED) {
-                //halfway back to where it was, and all the way, which joins the jet up
-                batch.setColor(COLOR.r, COLOR.g, COLOR.b, alpha * 0.6f);
-                draw(batch, speck, (x + b.lastX) / 2, (y + b.lastY) / 2, SPECK_SIZE);
-                batch.setColor(COLOR.r, COLOR.g, COLOR.b, alpha * 0.35f);
-                draw(batch, speck, b.lastX, b.lastY, SPECK_SIZE);
-            }
-            batch.setColor(COLOR.r, COLOR.g, COLOR.b, alpha);
-            if(b.age < SPECK) draw(batch, speck, x, y, SPECK_SIZE);
-            else draw(batch, bubble, x, y, b.age < SMALL ? SMALL_SIZE : b.size);
+            float shade = b.life - b.age > b.life * END ? b.shade : b.shade * END_SHADE;
+            batch.setColor(COLOR.r * shade, COLOR.g * shade, COLOR.b * shade, 1);
+            //on whole pixels of the planet, like everything else that's drawn there
+            batch.draw(pixel, MathUtils.floor(MathUtils.lerp(b.lastX, b.x, blend)),
+                    MathUtils.floor(MathUtils.lerp(b.lastY, b.y, blend)), SIZE, SIZE);
         }
         batch.setPackedColor(color);
-    }
-
-    private static void draw(Batch batch, TextureRegion picture, float x, float y, int size) {
-        batch.draw(picture, x - size / 2f, y - size / 2f, size, size);
     }
 }
