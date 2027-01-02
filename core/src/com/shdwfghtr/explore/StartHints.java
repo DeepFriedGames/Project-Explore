@@ -45,7 +45,7 @@ public class StartHints {
         if(--wait > 0) return;
         wait = WAIT;
         if(starting) {
-            GdxGame.getUiService().addMessage(getText(next));
+            GdxGame.getUiService().addMessage(getText(next, world));
             DataService.setHintsShown(next + 1);
         } else {
             GdxGame.getUiService().addMessage(Text.get("hint.return_to_ship", getName("back")));
@@ -61,12 +61,12 @@ public class StartHints {
         return false;
     }
 
-    private static String getText(int index) {
+    private static String getText(int index, World world) {
         switch(index) {
             case 0: return Text.get("hint.move_and_aim", getMoveName(), getAimName());
             case 1: return Text.get("hint.jump", getName("jump"));
             case 2: return Text.get("hint.shoot", getName("shoot"));
-            default: return Text.get("hint.oxygen");
+            default: return Text.get(world.getAtmosphere().drainsOxygen() ? "hint.oxygen" : "hint.safe_air");
         }
     }
 

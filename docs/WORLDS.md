@@ -51,13 +51,13 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 **Built (#126):** all five kinds and their labels, the leak, the dust storms, the pressure, the oxygen drain and the Bell Jar's protection. **Not built:** the slow movement in LIQUID, which belongs to the Aquatic work. Until then the game only says "The whole world is water".
 
-**Decided by the owner:** air comes in categories, like gravity. Each has one effect of its own. Early worlds have STANDARD air, which does nothing special. How fast oxygen drains depends on armor, not on the planet.
+**Decided by the owner:** air comes in categories, like gravity. Each has one effect of its own. Early worlds have STANDARD air, which does nothing special. Nothing drains there: the air can be breathed, so only hits cost oxygen ([#193](https://github.com/DeepFriedGames/Project-Explore/issues/193)). Everywhere else, how fast oxygen drains depends on armor, not on the planet.
 
 | Air | Worlds | What it does | Real density, kg per m³ |
 |---|---|---|---|
 | **NONE** | 1 Rocky | **Leaks.** A hit tears the suit, and extra oxygen escapes until it seals itself | Close to 0, like the Moon |
 | **THIN** | 3 Barren | **Dust storms.** Every so often, dust hides most of the view for a while | About 0.02, like Mars |
-| **STANDARD** | 0 Terran, 4 Living, 5 Artificial | Nothing. The world to learn on | 1.2, like Earth |
+| **STANDARD** | 0 Terran, 4 Living, 5 Artificial | Nothing. The air can be breathed, so only hits cost oxygen. The world to learn on | 1.2, like Earth |
 | **CRUSHING** | 2 Ringed, 7 Gaseous | **Pressure.** Armor slowly gives way, one point at a time. Armor refills bring it back | About 65, like Venus |
 | **LIQUID** | 6 Aquatic | **Slow movement.** The owner's rule for [walking under water](#aquatic-the-owners-design-notes) | About 1,000, water |
 
@@ -71,9 +71,10 @@ That's three LIGHT, three STANDARD and two HEAVY.
 
 **Where the science is loose:** Mars's air is so thin that a torn suit would leak there almost as fast as on the Moon. The leak belongs only to NONE so that each kind of air stays easy to recognise. The Mars density is given as 0.016 to 0.020, depending on the source.
 
-**Oxygen, the same everywhere**
+**Oxygen, the same everywhere but in STANDARD air**
 
-- One unit is used every **1.5 seconds, plus half a second for each point of armor** the player has at that moment. A plate on the screen is two points.
+- In STANDARD air, none is used. Hits still cost oxygen.
+- On every other world, one unit is used every **1.5 seconds, plus half a second for each point of armor** the player has at that moment. A plate on the screen is two points.
 - This is the old rule on a planet at 100%, with the planet taken out of it. The old rule ignored an odd point of armor; now every point counts.
 - With no armor, a full tank of 99 lasts about two and a half minutes. With two plates, it's nearly six.
 - **It fits CRUSHING air:** pressure never hurts the player directly. It takes armor, and with less armor, oxygen runs out sooner.
@@ -83,7 +84,7 @@ That's three LIGHT, three STANDARD and two HEAVY.
 - **Bell Jar (workshopping):** no leaks, no dust in the way, and no pressure, on any world except Aquatic. See [ECONOMY.md](ECONOMY.md#the-collectives-four-items).
 - **Nautilus:** undoes the slow movement in LIQUID. The Bell Jar doesn't help there.
 - **Anti-Gravity Field Generator:** only gravity, never air.
-- **Nothing they sell stops oxygen from running out.** Only armor slows it down.
+- **Nothing they sell stops oxygen from running out** where it does. Only armor slows it down.
 
 **Starting numbers, to tune by playing** (all in `Atmosphere.java`; the words are in `text.properties`)
 

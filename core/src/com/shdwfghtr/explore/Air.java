@@ -36,9 +36,9 @@ public class Air {
     /** Called once for each step of play. */
     public void step(Player player) {
         sparks.step();
-        breathe(player);
 
         Atmosphere air = world.getAtmosphere();
+        if(air.drainsOxygen()) breathe(player);
         boolean sealed = isSealed(player);
         if(air == Atmosphere.NONE && !sealed) leak(player);
         else leakLeft = leakSteps = 0;

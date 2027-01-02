@@ -13,7 +13,7 @@ public enum Atmosphere {
     CRUSHING(0.45f),
     LIQUID(0.25f);
 
-    //oxygen, the same on every planet: one unit every 1.5 seconds, plus half a second for each point of armor
+    //oxygen, wherever the air can't be breathed: one unit every 1.5 seconds, plus half a second for each point of armor
     static final int DRAIN_STEPS = seconds(1.5f), DRAIN_STEPS_PER_ARMOR = seconds(0.5f);
     //NONE: after a hit, one extra unit every half second, for 3 seconds
     static final int LEAK_STEPS = seconds(3), LEAK_STEPS_PER_UNIT = seconds(0.5f);
@@ -33,6 +33,11 @@ public enum Atmosphere {
 
     public String getName() {
         return Text.get("atmosphere." + name().toLowerCase(Locale.ROOT));
+    }
+
+    /** Whether oxygen runs out all the time. Where the air can be breathed, only hits cost any. */
+    public boolean drainsOxygen() {
+        return this != STANDARD;
     }
 
     /** What the player is told it does. Null for STANDARD, which does nothing. */

@@ -145,7 +145,7 @@ public class GameScreen implements Screen {
 
         } else if(getState() == GameState.PLAY && !stopped) {
             Sector room = world.getSector(player.getCenterX(), player.getCenterY());
-            //Oxygen is running out slowly, and the air does what it does
+            //oxygen runs out slowly on most planets, and the air does what it does
             world.air.step(player);
 
 
