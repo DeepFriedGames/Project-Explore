@@ -8,6 +8,16 @@ tasks.withType(JavaCompile).configureEach {
 
 sourceSets.main.java.srcDirs = [ "src/" ]
 
+// The game shows its version in Options and in the window's title
+task makeVersion {
+    def text = version.toString()
+    def folder = layout.buildDirectory.dir("version").get().asFile
+    inputs.property "version", text
+    outputs.dir folder
+    doLast { new File(folder, "version.txt").setText(text, "UTF-8") }
+}
+sourceSets.main.resources.srcDir makeVersion
+
 eclipse.project.name = appName + "-core"
 
 // Tests that need no window: ./gradlew check

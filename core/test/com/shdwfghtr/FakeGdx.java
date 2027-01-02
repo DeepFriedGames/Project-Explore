@@ -1,15 +1,21 @@
 package com.shdwfghtr;
 
 import com.badlogic.gdx.Application;
+import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
 import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.utils.GdxNativesLoader;
+import com.shdwfghtr.asset.AssetManagerService;
+import com.shdwfghtr.asset.TextureAtlasService;
+import com.shdwfghtr.explore.GdxGame;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -20,6 +26,7 @@ import java.util.Map;
  *  graphics calls that do nothing. Call install() before the class under test is used for the first time. */
 public class FakeGdx {
     private static final Map<String, Preferences> PREFERENCES = new HashMap<String, Preferences>();
+    private static ApplicationListener game;
 
     public static void install() {
         if(Gdx.app != null) return;
@@ -49,10 +56,27 @@ public class FakeGdx {
             @Override
             public Object invoke(Object proxy, Method method, Object[] args) {
                 if(method.getName().equals("getPreferences")) return preferences((String) args[0]);
+                if(method.getName().equals("getApplicationListener")) return game;
                 if(method.getName().equals("getType")) return Application.ApplicationType.HeadlessDesktop;
                 return nothing(method.getReturnType());
             }
         });
+    }
+
+    /** Also a game that has its pictures, for tests that make doors, items or creatures. */
+    public static void installWithPictures() throws Exception {
+        install();
+        if(game != null) return;
+        GdxGame made = new GdxGame(null);
+        Field pictures = GdxGame.class.getDeclaredField("textureAtlasService");
+        pictures.setAccessible(true);
+        pictures.set(made, new TextureAtlasService(new AssetManagerService() {
+            @Override
+            public <T> T getResource(String fileName, Class<T> type) {
+                return type.cast(new TextureAtlas(fileName)); //without waiting for the sounds and the rest
+            }
+        }));
+        game = made;
     }
 
     public static Preferences preferences(String name) {

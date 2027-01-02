@@ -60,4 +60,59 @@ task dist(type: Jar) {
 
 dist.dependsOn classes
 
+// The download for players, with its own Java: gradlew :desktop:packageGame
+// Java's own tool, jpackage, makes it, and only for the kind of computer it runs on. GitHub makes both: release.yml
+def onWindows = System.getProperty("os.name").toLowerCase().contains("windows")
+def systemName = onWindows ? "windows" : "linux"
+
+// Windows wants the icon as an .ico file, which is a short list in front of ordinary pictures
+task makeIcon {
+    def picture = file("../android/res/drawable-xxxhdpi/ic_launcher.png")
+    def icon = layout.buildDirectory.file("icon/" + (onWindows ? "game.ico" : "game.png")).get().asFile
+    inputs.file picture
+    outputs.file icon
+    doLast {
+        def png = picture.bytes
+        if (!onWindows) { icon.bytes = png; return }
+        int size = javax.imageio.ImageIO.read(picture).width
+        def head = java.nio.ByteBuffer.allocate(22).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        head.putShort((short) 0).putShort((short) 1).putShort((short) 1)   // an icon, with one picture
+        head.put((byte) size).put((byte) size).putShort((short) 0)         // 0 means 256, which is what a byte makes of it
+        head.putShort((short) 1).putShort((short) 32).putInt(png.length).putInt(22)
+        icon.withOutputStream { it.write(head.array()); it.write(png) }
+    }
+}
+
+task addJava(type: Exec) {
+    def jarFolder = layout.buildDirectory.dir("jpackage/jar").get().asFile
+    def result = layout.buildDirectory.dir("jpackage/game").get().asFile
+    dependsOn dist, makeIcon
+    inputs.file dist.archiveFile
+    inputs.files makeIcon
+    outputs.dir result
+    doFirst {
+        if (onMac) throw new GradleException("There's no Mac download yet: only Windows and Linux")
+        delete jarFolder, result
+        copy { from dist.archiveFile; into jarFolder }
+    }
+    // the parts of Java that the game needs, as listed by jdeps --print-module-deps. Add one if a library needs more
+    commandLine System.getProperty("java.home") + "/bin/jpackage", "--type", "app-image",
+            "--name", "ProjectExplore", "--app-version", version, "--vendor", "DeepFriedGames",
+            "--input", jarFolder, "--main-jar", dist.archiveFileName.get(), "--dest", result,
+            "--icon", makeIcon.outputs.files.singleFile,
+            "--add-modules", "java.base,java.desktop,java.management,jdk.unsupported",
+            "--jlink-options", "--strip-debug --strip-native-commands --no-man-pages --no-header-files"
+}
+
+task packageGame(type: Zip) {
+    dependsOn addJava
+    archiveFileName = "ProjectExplore-$version-${systemName}.zip"
+    destinationDirectory = layout.buildDirectory.dir("release")
+    from(addJava)
+    into("ProjectExplore") {
+        from "how-to-play.txt", "../LICENSE", "../LICENSE-ART.md", "../android/assets/credits.txt"
+        from("../licences") { into "licences" }
+    }
+}
+
 eclipse.project.name = appName + "-desktop"

@@ -125,14 +125,14 @@ public class TextTest {
     @Test
     public void placeholdersMatchWhatTheCodeFillsIn() throws IOException {
         Map<String, Integer> filled = new HashMap<String, Integer>();
-        for(String key : new String[]{"star_map.system", "planet.type", "planet.gravity", "planet.atmosphere",
+        for(String key : new String[]{"planet.type", "planet.gravity", "planet.atmosphere",
                 "planet.air", "tip.label", "hint.return_to_ship", "hint.jump", "hint.shoot", "hint_pad.other",
                 "message.boss", "message.pad_disconnected", "message.using_device", "death_cause.terran_boss",
                 "death_cause.ringed_boss", "death_cause.ringed_boss_piece", "hud.oxygen", "pause.power",
                 "pause.range", "pause.speed", "pause.jump", "pause.midasium", "collective.balance",
                 "collective.short_by", "collective.retire_question", "controls.change_question",
                 "controls.change_question_unused", "pad.other_button", "pad.other_axis", "cheats.on", "cheats.off",
-                "cheats.doors_unlocked"})
+                "cheats.doors_unlocked", "options.version"})
             filled.put(key, 1);
         for(String key : new String[]{"hint.move_and_aim", "message.sold", "collective.buy_question"})
             filled.put(key, 2);

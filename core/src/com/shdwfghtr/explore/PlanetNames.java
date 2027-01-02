@@ -1,5 +1,6 @@
 package com.shdwfghtr.explore;
 
+import java.util.Arrays;
 import java.util.Random;
 import com.shdwfghtr.asset.Text;
 
@@ -15,29 +16,29 @@ public class PlanetNames {
     /** The names of a system's planets, the closest to the star first. The same seed always gives the same names.
      *  It has its own random numbers, so that the planets stay the same. */
     public static String[] of(long systemSeed, int planets) {
-        Random random = new Random(scramble(systemSeed ^ SALT));
-        String star;
-        String[] suffixes = LETTERS;
-        switch(random.nextInt(8)) {
-            case 0: case 1: //Bayer's way, a Greek letter and a constellation
-                star = pick(Text.list("star_name.greek"), random) + " " + pick(Text.list("star_name.constellations"), random);
-                break;
-            case 2: case 3: //Flamsteed's way, a number and a constellation
-                star = (random.nextInt(98) + 2) + " " + pick(Text.list("star_name.constellations"), random);
-                break;
-            case 4: //a star with a name of its own
-                star = pick(Text.list("star_name.proper"), random);
-                suffixes = NUMERALS;
-                break;
-            default: //one of countless stars in a catalogue
-                String catalogue = pick(Text.list("star_name.catalogues"), random);
-                boolean joined = catalogue.endsWith("-"); //to the number, without a space
-                star = catalogue + (joined ? "" : " ") + (random.nextInt(joined ? 900 : 49000) + 100);
-        }
+        String star = star(systemSeed);
+        String[] suffixes = Arrays.asList(Text.list("star_name.proper")).contains(star) ? NUMERALS : LETTERS;
         String[] names = new String[planets];
         for(int i = 0; i < planets; i++)
             names[i] = star + " " + suffixes[i];
         return names;
+    }
+
+    /** The name of the star itself, which is what the player calls the whole system. */
+    public static String star(long systemSeed) {
+        Random random = new Random(scramble(systemSeed ^ SALT));
+        switch(random.nextInt(8)) {
+            case 0: case 1: //Bayer's way, a Greek letter and a constellation
+                return pick(Text.list("star_name.greek"), random) + " " + pick(Text.list("star_name.constellations"), random);
+            case 2: case 3: //Flamsteed's way, a number and a constellation
+                return (random.nextInt(98) + 2) + " " + pick(Text.list("star_name.constellations"), random);
+            case 4: //a star with a name of its own
+                return pick(Text.list("star_name.proper"), random);
+            default: //one of countless stars in a catalogue
+                String catalogue = pick(Text.list("star_name.catalogues"), random);
+                boolean joined = catalogue.endsWith("-"); //to the number, without a space
+                return catalogue + (joined ? "" : " ") + (random.nextInt(joined ? 900 : 49000) + 100);
+        }
     }
 
     /** Where each planet comes, counting from 0 at the star, given the size of each one's orbit. */

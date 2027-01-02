@@ -297,7 +297,7 @@ public class World {
 
     public void addEntity(Entity entity) {
         if(!activeEntities.contains(entity, true) && !InventoryService.contains(this, entity)
-                && !DataService.isEmptied(this, entity)) {
+                && !(entity instanceof Item && DataService.isEmptied(this, (Item) entity))) {
             entity.loadAnimation(this);
             inactiveEntities.add(entity);
         } else

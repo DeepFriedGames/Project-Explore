@@ -20,6 +20,7 @@ import com.shdwfghtr.asset.DataService;
 import com.shdwfghtr.asset.InventoryService;
 import com.shdwfghtr.entity.Player;
 import com.shdwfghtr.explore.GdxGame;
+import com.shdwfghtr.explore.PlanetNames;
 import com.shdwfghtr.input.GamepadButtons;
 import com.shdwfghtr.explore.World;
 import com.shdwfghtr.asset.Text;
@@ -73,6 +74,7 @@ abstract class RunEndScreen extends Menu {
     static class Summary {
         final long steps = DataService.getPlaySteps();
         final int planets = DataService.getPlanetsVisited();
+        final String star = PlanetNames.star(DataService.getStarSeed());
         final String seed = ConversionService.toString(DataService.getSeed());
         final String bosses;
 
@@ -152,6 +154,7 @@ abstract class RunEndScreen extends Menu {
         addLine(Text.get("run_summary.time"), summary.getTime());
         addLine(Text.get("run_summary.planets"), String.valueOf(summary.planets));
         addLine(Text.get("run_summary.bosses"), summary.bosses);
+        addLine(Text.get("run_summary.star"), summary.star);
         addLine(Text.get("run_summary.seed"), summary.seed);
     }
 
