@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Pool;
 import com.shdwfghtr.asset.TimeService;
+import com.shdwfghtr.explore.GameCamera;
 import com.shdwfghtr.explore.GdxGame;
 
 public class Wasp extends Enemy implements Pool.Poolable {
@@ -15,7 +16,8 @@ public class Wasp extends Enemy implements Pool.Poolable {
             return new Wasp();
         }
     };
-    
+    private WaspNest nest; //the one waiting for this wasp to go. Null once it has gone
+
     private Wasp() {
         super("enemy_wasp");
         this.health = 3;
@@ -32,6 +34,12 @@ public class Wasp extends Enemy implements Pool.Poolable {
     @Override
     public void update(float delta) {
         super.update(delta);
+        if(!GameCamera.CURRENT.getBox().overlaps(getBox())) {
+            //it goes quietly: no explosion and no drops
+            setDelete(true);
+            leave();
+            return;
+        }
         if(d.x == 0) {
             left = Player.CURRENT.getCenterX() < getCenterX();
             
@@ -66,8 +74,22 @@ public class Wasp extends Enemy implements Pool.Poolable {
         setPosition(0, 0);
     }
     
-    /** Returns this wasp to the pool. Only for the one that spawned it, once it has noticed that the wasp is dead. */
-    void free() {
+    /** Only for the nest that has just taken this wasp from the pool. */
+    void setNest(WaspNest nest) {
+        this.nest = nest;
+    }
+
+    @Override
+    void destroy() {
+        super.destroy();
+        leave();
+    }
+
+    /** Beaten or off camera: tells its nest, even one that isn't being updated, and returns to the pool, only once. */
+    private void leave() {
+        if(nest == null) return;
+        nest.waspGone(this);
+        nest = null;
         //the world holds on to it until the next frame, and would refuse to add it again before that
         Gdx.app.postRunnable(new Runnable() {
             @Override
