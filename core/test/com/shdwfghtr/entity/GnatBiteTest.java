@@ -15,6 +15,7 @@ import org.junit.Test;
 import java.lang.reflect.Field;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** The planet tells both of two things that touch, in whichever order they're in its list. */
@@ -45,7 +46,7 @@ public class GnatBiteTest {
     }
 
     private void assertOneBiteAndNoThrow() {
-        assertTrue(player.hurt);
+        assertFalse("a bite leaves the player open to other hits", player.hurt);
         assertEquals(0, player.d.x, 0);
         assertEquals(0, player.d.y, 0);
         assertTrue(World.CURRENT.air.isLeaking());
@@ -63,5 +64,32 @@ public class GnatBiteTest {
         gnats.collideWith(player);
         player.collideWith(gnats);
         assertOneBiteAndNoThrow();
+    }
+
+    @Test
+    public void allCloudsShareOneBiteEvery48Steps() {
+        Gnats more = new Gnats(104, 110);
+        assertTrue(player.bite(Damage.GNATS, "gnats", gnats));
+        for(int step = 1; step < 48; step++) {
+            World.CURRENT.air.step(player);
+            assertFalse("step " + step, player.bite(Damage.GNATS, "gnats", more));
+        }
+        World.CURRENT.air.step(player);
+        assertTrue(player.bite(Damage.GNATS, "gnats", more));
+    }
+
+    @Test
+    public void anotherEnemyStillHitsAfterABite() {
+        gnats.collideWith(player);
+        player.hit(new Gnats(90, 100), Damage.WASP, "wasp");
+        assertTrue(player.hurt);
+        assertTrue(player.d.y > 0); //thrown
+    }
+
+    @Test
+    public void gnatsDoNotBiteWhileSomethingElseHasHurtThePlayer() {
+        player.hurt = true;
+        gnats.collideWith(player);
+        assertFalse(World.CURRENT.air.isLeaking());
     }
 }

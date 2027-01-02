@@ -18,6 +18,7 @@ import com.shdwfghtr.asset.Text;
  *  The numbers are in Atmosphere. */
 public class Air {
     private static final int CELL = 16; //the size of the squares that the dust is drawn in
+    private static final int BITE_STEPS = 48; //from one gnat bite to the next, however many clouds there are
     private static final double ROUNDING = 1e-5; //parts of a unit don't always add up to quite a whole one
 
     private final World world;
@@ -25,6 +26,7 @@ public class Air {
     private double leaking; //how much oxygen the last hits still cost
     private String leakCause;
     private int leakSteps, stormSteps, pressureSteps;
+    private int biteSteps; //until gnats can bite again
     private boolean toldOfPressure;
     private Texture white; //one white pixel, made when it's first drawn with
     private final float[] vertices = new float[20];
@@ -39,6 +41,7 @@ public class Air {
     /** Called once for each step of play. */
     public void step(Player player) {
         sparks.step();
+        if(biteSteps > 0) biteSteps--;
 
         Atmosphere air = world.getAtmosphere();
         boolean sealed = isSealed(player);
@@ -64,6 +67,14 @@ public class Air {
         breath -= 1;
         if(!Cheats.noDamage) player.loseHealth(1, DeathCause.OXYGEN);
         player.oxygenEffect = GdxGame.getParticleService().obtain("oxygen", true);
+    }
+
+    /** Asked by gnats that have reached the player. All clouds share the wait between bites.
+     *  @return whether they may bite in this step */
+    public boolean bite() {
+        if(biteSteps > 0) return false;
+        biteSteps = BITE_STEPS;
+        return true;
     }
 
     /** A hit tears the suit. This much oxygen leaks out, after what's still leaking from earlier hits.

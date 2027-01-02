@@ -95,7 +95,7 @@ public class LeakBubblesTest {
                 bubbles.lose();
                 bubbles.step(100, 50, 10, 32, left, 0, 0, false);
                 float[] start = draw(bubbles).get(0);
-                assertEquals(100, start[0], 0);
+                assertEquals(100 + 2 * away, start[0], 0); //3 pixels in from the side of a body 10 wide
                 assertEquals(50 + 21, start[1], 0);
                 for(int i = 0; i < 6; i++) bubbles.step(100, 50, 10, 32, left, 0, 0, false);
                 float[] later = draw(bubbles).get(0);

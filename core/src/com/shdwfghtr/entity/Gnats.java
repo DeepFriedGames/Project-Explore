@@ -101,10 +101,9 @@ public class Gnats extends Enemy {
     @Override
     public void collideWith(Entity e) {
         super.collideWith(e);
-        if(e instanceof Player && !e.hurt) {
+        //too small to throw them
+        if(e instanceof Player && ((Player) e).bite(damage, DeathCause.of(getName()), this))
             GdxGame.getAudioService().playSound("gnat", 0.4f, 1, (getCenterX() - e.getCenterX()) / 16f);
-            ((Player) e).takeDamage(damage, DeathCause.of(getName()), this); //too small to throw them
-        }
     }
 
     @Override

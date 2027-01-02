@@ -25,7 +25,7 @@ class LeakBubbles {
     private static final float RISE_MOST = 0.2f;        //the fastest they float up
     private static final int SHOULDER_DOWN = 11;        //from the top of the player's picture to the shoulder
     private static final int BALL_TALL = 16, BALL_UP = 10; //pictures no taller are the morph ball, torn near its top
-    private static final float HOLE_IN = 5;             //how far in from the side of the body the hole is
+    private static final float HOLE_IN = 3;             //how far in from the side of the body the hole is
     private static final int SIZE = 1;                  //how wide and high a particle is
     //the light blue of the oxygen when it's breathed, and how bright the sprite's other pixels make it
     private static final Color COLOR = new Color(0.73f, 0.94f, 0.92f, 1);

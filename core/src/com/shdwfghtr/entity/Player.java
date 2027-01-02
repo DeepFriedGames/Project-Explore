@@ -163,18 +163,31 @@ public class Player extends Entity {
     void takeDamage(Damage damage, String cause, Entity from) {
         if(Cheats.noDamage) return;
         if(!hurt) {
-            GdxGame.getAudioService().playSound("player_damage");
-            float oxygen = damage.getOxygen(armor);
-            World.CURRENT.air.leak(oxygen, cause);
-            World.CURRENT.air.tearSuit(this, from);
-            armor = Math.max(armor - damage.armor, 0);
+            wound(damage, cause, from);
             hurt = true;
             Entity.HurtTimer hurtTimer = HURT_TIMER_POOL.obtain();
             hurtTimer.entity = this;
             hurtTimer.duration = 0.8f;
             hurtTimer.reset();
-            GameCamera.CURRENT.addTrauma((oxygen + damage.armor) * TRAUMA_RATIO);
         }
+    }
+
+    /** A gnat bite. Unlike a hit it leaves the player open to everything else, and they don't flash: the gnats wait
+     *  on their own before the next one. They don't bite while the player is hurt by something else.
+     *  @return whether they bit */
+    boolean bite(Damage damage, String cause, Entity from) {
+        if(hurt || Cheats.noDamage || !World.CURRENT.air.bite()) return false;
+        wound(damage, cause, from);
+        return true;
+    }
+
+    private void wound(Damage damage, String cause, Entity from) {
+        GdxGame.getAudioService().playSound("player_damage");
+        float oxygen = damage.getOxygen(armor);
+        World.CURRENT.air.leak(oxygen, cause);
+        World.CURRENT.air.tearSuit(this, from);
+        armor = Math.max(armor - damage.armor, 0);
+        GameCamera.CURRENT.addTrauma((oxygen + damage.armor) * TRAUMA_RATIO);
     }
 
     /** All oxygen is lost through here, so that the death screen can say what took the last of it. */
