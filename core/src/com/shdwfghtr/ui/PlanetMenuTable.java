@@ -94,7 +94,7 @@ public class PlanetMenuTable extends PauseMenuTable {
                 TextureRegion region = sector.isExplored() ? world.sectorAtlas.findRegion(sector.name) : null;
                 if(region == null) region = world.sectorAtlas.findRegion(TextureAtlasService.UNEXPLORED);
                 addMapImage(region, sector.getXi(), sector.getYi()).setTouchable(Touchable.disabled);
-                sector.setExplored(DataService.isExplored(sector)); //this calls setMapImage
+                sector.setExplored(world, DataService.isExplored(world, sector)); //this calls setMapImage
             }
 
         if(Cheats.available) addRoute();

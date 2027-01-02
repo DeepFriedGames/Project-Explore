@@ -112,7 +112,7 @@ public class World {
 
         //marks the player's current sector as explored
         if(!getSector(Player.CURRENT.getBox().getCenter(World.VECTOR2)).isExplored())
-            getSector(Player.CURRENT.getBox().getCenter(World.VECTOR2)).setExplored(true);
+            getSector(Player.CURRENT.getBox().getCenter(World.VECTOR2)).setExplored(this, true);
 
         entityThread.delta = delta;
         entityThread.run();

@@ -34,7 +34,10 @@ public class DataService {
     /** To be called when the game starts, before anything saved is read. A run saved by another version is forgotten.
      *  Options and controls are saved elsewhere, and stay. */
     public static void checkVersion() {
-        if(data.getInteger("version", 0) == SAVE_VERSION) return;
+        if(data.getInteger("version", 0) == SAVE_VERSION) {
+            forgetOldExplored();
+            return;
+        }
 
         //a seed alone isn't a run: nothing can be in the wrong place
         boolean run = !InventoryService.getItems().isEmpty();
@@ -47,6 +50,18 @@ public class DataService {
         }
         data.putInteger("version", SAVE_VERSION);
         data.flush();
+    }
+
+    /** Explored rooms used to be saved as room, column and row, without the planet, so nothing says which planet such a
+     *  mark belongs to. They're never read again, and are taken out here. Nothing else is saved under a name like that. */
+    private static void forgetOldExplored() {
+        boolean found = false;
+        for(String key : data.get().keySet())
+            if(key.matches("[^,]+,\\d+,\\d+")) {
+                data.remove(key);
+                found = true;
+            }
+        if(found) data.flush();
     }
 
     /** Whether the player still has to be told that their old run is gone. */
@@ -227,12 +242,14 @@ public class DataService {
 
     //the planets
 
-    public static boolean isExplored(Sector sector) {
-        return data.getBoolean(getSaveString(sector), false);
+    public static boolean isExplored(World world, Sector sector) {
+        return data.getBoolean(getSaveString(world, sector), false);
     }
 
-    public static void setExplored(Sector sector, boolean explored) {
-        data.putBoolean(getSaveString(sector), explored);
+    /** Only a change is saved. Building a planet's map asks for every room, and most have nothing new to say. */
+    public static void setExplored(World world, Sector sector, boolean explored) {
+        if(explored == isExplored(world, sector)) return;
+        data.putBoolean(getSaveString(world, sector), explored);
         data.flush();
     }
 
@@ -334,8 +351,8 @@ public class DataService {
         return name + "," + world.name + "," + entity.getX() + "," + entity.getY();
     }
 
-    private static String getSaveString(Sector sector) {
-        return sector.name + ',' + sector.getXi() + ',' + sector.getYi();
+    private static String getSaveString(World world, Sector sector) {
+        return "explored," + world.getName() + "," + sector.name + "," + sector.getXi() + "," + sector.getYi();
     }
 
     private static String getGoldString(World world, int x, int y) {

@@ -27,6 +27,8 @@ import java.util.Map;
 public class FakeGdx {
     private static final Map<String, Preferences> PREFERENCES = new HashMap<String, Preferences>();
     private static ApplicationListener game;
+    /** How many times any of the saves were written. */
+    public static int flushes;
 
     public static void install() {
         if(Gdx.app != null) return;
@@ -99,6 +101,7 @@ public class FakeGdx {
                     for(String key : values.keySet())
                         if(!unsaved.containsKey(key)) unsaved.put(key, null); //it goes first, whatever the order
                 } else if(name.equals("flush")) {
+                    flushes++;
                     for(Map.Entry<String, Object> change : unsaved.entrySet())
                         if(change.getValue() == null) values.remove(change.getKey());
                         else values.put(change.getKey(), change.getValue());
