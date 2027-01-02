@@ -35,7 +35,9 @@ public class StartHints {
     /** Called once a step while playing. */
     public void step(World world) {
         int next = DataService.getHintsShown();
-        boolean starting = next < COUNT && DataService.getPlanetsVisited() <= 1;
+        //the last one says that oxygen is running out, which isn't so on every planet
+        int count = world.getAtmosphere().drainsOxygen() ? COUNT : COUNT - 1;
+        boolean starting = next < count && DataService.getPlanetsVisited() <= 1;
         if(!starting && !returnDue || !OptionsService.areHintsEnabled()) return;
         //other messages go first
         if(GdxGame.getUiService().hasMessage() || isBossNear(world)) {
@@ -45,7 +47,7 @@ public class StartHints {
         if(--wait > 0) return;
         wait = WAIT;
         if(starting) {
-            GdxGame.getUiService().addMessage(getText(next, world));
+            GdxGame.getUiService().addMessage(getText(next));
             DataService.setHintsShown(next + 1);
         } else {
             GdxGame.getUiService().addMessage(Text.get("hint.return_to_ship", getName("back")));
@@ -61,12 +63,12 @@ public class StartHints {
         return false;
     }
 
-    private static String getText(int index, World world) {
+    private static String getText(int index) {
         switch(index) {
             case 0: return Text.get("hint.move_and_aim", getMoveName(), getAimName());
             case 1: return Text.get("hint.jump", getName("jump"));
             case 2: return Text.get("hint.shoot", getName("shoot"));
-            default: return Text.get(world.getAtmosphere().drainsOxygen() ? "hint.oxygen" : "hint.safe_air");
+            default: return Text.get("hint.oxygen");
         }
     }
 
