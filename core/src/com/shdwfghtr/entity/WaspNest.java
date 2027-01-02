@@ -10,8 +10,11 @@ import com.shdwfghtr.explore.World;
  * A wasp nest is a spawner that periodically creats @Wasp instances.
  */
 public class WaspNest extends Enemy {
+    /** Seconds of play from when its last wasp was beaten or left the screen to when it makes another. */
+    private static final float SPAWN_COOLDOWN = 2;
+
     private Wasp wasp;
-    private final Timer spawnTimer = new Timer(1.2f);
+    private final Timer spawnTimer = new Timer(SPAWN_COOLDOWN);
 
     public WaspNest(float x, float y) {
         super("enemy_wasp_nest", x, y);
@@ -22,25 +25,23 @@ public class WaspNest extends Enemy {
 
     @Override
     public void update(float delta) {
-        if(wasp == null && spawnTimer.isComplete()) {
-            if (Player.CURRENT.getCenterY() < getY()) {
-                wasp = Wasp.POOL.obtain();
-                wasp.respawn();
-                wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
-                wasp.d.set(0, -wasp.speed);
-                World.CURRENT.addEntity(wasp);
-                spawnTimer.reset();
-            }
-        } else if(wasp != null){
-            if (!GameCamera.CURRENT.getBox().overlaps(wasp.getBox()) && Player.CURRENT.getCenterY() < getY()) {
-                wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
-                wasp.d.set(0, -wasp.speed);
-            }
-            if (wasp.isDead()) {
-                wasp.free();
-                wasp = null;
-            }
+        //only where it can be seen, or the wasp would leave at once
+        if(wasp == null && spawnTimer.isComplete() && Player.CURRENT.getCenterY() < getY()
+                && GameCamera.CURRENT.getBox().overlaps(getBox())) {
+            wasp = Wasp.POOL.obtain();
+            wasp.respawn();
+            wasp.setNest(this);
+            wasp.setPosition(getCenterX() - wasp.getWidth() / 2, getCenterY() - wasp.getHeight() / 2);
+            wasp.d.set(0, -wasp.speed);
+            World.CURRENT.addEntity(wasp);
         }
+    }
+
+    /** Its wasp says so when it's beaten or leaves. */
+    void waspGone(Wasp gone) {
+        if(gone != wasp) return;
+        wasp = null;
+        spawnTimer.reset();
     }
 
     @Override
