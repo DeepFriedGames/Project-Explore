@@ -19,10 +19,18 @@ import static org.junit.Assert.assertTrue;
 public class LeakBubblesTest {
     private final Air air = new Air(null); //leaking needs no planet
 
+    /** One that gives the same jet every time. */
+    private static LeakBubbles seeded() {
+        LeakBubbles bubbles = new LeakBubbles();
+        bubbles.random.setSeed(1);
+        return bubbles;
+    }
+
     @Before
     public void setUp() {
         FakeGdx.install();
         OptionsService.setParticlesEnabled(true);
+        air.bubbles.random.setSeed(1);
     }
 
     /** Runs the leak and the bubbles as the game does, and returns how many bubbles came out. */
@@ -30,7 +38,7 @@ public class LeakBubblesTest {
         int released = 0;
         for(int i = 0; i < steps; i++) {
             boolean lost = air.leakStep();
-            boolean bubble = air.bubbles.step(0, 0, 10, 30, false, 0, 0);
+            boolean bubble = air.bubbles.step(0, 0, 10, 30, false, 0, 0, false);
             assertEquals("a bubble in the step that a unit is lost, and in no other", lost && particles(), bubble);
             if(bubble) released++;
         }
@@ -82,14 +90,14 @@ public class LeakBubblesTest {
     public void theHoleIsAtTheShoulderAndTheJetGoesUpAndAway() {
         for(boolean left : new boolean[]{false, true}) {
             for(int away = -1; away <= 1; away += 2) {
-                LeakBubbles bubbles = new LeakBubbles();
+                LeakBubbles bubbles = seeded();
                 bubbles.tear(away, left);
                 bubbles.lose();
-                bubbles.step(100, 50, 10, 32, left, 0, 0);
+                bubbles.step(100, 50, 10, 32, left, 0, 0, false);
                 float[] start = draw(bubbles).get(0);
                 assertEquals(100, start[0], 0);
                 assertEquals(50 + 21, start[1], 0);
-                for(int i = 0; i < 6; i++) bubbles.step(100, 50, 10, 32, left, 0, 0);
+                for(int i = 0; i < 6; i++) bubbles.step(100, 50, 10, 32, left, 0, 0, false);
                 float[] later = draw(bubbles).get(0);
                 float out = (later[0] - start[0]) * away, up = later[1] - start[1];
                 assertTrue(out > 4);
@@ -99,10 +107,45 @@ public class LeakBubblesTest {
     }
 
     @Test
+    public void aThrowDoesNotBendTheJet() {
+        for(int away = -1; away <= 1; away += 2) {
+            LeakBubbles bubbles = seeded();
+            bubbles.tear(away, false);
+            bubbles.lose();
+            float x = 100, y = 50;
+            bubbles.step(x, y, 10, 32, false, 0, 0, false);
+            for(int step = 1; step <= 20; step++) { //up and back down, as a crawler throws them
+                float movedX = away * 1.1f, movedY = 1.9f - 0.19f * step;
+                x += movedX;
+                y += movedY;
+                bubbles.step(x, y, 10, 32, false, movedX, movedY, false);
+                if(step < 5) continue; //too close to the hole for whole pixels to have an angle
+                float[] pixel = draw(bubbles).get(0);
+                double angle = Math.toDegrees(Math.atan2(pixel[1] - (y + 21), (pixel[0] - x) * away));
+                assertEquals("after " + step + " steps", 45, angle, 10);
+            }
+        }
+    }
+
+    @Test
+    public void walkingLeavesThePixelsInTheAir() {
+        LeakBubbles walked = seeded(), stood = seeded(); //the same random numbers
+        walked.lose();
+        stood.lose();
+        walked.step(100, 50, 10, 32, false, 0, 0, true);
+        stood.step(100, 50, 10, 32, false, 0, 0, false);
+        for(int step = 1; step <= 10; step++) {
+            walked.step(100 + step, 50, 10, 32, false, 1, 0, true);
+            stood.step(100, 50, 10, 32, false, 0, 0, false);
+        }
+        assertEquals(draw(stood).get(0)[0], draw(walked).get(0)[0], 0);
+    }
+
+    @Test
     public void theMorphBallLeaksNearItsTop() {
-        LeakBubbles bubbles = new LeakBubbles();
+        LeakBubbles bubbles = seeded();
         bubbles.lose();
-        bubbles.step(100, 50, 10, 16, false, 0, 0);
+        bubbles.step(100, 50, 10, 16, false, 0, 0, false);
         assertEquals(50 + 10, draw(bubbles).get(0)[1], 0);
     }
 

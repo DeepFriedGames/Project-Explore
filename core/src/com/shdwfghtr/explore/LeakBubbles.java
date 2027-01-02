@@ -10,8 +10,11 @@ import java.util.Random;
 
 /** The air escaping from a hole in the suit after a hit: one particle of a single pixel for each unit of oxygen, in
  *  the step it's lost. They shoot out in a thin jet, slow down, drift up, turn darker and are gone. It's only for
- *  show. The hole is a place on the suit, so it goes wherever the player goes and turns round with them, and the
- *  particles that are out stay in the air. Everything is counted in game steps. */
+ *  show. The hole is a place on the suit, so it goes wherever the player goes and turns round with them.
+ *
+ *  The particles that are out go up and down with the player, and to the side only with movement that the player
+ *  isn't steering, such as a throw. So a hit that throws them doesn't bend the jet, and walking leaves a trail in the
+ *  air. Everything is counted in game steps. */
 class LeakBubbles {
     //what to tune. A step is a sixtieth of a second, and distances are the game's pixels
     static final int LIFE_MIN = 22, LIFE_MAX = 34;      //how long a particle lasts, in steps
@@ -38,7 +41,7 @@ class LeakBubbles {
     }
 
     private final Bubble[] bubbles = new Bubble[MOST];
-    private final Random random = new Random(); //its own, so the planet's numbers stay as they are
+    final Random random = new Random(); //its own, so the planet's numbers stay as they are
     private int next;
     private boolean owed; //a unit of oxygen has just gone, and its bubble hasn't
     private boolean front; //which side of the suit the hole is on
@@ -63,15 +66,18 @@ class LeakBubbles {
      *  @param x the middle of the player, and y their feet
      *  @param tall the height of their picture
      *  @param movedX how far they went in this step, and movedY the same upwards
+     *  @param steering whether the movement to the side is the player's own walking or jumping
      *  @return whether a bubble came out */
-    boolean step(float x, float y, float width, float tall, boolean facingLeft, float movedX, float movedY) {
+    boolean step(float x, float y, float width, float tall, boolean facingLeft, float movedX, float movedY,
+                 boolean steering) {
+        float alongX = steering ? 0 : movedX; //how far the particles that are out go with the player
         for(Bubble b : bubbles) {
             if(b.age >= b.life) continue;
             b.age++;
             b.lastX = b.x;
             b.lastY = b.y;
-            b.x += b.dx;
-            b.y += b.dy + b.rise;
+            b.x += b.dx + alongX;
+            b.y += b.dy + b.rise + movedY;
             b.dx *= DRAG;
             b.dy *= DRAG;
             b.rise = Math.min(b.rise + b.lift, RISE_MOST);
@@ -91,9 +97,10 @@ class LeakBubbles {
         //drawn between two steps, it comes out of where the player is drawn
         b.lastX = b.x - movedX;
         b.lastY = b.y - movedY;
-        //the player's own movement goes with it, so it leaves at this angle from them however they're moving
-        b.dx = side * speed * MathUtils.cosDeg(angle) + movedX;
-        b.dy = speed * MathUtils.sinDeg(angle) + movedY;
+        //it leaves at this angle from the player however they're moving, so it starts with any speed of theirs that
+        //it won't be carried along by
+        b.dx = side * speed * MathUtils.cosDeg(angle) + movedX - alongX;
+        b.dy = speed * MathUtils.sinDeg(angle);
         b.rise = 0;
         b.lift = MathUtils.lerp(RISE_MIN, RISE_MAX, random.nextFloat());
         b.age = 0;

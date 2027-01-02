@@ -261,6 +261,11 @@ public class Player extends Entity {
         return value < target ? Math.min(value + step, target) : Math.max(value - step, target);
     }
 
+    /** Whether the speed to the side is the player's own, and not from a hit or a ride. */
+    public boolean isSteering() {
+        return walking;
+    }
+
     /** Stops at once, such as to crouch. */
     public void stop() {
         d.x = 0;

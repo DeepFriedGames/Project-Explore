@@ -108,7 +108,7 @@ public class Air {
     public void stepBubbles(Player player) {
         Vector2 lag = player.getLag(); //back to where they were
         bubbles.step(player.getCenterX(), player.getY(), player.getWidth(), player.getRegionHeight(), player.left,
-                -lag.x, -lag.y);
+                -lag.x, -lag.y, player.isSteering());
     }
 
     /** The particles from a leak, in front of the player. */
